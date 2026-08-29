@@ -314,6 +314,44 @@ func TestRoomSnapshotIncludesAuthoritativeNPCs(t *testing.T) {
 	}
 }
 
+func TestInteriorRoomSnapshotIncludesScheduledResident(t *testing.T) {
+	rig := newTestRig(t, 10)
+	if _, err := rig.hub.world.SetGameSecond(14*60*60 + 30*60); err != nil {
+		t.Fatal(err)
+	}
+	manifest, err := npcdata.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	engine, err := npc.NewEngine(manifest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	world := rig.hub.world.Snapshot()
+	if _, err := engine.Tick(npc.TickTime{
+		ServerTime: time.UnixMilli(world.ServerTimeMs),
+		GameTime:   time.UnixMilli(world.GameTimeMs),
+		DayNumber:  world.DayNumber,
+		DayLength:  time.Duration(world.DayLengthMs) * time.Millisecond,
+	}, nil); err != nil {
+		t.Fatal(err)
+	}
+	rig.hub.SetNPCEngine(engine)
+
+	conn, _ := rig.connect(t)
+	sendPresence(t, conn, "dpiz", 1, nil, 0)
+	snapshot := readSnapshot(t, conn)
+	for _, state := range snapshot.NPCs {
+		if state.ID == "MRIG:39ba3f826ef5" {
+			if state.WorldID != "dpiz" || state.ActorCode != "MRIG" {
+				t.Fatalf("invalid pizzeria resident state: %#v", state)
+			}
+			return
+		}
+	}
+	t.Fatalf("pizzeria snapshot has no scheduled Mario Grianni: %#v", snapshot.NPCs)
+}
+
 func TestMultipleClientsAndReconnectReceiveTheSameNPCRevision(t *testing.T) {
 	rig := newTestRig(t, 10)
 	manifest, err := npcdata.Load()
@@ -1323,6 +1361,21 @@ func TestContentFiltersAreAppliedToChat(t *testing.T) {
 	}
 }
 
+func TestEveryScheduledNPCWorldAcceptsPlayerPresence(t *testing.T) {
+	manifest, err := npcdata.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for area, worldID := range manifest.AreaWorlds {
+		if _, ok := validWorlds[worldID]; !ok {
+			t.Errorf("scheduled NPC area %s maps to invalid world %q", area, worldID)
+		}
+	}
+	if _, stale := validWorlds["dgct"]; stale {
+		t.Error("DGCT must use its canonical arcade world, not a dgct alias")
+	}
+}
+
 func TestValidationAndSlowClientIsolation(t *testing.T) {
 	for _, worldID := range []string{
 		"exterior",
@@ -1352,13 +1405,15 @@ func TestValidationAndSlowClientIsolation(t *testing.T) {
 		"dcbn",
 		"daza",
 		"dbhb",
-		"dgct",
 		"dkpa",
 		"drht",
 		"drsa",
 		"dsba",
 		"dslt",
 		"dsus",
+		"jabe",
+		"mkyu",
+		"ms8s",
 		"s2ak00",
 		"s2ar02",
 		"s2ar03",

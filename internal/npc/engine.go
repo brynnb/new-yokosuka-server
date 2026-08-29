@@ -200,6 +200,11 @@ func (e *Engine) Tick(clock TickTime, players []Player) ([]Change, error) {
 		if err != nil {
 			return nil, err
 		}
+		if !actorPlaybackAllowed(actor, state.WorldID) {
+			state.WorldID = ""
+			state.Mode = ModeHidden
+			state.HasPosition = false
+		}
 		state.AccumulatedDelay = runtime.accumulatedDelay
 		state.Revision = runtime.revision
 		state.UpdatedAt = clock.ServerTime
@@ -338,6 +343,20 @@ func (e *Engine) Tick(clock TickTime, players []Player) ([]Change, error) {
 	e.lastTick = clock
 	e.started = true
 	return changes, nil
+}
+
+func actorPlaybackAllowed(actor npcdata.Actor, worldID string) bool {
+	// Focused tests and callers that construct an actor directly can omit the
+	// scope. Generated actors always carry an explicit (possibly empty) list.
+	if actor.PlaybackWorldIDs == nil {
+		return true
+	}
+	for _, allowedWorldID := range actor.PlaybackWorldIDs {
+		if worldID == allowedWorldID {
+			return true
+		}
+	}
+	return false
 }
 
 func annotateDiscontinuity(previous State, current *State) {

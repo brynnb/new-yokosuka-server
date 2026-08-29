@@ -75,6 +75,48 @@ func testWalkingManifest(t *testing.T) *npcdata.Manifest {
 	}
 }
 
+func TestEngineHonorsExplicitActorPlaybackWorldScope(t *testing.T) {
+	actor := func(id string, playbackWorldIDs []string) npcdata.Actor {
+		return npcdata.Actor{
+			InstanceID:       id,
+			ActorCode:        "DUPL",
+			DefaultArea:      "D000",
+			PlaybackWorldIDs: playbackWorldIDs,
+			Journeys: []npcdata.Journey{{
+				StartSecond: 8 * 60 * 60,
+				Operations: []npcdata.Operation{
+					testOperation(t, 3, id+":placement", map[string]any{
+						"worldPosition": []float64{1, 0, 2},
+					}),
+				},
+			}},
+		}
+	}
+	manifest := &npcdata.Manifest{
+		AreaWorlds: map[string]string{"D000": "dobuita"},
+		Actors: []npcdata.Actor{
+			actor("DUPL:dobuita", []string{"dobuita"}),
+			actor("DUPL:other-context", []string{"mfsy"}),
+			actor("DUPL:no-supported-world", []string{}),
+		},
+	}
+	engine, err := NewEngine(manifest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := engine.Tick(TickTime{
+		ServerTime: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC),
+		GameTime:   time.Date(1986, 6, 9, 9, 0, 0, 0, time.UTC),
+		DayNumber:  0,
+	}, nil); err != nil {
+		t.Fatal(err)
+	}
+	states := engine.Snapshot("dobuita")
+	if len(states) != 1 || states[0].ID != "DUPL:dobuita" {
+		t.Fatalf("Dobuita playback states = %#v, want only scoped actor", states)
+	}
+}
+
 func TestEngineReselectsScheduleOnNextCalendarDay(t *testing.T) {
 	slots := make([]npcdata.SelectorSlot, 16)
 	for index := range slots {

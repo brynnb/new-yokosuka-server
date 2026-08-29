@@ -30,13 +30,16 @@ type Actor struct {
 	ModelOverrides json.RawMessage `json:"modelOverrides"`
 	// NativeDefaultPathSpeedPerGameSecond is native distance per 30 Hz
 	// controller update.
-	NativeDefaultPathSpeedPerGameSecond float64           `json:"nativeDefaultPathSpeedPerGameSecond"`
-	NativeDefaultMotionStateID          int               `json:"nativeDefaultMotionStateId"`
-	DefaultArea                         string            `json:"defaultArea"`
-	PlaybackWorldIDs                    []string          `json:"playbackWorldIds"`
-	ScheduleSelector                    ScheduleSelector  `json:"scheduleSelector"`
-	DefaultScheduleVariantID            string            `json:"defaultScheduleVariantId"`
-	ScheduleVariants                    []ScheduleVariant `json:"scheduleVariants"`
+	NativeDefaultPathSpeedPerGameSecond float64 `json:"nativeDefaultPathSpeedPerGameSecond"`
+	NativeDefaultMotionStateID          int     `json:"nativeDefaultMotionStateId"`
+	DefaultArea                         string  `json:"defaultArea"`
+	// PlaybackWorldIDs scopes duplicate actor programs to the world context
+	// they came from. A non-nil empty list means the actor has no supported
+	// playback world; nil is reserved for focused unit fixtures.
+	PlaybackWorldIDs         []string          `json:"playbackWorldIds"`
+	ScheduleSelector         ScheduleSelector  `json:"scheduleSelector"`
+	DefaultScheduleVariantID string            `json:"defaultScheduleVariantId"`
+	ScheduleVariants         []ScheduleVariant `json:"scheduleVariants"`
 	// Focused unit fixtures may provide one already-selected schedule.
 	ScheduleVariantID string    `json:"scheduleVariantId,omitempty"`
 	Journeys          []Journey `json:"journeys,omitempty"`

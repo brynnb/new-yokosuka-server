@@ -10,8 +10,17 @@ documents only the distilled inputs and runtime behavior owned by this repo.
 The generator reads:
 
 - `data/source/scheduled-actors.json`;
-- `data/source/scheduled-actor-motions.json`; and
+- `data/source/scheduled-actor-motions.json`;
+- `data/source/native-map-transitions.json`; and
 - transition classifications implemented by `tools/generate/lib`.
+
+The scheduler's area-to-world map combines the actor catalog's main-world
+mappings with every supported Dobuita interior derived from the native
+transition catalog. Unsupported destinations are deliberately omitted, so an
+actor cannot be replicated into a room that players cannot enter.
+The generator also rebuilds each actor's playback-world scope from its authored
+areas. Duplicate programs recovered from Dobuita and the harbor therefore run
+only in their own context instead of publishing two copies of the same person.
 
 Run:
 
