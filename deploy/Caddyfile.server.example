@@ -5,6 +5,12 @@ handle /ws {
 	reverse_proxy 127.0.0.1:8080
 }
 
+# Operations endpoints are consumed over loopback by the dashboard backend and
+# are deliberately not exposed through the public site.
+handle /api/admin/* {
+	respond 404
+}
+
 handle /api/* {
 	reverse_proxy 127.0.0.1:8080
 }

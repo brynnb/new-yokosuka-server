@@ -42,6 +42,9 @@ binary whose migration set is newer than the deployed version.
 Use `deploy/Caddyfile.server.example` inside the site's HTTPS block or
 configure equivalent WebSocket-aware proxy rules. Preserve the browser's
 original `Origin` header; the server validates it against `ALLOWED_ORIGINS`.
+Keep `/api/admin/*` out of the public proxy. The operations dashboard connects
+to the server over loopback and supplies New Yokosuka's unique backend-only
+administrator key.
 
 ## Verification
 

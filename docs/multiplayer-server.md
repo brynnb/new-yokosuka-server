@@ -54,7 +54,7 @@ The complete production configuration surface is:
 | `HTTP_ADDR` | no | `:8080` | HTTP listen address. |
 | `ALLOWED_ORIGINS` | no | local Vite origins and `https://www.newyokosuka.com` | Comma-separated CORS and WebSocket origins. Set explicitly in production. |
 | `COOKIE_SECURE` | no | `true` | Adds the Secure attribute to session cookies. |
-| `ADMIN_KEY` | no | empty | Token accepted by admin endpoints through `X-Admin-Token`. Empty disables successful admin authentication. |
+| `ADMIN_KEY` | no | empty | Unique backend-only token accepted by admin endpoints through `X-Admin-Token`. Empty disables successful admin authentication. Do not share it with another game or expose it to browser code. |
 | `MAX_CONNECTIONS` | no | `100` | Positive concurrent WebSocket limit. |
 | `ACTIVITY_LOG_PATH` | no | `activity/events.jsonl` | Append-only activity log. |
 | `WORLD_EPOCH_UNIX_MS` | no | process start | Real timestamp corresponding to the start of the simulated calendar. |

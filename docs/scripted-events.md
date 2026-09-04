@@ -49,6 +49,31 @@ in `internal/httpapi` are the authoritative endpoint reference. `GET
 /api/script-schema` returns the current command registry plus identifiers found
 in published scripts.
 
+## HTTP API and authorization
+
+Script repository endpoints return JSON. Public readers may list and inspect
+published or recovered-reference content. Every mutation requires an
+authenticated registered account; guest accounts are read-only. Authorization
+is checked again in `internal/store`, so editor controls are not a security
+boundary.
+
+| Route family | Purpose and access |
+| --- | --- |
+| `GET/POST /api/scripts` | Read visible scripts, or create a community Yarn script. Its creator becomes the owner. |
+| `GET/PATCH/DELETE /api/scripts/{id}` and `POST .../{id}/restore` | Read a visible script; owner/editor or moderator/admin may edit metadata; only the owner or moderator/admin may archive or restore a community script. |
+| `POST .../{id}/versions`, `PUT .../versions/{version}` | Branch an eligible visible version and save a draft. Owners and editors may edit; reviewers may not. Branching public/reference content makes a registered contributor an editor. Draft saves require the current `revision`. |
+| `POST .../versions/{version}/{test,submit,publish,rollback}` | Preview an accessible version; owner/editor may submit a valid draft; moderator/admin may publish or roll back. Rollback creates a newly compiled version instead of changing history. |
+| `GET/POST .../{id}/collaborators`, `DELETE .../collaborators/{account}` | The collaborator list is private to collaborators. Only a community script owner may add, change, or remove `editor` and `reviewer` roles. |
+| `.../review-threads` and `.../moderation-events` | Review threads follow version visibility; writing requires a registered account with access. The moderation log is limited to collaborators and moderator/admin accounts. |
+| `.../{id}/fixtures` and `.../versions/{version}/test` | Visible fixtures may be read with their script. Registered users may create fixtures for accessible compiled versions; the creator, owner/editor, or moderator/admin may update or archive them. |
+| `GET /api/script-schema` | Public, read-only command and published-identifier registry. |
+
+Draft and fixture updates use optimistic revisions and return `409 Conflict`
+when a client saves stale state. Unpublished versions stay private to authorized
+collaborators and moderators. Publication records, review comments, moderation
+events, provenance, and runtime traces are immutable or append-only; deletion
+uses audited soft archival.
+
 ## Commands and triggers
 
 `internal/scriptcontent/commands.v1.json` is the embedded command registry.
