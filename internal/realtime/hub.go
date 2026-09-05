@@ -114,6 +114,8 @@ var validWorlds = map[string]struct{}{
 }
 
 var validMovements = map[string]struct{}{
+	"turnLeft":  {},
+	"turnRight": {},
 	"idle":      {},
 	"walk":      {},
 	"backpedal": {},

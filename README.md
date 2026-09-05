@@ -74,6 +74,14 @@ Keep `COOKIE_SECURE=false` for plain-HTTP local development. Production should
 serve the API behind HTTPS with `COOKIE_SECURE=true` and an explicit
 `ALLOWED_ORIGINS` list.
 
+With Docker Compose, `NEW_YOKOSUKA_HTTP_PORT` selects the host port and
+`NEW_YOKOSUKA_ALLOWED_ORIGINS` overrides the allowed browser origins. Point
+the client's `NEW_YOKOSUKA_DEV_SERVER_PORT` at the same host port.
+Later-disc Shenmue II exploration world IDs are generated into
+`internal/realtime/shenmue2_exploration_worlds.json` by the client's
+`tools/build_shenmue2_play_worlds.mjs`; regenerate both catalogs together and
+run the client's server-contract check before rebuilding the server.
+
 The server embeds `internal/store/migrations/001_baseline.sql` and applies it
 automatically to a new database. Future schema changes begin at migration 002.
 
