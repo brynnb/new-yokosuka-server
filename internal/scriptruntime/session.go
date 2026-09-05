@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"os"
 	"os/exec"
 	"strings"
 	"sync"
@@ -43,6 +44,7 @@ func NewBridge(executable string) (*Bridge, error) {
 type Session struct {
 	command      *exec.Cmd
 	stdin        io.WriteCloser
+	stdout       io.ReadCloser
 	scanner      *bufio.Scanner
 	wait         <-chan error
 	stderr       *lockedBuffer
@@ -81,28 +83,30 @@ func (b *Bridge) Start(request StartRequest) (*Session, error) {
 	if err != nil {
 		return nil, fmt.Errorf("open Yarn runtime input: %w", err)
 	}
-	stdout, err := command.StdoutPipe()
+	// Own the output pipe: Cmd.Wait closes StdoutPipe before a later Exchange
+	// can drain the final buffered events from a fast-exiting runtime.
+	stdout, stdoutWriter, err := os.Pipe()
 	if err != nil {
 		stdin.Close()
 		return nil, fmt.Errorf("open Yarn runtime output: %w", err)
 	}
-	stderr, err := command.StderrPipe()
-	if err != nil {
-		stdin.Close()
-		return nil, fmt.Errorf("open Yarn runtime diagnostics: %w", err)
-	}
+	command.Stdout = stdoutWriter
+	stderrBuffer := &lockedBuffer{limit: maxRuntimeStderr}
+	// Cmd.Wait drains its internal stderr copier before reporting process exit.
+	command.Stderr = stderrBuffer
 	if err := command.Start(); err != nil {
 		stdin.Close()
+		stdout.Close()
+		stdoutWriter.Close()
 		return nil, fmt.Errorf("start Yarn runtime: %w", err)
 	}
-	stderrBuffer := &lockedBuffer{limit: maxRuntimeStderr}
-	go func() { _, _ = io.Copy(stderrBuffer, stderr) }()
+	stdoutWriter.Close()
 	wait := make(chan error, 1)
-	go func() { wait <- command.Wait() }()
+	go func() { wait <- command.Wait(); close(wait) }()
 	scanner := bufio.NewScanner(stdout)
 	scanner.Buffer(make([]byte, 64*1024), maxRuntimeEventBytes)
 	session := &Session{
-		command: command, stdin: stdin, scanner: scanner, wait: wait,
+		command: command, stdin: stdin, stdout: stdout, scanner: scanner, wait: wait,
 		stderr: stderrBuffer, registry: b.registry,
 	}
 	if err := session.write(message); err != nil {
@@ -273,6 +277,7 @@ func (s *Session) write(value any) error {
 func (s *Session) Close() error {
 	var result error
 	s.closeOnce.Do(func() {
+		defer s.stdout.Close()
 		if !s.terminal {
 			s.forceStop()
 		}
@@ -294,6 +299,7 @@ func (s *Session) forceStop() {
 	if s.command.Process != nil {
 		_ = s.command.Process.Kill()
 	}
+	_ = s.stdout.Close()
 	s.terminal = true
 }
 
