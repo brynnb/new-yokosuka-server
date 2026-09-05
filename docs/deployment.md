@@ -37,6 +37,12 @@ The service's `DATABASE_URL` account must be able to apply the embedded baseline
 and later forward migrations. Back up PostgreSQL before replacing a production
 binary whose migration set is newer than the deployed version.
 
+An existing database with the original eleven migrations must first use the
+[explicit, data-preserving legacy upgrade](../deploy/legacy-upgrade/README.md).
+Do not run the fresh-install baseline over existing player tables or merely
+mark it applied. Rehearse the upgrade on a restored backup, stop the old server,
+take a final backup, then upgrade before starting the new binary.
+
 ## Reverse proxy
 
 Use `deploy/Caddyfile.server.example` inside the site's HTTPS block or
