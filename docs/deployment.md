@@ -54,6 +54,14 @@ administrator key.
 
 ## Verification
 
+Stored dialogue snapshots from the original repository use v1–v4 labels;
+the standalone repository reused v1 for its current layout. `DecodeStored`
+converts these at the storage boundary, preserving progress and revisions.
+Missing historical fields receive their original defaults. Wire validation
+remains strict. Conversion does not rewrite database rows during login.
+`go run ./cmd/dialogue-state-audit` accepts newline-delimited snapshot JSON
+on stdin for a read-only compatibility check and prints counts only.
+
 After every release:
 
 1. confirm the systemd service is active;

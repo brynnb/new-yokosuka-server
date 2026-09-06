@@ -38,8 +38,8 @@ func (s *Store) DialogueState(
 	if !revision.Valid {
 		return dialoguestate.Default(), nil
 	}
-	var snapshot dialoguestate.Snapshot
-	if err := json.Unmarshal(encoded, &snapshot); err != nil {
+	snapshot, err := dialoguestate.DecodeStored(encoded)
+	if err != nil {
 		return dialoguestate.Snapshot{}, fmt.Errorf("decode dialogue state: %w", err)
 	}
 	if revision.Int64 < 0 || snapshot.Revision != uint64(revision.Int64) {

@@ -108,6 +108,7 @@ func (h *WebSocketHandler) ServeHTTP(response http.ResponseWriter, request *http
 			characterID,
 		)
 		if err != nil {
+			h.hub.logf("load dialogue state for character %d failed: %v", characterID, err)
 			http.Error(response, "dialogue state unavailable", http.StatusInternalServerError)
 			return
 		}
