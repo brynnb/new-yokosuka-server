@@ -3,6 +3,7 @@ package realtime
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 	"time"
 	"unicode"
@@ -23,6 +24,10 @@ type ChatHistoryLoader interface {
 		context.Context,
 		int,
 	) ([]store.ChatMessageLog, error)
+}
+
+type chatModerator interface {
+	ChatModeration(context.Context, int64, bool, time.Time) (time.Time, error)
 }
 
 func (h *Hub) SetChatMessageSaver(saver ChatMessageSaver) {
@@ -49,12 +54,58 @@ func (h *Hub) emitPublicChat(senderName, text string) {
 
 func (h *Hub) HandleChat(client *Client, rawText string) bool {
 	text, ok := normalizeChat(rawText)
+	// This branch must precede moderation, rate-limit notices, history writes,
+	// activity logging and Discord forwarding. Echo only to this connection.
+	if client.silentChat {
+		if !ok {
+			return true
+		}
+		h.mu.RLock()
+		presence, exists := h.presences[client.id]
+		h.mu.RUnlock()
+		if !exists {
+			return true
+		}
+		h.sendOne(client, protocol.ChatEvent{
+			Header:  protocol.NewHeader(protocol.TypeChat),
+			Message: protocol.ChatMessage{PlayerID: client.id, Name: client.selfName, WorldID: presence.state.WorldID, Text: text, SentAt: time.Now().UnixMilli()},
+		})
+		return true
+	}
 	if !ok {
 		h.rejectChat(client, "Message must contain 1–240 readable characters.")
 		return false
 	}
-	text = contentfilter.CensorChat(text)
 	now := time.Now()
+	// Bound all chat attempts before database work, including rejected content.
+	if allowed, reason := client.allowChat(now); !allowed {
+		h.rejectChat(client, reason)
+		return false
+	}
+	violation := contentfilter.RejectChat(text)
+	h.mu.RLock()
+	moderator, _ := h.chatMessageSaver.(chatModerator)
+	h.mu.RUnlock()
+	if moderator != nil {
+		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+		until, err := moderator.ChatModeration(ctx, client.accountID, violation != "", now)
+		cancel()
+		if err != nil {
+			h.logf("chat moderation lookup failed: %v", err)
+			h.rejectChat(client, "Chat is temporarily unavailable. Please try again.")
+			return false
+		}
+		if until.After(now) {
+			minutes := int((until.Sub(now) + time.Minute - 1) / time.Minute)
+			h.rejectChat(client, fmt.Sprintf("Public chat is temporarily muted for this account. Try again in %d minute(s).", minutes))
+			return false
+		}
+	}
+	if violation != "" {
+		h.rejectChat(client, "Please keep public chat appropriate. Repeated explicit messages result in a 10-minute chat timeout.")
+		return false
+	}
+	text = contentfilter.CensorChat(text)
 	h.mu.RLock()
 	presence, exists := h.presences[client.id]
 	if !exists {
@@ -62,15 +113,11 @@ func (h *Hub) HandleChat(client *Client, rawText string) bool {
 		h.rejectChat(client, "Join a world before chatting.")
 		return false
 	}
-	name := client.name
+	name := contentfilter.PublicName(client.name)
 	recipients := h.allClientsLocked("")
 	connectedClients := len(h.clients)
 	saver := h.chatMessageSaver
 	h.mu.RUnlock()
-	if allowed, reason := client.allowChat(now); !allowed {
-		h.rejectChat(client, reason)
-		return false
-	}
 	if saver != nil {
 		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 		err := saver.SaveChatMessage(ctx, store.ChatMessageLog{
@@ -121,6 +168,9 @@ func (h *Hub) BroadcastExternalChat(rawName, rawText string) error {
 	text, ok := normalizeChat(rawText)
 	if !ok {
 		return errors.New("message must contain 1–240 readable characters")
+	}
+	if contentfilter.RejectChat(text) != "" || contentfilter.OffensiveName(rawName) {
+		return errors.New("message or sender name is not appropriate for public chat")
 	}
 	name := strings.Join(strings.Fields(rawName), " ")
 	if name == "" {

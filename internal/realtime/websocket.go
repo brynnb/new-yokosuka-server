@@ -2,7 +2,6 @@ package realtime
 
 import (
 	"context"
-	"net"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -10,21 +9,13 @@ import (
 	"time"
 
 	"github.com/brynnb/new-yokosuka-server/internal/auth"
+	"github.com/brynnb/new-yokosuka-server/internal/ippolicy"
 	"github.com/brynnb/new-yokosuka-server/internal/store"
 	"github.com/gorilla/websocket"
 )
 
 func requestRemoteIP(request *http.Request) string {
-	forwarded := strings.TrimSpace(request.Header.Get("X-Forwarded-For"))
-	if forwarded != "" {
-		first, _, _ := strings.Cut(forwarded, ",")
-		return strings.TrimSpace(first)
-	}
-	host, _, err := net.SplitHostPort(request.RemoteAddr)
-	if err == nil {
-		return host
-	}
-	return request.RemoteAddr
+	return ippolicy.RemoteIP(request)
 }
 
 type WebSocketHandler struct {

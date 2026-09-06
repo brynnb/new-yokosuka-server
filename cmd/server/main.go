@@ -17,6 +17,7 @@ import (
 	"github.com/brynnb/new-yokosuka-server/internal/auth"
 	"github.com/brynnb/new-yokosuka-server/internal/discordchat"
 	"github.com/brynnb/new-yokosuka-server/internal/httpapi"
+	"github.com/brynnb/new-yokosuka-server/internal/ippolicy"
 	"github.com/brynnb/new-yokosuka-server/internal/logbuffer"
 	"github.com/brynnb/new-yokosuka-server/internal/npc"
 	"github.com/brynnb/new-yokosuka-server/internal/npcdata"
@@ -119,6 +120,11 @@ func main() {
 	)
 	hub.SetLocationSaver(database)
 	hub.SetChatMessageSaver(database)
+	ipPolicy, err := ippolicy.Load(stringEnv("IP_POLICY_FILE", ""))
+	if err != nil {
+		logger.Fatalf("IP policy configuration failed: %v", err)
+	}
+	hub.SetIPPolicy(ipPolicy)
 	hub.SetNPCEngine(npcEngine)
 	discordBridge, err := discordchat.NewFromEnvironment(hub.BroadcastExternalChat)
 	if err != nil {
@@ -208,7 +214,7 @@ func main() {
 
 	server := &http.Server{
 		Addr:              stringEnv("HTTP_ADDR", ":8080"),
-		Handler:           corsMiddleware(mux, originsEnv()),
+		Handler:           ipPolicy.Handler(corsMiddleware(mux, originsEnv())),
 		ReadHeaderTimeout: 10 * time.Second,
 		IdleTimeout:       90 * time.Second,
 	}

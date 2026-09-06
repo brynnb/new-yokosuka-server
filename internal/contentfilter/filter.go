@@ -340,6 +340,9 @@ func reservedShenmueName(value string) bool {
 // NameAllowed applies local moderation plus service and character impersonation
 // protection to the normalized form a player can present to other clients.
 func NameAllowed(name string) bool {
+	if OffensiveName(name) {
+		return false
+	}
 	lower := strings.ToLower(name)
 	if _, surname := allowedShenmueSurnames[lower]; surname {
 		return true
@@ -347,11 +350,6 @@ func NameAllowed(name string) bool {
 	compact := compactName(name)
 	if _, reserved := reservedServiceNames[compact]; reserved {
 		return false
-	}
-	for _, fragment := range disallowedNameFragments {
-		if strings.Contains(compact, fragment) {
-			return false
-		}
 	}
 	return !reservedShenmueName(name)
 }

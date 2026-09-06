@@ -17,8 +17,10 @@ import (
 	"time"
 
 	"github.com/brynnb/new-yokosuka-server/internal/activitylog"
+	"github.com/brynnb/new-yokosuka-server/internal/contentfilter"
 	"github.com/brynnb/new-yokosuka-server/internal/dialoguestate"
 	"github.com/brynnb/new-yokosuka-server/internal/game"
+	"github.com/brynnb/new-yokosuka-server/internal/ippolicy"
 	"github.com/brynnb/new-yokosuka-server/internal/npc"
 	"github.com/brynnb/new-yokosuka-server/internal/protocol"
 	"github.com/brynnb/new-yokosuka-server/internal/store"
@@ -282,6 +284,7 @@ type Hub struct {
 	chatMessageSaver   ChatMessageSaver
 	chatHistoryLoader  ChatHistoryLoader
 	publicChatSink     func(string, string)
+	ipPolicy           *ippolicy.Policy
 	npcs               *npc.Engine
 	vending            *vending.Catalog
 	vendingStore       VendingStore
@@ -292,6 +295,7 @@ type Hub struct {
 }
 
 type ConnectionMetadata struct {
+	SilentChat    bool
 	RemoteIP      string
 	UserAgent     string
 	AccountID     int64
@@ -378,7 +382,8 @@ func (h *Hub) Register(
 		return nil, err
 	}
 	name := h.allocateGuestNameLocked()
-	if connection.Character != nil {
+	connection.SilentChat = h.ipPolicy.Match(connection.RemoteIP) == ippolicy.SilentChat
+	if connection.Character != nil && !connection.SilentChat && !contentfilter.OffensiveName(connection.Character.Name) {
 		name = connection.Character.Name
 	}
 	client := newClient(h, conn, id, name, connection)
@@ -407,7 +412,7 @@ func (h *Hub) Register(
 		Header: protocol.NewHeader(protocol.TypeWelcome),
 		Self: protocol.Self{
 			ID:          id,
-			Name:        name,
+			Name:        client.selfName,
 			AccountID:   client.accountID,
 			CharacterID: client.characterID,
 			AccountType: client.accountType,
@@ -428,11 +433,14 @@ func (h *Hub) Register(
 		} else {
 			welcome.ChatHistory = make([]protocol.ChatMessage, 0, len(history))
 			for _, message := range history {
+				if contentfilter.RejectChat(message.Text) != "" {
+					continue
+				}
 				welcome.ChatHistory = append(welcome.ChatHistory, protocol.ChatMessage{
 					PlayerID: message.PlayerID,
-					Name:     message.PlayerName,
+					Name:     contentfilter.PublicName(message.PlayerName),
 					WorldID:  message.WorldID,
-					Text:     message.Text,
+					Text:     contentfilter.CensorChat(message.Text),
 					SentAt:   message.SentAt.UnixMilli(),
 				})
 			}
@@ -442,7 +450,7 @@ func (h *Hub) Register(
 		level := game.LevelForExperience(connection.Character.Experience)
 		welcome.Character = &protocol.CharacterProfile{
 			ID:                connection.Character.ID,
-			Name:              connection.Character.Name,
+			Name:              client.selfName,
 			AvatarID:          connection.Character.AvatarKey,
 			WorldID:           connection.Character.WorldID,
 			X:                 connection.Character.X,

@@ -21,10 +21,12 @@ const (
 )
 
 type Client struct {
-	hub  *Hub
-	conn *websocket.Conn
-	id   string
-	name string
+	hub        *Hub
+	conn       *websocket.Conn
+	id         string
+	name       string
+	selfName   string
+	silentChat bool
 	// This is connection-scoped and deliberately survives map/room changes.
 	announcedInitialEntry  bool
 	connectedAt            time.Time
@@ -72,6 +74,8 @@ func newClient(
 		conn:             conn,
 		id:               id,
 		name:             name,
+		selfName:         name,
+		silentChat:       connection.SilentChat,
 		connectedAt:      now,
 		remoteIP:         connection.RemoteIP,
 		userAgent:        connection.UserAgent,
@@ -83,7 +87,9 @@ func newClient(
 		lastPlaytimeSave: now,
 	}
 	if connection.Character != nil {
-		client.name = connection.Character.Name
+		if connection.SilentChat {
+			client.selfName = connection.Character.Name
+		}
 		client.accountID = connection.AccountID
 		client.accountType = connection.AccountType
 		client.characterID = connection.Character.ID
