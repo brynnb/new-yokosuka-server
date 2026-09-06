@@ -2,6 +2,19 @@ package contentfilter
 
 import "testing"
 
+func TestAutomaticSilentIPTriggersAreWholeWords(t *testing.T) {
+	for _, text := range []string{"pussy", "P.U.S.S.Y", "p u s s y", "pu55y", "cuuuum", "c\u200bum", "anal", "rectum", "coochie", "creampie", "nigger", "n i g g e r", "niggas"} {
+		if !TriggersSilentIP(text) {
+			t.Errorf("missing trigger: %q", text)
+		}
+	}
+	for _, text := range []string{"analysis", "analyst", "analog", "canal", "cumulative", "cucumber", "document", "succumb", "summa cum laude", "pussycat", "Scunthorpe", "Dickson", "my sister plays this", "load the map", "cream pie recipe", "wtf", "fuck this quest"} {
+		if TriggersSilentIP(text) {
+			t.Errorf("innocent automatic trigger: %q", text)
+		}
+	}
+}
+
 func TestExplicitChatRejectsObfuscationWithoutSubstringMatches(t *testing.T) {
 	for _, text := range []string{"can i have some of your cum ryo-san", "i like to suck cok", "just busted a load into my sister again", "shes full of my load", "c.u.m", "c u m", "cuuuum", "c\u200bum", "ＣＵＭ", "c.u.m.shot"} {
 		if RejectChat(text) == "" {

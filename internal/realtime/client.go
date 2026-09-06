@@ -27,6 +27,7 @@ type Client struct {
 	name       string
 	selfName   string
 	silentChat bool
+	guestName  string
 	// This is connection-scoped and deliberately survives map/room changes.
 	announcedInitialEntry  bool
 	connectedAt            time.Time
@@ -191,7 +192,7 @@ func (c *Client) ID() string {
 func (c *Client) Name() string {
 	c.hub.mu.RLock()
 	defer c.hub.mu.RUnlock()
-	return c.name
+	return c.publicName()
 }
 
 func (c *Client) trySend(payload []byte) bool {

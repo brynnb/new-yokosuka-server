@@ -7,13 +7,26 @@ import (
 	"github.com/gorilla/websocket"
 	"net/http"
 	"net/http/httptest"
+	"path/filepath"
 	"strings"
 	"testing"
 )
 
 func TestSilentIPChatAndPublicIdentity(t *testing.T) {
+	testIPChat(t, false)
+}
+func TestAutomaticIPBlockContainsTriggeringMessage(t *testing.T) {
+	testIPChat(t, true)
+}
+func testIPChat(t *testing.T, automatic bool) {
 	rig := newTestRig(t, 10)
 	policy, _ := ippolicy.New(ippolicy.Config{SilentChat: []string{"192.0.2.1"}})
+	if automatic {
+		policy, _ = ippolicy.New(ippolicy.Config{})
+		if err := policy.LoadState(filepath.Join(t.TempDir(), "ips.json")); err != nil {
+			t.Fatal(err)
+		}
+	}
 	rig.hub.SetIPPolicy(policy)
 	saver := &recordingChatSaver{}
 	rig.hub.SetChatMessageSaver(saver)
@@ -58,9 +71,9 @@ func TestSilentIPChatAndPublicIdentity(t *testing.T) {
 	sendPresence(t, peer, "dobuita", 1, nil, 0)
 	readJSON(t, peer, &snapshot)
 	rig.hub.mu.RLock()
-	masked := rig.hub.clients[welcome.Self.ID].name
+	masked := rig.hub.clients[welcome.Self.ID].publicName()
 	rig.hub.mu.RUnlock()
-	if !strings.HasPrefix(masked, "Guest") || masked == "Original Name" {
+	if !automatic && (!strings.HasPrefix(masked, "Guest") || masked == "Original Name") {
 		t.Fatal("identity not masked")
 	}
 	found := false
@@ -96,19 +109,38 @@ func TestSilentIPChatAndPublicIdentity(t *testing.T) {
 			}
 		}
 	}
+	if automatic {
+		if policy.Match("192.0.2.1") != ippolicy.SilentChat {
+			t.Fatal("IP not blocked")
+		}
+		rig.hub.mu.RLock()
+		masked = rig.hub.clients[welcome.Self.ID].publicName()
+		rig.hub.mu.RUnlock()
+		if !strings.HasPrefix(masked, "Guest") {
+			t.Fatal("dynamic alias missing")
+		}
+	}
 	peer.WriteJSON(protocol.ChatRequest{Header: protocol.NewHeader(protocol.TypeChat), Text: "hello"})
+	aliasUpdated := !automatic
 	for {
 		var msg struct {
 			Type    string               `json:"type"`
 			Message protocol.ChatMessage `json:"message"`
+			Player  protocol.PlayerState `json:"player"`
 		}
 		readJSON(t, peer, &msg)
+		if msg.Type == protocol.TypePlayerState && msg.Player.ID == welcome.Self.ID && msg.Player.Name == masked {
+			aliasUpdated = true
+		}
 		if msg.Type == protocol.TypeChat {
 			if msg.Message.Text != "hello" {
 				t.Fatal("silent chat leaked to peer")
 			}
 			break
 		}
+	}
+	if !aliasUpdated {
+		t.Fatal("connected peer did not receive immediate guest alias")
 	}
 	if len(saver.messages) != 1 || saver.messages[0].Text != "hello" || bridged != 1 {
 		t.Fatal("silent chat was persisted or bridged")

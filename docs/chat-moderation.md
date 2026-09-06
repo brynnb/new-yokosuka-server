@@ -1,8 +1,9 @@
 # Public chat and names
 
-The server rejects high-confidence explicit sexual messages before storing,
-broadcasting, or forwarding them to Discord. The sender receives a private
-notice. Ordinary profanity retains the existing word-masking behavior.
+High-confidence explicit game chat automatically places the sender's IP in
+silent-chat mode before storing, broadcasting, or forwarding the message.
+The triggering message itself is echoed only to its sender, with no notice.
+Ordinary profanity retains the existing word-masking behavior.
 History and incoming Discord messages pass through the same explicit-content
 rules. These are narrow phrase rules, not a general understanding of context.
 
@@ -11,7 +12,8 @@ deliberate spelling obfuscation, and respects word boundaries. Innocent words
 such as `load`, `sister`, and `dry` are not individually blocked. Regression
 tests cover ordinary conversation, longer words, and harmless names.
 
-Three explicit-content violations within five minutes mute public chat for ten
+The account-level fallback for rejected explicit content uses three violations
+within five minutes to mute public chat for ten
 minutes. Strikes are stored per account in `account_chat_moderation`, surviving
 reconnects and server restarts. Attempts while muted do not extend the timeout.
 Existing chat rate limits also apply to rejected messages. Database errors fail
@@ -57,3 +59,32 @@ For a root-owned file and an unprivileged systemd service, use
 credential copy without granting it write access to operator policy.
 The server must remain behind a local trusted proxy which overwrites forwarded
 headers. Direct non-loopback clients cannot choose their IP through a header.
+
+## Automatic silent-chat policies
+
+Game chat triggers the same silent mode for unmistakable racial/homophobic
+slurs, explicit sexual phrases from the rejection filter, and whole-word terms
+including `pussy`, `cum`, `anal`, `rectum`, `coochie`, `creampie`, `cumshot`,
+`blowjob`, and `handjob`. Common obfuscations and inflections are covered.
+The authoritative list is in `internal/contentfilter/moderation.go`.
+Ambiguous words such as `cock`, `dick`, `load`, and `sister` alone do not trigger
+it. Neither do innocent longer words such as `analysis`, `cucumber`, or
+`pussycat`; `cum laude` is exempt. Anatomical uses of `anal` and `rectum` still
+trigger the rule intentionally: this is a word policy, not contextual judgment.
+
+All connections from that exact IP are affected immediately, including already
+connected characters whose public names change to guest aliases. There is no
+automatic expiry, and historical messages are not scanned. Shared households,
+schools, or VPN exits can therefore affect innocent players too.
+
+Automatic addresses persist atomically in `IP_POLICY_STATE_FILE`, defaulting to
+`activity/ip-policy-state.json`. Keep this server-writable file private (0600),
+outside Git, and include it in operational backups. Startup fails if the state
+cannot be loaded or written. A later disk failure logs an operator error and
+still enforces the block in memory; persistence across restart is not guaranteed
+until storage is repaired and the state is saved successfully. Manual connection
+denials always take precedence; the manual credential file is never modified.
+
+To reverse a false positive, stop the service, remove the exact address from
+the automatic JSON array and any manual silent rule, then restart. Do not edit
+the automatic file while running: the next automatic block can overwrite edits.

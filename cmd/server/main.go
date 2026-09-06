@@ -125,6 +125,9 @@ func main() {
 		logger.Fatalf("IP policy configuration failed: %v", err)
 	}
 	hub.SetIPPolicy(ipPolicy)
+	if err := ipPolicy.LoadState(stringEnv("IP_POLICY_STATE_FILE", "activity/ip-policy-state.json")); err != nil {
+		logger.Fatalf("IP policy state unavailable: %v", err)
+	}
 	hub.SetNPCEngine(npcEngine)
 	discordBridge, err := discordchat.NewFromEnvironment(hub.BroadcastExternalChat)
 	if err != nil {

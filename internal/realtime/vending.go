@@ -215,7 +215,7 @@ func (h *Hub) HandleVendingPurchase(
 	h.recordActivity(activitylog.Event{
 		Type:      "vending_purchase",
 		PlayerID:  client.id,
-		Name:      client.name,
+		Name:      client.publicName(),
 		WorldID:   machine.WorldID,
 		Text:      product.Name,
 		RemoteIP:  client.remoteIP,

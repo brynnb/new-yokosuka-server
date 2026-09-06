@@ -3,6 +3,9 @@ package ippolicy
 import (
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"sync"
 	"testing"
 )
 
@@ -40,5 +43,40 @@ func TestExactIPLevelsAndTrustedProxy(t *testing.T) {
 	handler.ServeHTTP(w, r)
 	if w.Code != 204 || !called {
 		t.Fatal("silent IP cannot connect")
+	}
+}
+
+func TestAutomaticStatePersistsAndNeverOverridesConnectionDeny(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "automatic.json")
+	p, _ := New(Config{DenyConnect: []string{"192.0.2.2"}})
+	if err := p.LoadState(path); err != nil {
+		t.Fatal(err)
+	}
+	var wg sync.WaitGroup
+	for i := 0; i < 8; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if err := p.AddSilent("192.0.2.1"); err != nil {
+				t.Error(err)
+			}
+			p.Match("192.0.2.1")
+		}()
+	}
+	wg.Wait()
+	p.AddSilent("192.0.2.2")
+	if p.Match("192.0.2.2") != DenyConnect {
+		t.Fatal("downgraded connection deny")
+	}
+	reloaded, _ := New(Config{})
+	if err := reloaded.LoadState(path); err != nil {
+		t.Fatal(err)
+	}
+	if reloaded.Match("::ffff:192.0.2.1") != SilentChat {
+		t.Fatal("block did not survive reload")
+	}
+	info, _ := os.Stat(path)
+	if info.Mode().Perm() != 0600 {
+		t.Fatal("state is not private")
 	}
 }

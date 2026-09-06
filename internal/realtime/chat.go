@@ -54,9 +54,15 @@ func (h *Hub) emitPublicChat(senderName, text string) {
 
 func (h *Hub) HandleChat(client *Client, rawText string) bool {
 	text, ok := normalizeChat(rawText)
+	if ok && !client.isSilentChat() && h.ipPolicy != nil && contentfilter.TriggersSilentIP(text) {
+		if err := h.ipPolicy.AddSilent(client.remoteIP); err != nil {
+			h.logf("automatic IP policy persistence failed: %v", err)
+		}
+		h.refreshSilentNames()
+	}
 	// This branch must precede moderation, rate-limit notices, history writes,
 	// activity logging and Discord forwarding. Echo only to this connection.
-	if client.silentChat {
+	if client.isSilentChat() {
 		if !ok {
 			return true
 		}
@@ -113,7 +119,7 @@ func (h *Hub) HandleChat(client *Client, rawText string) bool {
 		h.rejectChat(client, "Join a world before chatting.")
 		return false
 	}
-	name := contentfilter.PublicName(client.name)
+	name := contentfilter.PublicName(client.publicName())
 	recipients := h.allClientsLocked("")
 	connectedClients := len(h.clients)
 	saver := h.chatMessageSaver

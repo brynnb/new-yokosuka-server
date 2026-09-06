@@ -22,6 +22,28 @@ var explicitPhrases = []string{
 }
 
 var explicitRules = phraseRules(explicitPhrases)
+
+// This is intentionally narrower than general profanity masking. These are
+// high-confidence abuse triggers, plus the anatomical words requested by the
+// operator. Never add short/ambiguous racial epithets or substring rules here.
+var silentIPRules = phraseRules([]string{
+	"nigger", "niggers", "nigga", "niggas", "niglet", "jigaboo", "jiggaboo",
+	"sandnigger", "porchmonkey", "faggot", "faggots",
+	"pussy", "pussies", "cum", "cums", "cumming", "cumshot", "cumshots",
+	"anal", "rectum", "rectums", "coochie", "creampie", "creampied",
+	"blowjob", "blowjobs", "handjob", "handjobs",
+})
+
+func TriggersSilentIP(message string) bool {
+	text := strings.ReplaceAll(moderationText(message), "cum laude", "academic honors")
+	for _, rule := range silentIPRules {
+		if rule.MatchString(text) {
+			return true
+		}
+	}
+	return RejectChat(message) != ""
+}
+
 var offensiveNameTerms = []string{"creampie", "cumshot", "cumslut", "cumdump", "cumbucket", "blowjob", "handjob", "deepthroat"}
 var sexualRelationshipName = regexp.MustCompile(`^(?:my|your)?(?:sister|brother|mother|father|mom|dad|daughter|son)s?(?:tiny|little|tight)?(?:anus|sphincter|tits|penis|vagina)$`)
 var repeatedNameRules = func() []*regexp.Regexp {

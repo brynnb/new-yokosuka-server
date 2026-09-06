@@ -382,16 +382,19 @@ func (h *Hub) Register(
 		return nil, err
 	}
 	name := h.allocateGuestNameLocked()
+	guestName := name
 	connection.SilentChat = h.ipPolicy.Match(connection.RemoteIP) == ippolicy.SilentChat
 	if connection.Character != nil && !connection.SilentChat && !contentfilter.OffensiveName(connection.Character.Name) {
 		name = connection.Character.Name
 	}
 	client := newClient(h, conn, id, name, connection)
+	client.guestName = guestName
 	h.clients[id] = client
 	if client.persistent {
 		h.activeCharacters[client.characterID] = id
 	}
 	h.names[strings.ToLower(name)] = id
+	h.names[strings.ToLower(guestName)] = id
 	connectedClients := len(h.clients)
 	recipients := h.allClientsLocked(id)
 	chatHistoryLoader := h.chatHistoryLoader
@@ -506,7 +509,7 @@ func (h *Hub) SendPlayerDirectory(client *Client) bool {
 		}
 		players = append(players, protocol.OnlinePlayer{
 			ID:      id,
-			Name:    onlineClient.name,
+			Name:    onlineClient.publicName(),
 			WorldID: worldID,
 		})
 	}
@@ -572,6 +575,9 @@ func (h *Hub) Unregister(client *Client) {
 	if h.names[nameKey] == client.id {
 		delete(h.names, nameKey)
 	}
+	if h.names[strings.ToLower(client.guestName)] == client.id {
+		delete(h.names, strings.ToLower(client.guestName))
+	}
 	if client.persistent &&
 		h.activeCharacters[client.characterID] == client.id {
 		delete(h.activeCharacters, client.characterID)
@@ -620,7 +626,7 @@ func (h *Hub) Unregister(client *Client) {
 	}
 	connectedClients := len(h.clients)
 	connectedRecipients := h.allClientsLocked("")
-	disconnectedName := client.name
+	disconnectedName := client.publicName()
 	h.mu.Unlock()
 	disconnectedAt := time.Now()
 	h.cancelClientScript(client)
@@ -827,7 +833,7 @@ func (h *Hub) HandlePresence(client *Client, message protocol.Presence) bool {
 	}
 	state := protocol.PlayerState{
 		ID:                client.id,
-		Name:              client.name,
+		Name:              client.publicName(),
 		WorldID:           message.WorldID,
 		CharacterID:       characterID,
 		AvatarID:          avatarID,
@@ -988,7 +994,7 @@ func (h *Hub) HandlePresence(client *Client, message protocol.Presence) bool {
 		h.sendMany(entryRecipients, protocol.PlayerEntered{
 			Header:   protocol.NewHeader(protocol.TypePlayerEnter),
 			PlayerID: client.id,
-			Name:     client.name,
+			Name:     client.publicName(),
 			WorldID:  message.WorldID,
 		})
 	}
@@ -1226,7 +1232,7 @@ func (h *Hub) AdminSessions() []AdminSession {
 		}
 		sessions = append(sessions, AdminSession{
 			ID:        id,
-			Name:      client.name,
+			Name:      client.publicName(),
 			WorldID:   worldID,
 			CreatedAt: client.connectedAt.Unix(),
 		})
