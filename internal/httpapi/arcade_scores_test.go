@@ -15,14 +15,58 @@ import (
 )
 
 type fakeArcadeScoreStore struct {
-	scores       []store.ArcadeHighScore
-	submission   store.ArcadeScoreSubmission
-	character    store.Character
-	characterErr error
-	accountID    int64
-	characterID  int64
-	machineID    string
-	score        float64
+	entries        []store.ArcadeLeaderboardEntry
+	leaderboardErr error
+	scores         []store.ArcadeHighScore
+	submission     store.ArcadeScoreSubmission
+	character      store.Character
+	characterErr   error
+	accountID      int64
+	characterID    int64
+	machineID      string
+	score          float64
+}
+
+func (f *fakeArcadeScoreStore) ArcadeLeaderboard(_ context.Context, machineID string) ([]store.ArcadeLeaderboardEntry, error) {
+	f.machineID = machineID
+	return f.entries, f.leaderboardErr
+}
+
+func TestArcadeLeaderboardRead(t *testing.T) {
+	for _, query := range []string{"qte-0", "darts-1", "unknown", "", "%27%3BDROP%20TABLE%20characters"} {
+		t.Run(query, func(t *testing.T) {
+			database := &fakeArcadeScoreStore{entries: []store.ArcadeLeaderboardEntry{{CharacterID: 7, PlayerName: "Ryo", Score: 42, AchievedAt: time.Date(2026, 9, 7, 12, 0, 0, 0, time.UTC)}}}
+			response := httptest.NewRecorder()
+			NewArcadeScoreHandler(nil, database, nil).ServeHTTP(response, httptest.NewRequest("GET", "/api/arcade-scores?machineId="+query, nil))
+			if query != "qte-0" && query != "darts-1" {
+				if response.Code != http.StatusUnprocessableEntity || database.machineID != "" {
+					t.Fatalf("invalid query reached store: %d %#v", response.Code, database)
+				}
+				return
+			}
+			if response.Code != http.StatusOK || database.machineID != query || response.Header().Get("Cache-Control") != "no-store" {
+				t.Fatalf("response: %d %s", response.Code, response.Body)
+			}
+			var body struct {
+				MachineID string                         `json:"machineId"`
+				Entries   []store.ArcadeLeaderboardEntry `json:"entries"`
+			}
+			if err := json.Unmarshal(response.Body.Bytes(), &body); err != nil {
+				t.Fatal(err)
+			}
+			if body.MachineID != query || len(body.Entries) != 1 || body.Entries[0] != database.entries[0] {
+				t.Fatalf("body: %#v", body)
+			}
+		})
+	}
+}
+
+func TestArcadeLeaderboardFailure(t *testing.T) {
+	response := httptest.NewRecorder()
+	NewArcadeScoreHandler(nil, &fakeArcadeScoreStore{leaderboardErr: errors.New("private database error")}, nil).ServeHTTP(response, httptest.NewRequest("GET", "/api/arcade-scores?machineId=qte-0", nil))
+	if response.Code != http.StatusInternalServerError || strings.Contains(response.Body.String(), "private") {
+		t.Fatalf("response: %d %s", response.Code, response.Body)
+	}
 }
 
 func (f *fakeArcadeScoreStore) ArcadeHighScores(

@@ -16,7 +16,7 @@ func TestMigrationSetStartsFromSingleBaseline(t *testing.T) {
 			migrations = append(migrations, entry.Name())
 		}
 	}
-	if len(migrations) != 2 || migrations[0] != "001_baseline.sql" || migrations[1] != "002_chat_moderation.sql" {
-		t.Fatalf("migration set = %v, want baseline followed by chat moderation migration", migrations)
+	if len(migrations) != 3 || migrations[0] != "001_baseline.sql" || migrations[1] != "002_chat_moderation.sql" || migrations[2] != "003_arcade_leaderboards.sql" {
+		t.Fatalf("migration set = %v, want baseline, chat moderation and arcade leaderboards", migrations)
 	}
 }

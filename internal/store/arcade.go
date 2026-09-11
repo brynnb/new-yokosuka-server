@@ -18,6 +18,37 @@ type ArcadeScoreSubmission struct {
 	NewHighScore bool `json:"newHighScore"`
 }
 
+const ArcadeLeaderboardLimit = 30
+
+type ArcadeLeaderboardEntry struct {
+	CharacterID int64     `json:"characterId"`
+	PlayerName  string    `json:"playerName"`
+	Score       float64   `json:"score"`
+	AchievedAt  time.Time `json:"achievedAt"`
+}
+
+func (s *Store) ArcadeLeaderboard(ctx context.Context, machineID string) ([]ArcadeLeaderboardEntry, error) {
+	rows, err := s.db.QueryContext(ctx, `
+		SELECT b.character_id, c.name, b.score, b.achieved_at
+		FROM arcade_personal_bests b JOIN characters c ON c.id = b.character_id
+		WHERE b.machine_id = $1 AND c.deleted_at IS NULL
+		ORDER BY b.score DESC, b.achieved_at ASC, b.character_id ASC
+		LIMIT $2`, machineID, ArcadeLeaderboardLimit)
+	if err != nil {
+		return nil, fmt.Errorf("list arcade leaderboard: %w", err)
+	}
+	defer rows.Close()
+	entries := make([]ArcadeLeaderboardEntry, 0, ArcadeLeaderboardLimit)
+	for rows.Next() {
+		var entry ArcadeLeaderboardEntry
+		if err := rows.Scan(&entry.CharacterID, &entry.PlayerName, &entry.Score, &entry.AchievedAt); err != nil {
+			return nil, fmt.Errorf("scan arcade leaderboard: %w", err)
+		}
+		entries = append(entries, entry)
+	}
+	return entries, rows.Err()
+}
+
 func (s *Store) ArcadeHighScores(
 	ctx context.Context,
 ) ([]ArcadeHighScore, error) {
@@ -95,6 +126,16 @@ func (s *Store) SubmitArcadeScore(
 			return ArcadeScoreSubmission{}, fmt.Errorf("update arcade score: %w", err)
 		}
 		result.NewHighScore = true
+	}
+	// A tie or worse replay must not replace the best score's original date.
+	_, err = tx.ExecContext(ctx, `
+		INSERT INTO arcade_personal_bests(machine_id, character_id, score)
+		VALUES ($1, $2, $3)
+		ON CONFLICT (machine_id, character_id) DO UPDATE
+		SET score = EXCLUDED.score, achieved_at = EXCLUDED.achieved_at
+		WHERE EXCLUDED.score > arcade_personal_bests.score`, machineID, characterID, score)
+	if err != nil {
+		return ArcadeScoreSubmission{}, fmt.Errorf("save arcade personal best: %w", err)
 	}
 	if err := tx.Commit(); err != nil {
 		return ArcadeScoreSubmission{}, fmt.Errorf("commit arcade score: %w", err)

@@ -103,6 +103,29 @@ The world-state PATCH exposure is a verified implementation fact, not a
 security recommendation. A public deployment should restrict it at the reverse
 proxy or add server authorization before treating it as an operator control.
 
+## Arcade score contract
+
+`GET /api/arcade-scores` returns the four all-time cabinet records as `{ scores }`.
+Adding `?machineId=qte-0` (or `qte-1`, `darts-0`, `darts-1`) returns
+`{ machineId, entries: [{ characterId, playerName, score, achievedAt }] }`.
+This public read is limited to 30 personal bests, highest score first, with
+earlier achievement then character ID breaking ties. Names are current character
+names; soft-deleted characters are excluded. No account or network identifiers
+are exposed.
+
+Authenticated POSTs keep the existing `{ characterId, machineId, score }` body
+and record/broadcast response. The character must belong to the account and
+scores must fit the cabinet's numeric range. A transaction now retains each
+character's personal best as well as the all-time machine record; ties and worse
+replays do not change the personal best's timestamp. Scores remain client-reported,
+not server-verified gameplay or an anti-cheat system.
+
+Migration `003_arcade_leaderboards.sql` imports attributable existing machine
+records with their original dates. Earlier non-record attempts were not stored
+and cannot be backfilled. The original machine-record table is retained for
+cabinet displays and realtime broadcasts. Deploy the server/migration before a
+client that requests top-30 results.
+
 ## Authentication and sessions
 
 Sessions use the `new_yokosuka_session` HTTP-only, SameSite=Lax cookie. Raw

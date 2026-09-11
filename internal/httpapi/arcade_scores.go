@@ -25,6 +25,7 @@ var arcadeMachines = map[string]arcadeMachineRules{
 
 type ArcadeScoreStore interface {
 	ArcadeHighScores(context.Context) ([]store.ArcadeHighScore, error)
+	ArcadeLeaderboard(context.Context, string) ([]store.ArcadeLeaderboardEntry, error)
 	CharacterForAccount(context.Context, int64, int64) (store.Character, error)
 	SubmitArcadeScore(
 		context.Context,
@@ -90,6 +91,21 @@ func (h *ArcadeScoreHandler) ServeHTTP(
 	defer cancel()
 	switch request.Method {
 	case http.MethodGet:
+		if request.URL.Query().Has("machineId") {
+			machineID := request.URL.Query().Get("machineId")
+			if _, ok := arcadeMachines[machineID]; !ok {
+				writeError(response, http.StatusUnprocessableEntity, "invalid arcade machine")
+				return
+			}
+			entries, err := h.store.ArcadeLeaderboard(ctx, machineID)
+			if err != nil {
+				writeError(response, http.StatusInternalServerError, "arcade leaderboard unavailable")
+				return
+			}
+			response.Header().Set("Cache-Control", "no-store")
+			writeJSON(response, http.StatusOK, map[string]any{"machineId": machineID, "entries": entries})
+			return
+		}
 		scores, err := h.store.ArcadeHighScores(ctx)
 		if err != nil {
 			writeError(response, http.StatusInternalServerError, "arcade scores unavailable")
