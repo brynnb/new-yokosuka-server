@@ -1,6 +1,7 @@
 package travelaccess
 
 import (
+	"os"
 	"testing"
 	"time"
 )
@@ -9,37 +10,35 @@ func gameTime(hour, minute, second, nanosecond int) time.Time {
 	return time.Date(1986, time.June, 9, hour, minute, second, nanosecond, time.UTC)
 }
 
-func TestEmbeddedDobuitaRuleUsesExactProvenAssociation(t *testing.T) {
+func TestUnprovenDobuitaAccessRulesAreNotPublished(t *testing.T) {
 	catalog := MustLoad()
-	rule, ok := catalog.Rule("d000-door-30-to-dcha-entry-0")
-	if !ok {
-		t.Fatal("selector-30 DCHA access rule is missing")
+	if len(catalog.Manifest().Rules) != 0 || len(catalog.Manifest().PresentationOnlyAssociations) != 0 {
+		t.Fatal("unproven physical door bindings returned")
 	}
-	if rule.Source.WorldID != "dobuita" || rule.Source.Area != "D000" ||
-		rule.Source.DoorSelector != 30 || rule.Source.Layer != 14 {
-		t.Fatalf("unexpected source: %#v", rule.Source)
-	}
-	if rule.Destination.WorldID != "dcha" || rule.Destination.Area != "DCHA" ||
-		rule.Destination.Entry != 0 {
-		t.Fatalf("unexpected destination: %#v", rule.Destination)
-	}
-	if rule.OpenWindow.StartMinute != 8*60 ||
-		rule.OpenWindow.EndMinute != 19*60+30 {
-		t.Fatalf("unexpected opening window: %#v", rule.OpenWindow)
-	}
-	if !catalog.ControlsDestination("dcha") || catalog.ControlsDestination("dbyo") {
-		t.Fatal("controlled destination set does not match the reviewed rule")
-	}
-	manifest := catalog.Manifest()
-	if len(manifest.PresentationOnlyAssociations) != 1 ||
-		manifest.PresentationOnlyAssociations[0].DoorSelector != 63 ||
-		manifest.PresentationOnlyAssociations[0].Destination != nil {
-		t.Fatalf("selector 63 must remain presentation-only: %#v", manifest.PresentationOnlyAssociations)
+	if catalog.ControlsDestination("dcha") || catalog.ControlsDestination("dbhb") || catalog.ControlsDestination("dbyo") {
+		t.Fatal("an unproven shop gate remains")
 	}
 }
 
+func testRule(t *testing.T) Rule {
+	t.Helper()
+	data, err := os.ReadFile("testdata/access.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	catalog, err := Load(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rule, ok := catalog.Rule("test-shop-entry")
+	if !ok {
+		t.Fatal("missing synthetic test rule")
+	}
+	return rule
+}
+
 func TestOpeningWindowIsHalfOpenAtExactBoundaries(t *testing.T) {
-	rule, _ := MustLoad().Rule("d000-door-30-to-dcha-entry-0")
+	rule := testRule(t)
 	tests := []struct {
 		name string
 		at   time.Time
@@ -77,15 +76,15 @@ func TestSidebarInteriorsAreExplicitlyAlwaysAccessible(t *testing.T) {
 		}
 	}
 
-	rule, _ := catalog.Rule("d000-door-30-to-dcha-entry-0")
+	rule := testRule(t)
 	rule.Destination.WorldID = "arcade"
 	if !catalog.IsRuleOpen(rule, gameTime(7, 59, 59, 0)) {
 		t.Fatal("an always-accessible interior was closed by public hours")
 	}
 }
 
-func TestProximityUsesTheEvidenceBackedDoorPosition(t *testing.T) {
-	rule, _ := MustLoad().Rule("d000-door-30-to-dcha-entry-0")
+func TestProximityUsesTheConfiguredDoorPosition(t *testing.T) {
+	rule := testRule(t)
 	if !rule.WithinRange(rule.Source.Position[0]+10, rule.Source.Position[2]) {
 		t.Fatal("the exact maximum interaction distance should be allowed")
 	}

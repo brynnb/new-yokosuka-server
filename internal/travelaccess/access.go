@@ -102,8 +102,8 @@ func Load(data []byte) (*Catalog, error) {
 	if manifest.Schema != Schema {
 		return nil, fmt.Errorf("unsupported timed transition access schema %q", manifest.Schema)
 	}
-	if len(manifest.Rules) == 0 {
-		return nil, fmt.Errorf("timed transition access manifest has no rules")
+	if manifest.Rules == nil {
+		return nil, fmt.Errorf("timed transition access manifest is missing its rules array")
 	}
 	catalog := &Catalog{
 		manifest:                 manifest,

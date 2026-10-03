@@ -23,6 +23,15 @@ Offensive names are rejected at creation. A legacy offensive name receives a
 safe guest display name when connecting; operators can assign a permanent benign
 name without replacing the character or its progress. Silly names are allowed.
 
+Short name-only terms use whole-word matching before separator removal, including
+`ass`, `arse`, `shit`, `cock`, `tits`, `boobs`, `anus`, `penis`, `vagina`, `anal`,
+`rectum`, and `porn`, with explicit plural variants. Case, repeated letters,
+common substitutions, and spelled-out evasions are recognized. `Assumption`,
+`Cassidy`, `Shitara`, `Hancock`, and `Scunthorpe` remain allowed. `Dick` remains
+allowed as a legitimate given name. Existing high-confidence explicit compound
+rules remain separate. Name rejection alone does not add an account/IP shadow
+ban or broaden the chat trigger list.
+
 `go run ./cmd/moderation-audit` reads newline-delimited JSON records containing
 `id`, `name`, and optionally `text`. Its review hints are deliberately broader
 than the live rules: never automatically delete or rename all its results.
@@ -35,12 +44,18 @@ chat row does not erase copies already seen by connected clients or Discord.
 Set `IP_POLICY_FILE` to a private JSON file outside the repository:
 
 ```json
-{"denyConnect": ["192.0.2.10"], "silentChat": ["192.0.2.11"]}
+{"denyConnect": ["192.0.2.10"], "silentChat": ["192.0.2.11"], "silentAccounts": [123]}
 ```
 
 These are exact IPs, not network ranges. IPv4-mapped IPv6 is normalized. A deny
 rule takes precedence and rejects game HTTP/API requests before authentication
 or WebSocket upgrade. It does not prevent fetching the static website.
+
+`silentAccounts` contains positive account IDs. It applies the same private
+chat echo and public guest identity to every character on the account, including
+future characters and connections from different IPs. It does not deny login
+or gameplay. Use the verified client IP separately when blocking other accounts
+from that address. Proxy addresses must never be substituted for client IPs.
 
 A silent-chat rule still allows gameplay. Valid chat is echoed only to its
 sender, without moderation notices, database writes, activity-log message text,
@@ -59,6 +74,11 @@ For a root-owned file and an unprivileged systemd service, use
 credential copy without granting it write access to operator policy.
 The server must remain behind a local trusted proxy which overwrites forwarded
 headers. Direct non-loopback clients cannot choose their IP through a header.
+When Cloudflare is in front of Caddy, enable the validated two-hop resolver
+described in [deployment](deployment.md#cloudflare-visitor-addresses). Otherwise
+IP rules and logs may identify a shared Cloudflare edge rather than a player.
+Account rules are independent of this. Historical edge-only records cannot be
+reliably converted back into visitor addresses.
 
 ## Automatic silent-chat policies
 

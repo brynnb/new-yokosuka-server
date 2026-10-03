@@ -4,15 +4,29 @@ import (
 	"encoding/json"
 	"io"
 	"log"
+	"os"
 	"testing"
 	"time"
 
 	"github.com/brynnb/new-yokosuka-server/internal/protocol"
 	"github.com/brynnb/new-yokosuka-server/internal/store"
+	"github.com/brynnb/new-yokosuka-server/internal/travelaccess"
 	"github.com/brynnb/new-yokosuka-server/internal/worldstate"
 )
 
-const timedTransitionID = "d000-door-30-to-dcha-entry-0"
+const timedTransitionID = "test-shop-entry"
+
+func TestRetiredWrongDoorRouteCannotAuthorizeStaleClients(t *testing.T) {
+	hub, client := newTransitionTestClient(t, 12*60*60, "dobuita")
+	hub.travelAccess = travelaccess.MustLoad()
+	placeAtTimedDoor(t, hub, client)
+	request := validTimedRequest("retired-route")
+	request.TransitionID = "d000-door-30-to-dcha-entry-0"
+	result := requestTimedTransition(t, hub, client, request)
+	if result.Authorized || result.Reason != transitionReasonUnknown {
+		t.Fatalf("retired route still authorizes a wrong destination: %#v", result)
+	}
+}
 
 func newTransitionTestClient(
 	t *testing.T,
@@ -35,6 +49,15 @@ func newTransitionTestClient(
 		log.New(io.Discard, "", 0),
 		nil,
 	)
+	// Exercise authorization with synthetic data, not unverified live shop rules.
+	fixture, err := os.ReadFile("../travelaccess/testdata/access.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	hub.travelAccess, err = travelaccess.Load(fixture)
+	if err != nil {
+		t.Fatal(err)
+	}
 	client, err := hub.Register(nil, ConnectionMetadata{
 		AccountID:   1,
 		AccountType: "account",

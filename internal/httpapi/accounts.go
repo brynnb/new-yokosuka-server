@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"log"
-	"net"
 	"net/http"
 	"strconv"
 	"strings"
@@ -15,6 +14,7 @@ import (
 	"github.com/brynnb/new-yokosuka-server/internal/auth"
 	"github.com/brynnb/new-yokosuka-server/internal/dialoguestate"
 	"github.com/brynnb/new-yokosuka-server/internal/game"
+	"github.com/brynnb/new-yokosuka-server/internal/ippolicy"
 	"github.com/brynnb/new-yokosuka-server/internal/playername"
 	"github.com/brynnb/new-yokosuka-server/internal/store"
 )
@@ -58,21 +58,8 @@ func decodeBody(response http.ResponseWriter, request *http.Request, target any)
 	return nil
 }
 
-func requestIP(request *http.Request) string {
-	forwarded := strings.TrimSpace(request.Header.Get("X-Forwarded-For"))
-	if forwarded != "" {
-		first, _, _ := strings.Cut(forwarded, ",")
-		return strings.TrimSpace(first)
-	}
-	host, _, err := net.SplitHostPort(request.RemoteAddr)
-	if err == nil {
-		return host
-	}
-	return request.RemoteAddr
-}
-
 func (h *AccountHandler) allowAuthAttempt(request *http.Request) bool {
-	value, _ := h.authAttempts.LoadOrStore(requestIP(request), &authAttemptWindow{})
+	value, _ := h.authAttempts.LoadOrStore(ippolicy.RemoteIP(request), &authAttemptWindow{})
 	window := value.(*authAttemptWindow)
 	window.mu.Lock()
 	defer window.mu.Unlock()
@@ -463,6 +450,7 @@ func (h *AccountHandler) writeCharacterState(
 	accountID,
 	characterID int64,
 ) {
+	response.Header().Set("Cache-Control", "no-store")
 	state, err := h.store.CharacterState(ctx, accountID, characterID)
 	if err != nil {
 		writeError(response, http.StatusInternalServerError, "character state failed")

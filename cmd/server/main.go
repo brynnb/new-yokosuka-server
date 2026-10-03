@@ -35,6 +35,13 @@ func main() {
 	logLines := logbuffer.New(500)
 	logger := log.New(io.MultiWriter(os.Stdout, logLines), "[new-yokosuka] ", log.LstdFlags|log.LUTC)
 	log.SetOutput(io.MultiWriter(os.Stderr, logLines))
+	proxy, err := ippolicy.NewCloudflareProxy(stringEnv("CLOUDFLARE_PROXY_CIDRS", ""))
+	if err != nil {
+		logger.Fatalf("proxy IP configuration failed: %v", err)
+	}
+	if stringEnv("CLOUDFLARE_PROXY_CIDRS", "") != "" {
+		logger.Printf("Cloudflare visitor IP resolution enabled behind local Caddy")
+	}
 	database, err := store.Open(context.Background(), stringEnv("DATABASE_URL", ""))
 	if err != nil {
 		logger.Fatalf("database startup failed: %v", err)
@@ -217,7 +224,7 @@ func main() {
 
 	server := &http.Server{
 		Addr:              stringEnv("HTTP_ADDR", ":8080"),
-		Handler:           ipPolicy.Handler(corsMiddleware(mux, originsEnv())),
+		Handler:           proxy.Handler(ipPolicy.Handler(corsMiddleware(mux, originsEnv()))),
 		ReadHeaderTimeout: 10 * time.Second,
 		IdleTimeout:       90 * time.Second,
 	}

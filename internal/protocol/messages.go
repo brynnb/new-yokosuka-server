@@ -40,6 +40,8 @@ const (
 	TypeNPCRemoved             = "npc_removed"
 	TypeVendingPurchase        = "vending_purchase"
 	TypeVendingResult          = "vending_result"
+	TypeCapsulePurchase        = "capsule_purchase"
+	TypeCapsuleResult          = "capsule_result"
 	TypeTransitionRequest      = "transition_request"
 	TypeTransitionResult       = "transition_result"
 	TypeTransitionCommit       = "transition_commit"
@@ -100,6 +102,26 @@ type VendingPurchaseRequest struct {
 	RequestID string `json:"requestId"`
 	MachineID string `json:"machineId"`
 	DrinkKey  string `json:"drinkKey"`
+}
+
+type CapsulePurchaseRequest struct {
+	Header
+	RequestID string `json:"requestId"`
+	MachineID string `json:"machineId"`
+}
+
+type CapsuleResult struct {
+	ItemModel string `json:"itemModel,omitempty"`
+	Header
+	RequestID string          `json:"requestId"`
+	MachineID string          `json:"machineId"`
+	ItemKey   string          `json:"itemKey,omitempty"`
+	ItemName  string          `json:"itemName,omitempty"`
+	Outcome   string          `json:"outcome"`
+	Message   string          `json:"message,omitempty"`
+	Price     int64           `json:"price,omitempty"`
+	Yen       int64           `json:"yen"`
+	Inventory []InventoryItem `json:"inventory,omitempty"`
 }
 
 type VendingResult struct {

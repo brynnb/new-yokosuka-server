@@ -1,0 +1,565 @@
+{
+  "schema": "new-yokosuka-capsule-manifest-v1",
+  "source": {
+    "mapinfoSha256": "7712f3ae8c9e154b3831bc8d8af31ebc135f35d930ae50c503a65e3af34e9b7e",
+    "evidence": "tools/evidence/d000-gacha-interaction.json",
+    "names": "src/data/collection-model-names.json"
+  },
+  "drawPolicy": "d000-native-56ed4",
+  "unitPrice": 100,
+  "pools": [
+    {
+      "category": 0,
+      "rareCount": 12,
+      "prizes": [
+        "capsule_gacr016",
+        "capsule_gack66b",
+        "capsule_gack66r",
+        "capsule_gacr0bn",
+        "capsule_gacr0b2",
+        "capsule_gacr0b3",
+        "capsule_spbk6re",
+        "capsule_spbk6br",
+        "capsule_spbk6ye",
+        "capsule_saik6wh",
+        "capsule_saik6bk",
+        "capsule_saik6re"
+      ]
+    },
+    {
+      "category": 2,
+      "rareCount": 2,
+      "prizes": [
+        "capsule_gaciaka",
+        "capsule_gaciakb",
+        "capsule_gacgjka",
+        "capsule_gacgjkb",
+        "capsule_gacosaa",
+        "capsule_gacosab",
+        "capsule_gacolaa",
+        "capsule_gacolab",
+        "capsule_gacopaa",
+        "capsule_gacopab",
+        "capsule_gaciwla",
+        "capsule_gaciwlb",
+        "capsule_gacgjfa",
+        "capsule_gacgjfb",
+        "capsule_gacikaa",
+        "capsule_gacikab",
+        "capsule_gacgsna",
+        "capsule_gacgsnb",
+        "capsule_gacilia",
+        "capsule_gacilib",
+        "capsule_gacidua",
+        "capsule_gacidub"
+      ]
+    },
+    {
+      "category": 4,
+      "rareCount": 3,
+      "prizes": [
+        "capsule_gacrnt1",
+        "capsule_gacrnt2",
+        "capsule_gacrlop",
+        "capsule_gacrmyu",
+        "capsule_gacrckn",
+        "capsule_gacralf",
+        "capsule_gacrris",
+        "capsule_gacrarx",
+        "capsule_gacr0op",
+        "capsule_gacr0o2",
+        "capsule_gacrpop",
+        "capsule_gacrcob",
+        "capsule_gacrida",
+        "capsule_gacrshp",
+        "capsule_gacrmob",
+        "capsule_gacrrob",
+        "capsule_gack6tz",
+        "capsule_gacrpan",
+        "capsule_gack6dy"
+      ]
+    },
+    {
+      "category": 14,
+      "rareCount": 4,
+      "prizes": [
+        "capsule_gacgxbn",
+        "capsule_gacgybn",
+        "capsule_gacgabn",
+        "capsule_gacgbbn"
+      ]
+    }
+  ],
+  "machines": [
+    {
+      "id": "dobuita-gch0",
+      "worldId": "dobuita",
+      "objectTag": "GCH0",
+      "category": 4,
+      "position": [
+        -24.5,
+        0,
+        32.15999984741211
+      ],
+      "interactionRadius": 3,
+      "prizes": [
+        "capsule_gacrnt1",
+        "capsule_gacrnt2",
+        "capsule_gacrlop",
+        "capsule_gacrmyu",
+        "capsule_gacrckn",
+        "capsule_gacralf",
+        "capsule_gacrris",
+        "capsule_gacrarx",
+        "capsule_gacr0op",
+        "capsule_gacr0o2",
+        "capsule_gacrpop",
+        "capsule_gacrcob",
+        "capsule_gacrida",
+        "capsule_gacrshp",
+        "capsule_gacrmob",
+        "capsule_gacrrob",
+        "capsule_gack6tz",
+        "capsule_gacrpan",
+        "capsule_gack6dy"
+      ]
+    },
+    {
+      "id": "dobuita-gch3",
+      "worldId": "dobuita",
+      "objectTag": "GCH3",
+      "category": 2,
+      "position": [
+        -23.75,
+        0,
+        32.15999984741211
+      ],
+      "interactionRadius": 3,
+      "prizes": [
+        "capsule_gaciaka",
+        "capsule_gaciakb",
+        "capsule_gacgjka",
+        "capsule_gacgjkb",
+        "capsule_gacosaa",
+        "capsule_gacosab",
+        "capsule_gacolaa",
+        "capsule_gacolab",
+        "capsule_gacopaa",
+        "capsule_gacopab",
+        "capsule_gaciwla",
+        "capsule_gaciwlb",
+        "capsule_gacgjfa",
+        "capsule_gacgjfb",
+        "capsule_gacikaa",
+        "capsule_gacikab",
+        "capsule_gacgsna",
+        "capsule_gacgsnb",
+        "capsule_gacilia",
+        "capsule_gacilib",
+        "capsule_gacidua",
+        "capsule_gacidub"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "key": "capsule_gacgabn",
+      "name": "A Button",
+      "resourceCode": "GACGABN",
+      "model": "G_ITEM_GACGABNG.MT5",
+      "nativeCollectionId": 209
+    },
+    {
+      "key": "capsule_gacgbbn",
+      "name": "B Button",
+      "resourceCode": "GACGBBN",
+      "model": "G_ITEM_GACGBBNG.MT5",
+      "nativeCollectionId": 210
+    },
+    {
+      "key": "capsule_gacgjfa",
+      "name": "Kids Jeffry 1",
+      "resourceCode": "GACGJFA",
+      "model": "G_ITEM_GACGJFAG.MT5",
+      "nativeCollectionId": 103
+    },
+    {
+      "key": "capsule_gacgjfb",
+      "name": "Kids Jeffry 2",
+      "resourceCode": "GACGJFB",
+      "model": "G_ITEM_GACGJFBG.MT5",
+      "nativeCollectionId": 104
+    },
+    {
+      "key": "capsule_gacgjka",
+      "name": "Kids Jacky 1",
+      "resourceCode": "GACGJKA",
+      "model": "G_ITEM_GACGJKAG.MT5",
+      "nativeCollectionId": 93
+    },
+    {
+      "key": "capsule_gacgjkb",
+      "name": "Kids Jacky 2",
+      "resourceCode": "GACGJKB",
+      "model": "G_ITEM_GACGJKBG.MT5",
+      "nativeCollectionId": 94
+    },
+    {
+      "key": "capsule_gacgsna",
+      "name": "Kids Shun Di 1",
+      "resourceCode": "GACGSNA",
+      "model": "G_ITEM_GACGSNAG.MT5",
+      "nativeCollectionId": 107
+    },
+    {
+      "key": "capsule_gacgsnb",
+      "name": "Kids Shun Di 2",
+      "resourceCode": "GACGSNB",
+      "model": "G_ITEM_GACGSNBG.MT5",
+      "nativeCollectionId": 108
+    },
+    {
+      "key": "capsule_gacgxbn",
+      "name": "X Button",
+      "resourceCode": "GACGXBN",
+      "model": "G_ITEM_GACGXBNG.MT5",
+      "nativeCollectionId": 207
+    },
+    {
+      "key": "capsule_gacgybn",
+      "name": "Y Button",
+      "resourceCode": "GACGYBN",
+      "model": "G_ITEM_GACGYBNG.MT5",
+      "nativeCollectionId": 208
+    },
+    {
+      "key": "capsule_gaciaka",
+      "name": "Kids Akira 1",
+      "resourceCode": "GACIAKA",
+      "model": "G_ITEM_GACIAKAG.MT5",
+      "nativeCollectionId": 91
+    },
+    {
+      "key": "capsule_gaciakb",
+      "name": "Kids Akira 2",
+      "resourceCode": "GACIAKB",
+      "model": "G_ITEM_GACIAKBG.MT5",
+      "nativeCollectionId": 92
+    },
+    {
+      "key": "capsule_gacidua",
+      "name": "Kids Dural S",
+      "resourceCode": "GACIDUA",
+      "model": "G_ITEM_GACIDUAG.MT5",
+      "nativeCollectionId": 111
+    },
+    {
+      "key": "capsule_gacidub",
+      "name": "Kids Dural G",
+      "resourceCode": "GACIDUB",
+      "model": "G_ITEM_GACIDUBG.MT5",
+      "nativeCollectionId": 112
+    },
+    {
+      "key": "capsule_gacikaa",
+      "name": "Kids Kage 1",
+      "resourceCode": "GACIKAA",
+      "model": "G_ITEM_GACIKAAG.MT5",
+      "nativeCollectionId": 105
+    },
+    {
+      "key": "capsule_gacikab",
+      "name": "Kids Kage 2",
+      "resourceCode": "GACIKAB",
+      "model": "G_ITEM_GACIKABG.MT5",
+      "nativeCollectionId": 106
+    },
+    {
+      "key": "capsule_gacilia",
+      "name": "Kids Lion 1",
+      "resourceCode": "GACILIA",
+      "model": "G_ITEM_GACILIAG.MT5",
+      "nativeCollectionId": 109
+    },
+    {
+      "key": "capsule_gacilib",
+      "name": "Kids Lion 2",
+      "resourceCode": "GACILIB",
+      "model": "G_ITEM_GACILIBG.MT5",
+      "nativeCollectionId": 110
+    },
+    {
+      "key": "capsule_gaciwla",
+      "name": "Kids Wolf 1",
+      "resourceCode": "GACIWLA",
+      "model": "G_ITEM_GACIWLAG.MT5",
+      "nativeCollectionId": 101
+    },
+    {
+      "key": "capsule_gaciwlb",
+      "name": "Kids Wolf 2",
+      "resourceCode": "GACIWLB",
+      "model": "G_ITEM_GACIWLBG.MT5",
+      "nativeCollectionId": 102
+    },
+    {
+      "key": "capsule_gack66b",
+      "name": "Heavy Bomb 2",
+      "resourceCode": "GACK66B",
+      "model": "G_ITEM_GACK66BG.MT5",
+      "nativeCollectionId": 168
+    },
+    {
+      "key": "capsule_gack66r",
+      "name": "Heavy Bomb 3",
+      "resourceCode": "GACK66R",
+      "model": "G_ITEM_GACK66RG.MT5",
+      "nativeCollectionId": 169
+    },
+    {
+      "key": "capsule_gack6dy",
+      "name": "Hornet",
+      "resourceCode": "GACK6DY",
+      "model": "G_ITEM_GACK6DYG.MT5",
+      "nativeCollectionId": 180
+    },
+    {
+      "key": "capsule_gack6tz",
+      "name": "TRY-Z",
+      "resourceCode": "GACK6TZ",
+      "model": "G_ITEM_GACK6TZG.MT5",
+      "nativeCollectionId": 87
+    },
+    {
+      "key": "capsule_gacolaa",
+      "name": "Kids Lau 1",
+      "resourceCode": "GACOLAA",
+      "model": "G_ITEM_GACOLAAG.MT5",
+      "nativeCollectionId": 97
+    },
+    {
+      "key": "capsule_gacolab",
+      "name": "Kids Lau 2",
+      "resourceCode": "GACOLAB",
+      "model": "G_ITEM_GACOLABG.MT5",
+      "nativeCollectionId": 98
+    },
+    {
+      "key": "capsule_gacopaa",
+      "name": "Kids Pai 1",
+      "resourceCode": "GACOPAA",
+      "model": "G_ITEM_GACOPAAG.MT5",
+      "nativeCollectionId": 99
+    },
+    {
+      "key": "capsule_gacopab",
+      "name": "Kids Pai 2",
+      "resourceCode": "GACOPAB",
+      "model": "G_ITEM_GACOPABG.MT5",
+      "nativeCollectionId": 100
+    },
+    {
+      "key": "capsule_gacosaa",
+      "name": "Kids Sarah 1",
+      "resourceCode": "GACOSAA",
+      "model": "G_ITEM_GACOSAAG.MT5",
+      "nativeCollectionId": 95
+    },
+    {
+      "key": "capsule_gacosab",
+      "name": "Kids Sarah 2",
+      "resourceCode": "GACOSAB",
+      "model": "G_ITEM_GACOSABG.MT5",
+      "nativeCollectionId": 96
+    },
+    {
+      "key": "capsule_gacr016",
+      "name": "Heavy Bomb 1",
+      "resourceCode": "GACR016",
+      "model": "G_ITEM_GACR016G.MT5",
+      "nativeCollectionId": 167
+    },
+    {
+      "key": "capsule_gacr0b2",
+      "name": "Binsbein 2",
+      "resourceCode": "GACR0B2",
+      "model": "G_ITEM_GACR0B2G.MT5",
+      "nativeCollectionId": 136
+    },
+    {
+      "key": "capsule_gacr0b3",
+      "name": "Binsbein 3",
+      "resourceCode": "GACR0B3",
+      "model": "G_ITEM_GACR0B3G.MT5",
+      "nativeCollectionId": 137
+    },
+    {
+      "key": "capsule_gacr0bn",
+      "name": "Binsbein 1",
+      "resourceCode": "GACR0BN",
+      "model": "G_ITEM_GACR0BNG.MT5",
+      "nativeCollectionId": 135
+    },
+    {
+      "key": "capsule_gacr0o2",
+      "name": "Jet Opa-opa",
+      "resourceCode": "GACR0O2",
+      "model": "G_ITEM_GACR0O2G.MT5",
+      "nativeCollectionId": 162
+    },
+    {
+      "key": "capsule_gacr0op",
+      "name": "Opa-opa",
+      "resourceCode": "GACR0OP",
+      "model": "G_ITEM_GACR0OPG.MT5",
+      "nativeCollectionId": 161
+    },
+    {
+      "key": "capsule_gacralf",
+      "name": "Chao & Pian",
+      "resourceCode": "GACRALF",
+      "model": "G_ITEM_GACRALFG.MT5",
+      "nativeCollectionId": 158
+    },
+    {
+      "key": "capsule_gacrarx",
+      "name": "Alex Kidd",
+      "resourceCode": "GACRARX",
+      "model": "G_ITEM_GACRARXG.MT5",
+      "nativeCollectionId": 160
+    },
+    {
+      "key": "capsule_gacrckn",
+      "name": "Chicken Leg",
+      "resourceCode": "GACRCKN",
+      "model": "G_ITEM_GACRCKNG.MT5",
+      "nativeCollectionId": 157
+    },
+    {
+      "key": "capsule_gacrcob",
+      "name": "Coba Beach",
+      "resourceCode": "GACRCOB",
+      "model": "G_ITEM_GACRCOBG.MT5",
+      "nativeCollectionId": 164
+    },
+    {
+      "key": "capsule_gacrida",
+      "name": "Aida II",
+      "resourceCode": "GACRIDA",
+      "model": "G_ITEM_GACRIDAG.MT5",
+      "nativeCollectionId": 165
+    },
+    {
+      "key": "capsule_gacrlop",
+      "name": "Ruber",
+      "resourceCode": "GACRLOP",
+      "model": "G_ITEM_GACRLOPG.MT5",
+      "nativeCollectionId": 134
+    },
+    {
+      "key": "capsule_gacrmob",
+      "name": "MOBO",
+      "resourceCode": "GACRMOB",
+      "model": "G_ITEM_GACRMOBG.MT5",
+      "nativeCollectionId": 170
+    },
+    {
+      "key": "capsule_gacrmyu",
+      "name": "Myau",
+      "resourceCode": "GACRMYU",
+      "model": "G_ITEM_GACRMYUG.MT5",
+      "nativeCollectionId": 156
+    },
+    {
+      "key": "capsule_gacrnt1",
+      "name": "NiGHTS 1",
+      "resourceCode": "GACRNT1",
+      "model": "G_ITEM_GACRNT1G.MT5",
+      "nativeCollectionId": 113
+    },
+    {
+      "key": "capsule_gacrnt2",
+      "name": "NiGHTS 2",
+      "resourceCode": "GACRNT2",
+      "model": "G_ITEM_GACRNT2G.MT5",
+      "nativeCollectionId": 114
+    },
+    {
+      "key": "capsule_gacrpan",
+      "name": "Solo Wing",
+      "resourceCode": "GACRPAN",
+      "model": "G_ITEM_GACRPANG.MT5",
+      "nativeCollectionId": 88
+    },
+    {
+      "key": "capsule_gacrpop",
+      "name": "Poppors",
+      "resourceCode": "GACRPOP",
+      "model": "G_ITEM_GACRPOPG.MT5",
+      "nativeCollectionId": 163
+    },
+    {
+      "key": "capsule_gacrris",
+      "name": "Ristar",
+      "resourceCode": "GACRRIS",
+      "model": "G_ITEM_GACRRISG.MT5",
+      "nativeCollectionId": 159
+    },
+    {
+      "key": "capsule_gacrrob",
+      "name": "ROBO",
+      "resourceCode": "GACRROB",
+      "model": "G_ITEM_GACRROBG.MT5",
+      "nativeCollectionId": 171
+    },
+    {
+      "key": "capsule_gacrshp",
+      "name": "Shop",
+      "resourceCode": "GACRSHP",
+      "model": "G_ITEM_GACRSHPG.MT5",
+      "nativeCollectionId": 166
+    },
+    {
+      "key": "capsule_saik6bk",
+      "name": "Dice 2",
+      "resourceCode": "SAIK6BK",
+      "model": "G_ITEM_SAIK6BKG.MT5",
+      "nativeCollectionId": 233
+    },
+    {
+      "key": "capsule_saik6re",
+      "name": "Dice 3",
+      "resourceCode": "SAIK6RE",
+      "model": "G_ITEM_SAIK6REG.MT5",
+      "nativeCollectionId": 234
+    },
+    {
+      "key": "capsule_saik6wh",
+      "name": "Dice 1",
+      "resourceCode": "SAIK6WH",
+      "model": "G_ITEM_SAIK6WHG.MT5",
+      "nativeCollectionId": 232
+    },
+    {
+      "key": "capsule_spbk6br",
+      "name": "Super Ball 2",
+      "resourceCode": "SPBK6BR",
+      "model": "G_ITEM_SPBK6BRG.MT5",
+      "nativeCollectionId": 230
+    },
+    {
+      "key": "capsule_spbk6re",
+      "name": "Super Ball 1",
+      "resourceCode": "SPBK6RE",
+      "model": "G_ITEM_SPBK6REG.MT5",
+      "nativeCollectionId": 229
+    },
+    {
+      "key": "capsule_spbk6ye",
+      "name": "Super Ball 3",
+      "resourceCode": "SPBK6YE",
+      "model": "G_ITEM_SPBK6YEG.MT5",
+      "nativeCollectionId": 231
+    }
+  ]
+}

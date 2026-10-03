@@ -11,6 +11,7 @@ import (
 // High-confidence sexual slang/phrases only. Ordinary words such as load,
 // sister, dry, rub, suck and sex are deliberately not standalone rules.
 var explicitPhrases = []string{
+	"coochie",
 	"creampie", "creampied", "creampies", "creampieing", "cum", "cums", "cumming", "cuming",
 	"cumshot", "cumshots", "cumslut", "cumdump", "cumbucket", "blowjob", "blowjobs",
 	"handjob", "handjobs", "deepthroat", "fap", "fapping", "suck cok", "suck cock", "suck dick",
@@ -44,7 +45,18 @@ func TriggersSilentIP(message string) bool {
 	return RejectChat(message) != ""
 }
 
-var offensiveNameTerms = []string{"creampie", "cumshot", "cumslut", "cumdump", "cumbucket", "blowjob", "handjob", "deepthroat"}
+var offensiveNameTerms = []string{"coochie", "creampie", "cumshot", "cumslut", "cumdump", "cumbucket", "blowjob", "handjob", "deepthroat"}
+
+// Short terms must match a whole word in the original normalized name, before
+// compactName removes separators. Substring matching would reject Assumption,
+// Shitara, Hancock, and Scunthorpe. Dick remains allowed as a real given name.
+// These rules reject names only; they do not add chat/IP shadow-ban triggers.
+var wholeWordNameRules = phraseRules([]string{
+	"ass", "asses", "arse", "arses", "shit", "shits", "shitty",
+	"cock", "cocks", "tits", "boob", "boobs", "anus", "penis", "vagina",
+	"anal", "rectum", "rectums", "porn", "cunt", "cunts",
+})
+
 var sexualRelationshipName = regexp.MustCompile(`^(?:my|your)?(?:sister|brother|mother|father|mom|dad|daughter|son)s?(?:tiny|little|tight)?(?:anus|sphincter|tits|penis|vagina)$`)
 var repeatedNameRules = func() []*regexp.Regexp {
 	var rules []*regexp.Regexp
@@ -123,7 +135,13 @@ func RejectChat(message string) string {
 // OffensiveName is separate from reservations/format rules: old benign names
 // must not be swept up by an offensive-name cleanup.
 func OffensiveName(name string) bool {
-	compact := compactName(moderationText(name))
+	text := moderationText(name)
+	for _, rule := range wholeWordNameRules {
+		if rule.MatchString(text) {
+			return true
+		}
+	}
+	compact := compactName(text)
 	if sexualRelationshipName.MatchString(compact) || compact == "asshoe" {
 		return true
 	}
@@ -133,15 +151,6 @@ func OffensiveName(name string) bool {
 		}
 	}
 	for _, term := range append(append([]string{}, disallowedNameFragments...), offensiveNameTerms...) {
-		// This short fragment occurs inside ordinary names such as Scunthorpe.
-		if term == "cunt" {
-			for _, word := range strings.FieldsFunc(moderationText(name), func(r rune) bool { return !unicode.IsLetter(r) }) {
-				if word == term {
-					return true
-				}
-			}
-			continue
-		}
 		if strings.Contains(compact, term) {
 			return true
 		}

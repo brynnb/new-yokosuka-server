@@ -10,7 +10,6 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
-	"strings"
 	"sync"
 )
 
@@ -23,18 +22,26 @@ const (
 )
 
 type Policy struct {
-	mu        sync.RWMutex
-	entries   map[netip.Addr]Level
-	automatic map[netip.Addr]bool
-	stateFile string
+	mu             sync.RWMutex
+	entries        map[netip.Addr]Level
+	silentAccounts map[int64]bool
+	automatic      map[netip.Addr]bool
+	stateFile      string
 }
 type Config struct {
-	DenyConnect []string `json:"denyConnect"`
-	SilentChat  []string `json:"silentChat"`
+	DenyConnect    []string `json:"denyConnect"`
+	SilentChat     []string `json:"silentChat"`
+	SilentAccounts []int64  `json:"silentAccounts,omitempty"`
 }
 
 func New(config Config) (*Policy, error) {
-	p := &Policy{entries: make(map[netip.Addr]Level), automatic: make(map[netip.Addr]bool)}
+	p := &Policy{entries: make(map[netip.Addr]Level), automatic: make(map[netip.Addr]bool), silentAccounts: make(map[int64]bool)}
+	for _, id := range config.SilentAccounts {
+		if id <= 0 {
+			return nil, fmt.Errorf("silent account ID must be positive")
+		}
+		p.silentAccounts[id] = true
+	}
 	for _, group := range []struct {
 		ips   []string
 		level Level
@@ -77,6 +84,16 @@ func (p *Policy) Match(ip string) Level {
 	p.mu.RLock()
 	defer p.mu.RUnlock()
 	return p.entries[addr.Unmap()]
+}
+
+// Account rules follow every character and connection, including IP changes.
+func (p *Policy) SilentAccount(id int64) bool {
+	if p == nil || id <= 0 {
+		return false
+	}
+	p.mu.RLock()
+	defer p.mu.RUnlock()
+	return p.silentAccounts[id]
 }
 
 // LoadState extends the same policy with its writable runtime state. Manual
@@ -178,10 +195,9 @@ func RemoteIP(r *http.Request) string {
 		host = r.RemoteAddr
 	}
 	peer, err := netip.ParseAddr(host)
-	if err == nil && peer.IsLoopback() {
-		first, _, _ := strings.Cut(r.Header.Get("X-Forwarded-For"), ",")
-		if forwarded, err := netip.ParseAddr(strings.TrimSpace(first)); err == nil {
-			return forwarded.Unmap().String()
+	if err == nil && peer.Unmap().IsLoopback() {
+		if forwarded, ok := singleHeaderIP(r, "X-Forwarded-For"); ok {
+			return forwarded.String()
 		}
 	}
 	if err == nil {

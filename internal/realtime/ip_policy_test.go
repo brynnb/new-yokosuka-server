@@ -13,14 +13,23 @@ import (
 )
 
 func TestSilentIPChatAndPublicIdentity(t *testing.T) {
-	testIPChat(t, false)
+	testIPChat(t, false, false, false)
+}
+func TestSilentAccountChatAndPublicIdentity(t *testing.T) {
+	testIPChat(t, false, true, false)
 }
 func TestAutomaticIPBlockContainsTriggeringMessage(t *testing.T) {
-	testIPChat(t, true)
+	testIPChat(t, true, false, false)
 }
-func testIPChat(t *testing.T, automatic bool) {
+func TestCloudflareAutomaticIPBlockIsPerVisitor(t *testing.T) {
+	testIPChat(t, true, false, true)
+}
+func testIPChat(t *testing.T, automatic, account, cloudflare bool) {
 	rig := newTestRig(t, 10)
 	policy, _ := ippolicy.New(ippolicy.Config{SilentChat: []string{"192.0.2.1"}})
+	if account {
+		policy, _ = ippolicy.New(ippolicy.Config{SilentAccounts: []int64{1}})
+	}
 	if automatic {
 		policy, _ = ippolicy.New(ippolicy.Config{})
 		if err := policy.LoadState(filepath.Join(t.TempDir(), "ips.json")); err != nil {
@@ -32,10 +41,14 @@ func testIPChat(t *testing.T, automatic bool) {
 	rig.hub.SetChatMessageSaver(saver)
 	bridged := 0
 	rig.hub.SetPublicChatSink(func(string, string) { bridged++ })
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	proxy, _ := ippolicy.NewCloudflareProxy("172.64.0.0/13")
+	server := httptest.NewServer(proxy.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		ip, name, id := "192.0.2.1", "Original Name", int64(1)
 		if r.URL.Query().Get("peer") == "1" {
 			ip, name, id = "192.0.2.2", "Other Player", 2
+		}
+		if cloudflare {
+			ip = ippolicy.RemoteIP(r)
 		}
 		conn, err := (&websocket.Upgrader{}).Upgrade(w, r, nil)
 		if err != nil {
@@ -48,10 +61,19 @@ func testIPChat(t *testing.T, automatic bool) {
 		}
 		go client.writePump()
 		client.readPump()
-	}))
+	})))
 	defer server.Close()
 	connect := func(query string) (*websocket.Conn, protocol.Welcome) {
-		conn, _, err := websocket.DefaultDialer.Dial("ws"+strings.TrimPrefix(server.URL, "http")+query, nil)
+		headers := http.Header{}
+		if cloudflare {
+			headers.Set("X-Forwarded-For", "172.64.192.1")
+			client := "192.0.2.1"
+			if query != "" {
+				client = "192.0.2.2"
+			}
+			headers.Set("CF-Connecting-IP", client)
+		}
+		conn, _, err := websocket.DefaultDialer.Dial("ws"+strings.TrimPrefix(server.URL, "http")+query, headers)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -110,6 +132,9 @@ func testIPChat(t *testing.T, automatic bool) {
 		}
 	}
 	if automatic {
+		if cloudflare && policy.Match("172.64.192.1") != ippolicy.Allow {
+			t.Fatal("shared Cloudflare edge was blocked")
+		}
 		if policy.Match("192.0.2.1") != ippolicy.SilentChat {
 			t.Fatal("IP not blocked")
 		}

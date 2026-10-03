@@ -1,0 +1,51 @@
+{
+  "schema": "new-yokosuka-timed-transition-access-v1",
+  "generatedFrom": [],
+  "alwaysAccessibleInteriorWorldIds": [
+    "interior",
+    "cinema",
+    "arcade",
+    "djaz"
+  ],
+  "alwaysAccessibleInteriorPolicy": "Interiors exposed by the left-sidebar travel menu remain accessible at all public-clock times. This explicit development/exploration override takes precedence over public opening-hour rules, but does not fabricate native door evidence or alter story progression.",
+  "rules": [
+    {
+      "id": "test-shop-hours",
+      "transitionId": "test-shop-entry",
+      "source": {
+        "worldId": "dobuita",
+        "area": "D000",
+        "doorSelector": 30,
+        "layer": 14,
+        "position": [
+          126.362854,
+          -1.8,
+          65.0345
+        ],
+        "maximumHorizontalDistance": 10
+      },
+      "destination": {
+        "worldId": "dcha",
+        "area": "DCHA",
+        "entry": 0
+      },
+      "openWindow": {
+        "kind": "native-clock-window",
+        "startMinute": 480,
+        "endMinute": 1170,
+        "dayBoundaryHour": 6,
+        "boundary": "start-inclusive, end-exclusive"
+      },
+      "authorizationLifetimeMs": 15000,
+      "denialMessage": "This shop is closed. It is open from 8:00 AM to 7:30 PM.",
+      "accessDomain": "public-opening-hours",
+      "personalStoryFallback": {
+        "status": "none-reviewed",
+        "policy": "Mandatory personal objectives require an explicit reviewed fallback; public hours never inspect personal story progress."
+      },
+      "evidence": {}
+    }
+  ],
+  "presentationOnlyAssociations": [],
+  "evidenceBoundary": "Synthetic fixture for authorization behavior; not native game evidence."
+}

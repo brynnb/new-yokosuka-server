@@ -52,6 +52,43 @@ Keep `/api/admin/*` out of the public proxy. The operations dashboard connects
 to the server over loopback and supplies New Yokosuka's unique backend-only
 administrator key.
 
+### Cloudflare visitor addresses
+
+For `visitor -> Cloudflare -> local Caddy -> server`, keep Caddy's default
+forwarding behavior: **do not enable `trusted_proxies` on these routes**.
+Caddy overwrites `X-Forwarded-For` with its immediate peer's address and passes
+Cloudflare's `CF-Connecting-IP` header through. The server can then safely
+resolve the visitor without reloading a shared Caddy instance.
+
+Set `CLOUDFLARE_PROXY_CIDRS` in the server environment to the comma-separated
+contents of both official lists:
+
+- <https://www.cloudflare.com/ips-v4/>
+- <https://www.cloudflare.com/ips-v6/>
+
+Review and update these ranges during infrastructure maintenance; the server
+does not fetch them at runtime. Empty/unset disables Cloudflare resolution.
+Invalid CIDRs prevent startup. Do not use universal ranges or visitor IPs.
+
+The resolver requires a loopback connection from Caddy and exactly one valid
+forwarded address in a configured Cloudflare range before trusting the visitor
+header. It ignores that header for direct-origin visitors. Malformed trusted
+proxy headers return HTTP 400 instead of assigning a shared edge IP to a player.
+Cloudflare Pseudo IPv4 overwrite mode uses the original `CF-Connecting-IPv6`.
+Connection rules, chat/activity logging, and authentication throttling all use
+the same validated address. Keep the backend bound to loopback.
+
+Do not combine this mode with Caddy's multi-hop `trusted_proxies` forwarding.
+If moving resolution into Caddy later, disable this setting and have Caddy
+send one validated visitor address in `X-Forwarded-For`. The server rejects
+ambiguous forwarding lists rather than trusting a user-supplied first entry.
+
+A Caddy reload can close existing WebSockets by default. On a shared host,
+deploy this server-side mode by restarting only New Yokosuka, leaving Caddy
+and other game services untouched. Check existing manual and automatic IP
+rules against the official ranges and remove confirmed edge-address mistakes
+after a private backup; never ban an entire Cloudflare range.
+
 ## Verification
 
 Stored dialogue snapshots from the original repository use v1–v4 labels;

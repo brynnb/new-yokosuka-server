@@ -126,6 +126,48 @@ and cannot be backfilled. The original machine-record table is retained for
 cabinet displays and realtime broadcasts. Deploy the server/migration before a
 client that requests top-30 results.
 
+## Capsule toy collections
+
+The two machines outside You Arcade accept a WebSocket `capsule_purchase`
+with `{ requestId, machineId }`. Machine IDs are `dobuita-gch0` and
+`dobuita-gch3`. The server checks the authenticated saved character, current
+world, three-dimensional proximity, vehicle state, and a shared vending rate
+limit. The client cannot choose the toy or price.
+
+Each successful purchase costs ¥100. The server chooses from that machine's
+recovered machine/shared prize pools and sends `capsule_result` with `outcome: "purchased"`,
+`itemKey`, `itemName`, `itemModel`, `price`, `yen`, and the updated `inventory`. Other
+outcomes carry a readable `message`. A character/request-ID receipt makes
+retries return the original toy without charging twice. Payment, receipt,
+inventory grant, and economy event commit in one transaction.
+
+Toys use the existing `character_inventory` with category `capsule_toy` and
+duplicate quantities (up to 255 per toy). The authenticated, ownership-checked
+`GET /api/characters/{id}/state` returns them for the Collection window;
+responses use `Cache-Control: no-store`. Migration
+`004_capsule_collection.sql` seeds 41 toys and creates the purchase receipts.
+`005_capsule_native_pools.sql` adds 16 shared toys/badges for 57 total.
+Deploy this server before the matching client. Old animation-only interactions
+did not record an award and cannot be backfilled.
+
+Prize identities, machine categories, and price come from the reviewed D000
+evidence and collection-name table identified in `internal/capsule/manifest.json`.
+`internal/capsule/selection.go` implements the original selection instructions
+at D000 `0x56ed4..0x57a78`: approximately 1/9 shared button badges, 2/9 shared
+toys, 5% machine-specific rare selection, and 61 2/3% normal machine prizes.
+Rare selection preserves the original ownership-query/award index asymmetry;
+it does not guarantee missing items. Secure server randomness replaces the
+original RNG seed. Ownership is read under the same character lock as the draw,
+payment and grant; receipt retries do not draw again. The client research guide
+`docs/research/shenmue1/capsule-prizes.md` documents the exact float32 thresholds
+and the original-instruction verifier. Set `CAPSULE_NATIVE_TRACES` to that
+verifier's output to run the Go/native differential test.
+
+Regenerate the embedded catalog from
+the sibling client with `node tools/generate/build_capsule_manifest.mjs
+../new-yokosuka`. The generator refuses to change an existing migration; future
+catalog changes require a forward migration.
+
 ## Authentication and sessions
 
 Sessions use the `new_yokosuka_session` HTTP-only, SameSite=Lax cookie. Raw

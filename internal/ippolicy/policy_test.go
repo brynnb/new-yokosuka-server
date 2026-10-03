@@ -9,6 +9,22 @@ import (
 	"testing"
 )
 
+func TestSilentAccounts(t *testing.T) {
+	p, err := New(Config{SilentAccounts: []int64{42}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !p.SilentAccount(42) || p.SilentAccount(43) || p.SilentAccount(0) {
+		t.Fatal("incorrect account policy")
+	}
+	if p.Match("192.0.2.10") != Allow {
+		t.Fatal("account rule must not block IP")
+	}
+	if _, err := New(Config{SilentAccounts: []int64{-1}}); err == nil {
+		t.Fatal("invalid account ID accepted")
+	}
+}
+
 func TestExactIPLevelsAndTrustedProxy(t *testing.T) {
 	p, err := New(Config{SilentChat: []string{"192.0.2.1", "::ffff:192.0.2.2"}, DenyConnect: []string{"192.0.2.2"}})
 	if err != nil {

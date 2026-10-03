@@ -3,9 +3,9 @@
   "source": {
     "nativeLayerState": "play/data/native-map-layer-states.json",
     "geometry": "https://github.com/brynnb/ghidra-dreamcast-shenmue/blob/master/evidence/d000-map-layer-geometry.json",
-    "doorDispatch": "https://github.com/brynnb/ghidra-dreamcast-shenmue/blob/master/evidence/map-warp-inventory.json"
+    "physicalDoors": "https://github.com/brynnb/ghidra-dreamcast-shenmue/blob/master/evidence/d000-door-logic.json"
   },
-  "evidenceBoundary": "Layers are exact native clock assignments and geometry is exact decoded MT5 geometry. Door associations require exact horizontal point-in-component-AABB containment; no nearest-door threshold or store-name inference is used.",
+  "evidenceBoundary": "Layers are exact native clock assignments and geometry is exact decoded MT5 geometry. Door associations require exact horizontal point-in-component-AABB containment; no nearest-door threshold or store-name inference is used. This establishes spatial containment only, not dispatch, player access, opening hours, or a missing portal.",
   "summary": {
     "standaloneClockOverlays": 2,
     "overlaysWithContainedDoorSources": 2,
@@ -55,7 +55,7 @@
           "containedDoorSources": [
             {
               "selector": 63,
-              "dispatchKind": "native-non-transition",
+              "dispatchKind": "unresolved",
               "destination": null,
               "sourceDoor": {
                 "visibleStaticDoorIndex": 89,
@@ -132,46 +132,8 @@
           "containedDoorSources": [
             {
               "selector": 30,
-              "dispatchKind": "direct-transition",
-              "destination": {
-                "scene": 1,
-                "area": "DCHA",
-                "entry": 0,
-                "entryPlacement": {
-                  "position": [
-                    -0.10999999940395355,
-                    0.0,
-                    -2.9600000381469727
-                  ],
-                  "facingDegrees": 180.0,
-                  "worldProjection": {
-                    "position": [
-                      0.10999999940395355,
-                      0.0,
-                      -2.9600000381469727
-                    ],
-                    "yawDegrees": -180.0,
-                    "yawRadians": -3.141592653589793
-                  },
-                  "recordOffset": "0x1d850",
-                  "sourceSha256": "239581fc139bbe56fe66e9eca60fbac97caa2a11c6deec248ce6feb98614c82d",
-                  "mapDirection": {
-                    "degrees": 335,
-                    "nativeTurnUnits": 60984,
-                    "recordOffset": "0x1d80c",
-                    "loaderFunctionAddress": "0x0c0f26e0",
-                    "setterFunctionAddress": "0x0c0f138a"
-                  },
-                  "sourceKind": "CHRS Character AKIR",
-                  "model": "YKB_M.MT5",
-                  "evidence": {
-                    "modelStringOffset": "0x1d951",
-                    "positionPropertyOffset": "0x1d858",
-                    "anglePropertyOffset": "0x1d86c",
-                    "propertyCount": 53
-                  }
-                }
-              },
+              "dispatchKind": "unresolved",
+              "destination": null,
               "sourceDoor": {
                 "visibleStaticDoorIndex": 5,
                 "model": "S1_D000_DR02_016.MT5",

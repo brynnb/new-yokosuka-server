@@ -90,8 +90,7 @@
         "worldId": "dobuita",
         "scene": 1,
         "area": "D000",
-        "doorSelector": 25,
-        "model": "S1_D000_DR13_010.MT5"
+        "dispatchValue": 25
       },
       "destination": {
         "worldId": "dkty",
@@ -170,8 +169,7 @@
         "worldId": "dobuita",
         "scene": 1,
         "area": "D000",
-        "doorSelector": 27,
-        "model": "S1_D000_DR02_014.MT5"
+        "dispatchValue": 27
       },
       "destination": {
         "worldId": "dski",
@@ -250,8 +248,7 @@
         "worldId": "dobuita",
         "scene": 1,
         "area": "D000",
-        "doorSelector": 29,
-        "model": "S1_D000_DR12_001.MT5"
+        "dispatchValue": 29
       },
       "destination": {
         "worldId": "dtky",
@@ -330,8 +327,7 @@
         "worldId": "dobuita",
         "scene": 1,
         "area": "D000",
-        "doorSelector": 30,
-        "model": "S1_D000_DR02_016.MT5"
+        "dispatchValue": 30
       },
       "destination": {
         "worldId": "dcha",
@@ -410,8 +406,7 @@
         "worldId": "dobuita",
         "scene": 1,
         "area": "D000",
-        "doorSelector": 31,
-        "model": "S1_D000_DR02_013.MT5"
+        "dispatchValue": 31
       },
       "destination": {
         "worldId": "tatq",
@@ -490,8 +485,7 @@
         "worldId": "dobuita",
         "scene": 1,
         "area": "D000",
-        "doorSelector": 32,
-        "model": "S1_D000_DR05_001.MT5"
+        "dispatchValue": 32
       },
       "destination": {
         "worldId": "dbyo",
@@ -570,8 +564,7 @@
         "worldId": "dobuita",
         "scene": 1,
         "area": "D000",
-        "doorSelector": 33,
-        "model": "S1_D000_DR13_008.MT5"
+        "dispatchValue": 33
       },
       "destination": {
         "worldId": "djaz",
@@ -650,8 +643,7 @@
         "worldId": "dobuita",
         "scene": 1,
         "area": "D000",
-        "doorSelector": 34,
-        "model": "S1_D000_DR13_013.MT5"
+        "dispatchValue": 34
       },
       "destination": {
         "worldId": "dsba",
@@ -690,8 +682,7 @@
         "worldId": "dobuita",
         "scene": 1,
         "area": "D000",
-        "doorSelector": 36,
-        "model": "S1_D000_DR02_012.MT5"
+        "dispatchValue": 36
       },
       "destination": {
         "worldId": "dmaj",
@@ -730,8 +721,7 @@
         "worldId": "dobuita",
         "scene": 1,
         "area": "D000",
-        "doorSelector": 37,
-        "model": "S1_D000_DR02_014.MT5"
+        "dispatchValue": 37
       },
       "destination": {
         "worldId": "dpiz",
@@ -810,8 +800,7 @@
         "worldId": "dobuita",
         "scene": 1,
         "area": "D000",
-        "doorSelector": 38,
-        "model": "S1_D000_DR06_008.MT5"
+        "dispatchValue": 38
       },
       "destination": {
         "worldId": "drme",
@@ -890,8 +879,7 @@
         "worldId": "dobuita",
         "scene": 1,
         "area": "D000",
-        "doorSelector": 39,
-        "model": "S1_D000_DR01_008.MT5"
+        "dispatchValue": 39
       },
       "destination": {
         "worldId": "dsli",
@@ -970,8 +958,7 @@
         "worldId": "dobuita",
         "scene": 1,
         "area": "D000",
-        "doorSelector": 40,
-        "model": "S1_D000_DR06_007.MT5"
+        "dispatchValue": 40
       },
       "destination": {
         "worldId": "drht",
@@ -1010,8 +997,7 @@
         "worldId": "dobuita",
         "scene": 1,
         "area": "D000",
-        "doorSelector": 41,
-        "model": "S1_D000_DR05_001.MT5"
+        "dispatchValue": 41
       },
       "destination": {
         "worldId": "dsus",
@@ -1050,8 +1036,7 @@
         "worldId": "dobuita",
         "scene": 1,
         "area": "D000",
-        "doorSelector": 42,
-        "model": "S1_D000_DR02_013.MT5"
+        "dispatchValue": 42
       },
       "destination": {
         "worldId": "durn",
@@ -1130,8 +1115,7 @@
         "worldId": "dobuita",
         "scene": 1,
         "area": "D000",
-        "doorSelector": 43,
-        "model": "S1_D000_DR02_014.MT5"
+        "dispatchValue": 43
       },
       "destination": {
         "worldId": "dykz",
@@ -1204,8 +1188,7 @@
         "worldId": "dobuita",
         "scene": 1,
         "area": "D000",
-        "doorSelector": 44,
-        "model": "S1_D000_DR01_006.MT5"
+        "dispatchValue": 44
       },
       "destination": {
         "worldId": "dkpa",
@@ -1244,8 +1227,7 @@
         "worldId": "dobuita",
         "scene": 1,
         "area": "D000",
-        "doorSelector": 45,
-        "model": "S1_D000_DR01_006.MT5"
+        "dispatchValue": 45
       },
       "destination": {
         "worldId": "dslt",

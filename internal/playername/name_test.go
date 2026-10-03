@@ -28,6 +28,15 @@ func TestNormalize(t *testing.T) {
 		{input: "o'brien", err: ErrFormat},
 		{input: "Ryo", err: ErrBlocked},
 		{input: "Ine-san", err: ErrBlocked},
+		{input: "Ass", err: ErrBlocked},
+		{input: "Big Ass", err: ErrBlocked},
+		{input: "Ass-Man", err: ErrBlocked},
+		{input: "Shit", err: ErrBlocked},
+		{input: "Cock", err: ErrBlocked},
+		{input: "Assumption", want: "Assumption"},
+		{input: "Shitara", want: "Shitara"},
+		{input: "Hancock", want: "Hancock"},
+		{input: "Dick", want: "Dick"},
 	}
 	for _, current := range tests {
 		t.Run(current.input, func(t *testing.T) {

@@ -401,6 +401,11 @@ func (c *Client) readPump() {
 			if json.Unmarshal(payload, &message) == nil {
 				c.hub.HandleVendingPurchase(c, message)
 			}
+		case protocol.TypeCapsulePurchase:
+			var message protocol.CapsulePurchaseRequest
+			if json.Unmarshal(payload, &message) == nil {
+				c.hub.HandleCapsulePurchase(c, message)
+			}
 		case protocol.TypeScriptEventStart:
 			var message protocol.ScriptEventStartRequest
 			if json.Unmarshal(payload, &message) == nil {

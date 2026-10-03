@@ -14,7 +14,7 @@ func (h *Hub) SetIPPolicy(policy *ippolicy.Policy) {
 }
 
 func (c *Client) isSilentChat() bool {
-	return c.silentChat || (c.hub != nil && c.hub.ipPolicy.Match(c.remoteIP) == ippolicy.SilentChat)
+	return c.silentChat || (c.hub != nil && (c.hub.ipPolicy.Match(c.remoteIP) == ippolicy.SilentChat || c.hub.ipPolicy.SilentAccount(c.accountID)))
 }
 func (c *Client) publicName() string {
 	if c.isSilentChat() && c.guestName != "" {

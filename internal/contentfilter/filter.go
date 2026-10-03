@@ -14,7 +14,6 @@ var disallowedNameFragments = compactAll([]string{
 	"bastard",
 	"bitch",
 	"bullshit",
-	"cunt",
 	"fuck",
 	"motherfucker",
 	"pussy",

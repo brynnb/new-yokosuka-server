@@ -12,7 +12,7 @@ import (
 var (
 	ErrLength  = errors.New("Name must be between 3 and 24 characters.")
 	ErrFormat  = errors.New("Names may contain letters, one internal space, and one internal hyphen.")
-	ErrBlocked = errors.New("That name is not allowed. Main Shenmue character names cannot be used.")
+	ErrBlocked = errors.New("That name is not allowed. Please choose another name.")
 )
 
 const (

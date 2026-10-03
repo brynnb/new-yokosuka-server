@@ -288,6 +288,8 @@ type Hub struct {
 	npcs               *npc.Engine
 	vending            *vending.Catalog
 	vendingStore       VendingStore
+	capsuleStore       CapsuleStore
+	capsuleDraw        func(int) (int, error)
 	vendingDraw        func(int) (int, error)
 	travelAccess       *travelaccess.Catalog
 	scriptEvents       ScriptEventEngine
@@ -383,7 +385,7 @@ func (h *Hub) Register(
 	}
 	name := h.allocateGuestNameLocked()
 	guestName := name
-	connection.SilentChat = h.ipPolicy.Match(connection.RemoteIP) == ippolicy.SilentChat
+	connection.SilentChat = h.ipPolicy.Match(connection.RemoteIP) == ippolicy.SilentChat || h.ipPolicy.SilentAccount(connection.AccountID)
 	if connection.Character != nil && !connection.SilentChat && !contentfilter.OffensiveName(connection.Character.Name) {
 		name = connection.Character.Name
 	}
