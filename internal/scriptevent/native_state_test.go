@@ -89,11 +89,13 @@ Ryo: The staged native values are available.
 	if err != nil {
 		t.Fatal(err)
 	}
+	var settlements []Settlement
+	engine.SetCommitObserver(func(value Settlement) { settlements = append(settlements, value) })
 	yield, err := engine.Start(ctx, 1, 2, scriptcontent.TriggerSelector{Kind: "talk", Area: "JOMO", Actor: "INE_"}, WorldFacts{})
 	if err != nil || yield.RuntimeEvent.Type != "line" {
 		t.Fatalf("start=%#v err=%v", yield, err)
 	}
-	if len(repository.completed) != 0 || snapshot.State.Banks.Bank2[104] != 0 {
+	if len(repository.completed) != 0 || len(settlements) != 0 || snapshot.State.Banks.Bank2[104] != 0 {
 		t.Fatal("unsettled state escaped")
 	}
 	yield, err = engine.Advance(ctx, 1, 2, yield.RunID, scriptruntime.Continue())
@@ -102,6 +104,9 @@ Ryo: The staged native values are available.
 	}
 	if yield.State.Yen != 2500 || yield.State.NativeDialogue.Revision != 10 || yield.State.NativeDialogue.State.Banks.Bank2[104] != 1 || len(repository.completed) != 3 {
 		t.Fatalf("receipt=%#v effects=%#v", yield.State, repository.completed)
+	}
+	if len(settlements) != 1 || !reflect.DeepEqual(settlements[0].State, *yield.State) {
+		t.Fatalf("durable notification differs from terminal state: %#v", settlements)
 	}
 	// A second visit evaluates the committed native bit, not a named shadow flag.
 	repository.record.State = cloneState(*yield.State)
@@ -118,6 +123,9 @@ Ryo: The staged native values are available.
 	yield, err = engine.Advance(ctx, 1, 2, yield.RunID, scriptruntime.Cancel())
 	if err != nil || yield.RuntimeEvent.Type != "cancelled" || !repository.cancelled || len(repository.completed) != 0 || snapshot.State.Banks.Bank2[104] != 0 {
 		t.Fatalf("cancel=%#v err=%v", yield, err)
+	}
+	if len(settlements) != 1 {
+		t.Fatal("read-only or cancelled event sent a settlement")
 	}
 	// Run the same real bytecode through preview, with its own explicit snapshot.
 	runner, err := NewPreviewRunner(bridge)

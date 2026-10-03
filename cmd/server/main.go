@@ -149,6 +149,7 @@ func main() {
 		logger.Printf("Discord game-chat bridge enabled")
 	}
 	if scriptEngine != nil {
+		scriptEngine.SetCommitObserver(hub.PublishScriptSettlement)
 		hub.SetScriptEngine(scriptEngine, npcManifest.AreaWorlds)
 		logger.Printf("server-authoritative Yarn events enabled")
 	}

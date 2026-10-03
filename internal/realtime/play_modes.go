@@ -109,12 +109,16 @@ func (h *Hub) UpdatePersonalDialogue(characterID int64, snapshot dialoguestate.S
 	h.mu.RLock()
 	client := h.clients[h.activeCharacters[characterID]]
 	h.mu.RUnlock()
-	if client != nil && client.storyNPCs != nil {
-		client.locationMu.Lock()
-		defer client.locationMu.Unlock()
-		if snapshot.Revision > client.storyDialogueRevision {
-			client.storyNPCs.SetStoryFlags(snapshot.State.Banks.Bank2)
-			client.storyDialogueRevision = snapshot.Revision
-		}
+	if client != nil {
+		client.applyPersonalDialogue(snapshot)
+	}
+}
+
+func (client *Client) applyPersonalDialogue(snapshot dialoguestate.Snapshot) {
+	client.locationMu.Lock()
+	defer client.locationMu.Unlock()
+	if client.storyNPCs != nil && snapshot.Revision > client.storyDialogueRevision {
+		client.storyNPCs.SetStoryFlags(snapshot.State.Banks.Bank2)
+		client.storyDialogueRevision = snapshot.Revision
 	}
 }

@@ -25,6 +25,7 @@ type PublishedScriptEvent struct {
 	LeaseExpires time.Time                     `json:"leaseExpiresAt"`
 	AccountID    int64                         `json:"accountId"`
 	CharacterID  int64                         `json:"characterId"`
+	ModeRevision int64                         `json:"-"`
 	ScriptID     int64                         `json:"scriptId"`
 	ScriptSlug   string                        `json:"scriptSlug"`
 	VersionID    int64                         `json:"versionId"`
@@ -162,11 +163,12 @@ func (s *Store) StartPublishedScriptEventExcluding(
 
 	var state CharacterScriptState
 	var mode string
+	var modeRevision int64
 	if err := tx.QueryRowContext(ctx, `
-		SELECT character.world_id, character.yen, character.play_mode
+		SELECT character.world_id, character.yen, character.play_mode, character.mode_revision
 		FROM characters character
 		WHERE character.id=$1 AND character.account_id=$2 AND character.deleted_at IS NULL
-		FOR UPDATE`, characterID, accountID).Scan(&state.Scene, &state.Yen, &mode); errors.Is(err, sql.ErrNoRows) {
+		FOR UPDATE`, characterID, accountID).Scan(&state.Scene, &state.Yen, &mode, &modeRevision); errors.Is(err, sql.ErrNoRows) {
 		return PublishedScriptEvent{}, ErrNotFound
 	} else if err != nil {
 		return PublishedScriptEvent{}, err
@@ -237,7 +239,8 @@ func (s *Store) StartPublishedScriptEventExcluding(
 	return PublishedScriptEvent{
 		RunID: runID, LeaseToken: token, LeaseExpires: expires,
 		AccountID: accountID, CharacterID: characterID,
-		ScriptID: candidate.scriptID, ScriptSlug: candidate.slug,
+		ModeRevision: modeRevision,
+		ScriptID:     candidate.scriptID, ScriptSlug: candidate.slug,
 		VersionID: candidate.versionID, EntryNode: candidate.entryNode,
 		Trigger: selector, Program: candidate.program, Lines: candidate.lines, State: state,
 	}, nil

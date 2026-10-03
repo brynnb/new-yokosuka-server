@@ -47,6 +47,25 @@ func (h *Hub) sendScriptYield(client *Client, requestID string, yield scripteven
 	})
 }
 
+// Called after the transaction, independently of presentation success. Mode
+// fencing prevents an old event's receipt entering a replacement mode/session.
+func (h *Hub) PublishScriptSettlement(settlement scriptevent.Settlement) {
+	h.mu.RLock()
+	client := h.clients[h.activeCharacters[settlement.CharacterID]]
+	h.mu.RUnlock()
+	if client == nil || client.accountID != settlement.AccountID || client.modeRevision != settlement.ModeRevision {
+		return
+	}
+	if snapshot := settlement.State.NativeDialogue; snapshot != nil {
+		client.applyPersonalDialogue(*snapshot)
+	}
+	h.sendOne(client, protocol.ScriptEventCommitted{
+		Header: protocol.NewHeader(protocol.TypeScriptEventCommitted),
+		RunID:  settlement.RunID, CharacterID: settlement.CharacterID,
+		ModeRevision: settlement.ModeRevision, State: settlement.State,
+	})
+}
+
 func (h *Hub) rejectScriptEvent(client *Client, requestID string, runID int64, code, message string) bool {
 	return h.sendOne(client, protocol.ScriptEventRejected{
 		Header:    protocol.NewHeader(protocol.TypeScriptEventRejected),

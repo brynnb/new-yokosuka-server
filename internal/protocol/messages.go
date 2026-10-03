@@ -50,6 +50,7 @@ const (
 	TypeScriptEventStart       = "script_event_start"
 	TypeScriptEventAdvance     = "script_event_advance"
 	TypeScriptEventYield       = "script_event_yield"
+	TypeScriptEventCommitted   = "script_event_committed"
 	TypeScriptEventRejected    = "script_event_rejected"
 	TypeClientDiagnostic       = "client_diagnostic"
 )
@@ -178,6 +179,16 @@ type ScriptEventRejected struct {
 	RunID     int64  `json:"runId,omitempty"`
 	Code      string `json:"code"`
 	Message   string `json:"message"`
+}
+
+// Sent on each durable settlement, including gate passes whose next candidate
+// may subsequently fail. It is not a presentation acknowledgment.
+type ScriptEventCommitted struct {
+	Header
+	RunID        int64                      `json:"runId"`
+	CharacterID  int64                      `json:"characterId"`
+	ModeRevision int64                      `json:"modeRevision"`
+	State        store.CharacterScriptState `json:"state"`
 }
 
 type ClientDiagnostic struct {

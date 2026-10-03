@@ -90,7 +90,8 @@ and current world context.
 
 When the compiler bridge is enabled, WebSocket clients use
 `script_event_start` and `script_event_advance`. The server responds with
-`script_event_yield` or `script_event_rejected`.
+`script_event_yield` or `script_event_rejected`. A durable effect transaction
+also emits a private `script_event_committed` notification.
 
 Each character may have at most one active script event. The server owns the
 run lease, selected script/version, current node, variables, choices, effects,
@@ -136,14 +137,31 @@ staged effects. Duplicate completion cannot grant a second reward, and a stale
 browser save cannot overwrite the advanced revision. Scripts without native
 dependencies keep their existing dialogue-save behavior.
 
-Terminal `state.nativeDialogue`, when present, contains the full settled native
-snapshot and revision. Preview fixtures may supply `nativeDialogue` explicitly;
+`script_event_committed` contains `runId`, `characterId`, `modeRevision`, and
+the complete settled `state`; its optional `state.nativeDialogue` is the saved
+native snapshot and revision. The engine emits it only after a successful
+effect transaction, including `pass_trigger`, before attempting the next
+candidate. Consequently, a later candidate's failure cannot hide an already
+committed gate effect. Terminal yields also retain their state receipt.
+
+The hub updates the affected viewer's personal NPC schedule from newer native
+bank-2 revisions and sends the notification only to the matching account,
+character and play-mode revision. Public NPCs and other viewers are unchanged.
+Failed delivery does not undo a commit: the next connection loads durable state.
+Read-only runs, cancellation, failed transactions and previews emit no settlement.
+
+The companion client flushes preceding native saves before event start, keeps
+presentation mutations unsaved, and applies the newest committed native receipt
+after presentation cleanup. Session and revision fences reject stale saves and
+receipts. A receipt is not an instruction to replay the event.
+
+Preview fixtures may supply `nativeDialogue` explicitly;
 missing native state fails a query instead of inventing a zero-filled fixture.
 
 Integration limits: this server boundary does not convert existing named
-`native.*` flags, hydrate the browser's native interpreter from the receipt,
-or notify the personal NPC scheduler after a script settlement yet. Those
-consumers must be wired before publishing native-consuming gameplay routes.
+`native.*` flags or generate native story routes. The client integration currently
+hydrates native state; settlement-driven reward/inventory UI refresh is still
+pending. The opening-to-allowance gameplay path is not verified by these tests.
 Outside an owned event lease, legacy native-dialogue saves still accept bounded,
 revision-checked client snapshots; full server validation of their progression
 is unfinished. Do not treat this bridge alone as anti-cheat authority for the

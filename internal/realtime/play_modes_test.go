@@ -11,6 +11,7 @@ import (
 	"github.com/brynnb/new-yokosuka-server/internal/npc"
 	"github.com/brynnb/new-yokosuka-server/internal/npcdata"
 	"github.com/brynnb/new-yokosuka-server/internal/protocol"
+	"github.com/brynnb/new-yokosuka-server/internal/scriptevent"
 	"github.com/brynnb/new-yokosuka-server/internal/store"
 )
 
@@ -149,5 +150,85 @@ func TestPersonalClockAndNPCsKeepSharedPlayerRoom(t *testing.T) {
 	}
 	if story.worldState().GameTimeMs == free.worldState().GameTimeMs {
 		t.Fatal("clocks were shared")
+	}
+}
+
+func TestScriptSettlementRefreshesOnlyItsPersonalNPCSchedule(t *testing.T) {
+	rig := newTestRig(t, 5)
+	var manifest npcdata.Manifest
+	// A flag-gated actor changes position during the same game day. The fixture
+	// uses the real schedule compiler, interpreter and per-viewer engine fork.
+	if err := json.Unmarshal([]byte(`{"areaWorlds":{"D000":"dobuita"},"actors":[{
+		"instanceId":"TEST:story","actorCode":"TEST","defaultArea":"D000",
+		"defaultScheduleVariantId":"before",
+		"scheduleSelector":{"conditions":[{"requiredBaseSelector":-1,"requiredSetFlags":[832],"targetSelectorIndex":4}]},
+		"scheduleVariants":[
+			{"scheduleVariantId":"before","selectorIndices":[1],"journeys":[{"operations":[{"operation":3,"worldPosition":[1,0,1]}]}]},
+			{"scheduleVariantId":"after","selectorIndices":[4],"journeys":[{"operations":[{"operation":3,"worldPosition":[2,0,2]}]}]}
+		]}]}`), &manifest); err != nil {
+		t.Fatal(err)
+	}
+	engine, err := npc.NewEngine(&manifest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rig.hub.SetNPCEngine(engine)
+	baseline := dialoguestate.NewStory()
+	register := func(id int64, mode string) *Client {
+		client, err := rig.hub.Register(nil, ConnectionMetadata{AccountID: id, DialogueState: &baseline,
+			Character: &store.Character{ID: id, AccountID: id, ModeRevision: 7, PlayMode: mode, WorldID: "dobuita", StoryTimeMs: store.StoryStartTime.UnixMilli()}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { rig.hub.Unregister(client) })
+		return client
+	}
+	story, other, free := register(1, store.StoryMode), register(2, store.StoryMode), register(3, store.FreeRoamMode)
+	assertPosition := func(engine *npc.Engine, x float64) {
+		t.Helper()
+		if _, err := engine.Tick(npc.TickTime{ServerTime: time.Now(), GameTime: store.StoryStartTime, DayNumber: 0}, nil); err != nil {
+			t.Fatal(err)
+		}
+		actors := engine.Snapshot("dobuita")
+		if len(actors) != 1 || actors[0].Position.X != x {
+			t.Fatalf("actors=%#v, want x=%v", actors, x)
+		}
+	}
+	assertPosition(story.storyNPCs, 1)
+	for _, client := range []*Client{story, other, free} {
+		drainModeEvents(client)
+	}
+	saved := baseline.Clone()
+	saved.Revision = 1
+	saved.State.Banks.Bank2[104] = 1
+	receipt := scriptevent.Settlement{AccountID: 1, CharacterID: 1, ModeRevision: 7, RunID: 91,
+		State: store.CharacterScriptState{NativeDialogue: &saved}}
+	rig.hub.PublishScriptSettlement(receipt)
+	messages := drainModeEvents(story)
+	var event protocol.ScriptEventCommitted
+	if len(messages) != 1 || json.Unmarshal(messages[0], &event) != nil || event.Type != protocol.TypeScriptEventCommitted ||
+		event.CharacterID != 1 || event.ModeRevision != 7 || event.RunID != 91 || event.State.NativeDialogue.Revision != 1 {
+		t.Fatalf("settlement message=%s", messages)
+	}
+	assertPosition(story.storyNPCs, 2)
+	assertPosition(other.storyNPCs, 1)
+	assertPosition(engine, 1)
+	if len(drainModeEvents(other))+len(drainModeEvents(free)) != 0 {
+		t.Fatal("private settlement leaked to another player")
+	}
+	// A delayed old revision cannot undo the selected schedule.
+	receipt.State.NativeDialogue = &baseline
+	rig.hub.PublishScriptSettlement(receipt)
+	drainModeEvents(story)
+	assertPosition(story.storyNPCs, 2)
+	for _, invalid := range []scriptevent.Settlement{
+		{AccountID: 2, CharacterID: 1, ModeRevision: 7},
+		{AccountID: 1, CharacterID: 1, ModeRevision: 6},
+		{AccountID: 1, CharacterID: 999, ModeRevision: 7},
+	} {
+		rig.hub.PublishScriptSettlement(invalid)
+	}
+	if len(drainModeEvents(story)) != 0 {
+		t.Fatal("mismatched account, mode or character received a settlement")
 	}
 }

@@ -41,6 +41,13 @@ type Yield struct {
 	State        *store.CharacterScriptState     `json:"state,omitempty"`
 }
 
+// Settlement is already durable. Notification failure cannot roll it back or
+// make it safe to replay; reconnect loads the same committed store snapshot.
+type Settlement struct {
+	AccountID, CharacterID, ModeRevision, RunID int64
+	State                                       store.CharacterScriptState
+}
+
 type activeEvent struct {
 	mu                  sync.Mutex
 	record              store.PublishedScriptEvent
@@ -60,6 +67,26 @@ type Engine struct {
 	randomInteger func(int64, int64) (int64, error)
 	mu            sync.Mutex
 	active        map[int64]*activeEvent
+	onCommitted   func(Settlement)
+}
+
+func (engine *Engine) SetCommitObserver(observer func(Settlement)) {
+	engine.mu.Lock()
+	defer engine.mu.Unlock()
+	engine.onCommitted = observer
+}
+
+func (engine *Engine) notifyCommitted(active *activeEvent) {
+	engine.mu.Lock()
+	observer := engine.onCommitted
+	engine.mu.Unlock()
+	if observer != nil && len(active.state.effects) != 0 {
+		observer(Settlement{
+			AccountID: active.record.AccountID, CharacterID: active.record.CharacterID,
+			ModeRevision: active.record.ModeRevision, RunID: active.record.RunID,
+			State: cloneState(active.state.CharacterScriptState),
+		})
+	}
 }
 
 func New(repository Repository, bridge *scriptruntime.Bridge) (*Engine, error) {
@@ -218,6 +245,7 @@ func (engine *Engine) pump(ctx context.Context, active *activeEvent, input *scri
 					return Yield{}, engine.fail(ctx, active, "pass", err)
 				}
 				active.state.committed(newRevision)
+				engine.notifyCommitted(active)
 				engine.remove(active)
 				_ = active.session.Close()
 				excluded := append(append([]int64(nil), active.excludedVersionIDs...), active.record.VersionID)
@@ -274,6 +302,7 @@ func (engine *Engine) pump(ctx context.Context, active *activeEvent, input *scri
 				return Yield{}, engine.fail(ctx, active, "commit", err)
 			}
 			active.state.committed(newRevision)
+			engine.notifyCommitted(active)
 			engine.remove(active)
 			_ = active.session.Close()
 			yield := active.yield(event)

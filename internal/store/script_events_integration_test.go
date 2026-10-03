@@ -72,13 +72,16 @@ func TestPostgresScriptEventTransactionLifecycle(t *testing.T) {
 	if _, err := database.PublishScriptVersion(ctx, account.ID, created.ID, 1); err != nil {
 		t.Fatal(err)
 	}
+	if _, err := database.db.ExecContext(ctx, `UPDATE characters SET mode_revision=7 WHERE id=$1`, character.ID); err != nil {
+		t.Fatal(err)
+	}
 
 	selector := scriptcontent.TriggerSelector{Kind: "talk", Area: "D000", Actor: actor}
 	event, err := database.StartPublishedScriptEvent(ctx, account.ID, character.ID, selector)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if event.ScriptID != created.ID || event.EntryNode != "Start" || event.State.Yen != 2000 || event.State.Scene != "D000" {
+	if event.ScriptID != created.ID || event.EntryNode != "Start" || event.State.Yen != 2000 || event.State.Scene != "D000" || event.ModeRevision != 7 {
 		t.Fatalf("unexpected started event: %#v", event)
 	}
 	if _, err := database.StartPublishedScriptEvent(ctx, account.ID, character.ID, selector); !errors.Is(err, ErrScriptEventActive) {
