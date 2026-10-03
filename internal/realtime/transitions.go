@@ -46,7 +46,7 @@ func (h *Hub) HandleTransitionRequest(
 	client *Client,
 	request protocol.TransitionRequest,
 ) bool {
-	snapshot := h.world.Snapshot()
+	snapshot := client.worldState()
 	result := protocol.TransitionResult{
 		Header:             protocol.NewHeader(protocol.TypeTransitionResult),
 		RequestID:          request.RequestID,

@@ -30,11 +30,15 @@ func (h *Hub) RunNPCSimulation(ctx context.Context) {
 }
 
 func (h *Hub) tickNPCs(_ time.Time) {
+	h.tickPersonalNPCs()
 	h.mu.RLock()
 	engine := h.npcs
 	players := make([]npc.Player, 0, len(h.presences))
 	for _, presence := range h.presences {
 		state := presence.state
+		if client := h.clients[state.ID]; client != nil && client.storyClock != nil {
+			continue
+		}
 		radius := 0.45
 		if state.VehicleID != nil {
 			radius = 1.25
@@ -86,13 +90,26 @@ func (h *Hub) ResetNPCSchedules() {
 }
 
 func (h *Hub) publishNPCChange(change npc.Change) {
+	h.publishNPCChangeTo(change, func(worldID string) []*Client {
+		h.mu.RLock()
+		defer h.mu.RUnlock()
+		recipients := h.roomRecipientsLocked(worldID, "")
+		filtered := recipients[:0]
+		for _, client := range recipients {
+			if client.storyClock == nil {
+				filtered = append(filtered, client)
+			}
+		}
+		return filtered
+	})
+}
+
+func (h *Hub) publishNPCChangeTo(change npc.Change, recipientsFor func(string) []*Client) {
 	previous := change.Previous
 	current := change.Current
 	if previous.Visible() &&
 		(!current.Visible() || previous.WorldID != current.WorldID) {
-		h.mu.RLock()
-		recipients := h.roomRecipientsLocked(previous.WorldID, "")
-		h.mu.RUnlock()
+		recipients := recipientsFor(previous.WorldID)
 		h.sendMany(recipients, protocol.NPCRemoved{
 			Header:    protocol.NewHeader(protocol.TypeNPCRemoved),
 			NPCID:     previous.ID,
@@ -104,9 +121,7 @@ func (h *Hub) publishNPCChange(change npc.Change) {
 	if !current.Visible() {
 		return
 	}
-	h.mu.RLock()
-	recipients := h.roomRecipientsLocked(current.WorldID, "")
-	h.mu.RUnlock()
+	recipients := recipientsFor(current.WorldID)
 	h.sendMany(recipients, protocol.NPCStateEvent{
 		Header: protocol.NewHeader(protocol.TypeNPCState),
 		NPC:    npcProtocolState(current),

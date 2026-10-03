@@ -10,6 +10,8 @@ when a document and implementation disagree.
   evaluation, collision avoidance, replication, and checkpoints.
 - [World state](world-state.md): the authoritative clock, seasons, weather, and
   world-state broadcasts.
+- [Story mode and Free roam](play-modes.md): personal contexts, clocks, NPC views,
+  and safe mode switching.
 - [Script authoring and runtime](scripted-events.md): Yarn compilation,
   repository workflow, preview, publication, and live event execution.
 - [Deployment](deployment.md): build, host layout, reverse proxy, and release

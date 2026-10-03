@@ -8,8 +8,10 @@ import (
 	"sync"
 	"time"
 
+	"github.com/brynnb/new-yokosuka-server/internal/npc"
 	"github.com/brynnb/new-yokosuka-server/internal/protocol"
 	"github.com/brynnb/new-yokosuka-server/internal/store"
+	"github.com/brynnb/new-yokosuka-server/internal/worldstate"
 	"github.com/gorilla/websocket"
 )
 
@@ -21,13 +23,20 @@ const (
 )
 
 type Client struct {
-	hub        *Hub
-	conn       *websocket.Conn
-	id         string
-	name       string
-	selfName   string
-	silentChat bool
-	guestName  string
+	playMode              string
+	modeRevision          int64
+	storyClock            *worldstate.Clock
+	storyNPCs             *npc.Engine
+	lastLocation          store.Location
+	lastStoryClockPublish int64
+	storyDialogueRevision uint64
+	hub                   *Hub
+	conn                  *websocket.Conn
+	id                    string
+	name                  string
+	selfName              string
+	silentChat            bool
+	guestName             string
 	// This is connection-scoped and deliberately survives map/room changes.
 	announcedInitialEntry  bool
 	connectedAt            time.Time
@@ -94,7 +103,21 @@ func newClient(
 		client.accountID = connection.AccountID
 		client.accountType = connection.AccountType
 		client.characterID = connection.Character.ID
-		client.avatarID = connection.Character.AvatarKey
+		client.avatarID = connection.Character.EffectiveAvatar()
+		client.playMode = connection.Character.PlayMode
+		client.modeRevision = connection.Character.ModeRevision
+		client.lastLocation = store.Location{WorldID: connection.Character.WorldID,
+			X: connection.Character.X, Y: connection.Character.Y, Z: connection.Character.Z, Yaw: connection.Character.Yaw}
+		if client.playMode == store.StoryMode {
+			client.storyClock = worldstate.NewPersonalClock(time.UnixMilli(connection.Character.StoryTimeMs))
+			if hub.npcs != nil {
+				client.storyNPCs = hub.npcs.Fork()
+				if connection.DialogueState != nil {
+					client.storyNPCs.SetStoryFlags(connection.DialogueState.State.Banks.Bank2)
+					client.storyDialogueRevision = connection.DialogueState.Revision
+				}
+			}
+		}
 		client.initialWorldID = connection.Character.WorldID
 		client.currentWorldID = connection.Character.WorldID
 		client.persistent = true
@@ -111,6 +134,7 @@ func (c *Client) markLocation(location store.Location) {
 	worldChanged := c.currentWorldID != location.WorldID
 	c.currentWorldID = location.WorldID
 	c.dirtyLocation = &location
+	c.lastLocation = location
 	c.locationVersion++
 	c.locationMu.Unlock()
 	if worldChanged {
@@ -165,11 +189,18 @@ func (c *Client) flushLocation(ctx context.Context, saver LocationSaver) error {
 	c.flushMu.Lock()
 	defer c.flushMu.Unlock()
 	c.locationMu.Lock()
-	if c.dirtyLocation == nil {
+	if c.dirtyLocation == nil && c.storyClock == nil {
 		c.locationMu.Unlock()
 		return nil
 	}
-	location := *c.dirtyLocation
+	location := c.lastLocation
+	if c.dirtyLocation != nil {
+		location = *c.dirtyLocation
+	}
+	location.ModeRevision = c.modeRevision
+	if c.storyClock != nil {
+		location.StoryTimeMs = c.storyClock.Snapshot().GameTimeMs
+	}
 	version := c.locationVersion
 	playtime := time.Since(c.lastPlaytimeSave)
 	c.locationMu.Unlock()
@@ -229,6 +260,9 @@ func (c *Client) notifyReplacement(payload []byte) bool {
 
 func (c *Client) close() {
 	c.closeOnce.Do(func() {
+		if c.storyClock != nil {
+			c.storyClock.Pause()
+		}
 		close(c.done)
 		if c.conn != nil {
 			_ = c.conn.Close()

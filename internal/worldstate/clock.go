@@ -60,13 +60,14 @@ func timeOfDayForTime(gameTime time.Time) int {
 }
 
 type Clock struct {
-	mu        sync.RWMutex
-	epoch     time.Time
-	dayLength time.Duration
-	season    string
-	weather   string
-	revision  uint64
-	now       func() time.Time
+	mu             sync.RWMutex
+	epoch          time.Time
+	dayLength      time.Duration
+	season         string
+	weather        string
+	revision       uint64
+	now            func() time.Time
+	calendarSeason bool
 }
 
 func NewClock(epoch time.Time, season string) (*Clock, error) {
@@ -99,6 +100,7 @@ func (c *Clock) Snapshot() protocol.WorldState {
 	season := c.season
 	weather := c.weather
 	revision := c.revision
+	calendarSeason := c.calendarSeason
 	c.mu.RUnlock()
 
 	elapsed := now.Sub(epoch)
@@ -128,6 +130,14 @@ func (c *Clock) Snapshot() protocol.WorldState {
 	gameTime := gameCalendarStart.AddDate(0, 0, int(dayNumber)).Add(
 		time.Duration(progress * float64(activeHours)),
 	)
+	if calendarSeason {
+		// Match the existing browser WorldClock.seasonIndexForDate policy.
+		// This is the project's two-season rule, not a recovered weather table.
+		season, seasonIndex = "summer", 0
+		if gameTime.Month() >= time.November || gameTime.Month() <= time.March {
+			season, seasonIndex = "winter", 1
+		}
+	}
 	timeIndex := timeOfDayForTime(gameTime)
 
 	return protocol.WorldState{

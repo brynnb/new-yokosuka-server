@@ -63,6 +63,9 @@ func (h *Hub) HandleScriptEventStart(client *Client, request protocol.ScriptEven
 	engine := h.scriptEvents
 	area := h.nativeAreaForWorld[client.worldID()]
 	npcs := h.npcs
+	if client.storyNPCs != nil {
+		npcs = client.storyNPCs
+	}
 	presence, hasPresence := h.presences[client.id]
 	h.mu.RUnlock()
 	if current != client || !client.persistent || engine == nil {
@@ -87,7 +90,7 @@ func (h *Hub) HandleScriptEventStart(client *Client, request protocol.ScriptEven
 	if selector.Kind == "automatic" && !client.claimAutomaticScriptDispatch(client.worldID()) {
 		return h.rejectScriptEvent(client, request.RequestID, 0, "automatic_already_dispatched", "Automatic story events have already been evaluated for this room entry.")
 	}
-	world := h.world.Snapshot()
+	world := client.worldState()
 	gameTime := time.UnixMilli(world.GameTimeMs).UTC()
 	gameHour := float64(gameTime.Hour()) + float64(gameTime.Minute())/60 + float64(gameTime.Second())/3600
 	gameDate := scriptevent.CalendarDateFromTime(gameTime)

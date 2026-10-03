@@ -11,6 +11,10 @@ type Account struct {
 }
 
 type Character struct {
+	PlayMode          string     `json:"playMode"`
+	ModeRevision      int64      `json:"modeRevision"`
+	OpeningCompleted  bool       `json:"openingCompleted"`
+	StoryTimeMs       int64      `json:"storyTimeMs"`
 	ID                int64      `json:"id"`
 	AccountID         int64      `json:"-"`
 	Name              string     `json:"name"`
@@ -52,9 +56,11 @@ type CharacterState struct {
 }
 
 type Location struct {
-	WorldID string
-	X       float64
-	Y       float64
-	Z       float64
-	Yaw     float64
+	ModeRevision int64
+	StoryTimeMs  int64
+	WorldID      string
+	X            float64
+	Y            float64
+	Z            float64
+	Yaw          float64
 }

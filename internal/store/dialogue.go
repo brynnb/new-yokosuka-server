@@ -70,7 +70,20 @@ func (s *Store) SaveDialogueState(
 		return dialoguestate.Snapshot{}, fmt.Errorf("encode dialogue state: %w", err)
 	}
 	var savedRevision int64
-	err = s.db.QueryRowContext(ctx, `
+	// Serialize with mode swaps before inspecting/updating the active snapshot.
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return dialoguestate.Snapshot{}, err
+	}
+	defer tx.Rollback()
+	var owned int64
+	if err = tx.QueryRowContext(ctx, "SELECT id FROM characters WHERE id=$1 AND account_id=$2 AND deleted_at IS NULL FOR UPDATE", characterID, accountID).Scan(&owned); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return dialoguestate.Snapshot{}, ErrNotFound
+		}
+		return dialoguestate.Snapshot{}, err
+	}
+	err = tx.QueryRowContext(ctx, `
 		INSERT INTO character_dialogue_state
 			(character_id, revision, snapshot)
 		SELECT character.id, $3, $4::jsonb
@@ -113,5 +126,5 @@ func (s *Store) SaveDialogueState(
 	if uint64(savedRevision) != snapshot.Revision {
 		return dialoguestate.Snapshot{}, errors.New("saved dialogue revision is inconsistent")
 	}
-	return snapshot, nil
+	return snapshot, tx.Commit()
 }

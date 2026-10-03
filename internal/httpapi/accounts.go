@@ -299,9 +299,14 @@ func (h *AccountHandler) Characters(response http.ResponseWriter, request *http.
 			writeError(response, http.StatusUnprocessableEntity, "invalid avatar")
 			return
 		}
+		mode := store.FreeRoamMode
+		if body.AvatarID == "ryo" {
+			mode = store.StoryMode
+		}
+		start := store.InitialLocation(mode)
 		character, err := h.store.CreateCharacter(
 			ctx, account.ID, body.Name, body.AvatarID,
-			"exterior", -6.48, 0, -19.32, 0,
+			start.WorldID, start.X, start.Y, start.Z, start.Yaw,
 			game.StartingMaxHP,
 		)
 		if err != nil {
@@ -341,6 +346,10 @@ func (h *AccountHandler) Character(response http.ResponseWriter, request *http.R
 	}
 	if _, err := h.store.CharacterForAccount(ctx, account.ID, characterID); err != nil {
 		http.NotFound(response, request)
+		return
+	}
+	if len(parts) == 2 && (parts[1] == "play-mode" || parts[1] == "opening-complete") {
+		h.playMode(response, request, ctx, account.ID, characterID, parts[1])
 		return
 	}
 	if len(parts) == 1 && request.Method == http.MethodDelete {
@@ -412,6 +421,11 @@ func (h *AccountHandler) Character(response http.ResponseWriter, request *http.R
 			case err != nil:
 				writeError(response, http.StatusUnprocessableEntity, "invalid dialogue state")
 			default:
+				if runtime, ok := h.locationSynchronizer.(interface {
+					UpdatePersonalDialogue(int64, dialoguestate.Snapshot)
+				}); ok {
+					runtime.UpdatePersonalDialogue(characterID, saved)
+				}
 				writeJSON(response, http.StatusOK, saved)
 			}
 		default:
@@ -465,5 +479,6 @@ func (h *AccountHandler) writeCharacterState(
 		"character":   state.Character,
 		"progression": progression,
 		"inventory":   state.Inventory,
+		"worldState":  h.storyWorldState(state.Character),
 	})
 }

@@ -13,7 +13,7 @@ import (
 const characterColumns = `
 	id, account_id, name, avatar_key, world_id, x, y, z, yaw,
 	experience, current_hp, max_hp, yen, last_login_at, time_played_seconds,
-	location_updated_at, created_at
+	location_updated_at, created_at, play_mode, mode_revision, opening_completed, story_time_ms
 `
 
 func scanCharacter(scanner interface{ Scan(...any) error }) (Character, error) {
@@ -37,6 +37,10 @@ func scanCharacter(scanner interface{ Scan(...any) error }) (Character, error) {
 		&character.TimePlayedSeconds,
 		&locationUpdated,
 		&character.CreatedAt,
+		&character.PlayMode,
+		&character.ModeRevision,
+		&character.OpeningCompleted,
+		&character.StoryTimeMs,
 	)
 	if lastLogin.Valid {
 		character.LastLoginAt = &lastLogin.Time
@@ -121,8 +125,9 @@ func (s *Store) CreateCharacter(
 	}
 	character, err := scanCharacter(tx.QueryRowContext(ctx, `
 		INSERT INTO characters
-			(account_id, name, avatar_key, world_id, x, y, z, yaw, current_hp, max_hp, yen)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $9, $10)
+			(account_id, name, avatar_key, world_id, x, y, z, yaw, current_hp, max_hp, yen, play_mode)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $9, $10,
+			CASE WHEN $3 = 'ryo' THEN 'story' ELSE 'free_roam' END)
 		RETURNING `+characterColumns,
 		accountID,
 		name,
@@ -187,12 +192,13 @@ func (s *Store) SaveLocation(
 	location Location,
 	playTime time.Duration,
 ) error {
-	result, err := s.db.ExecContext(ctx, `
+	_, err := s.db.ExecContext(ctx, `
 		UPDATE characters
 		SET world_id = $2, x = $3, y = $4, z = $5, yaw = $6,
 		    time_played_seconds = time_played_seconds + $7,
-		    location_updated_at = now(), updated_at = now()
-		WHERE id = $1 AND deleted_at IS NULL`,
+		    location_updated_at = now(), updated_at = now(),
+		    story_time_ms = CASE WHEN play_mode = 'story' AND $9::bigint > 0 THEN $9::bigint ELSE story_time_ms END
+		WHERE id = $1 AND deleted_at IS NULL AND mode_revision = $8`,
 		characterID,
 		location.WorldID,
 		location.X,
@@ -200,12 +206,13 @@ func (s *Store) SaveLocation(
 		location.Z,
 		location.Yaw,
 		max(0, int64(playTime/time.Second)),
+		location.ModeRevision,
+		location.StoryTimeMs,
 	)
 	if err != nil {
 		return fmt.Errorf("save location: %w", err)
 	}
-	if count, _ := result.RowsAffected(); count == 0 {
-		return ErrNotFound
-	}
+	// A disconnected, superseded mode may finish flushing after a switch.
+	// Its epoch must never overwrite the restored context.
 	return nil
 }

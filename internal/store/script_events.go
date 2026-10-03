@@ -390,6 +390,21 @@ func (s *Store) finishScriptEvent(
 	}
 	defer tx.Rollback()
 	var characterID, revision int64
+	// Match event-start and mode-switch lock order: character, then run/state.
+	// A settlement can also update character money/location; taking state first
+	// would deadlock against a mode swap holding the character row.
+	if err = tx.QueryRowContext(ctx,
+		"SELECT character_id FROM script_event_runs WHERE id=$1 AND lease_token=$2",
+		runID, token).Scan(&characterID); errors.Is(err, sql.ErrNoRows) {
+		return 0, ErrScriptEventEnded
+	} else if err != nil {
+		return 0, err
+	}
+	var lockedCharacter int64
+	if err = tx.QueryRowContext(ctx, "SELECT id FROM characters WHERE id=$1 FOR UPDATE",
+		characterID).Scan(&lockedCharacter); err != nil {
+		return 0, err
+	}
 	err = tx.QueryRowContext(ctx, `
 		SELECT run.character_id,state.revision
 		FROM script_event_runs run

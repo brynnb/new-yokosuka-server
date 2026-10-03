@@ -279,6 +279,7 @@ type Hub struct {
 	activity           *activitylog.Recorder
 	guestCounter       uint64
 	activeCharacters   map[int64]string
+	modeRevisions      map[int64]int64
 	pendingLocations   map[string]*Client
 	locationSaver      LocationSaver
 	chatMessageSaver   ChatMessageSaver
@@ -337,6 +338,7 @@ func NewHub(
 		cargoReplaced:      make(map[string]bool),
 		nextCargoID:        4,
 		activeCharacters:   make(map[int64]string),
+		modeRevisions:      make(map[int64]int64),
 		pendingLocations:   make(map[string]*Client),
 		maxClients:         maxClients,
 		world:              world,
@@ -368,6 +370,13 @@ func (h *Hub) Register(
 	h.mu.Lock()
 	var replacedClient *Client
 	if connection.Character != nil {
+		// Handshake metadata can have been loaded before a concurrent mode
+		// switch. Never let that delayed socket replace the new mode session.
+		if connection.Character.ModeRevision < h.modeRevisions[connection.Character.ID] {
+			h.mu.Unlock()
+			return nil, store.ErrRevisionConflict
+		}
+		h.modeRevisions[connection.Character.ID] = connection.Character.ModeRevision
 		activeID := h.activeCharacters[connection.Character.ID]
 		replacedClient = h.clients[activeID]
 		if activeID != "" && replacedClient == nil {
@@ -402,7 +411,7 @@ func (h *Hub) Register(
 	chatHistoryLoader := h.chatHistoryLoader
 	h.mu.Unlock()
 	if replacedClient != nil {
-		h.notifySessionReplaced(replacedClient)
+		h.notifySessionReplaced(replacedClient, "This character was opened in another browser or tab.")
 	}
 	h.recordActivity(activitylog.Event{
 		Type:             "connect",
@@ -423,7 +432,7 @@ func (h *Hub) Register(
 			AccountType: client.accountType,
 			AvatarID:    client.avatarID,
 		},
-		WorldState:       h.world.Snapshot(),
+		WorldState:       client.worldState(),
 		ConnectedClients: connectedClients,
 	}
 	if chatHistoryLoader != nil {
@@ -454,6 +463,10 @@ func (h *Hub) Register(
 	if connection.Character != nil {
 		level := game.LevelForExperience(connection.Character.Experience)
 		welcome.Character = &protocol.CharacterProfile{
+			PlayMode:          connection.Character.PlayMode,
+			ModeRevision:      connection.Character.ModeRevision,
+			OpeningCompleted:  connection.Character.OpeningCompleted,
+			StoryTimeMs:       connection.Character.StoryTimeMs,
 			ID:                connection.Character.ID,
 			Name:              client.selfName,
 			AvatarID:          connection.Character.AvatarKey,
@@ -491,10 +504,10 @@ func (h *Hub) Register(
 	return client, nil
 }
 
-func (h *Hub) notifySessionReplaced(client *Client) {
+func (h *Hub) notifySessionReplaced(client *Client, message string) {
 	payload, err := json.Marshal(protocol.SessionReplaced{
 		Header:  protocol.NewHeader(protocol.TypeSessionReplaced),
-		Message: "This character was opened in another browser or tab.",
+		Message: message,
 	})
 	if err != nil || !client.notifyReplacement(payload) {
 		go h.Unregister(client)
@@ -631,6 +644,9 @@ func (h *Hub) Unregister(client *Client) {
 	disconnectedName := client.publicName()
 	h.mu.Unlock()
 	disconnectedAt := time.Now()
+	if client.storyClock != nil {
+		client.storyClock.Pause()
+	}
 	h.cancelClientScript(client)
 	h.flushClientLocation(client)
 	if client.persistent {
@@ -829,6 +845,9 @@ func (h *Hub) HandlePresence(client *Client, message protocol.Presence) bool {
 		avatarID = message.CharacterID
 	}
 	characterID := avatarID
+	if client.playMode == store.StoryMode {
+		avatarID = "ryo"
+	}
 	if client.persistent {
 		client.avatarID = avatarID
 		characterID = strconv.FormatInt(client.characterID, 10)
@@ -896,8 +915,12 @@ func (h *Hub) HandlePresence(client *Client, message protocol.Presence) bool {
 				snapshotCargo = append(snapshotCargo, cargo)
 			}
 		}
-		if h.npcs != nil {
-			for _, state := range h.npcs.Snapshot(message.WorldID) {
+		npcEngine := h.npcs
+		if client.storyNPCs != nil {
+			npcEngine = client.storyNPCs
+		}
+		if npcEngine != nil {
+			for _, state := range npcEngine.Snapshot(message.WorldID) {
 				snapshotNPCs = append(snapshotNPCs, npcProtocolState(state))
 			}
 		}
@@ -1135,7 +1158,9 @@ func (h *Hub) BroadcastWorldState(state protocol.WorldState) {
 	h.mu.RLock()
 	recipients := make([]*Client, 0, len(h.clients))
 	for _, client := range h.clients {
-		recipients = append(recipients, client)
+		if client.storyClock == nil {
+			recipients = append(recipients, client)
+		}
 	}
 	h.mu.RUnlock()
 	h.sendMany(recipients, protocol.WorldStateEvent{

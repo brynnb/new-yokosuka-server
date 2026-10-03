@@ -69,6 +69,10 @@ type Self struct {
 }
 
 type CharacterProfile struct {
+	PlayMode          string  `json:"playMode"`
+	ModeRevision      int64   `json:"modeRevision"`
+	OpeningCompleted  bool    `json:"openingCompleted"`
+	StoryTimeMs       int64   `json:"storyTimeMs"`
 	ID                int64   `json:"id"`
 	Name              string  `json:"name"`
 	AvatarID          string  `json:"avatarId"`
