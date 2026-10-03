@@ -20,6 +20,13 @@ var ErrModeBusy = errors.New("finish the current story interaction first")
 // placement is documented in the client's NewCharacterOpening and cutscene guide.
 var StoryStartTime = time.Date(1986, time.December, 3, 8, 50, 0, 0, time.UTC)
 
+func initialDialogueSnapshot(mode string) dialoguestate.Snapshot {
+	if mode == StoryMode {
+		return dialoguestate.NewStory()
+	}
+	return dialoguestate.Default()
+}
+
 func InitialLocation(mode string) Location {
 	if mode == StoryMode {
 		return Location{WorldID: "interior", X: -17.600000381469727, Z: 4.099999904632568,
@@ -78,7 +85,11 @@ func (s *Store) ChangePlayMode(ctx context.Context, accountID, characterID int64
 	if busy {
 		return Character{}, ErrModeBusy
 	}
-	base, err := json.Marshal(dialoguestate.Default())
+	currentBase, err := json.Marshal(initialDialogueSnapshot(current.PlayMode))
+	if err != nil {
+		return Character{}, err
+	}
+	targetBase, err := json.Marshal(initialDialogueSnapshot(mode))
 	if err != nil {
 		return Character{}, err
 	}
@@ -92,7 +103,7 @@ func (s *Store) ChangePlayMode(ctx context.Context, accountID, characterID int64
 		ON CONFLICT(character_id,mode) DO UPDATE SET
 			world_id=excluded.world_id,x=excluded.x,y=excluded.y,z=excluded.z,yaw=excluded.yaw,
 			opening_completed=excluded.opening_completed,story_time_ms=excluded.story_time_ms,
-			dialogue=excluded.dialogue,flags=excluded.flags,progress=excluded.progress`, characterID, base); err != nil {
+			dialogue=excluded.dialogue,flags=excluded.flags,progress=excluded.progress`, characterID, currentBase); err != nil {
 		return Character{}, err
 	}
 	start := InitialLocation(mode)
@@ -100,7 +111,7 @@ func (s *Store) ChangePlayMode(ctx context.Context, accountID, characterID int64
 	if _, err = tx.ExecContext(ctx, `
 		INSERT INTO character_play_contexts(character_id,mode,world_id,x,y,z,yaw,opening_completed,story_time_ms,dialogue)
 		VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT DO NOTHING`,
-		characterID, mode, start.WorldID, start.X, start.Y, start.Z, start.Yaw, mode == FreeRoamMode, StoryStartTime.UnixMilli(), base); err != nil {
+		characterID, mode, start.WorldID, start.X, start.Y, start.Z, start.Yaw, mode == FreeRoamMode, StoryStartTime.UnixMilli(), targetBase); err != nil {
 		return Character{}, err
 	}
 	if _, err = tx.ExecContext(ctx, `

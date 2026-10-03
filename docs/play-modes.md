@@ -37,9 +37,16 @@ their movement/revision state separate. Timed doors and script eligibility use
 that view. Server-configured weather remains the shared weather policy.
 
 Initial story time is December 3, 1986, 08:50, after OP00's awakening. Position is
-JOMO entry 1. The client evidence/cutscene guide documents the original sources;
-the existing native default banks are the verified post-opening save, not
-invented story milestones. Incomplete openings replay after interruption.
+JOMO entry 1. This clock is provisional: the recovered OP00 program's final
+clock write is 08:55; committing its arrival and effects belongs to the pending
+authoritative opening transaction. Incomplete openings replay after interruption.
+
+New Story contexts start with the original zeroed native banks, before the
+opening and room scripts apply their effects. Free roam retains the existing
+save-derived preset. That preset includes bank-2 bit 5 (native STEP 11), so it
+is not suitable for first-entry story initialization. Missing snapshots use the
+active mode's baseline; saving an inactive context and creating a new target
+context use their respective baselines. Existing stored snapshots are preserved.
 
 This does not implement every quest, notebook population or original sleep
 routine. The native snapshot and Yarn story flags are still separate state

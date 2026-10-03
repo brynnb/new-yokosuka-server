@@ -1,10 +1,34 @@
 package dialoguestate
 
 import (
+	"bytes"
 	"encoding/binary"
 	"math"
 	"testing"
 )
+
+func TestNewStoryResetsNativeBanksWithoutChangingFreeRoam(t *testing.T) {
+	snapshot := NewStory()
+	if err := snapshot.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	for _, bank := range [][]byte{snapshot.State.Banks.Bank2, snapshot.State.Banks.Bank3, snapshot.State.Banks.Bank4} {
+		if !bytes.Equal(bank, make([]byte, len(bank))) {
+			t.Fatalf("fresh story inherited preset flags: %x", bank)
+		}
+	}
+	free := Default()
+	if free.State.Banks.Bank2[0] != 0xec || free.State.Banks.Bank3[0] != 0xb5 {
+		t.Fatal("free-roam preset changed")
+	}
+	if !bytes.Equal(snapshot.Progress, free.Progress) {
+		t.Fatal("story reset changed the shared native dialogue progress layout")
+	}
+	snapshot.State.Banks.Bank2[0] = 255
+	if NewStory().State.Banks.Bank2[0] != 0 || free.State.Banks.Bank2[0] != 0xec {
+		t.Fatal("independent snapshots share mutable banks")
+	}
+}
 
 func TestDefaultSnapshotMatchesNativeRuntimeLayout(t *testing.T) {
 	snapshot := Default()

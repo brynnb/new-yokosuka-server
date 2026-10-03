@@ -64,6 +64,18 @@ type Snapshot struct {
 }
 
 func Default() Snapshot {
+	snapshot := NewStory()
+	copy(snapshot.State.Banks.Bank2, freeRoamStoryBank2[:])
+	copy(snapshot.State.Banks.Bank3, freeRoamStoryBank3[:])
+	return snapshot
+}
+
+// NewStory starts with the native bank reset, before OP00 and room startup
+// execute their own effects. The free-roam preset is not a new-game save:
+// bank 2 bit 5 alone selects STEP 11 and suppresses initial story branches.
+// Source: 1ST_READ.BIN 0xc159290 (bank reset), 0xc1429e2 (STEP updater),
+// recorded in the client's tools/evidence/dialogue-predicate-values.json.
+func NewStory() Snapshot {
 	progress := make([]byte, ProgressByteLength)
 	for index := 0; index < 325; index++ {
 		binary.LittleEndian.PutUint32(
@@ -74,8 +86,8 @@ func Default() Snapshot {
 	return Snapshot{
 		Schema: Schema,
 		State: StoryState{Banks: StoryBanks{
-			Bank2: append([]byte(nil), freeRoamStoryBank2[:]...),
-			Bank3: append([]byte(nil), freeRoamStoryBank3[:]...),
+			Bank2: make([]byte, StoryBank2ByteLength),
+			Bank3: make([]byte, StoryBank3ByteLength),
 			Bank4: make([]byte, StoryBank4ByteLength),
 		}},
 		Progress: progress,

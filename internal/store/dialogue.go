@@ -18,8 +18,9 @@ func (s *Store) DialogueState(
 ) (dialoguestate.Snapshot, error) {
 	var revision sql.NullInt64
 	var encoded []byte
+	var mode string
 	err := s.db.QueryRowContext(ctx, `
-		SELECT dialogue.revision, dialogue.snapshot
+		SELECT dialogue.revision, dialogue.snapshot, character.play_mode
 		FROM characters character
 		LEFT JOIN character_dialogue_state dialogue
 			ON dialogue.character_id = character.id
@@ -28,7 +29,7 @@ func (s *Store) DialogueState(
 		  AND character.deleted_at IS NULL`,
 		characterID,
 		accountID,
-	).Scan(&revision, &encoded)
+	).Scan(&revision, &encoded, &mode)
 	if errors.Is(err, sql.ErrNoRows) {
 		return dialoguestate.Snapshot{}, ErrNotFound
 	}
@@ -36,7 +37,7 @@ func (s *Store) DialogueState(
 		return dialoguestate.Snapshot{}, fmt.Errorf("load dialogue state: %w", err)
 	}
 	if !revision.Valid {
-		return dialoguestate.Default(), nil
+		return initialDialogueSnapshot(mode), nil
 	}
 	snapshot, err := dialoguestate.DecodeStored(encoded)
 	if err != nil {

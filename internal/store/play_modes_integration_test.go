@@ -1,6 +1,7 @@
 package store
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -82,6 +83,7 @@ func TestPostgresPersonalModeRoundTrip(t *testing.T) {
 	if storyState.State.Banks.Bank2[20] != 0 {
 		t.Fatal("free dialogue leaked into story")
 	}
+	assertFreshStoryBanks(t, storyState.State.Banks.Bank2, storyState.State.Banks.Bank3, storyState.State.Banks.Bank4)
 	storyState.State.Banks.Bank2[21] = 8
 	if _, err = db.SaveDialogueState(ctx, account.ID, character.ID, storyState); err != nil {
 		t.Fatal(err)
@@ -121,5 +123,60 @@ func TestPostgresPersonalModeRoundTrip(t *testing.T) {
 	storyState, _ = db.DialogueState(ctx, account.ID, character.ID)
 	if storyState.State.Banks.Bank2[21] != 8 {
 		t.Fatal("story flags not restored")
+	}
+}
+
+func assertFreshStoryBanks(t *testing.T, banks ...[]byte) {
+	t.Helper()
+	for _, bank := range banks {
+		if !bytes.Equal(bank, make([]byte, len(bank))) {
+			t.Fatalf("fresh story inherited free-roam flags: %x", bank)
+		}
+	}
+}
+
+func TestPostgresNewRyoModeSwapBeforeFirstDialogueSave(t *testing.T) {
+	url := os.Getenv("NEW_YOKOSUKA_TEST_DATABASE_URL")
+	if url == "" {
+		t.Skip("NEW_YOKOSUKA_TEST_DATABASE_URL is not set")
+	}
+	ctx := context.Background()
+	db, err := Open(ctx, url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	account, err := db.GetOrCreateGuest(ctx, HashToken(fmt.Sprint(time.Now().UnixNano())))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.db.Exec("DELETE FROM accounts WHERE id=$1", account.ID)
+	start := InitialLocation(StoryMode)
+	character, err := db.CreateCharacter(ctx, account.ID, fmt.Sprintf("Ryo%d", account.ID), "ryo", start.WorldID, start.X, start.Y, start.Z, start.Yaw, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := db.DialogueState(ctx, account.ID, character.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertFreshStoryBanks(t, state.State.Banks.Bank2, state.State.Banks.Bank3, state.State.Banks.Bank4)
+	if _, err = db.ChangePlayMode(ctx, account.ID, character.ID, FreeRoamMode, 0); err != nil {
+		t.Fatal(err)
+	}
+	free, err := db.DialogueState(ctx, account.ID, character.ID)
+	if err != nil || free.State.Banks.Bank2[0] != 0xec || free.State.Banks.Bank3[0] != 0xb5 {
+		t.Fatalf("new free-roam context missing preset: %+v, %v", free.State, err)
+	}
+	if _, err = db.ChangePlayMode(ctx, account.ID, character.ID, StoryMode, 1); err != nil {
+		t.Fatal(err)
+	}
+	resumed, err := db.DialogueState(ctx, account.ID, character.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertFreshStoryBanks(t, resumed.State.Banks.Bank2, resumed.State.Banks.Bank3, resumed.State.Banks.Bank4)
+	if resumed.Revision <= free.Revision {
+		t.Fatal("mode switch did not fence old dialogue revision")
 	}
 }
