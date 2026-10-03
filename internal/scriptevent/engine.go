@@ -217,7 +217,7 @@ func (engine *Engine) pump(ctx context.Context, active *activeEvent, input *scri
 				if err != nil {
 					return Yield{}, engine.fail(ctx, active, "pass", err)
 				}
-				active.state.Revision = newRevision
+				active.state.committed(newRevision)
 				engine.remove(active)
 				_ = active.session.Close()
 				excluded := append(append([]int64(nil), active.excludedVersionIDs...), active.record.VersionID)
@@ -273,7 +273,7 @@ func (engine *Engine) pump(ctx context.Context, active *activeEvent, input *scri
 			if err != nil {
 				return Yield{}, engine.fail(ctx, active, "commit", err)
 			}
-			active.state.Revision = newRevision
+			active.state.committed(newRevision)
 			engine.remove(active)
 			_ = active.session.Close()
 			yield := active.yield(event)
@@ -368,6 +368,10 @@ func (engine *Engine) remove(active *activeEvent) {
 
 func cloneState(input store.CharacterScriptState) store.CharacterScriptState {
 	result := input
+	if input.NativeDialogue != nil {
+		snapshot := input.NativeDialogue.Clone()
+		result.NativeDialogue = &snapshot
+	}
 	result.Flags = make(map[string]bool, len(input.Flags))
 	for key, value := range input.Flags {
 		result.Flags[key] = value
@@ -410,7 +414,8 @@ func cloneNestedMap[V any](input map[string]map[string]V) map[string]map[string]
 }
 
 var queryNames = map[string]bool{
-	"flag_set": true, "progress_value": true, "has_item": true, "yen": true,
+	"native_value": true,
+	"flag_set":     true, "progress_value": true, "has_item": true, "yen": true,
 	"actor_present": true, "in_scene": true, "game_hour": true,
 	"game_date_on_or_after": true,
 	"random_integer":        true,
@@ -418,7 +423,8 @@ var queryNames = map[string]bool{
 }
 
 var durableCommands = map[string]bool{
-	"set_flag": true, "clear_flag": true, "set_progress": true, "increment_progress": true,
+	"set_native_value": true,
+	"set_flag":         true, "clear_flag": true, "set_progress": true, "increment_progress": true,
 	"give_item": true, "remove_item": true, "grant_yen": true, "spend_yen": true,
 }
 

@@ -36,6 +36,21 @@ func (s *Store) DialogueState(
 	if err != nil {
 		return dialoguestate.Snapshot{}, fmt.Errorf("load dialogue state: %w", err)
 	}
+	return decodeDialogueState(revision, encoded, mode)
+}
+
+// The caller holds the character lock, shared by mode swaps and dialogue saves.
+func loadDialogueStateTx(ctx context.Context, tx *sql.Tx, characterID int64, mode string) (dialoguestate.Snapshot, error) {
+	var revision sql.NullInt64
+	var encoded []byte
+	err := tx.QueryRowContext(ctx, `SELECT revision,snapshot FROM character_dialogue_state WHERE character_id=$1`, characterID).Scan(&revision, &encoded)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return dialoguestate.Snapshot{}, err
+	}
+	return decodeDialogueState(revision, encoded, mode)
+}
+
+func decodeDialogueState(revision sql.NullInt64, encoded []byte, mode string) (dialoguestate.Snapshot, error) {
 	if !revision.Valid {
 		return initialDialogueSnapshot(mode), nil
 	}
@@ -83,6 +98,19 @@ func (s *Store) SaveDialogueState(
 			return dialoguestate.Snapshot{}, ErrNotFound
 		}
 		return dialoguestate.Snapshot{}, err
+	}
+	// A native-consuming event owns the snapshot until settlement/cancel/expiry.
+	// Blocking the save (rather than merging bytes) preserves the predicates the
+	// server evaluated and prevents a presentation save from undoing its effects.
+	var nativeEventActive bool
+	if err = tx.QueryRowContext(ctx, `SELECT EXISTS (
+		SELECT 1 FROM script_event_runs WHERE character_id=$1 AND status='active'
+		AND lease_expires_at > now() AND native_dialogue_revision IS NOT NULL
+	)`, characterID).Scan(&nativeEventActive); err != nil {
+		return dialoguestate.Snapshot{}, err
+	}
+	if nativeEventActive {
+		return dialoguestate.Snapshot{}, ErrScriptEventActive
 	}
 	err = tx.QueryRowContext(ctx, `
 		INSERT INTO character_dialogue_state

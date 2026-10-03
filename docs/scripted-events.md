@@ -101,6 +101,54 @@ Client presentation begins only after a server yield. The client may render a
 line, choices, movement, or other declared events, but it does not decide
 durable effects or story progression.
 
+### Original native story banks
+
+Scripts can address the existing dialogue snapshot directly:
+
+```yarn
+<<if native_value("2:832") == 0>>
+    // Presentation and reviewed effects belong here.
+    <<set_native_value "2:832" 1>>
+<<endif>>
+<<complete>>
+```
+
+This is a syntax example, not the complete eligibility rule for Ine-san's
+allowance. Addresses use canonical decimal `bank:index`: bank 2 has 1,024 bits,
+bank 3 has 64 bits, and bank 4 has 32 bytes. Bit values must be 0 or 1; bytes
+must be integers from 0 through 255. Invalid addresses/values fail compilation
+and are checked again during execution/settlement. These are the original
+stored bank values, not aliases for named flags.
+
+Migration `007_script_native_state.sql` adds a nullable pinned native revision
+to event runs. Compiler-indexed `native-value` dependencies opt a published
+script into snapshot ownership. Event start loads that character's active-mode
+snapshot, including the proper fresh-Story or Free-roam baseline. Reads see
+staged writes; `complete` or a pre-presentation `pass_trigger` commits all native
+writes, other durable effects, and the effect log in one transaction. One
+settlement increments the native revision once, regardless of the number of
+bank writes. Read-only runs do not create or rewrite a native save.
+
+While such a lease is active, `PUT /api/characters/{id}/dialogue` returns 409
+instead of overwriting the snapshot. Settlement also checks the pinned revision.
+Cancellation, failure and lease expiry release ownership without committing
+staged effects. Duplicate completion cannot grant a second reward, and a stale
+browser save cannot overwrite the advanced revision. Scripts without native
+dependencies keep their existing dialogue-save behavior.
+
+Terminal `state.nativeDialogue`, when present, contains the full settled native
+snapshot and revision. Preview fixtures may supply `nativeDialogue` explicitly;
+missing native state fails a query instead of inventing a zero-filled fixture.
+
+Integration limits: this server boundary does not convert existing named
+`native.*` flags, hydrate the browser's native interpreter from the receipt,
+or notify the personal NPC scheduler after a script settlement yet. Those
+consumers must be wired before publishing native-consuming gameplay routes.
+Outside an owned event lease, legacy native-dialogue saves still accept bounded,
+revision-checked client snapshots; full server validation of their progression
+is unfinished. Do not treat this bridge alone as anti-cheat authority for the
+entire native storyline.
+
 ## Built-in scripts
 
 `internal/officialscript` contains reviewed built-in script sources and import

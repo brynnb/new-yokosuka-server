@@ -2,6 +2,29 @@ package scriptcontent
 
 import "testing"
 
+func TestNativeBankCallsValidateAddressesValuesAndDependencies(t *testing.T) {
+	registry, err := Registry()
+	if err != nil {
+		t.Fatal(err)
+	}
+	analysis, diagnostics := AnalyzeCalls([]CompiledCall{
+		{Kind: "function", Name: "native_value", Arguments: []CompiledArgument{argument("string", "2:832")}},
+		{Kind: "command", Name: "set_native_value", Arguments: []CompiledArgument{argument("string", "2:832"), argument("number", "1")}},
+	}, registry)
+	if len(diagnostics) != 0 || len(analysis.Dependencies) != 2 || analysis.Dependencies[0] != (Dependency{Access: "read", Kind: "native-value", Identifier: "2:832"}) || analysis.Dependencies[1].Access != "write" {
+		t.Fatalf("analysis=%#v diagnostics=%#v", analysis, diagnostics)
+	}
+	for _, input := range []struct{ address, value string }{
+		{"2:1024", "1"}, {"2:0832", "1"}, {"3:64", "1"}, {"4:32", "0"},
+		{"2:0", "2"}, {"4:0", "256"}, {"4:0", "-1"}, {"4:0", "1.5"}, {"4:0", "NaN"},
+	} {
+		analysis, diagnostics := AnalyzeCalls([]CompiledCall{{Kind: "command", Name: "set_native_value", Arguments: []CompiledArgument{argument("string", input.address), argument("number", input.value)}}}, registry)
+		if len(diagnostics) == 0 || len(analysis.Dependencies) != 0 {
+			t.Errorf("accepted %#v: %#v", input, analysis)
+		}
+	}
+}
+
 func argument(argumentType, value string) CompiledArgument {
 	return CompiledArgument{Type: argumentType, IsStatic: true, Value: &value}
 }

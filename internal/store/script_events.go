@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/brynnb/new-yokosuka-server/internal/dialoguestate"
 	"github.com/brynnb/new-yokosuka-server/internal/scriptcontent"
 )
 
@@ -35,12 +36,13 @@ type PublishedScriptEvent struct {
 }
 
 type CharacterScriptState struct {
-	Revision  int64              `json:"revision"`
-	Scene     string             `json:"scene"`
-	Yen       int64              `json:"yen"`
-	Flags     map[string]bool    `json:"flags"`
-	Progress  map[string]float64 `json:"progress"`
-	Inventory map[string]int     `json:"inventory"`
+	Revision       int64                   `json:"revision"`
+	Scene          string                  `json:"scene"`
+	Yen            int64                   `json:"yen"`
+	Flags          map[string]bool         `json:"flags"`
+	Progress       map[string]float64      `json:"progress"`
+	Inventory      map[string]int          `json:"inventory"`
+	NativeDialogue *dialoguestate.Snapshot `json:"nativeDialogue,omitempty"`
 }
 
 type ScriptEffect struct {
@@ -65,6 +67,7 @@ type triggerCandidate struct {
 	priority            int
 	program             []byte
 	lines               []scriptcontent.CompiledLine
+	usesNativeState     bool
 }
 
 func resolvePublishedTrigger(
@@ -74,7 +77,9 @@ func resolvePublishedTrigger(
 	excludedVersionIDs map[int64]bool,
 ) (triggerCandidate, error) {
 	rows, err := tx.QueryContext(ctx, `
-		SELECT s.id, s.slug, v.id, t.node_id, t.priority, v.compiled_program, v.compiler_lines
+		SELECT s.id, s.slug, v.id, t.node_id, t.priority, v.compiled_program, v.compiler_lines,
+		       EXISTS (SELECT 1 FROM script_version_dependencies d
+		               WHERE d.version_id=v.id AND d.kind='native-value')
 		FROM scripts s
 		JOIN script_versions v ON v.id = s.current_published_version_id
 		JOIN script_version_triggers t ON t.version_id = v.id
@@ -102,7 +107,7 @@ func resolvePublishedTrigger(
 		var encodedLines []byte
 		if err := rows.Scan(
 			&candidate.scriptID, &candidate.slug, &candidate.versionID,
-			&candidate.entryNode, &candidate.priority, &candidate.program, &encodedLines,
+			&candidate.entryNode, &candidate.priority, &candidate.program, &encodedLines, &candidate.usesNativeState,
 		); err != nil {
 			return triggerCandidate{}, fmt.Errorf("scan published script trigger: %w", err)
 		}
@@ -156,11 +161,12 @@ func (s *Store) StartPublishedScriptEventExcluding(
 	defer tx.Rollback()
 
 	var state CharacterScriptState
+	var mode string
 	if err := tx.QueryRowContext(ctx, `
-		SELECT character.world_id, character.yen
+		SELECT character.world_id, character.yen, character.play_mode
 		FROM characters character
 		WHERE character.id=$1 AND character.account_id=$2 AND character.deleted_at IS NULL
-		FOR UPDATE`, characterID, accountID).Scan(&state.Scene, &state.Yen); errors.Is(err, sql.ErrNoRows) {
+		FOR UPDATE`, characterID, accountID).Scan(&state.Scene, &state.Yen, &mode); errors.Is(err, sql.ErrNoRows) {
 		return PublishedScriptEvent{}, ErrNotFound
 	} else if err != nil {
 		return PublishedScriptEvent{}, err
@@ -197,6 +203,15 @@ func (s *Store) StartPublishedScriptEventExcluding(
 	if err := loadCharacterScriptState(ctx, tx, characterID, &state); err != nil {
 		return PublishedScriptEvent{}, err
 	}
+	var nativeRevision *uint64
+	if candidate.usesNativeState {
+		snapshot, err := loadDialogueStateTx(ctx, tx, characterID, mode)
+		if err != nil {
+			return PublishedScriptEvent{}, err
+		}
+		state.NativeDialogue = &snapshot
+		nativeRevision = &snapshot.Revision
+	}
 	token, err := newLeaseToken()
 	if err != nil {
 		return PublishedScriptEvent{}, err
@@ -206,10 +221,10 @@ func (s *Store) StartPublishedScriptEventExcluding(
 	err = tx.QueryRowContext(ctx, `
 		INSERT INTO script_event_runs (
 			character_id,version_id,entry_node,trigger_kind,lease_token,
-			lease_expires_at,state_revision
-		) VALUES ($1,$2,$3,$4,$5,$6,$7)
+			lease_expires_at,state_revision,native_dialogue_revision
+		) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
 		RETURNING id`, characterID, candidate.versionID, candidate.entryNode,
-		selector.Kind, token, expires, state.Revision).Scan(&runID)
+		selector.Kind, token, expires, state.Revision, nativeRevision).Scan(&runID)
 	if isUniqueViolation(err) {
 		return PublishedScriptEvent{}, ErrScriptEventActive
 	}
@@ -400,18 +415,19 @@ func (s *Store) finishScriptEvent(
 	} else if err != nil {
 		return 0, err
 	}
-	var lockedCharacter int64
-	if err = tx.QueryRowContext(ctx, "SELECT id FROM characters WHERE id=$1 FOR UPDATE",
-		characterID).Scan(&lockedCharacter); err != nil {
+	var mode string
+	if err = tx.QueryRowContext(ctx, "SELECT play_mode FROM characters WHERE id=$1 AND deleted_at IS NULL FOR UPDATE",
+		characterID).Scan(&mode); err != nil {
 		return 0, err
 	}
+	var nativeRevision sql.NullInt64
 	err = tx.QueryRowContext(ctx, `
-		SELECT run.character_id,state.revision
+		SELECT run.character_id,state.revision,run.native_dialogue_revision
 		FROM script_event_runs run
 		JOIN character_script_state state ON state.character_id=run.character_id
 		WHERE run.id=$1 AND run.lease_token=$2 AND run.status='active'
 		  AND run.lease_expires_at > now() AND run.state_revision=$3
-		FOR UPDATE OF run,state`, runID, token, expectedRevision).Scan(&characterID, &revision)
+		FOR UPDATE OF run,state`, runID, token, expectedRevision).Scan(&characterID, &revision, &nativeRevision)
 	if errors.Is(err, sql.ErrNoRows) {
 		return 0, ErrScriptEventEnded
 	}
@@ -421,6 +437,18 @@ func (s *Store) finishScriptEvent(
 	if revision != expectedRevision {
 		return 0, ErrRevisionConflict
 	}
+	var nativeSnapshot *dialoguestate.Snapshot
+	if nativeRevision.Valid {
+		snapshot, err := loadDialogueStateTx(ctx, tx, characterID, mode)
+		if err != nil {
+			return 0, err
+		}
+		if snapshot.Revision != uint64(nativeRevision.Int64) {
+			return 0, ErrRevisionConflict
+		}
+		nativeSnapshot = &snapshot
+	}
+	nativeChanged := false
 	lastSequence := 0
 	for _, effect := range effects {
 		if effect.Sequence <= lastSequence {
@@ -433,8 +461,20 @@ func (s *Store) finishScriptEvent(
 			VALUES ($1,$2,$3,$4)`, runID, effect.Sequence, effect.Name, arguments); err != nil {
 			return 0, err
 		}
-		if err := applyScriptEffect(ctx, tx, characterID, runID, effect); err != nil {
-			return 0, fmt.Errorf("apply %s at sequence %d: %w", effect.Name, effect.Sequence, err)
+		var effectErr error
+		if effect.Name == "set_native_value" {
+			effectErr = applyNativeScriptEffect(nativeSnapshot, effect)
+			nativeChanged = true
+		} else {
+			effectErr = applyScriptEffect(ctx, tx, characterID, runID, effect)
+		}
+		if effectErr != nil {
+			return 0, fmt.Errorf("apply %s at sequence %d: %w", effect.Name, effect.Sequence, effectErr)
+		}
+	}
+	if nativeChanged {
+		if err := saveScriptDialogueState(ctx, tx, characterID, *nativeSnapshot); err != nil {
+			return 0, err
 		}
 	}
 	newRevision := revision

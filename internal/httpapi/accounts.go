@@ -394,6 +394,8 @@ func (h *AccountHandler) Character(response http.ResponseWriter, request *http.R
 				snapshot,
 			)
 			switch {
+			case errors.Is(err, store.ErrScriptEventActive):
+				writeError(response, http.StatusConflict, "dialogue state is owned by an active script event")
 			case errors.Is(err, store.ErrRevisionConflict):
 				current, loadErr := h.store.DialogueState(
 					ctx,

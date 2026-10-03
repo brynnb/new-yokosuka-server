@@ -6,6 +6,7 @@ import (
 	"math"
 	"strconv"
 
+	"github.com/brynnb/new-yokosuka-server/internal/dialoguestate"
 	"github.com/brynnb/new-yokosuka-server/internal/scriptcontent"
 	"github.com/brynnb/new-yokosuka-server/internal/scriptruntime"
 	"github.com/brynnb/new-yokosuka-server/internal/store"
@@ -37,6 +38,20 @@ func (state *eventState) resolveQuery(event scriptruntime.Event) (scriptruntime.
 		return *event.Arguments[index].Value, nil
 	}
 	switch event.Name {
+	case "native_value":
+		if state.NativeDialogue == nil {
+			return scriptruntime.Value{}, errors.New("native dialogue state was not pinned for this event")
+		}
+		text, err := stringArgument(0)
+		if err != nil {
+			return scriptruntime.Value{}, err
+		}
+		address, err := dialoguestate.ParseBankAddress(text)
+		if err != nil {
+			return scriptruntime.Value{}, err
+		}
+		value, err := state.NativeDialogue.State.Banks.Read(address)
+		return numberValue(float64(value)), err
 	case "flag_set":
 		key, err := stringArgument(0)
 		return boolValue(state.Flags[key]), err
@@ -179,6 +194,25 @@ func (state *eventState) stage(event scriptruntime.Event) error {
 		return *event.Arguments[index].Value, nil
 	}
 	switch event.Name {
+	case "set_native_value":
+		if state.NativeDialogue == nil {
+			return errors.New("native dialogue state was not pinned for this event")
+		}
+		text, err := stringArgument(0)
+		if err != nil {
+			return err
+		}
+		address, err := dialoguestate.ParseBankAddress(text)
+		if err != nil {
+			return err
+		}
+		value, err := eventInteger(event, 1)
+		if err != nil {
+			return err
+		}
+		if err := state.NativeDialogue.State.Banks.Write(address, value); err != nil {
+			return err
+		}
 	case "set_flag", "clear_flag":
 		key, err := stringArgument(0)
 		if err != nil {
@@ -246,6 +280,18 @@ func (state *eventState) stage(event scriptruntime.Event) error {
 	}
 	state.effects = append(state.effects, effect)
 	return nil
+}
+
+// Called only after the repository confirms settlement. Multiple writes share
+// one native revision, matching the single persisted snapshot in that transaction.
+func (state *eventState) committed(revision int64) {
+	state.Revision = revision
+	for _, effect := range state.effects {
+		if effect.Name == "set_native_value" && state.NativeDialogue != nil {
+			state.NativeDialogue.Revision++
+			break
+		}
+	}
 }
 
 func eventNumber(event scriptruntime.Event, index int) (float64, error) {

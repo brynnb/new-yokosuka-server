@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/brynnb/new-yokosuka-server/internal/dialoguestate"
 	"github.com/brynnb/new-yokosuka-server/internal/scriptcontent"
 	"github.com/brynnb/new-yokosuka-server/internal/scriptruntime"
 	"github.com/brynnb/new-yokosuka-server/internal/store"
@@ -13,6 +14,7 @@ import (
 const maxPreviewEvents = 512
 
 type PreviewFixture struct {
+	NativeDialogue   *dialoguestate.Snapshot       `json:"nativeDialogue,omitempty"`
 	Scene            string                        `json:"scene"`
 	Yen              int64                         `json:"yen"`
 	Flags            map[string]bool               `json:"flags"`
@@ -87,11 +89,12 @@ func (runner *PreviewRunner) Preview(ctx context.Context, request PreviewRequest
 	}
 	randomIndex, optionIndex := 0, 0
 	state := eventState{
-		CharacterScriptState: store.CharacterScriptState{
+		CharacterScriptState: cloneState(store.CharacterScriptState{
 			Scene: fixture.Scene, Yen: fixture.Yen,
 			Flags: cloneMap(fixture.Flags), Progress: cloneMap(fixture.Progress),
-			Inventory: cloneMap(fixture.Inventory),
-		},
+			Inventory:      cloneMap(fixture.Inventory),
+			NativeDialogue: fixture.NativeDialogue,
+		}),
 		facts: WorldFacts{
 			GameHour:        fixture.GameHour,
 			GameDate:        gameDate,

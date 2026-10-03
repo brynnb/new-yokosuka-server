@@ -2,8 +2,12 @@ package scriptcontent
 
 import (
 	"fmt"
+	"math"
 	"sort"
+	"strconv"
 	"strings"
+
+	"github.com/brynnb/new-yokosuka-server/internal/dialoguestate"
 )
 
 // AnalyzeCalls validates official Yarn parse results against the pinned game
@@ -84,9 +88,23 @@ func AnalyzeCalls(calls []CompiledCall, registry CommandRegistry) (Analysis, []D
 					validArguments = false
 				}
 			}
+			if parameter.IdentifierKind == "native-value" && argument.Value != nil {
+				if _, err := dialoguestate.ParseBankAddress(*argument.Value); err != nil {
+					diagnostics = append(diagnostics, callDiagnostic(call, "NYC0009", err.Error()))
+					validArguments = false
+				}
+			}
 		}
 		if !validArguments {
 			continue
+		}
+		if call.Name == "set_native_value" {
+			address, _ := dialoguestate.ParseBankAddress(*call.Arguments[0].Value)
+			value, err := strconv.ParseFloat(valueOrEmpty(call.Arguments[1].Value), 64)
+			if err != nil || math.IsNaN(value) || math.IsInf(value, 0) || value < 0 || value > 255 || math.Trunc(value) != value || address.ValidateValue(int64(value)) != nil {
+				diagnostics = append(diagnostics, callDiagnostic(call, "NYC0010", "Invalid value for native bank address"))
+				continue
+			}
 		}
 		for index, parameter := range entry.Parameters {
 			if parameter.IdentifierKind == "" || index >= len(call.Arguments) {
@@ -142,6 +160,13 @@ func AnalyzeCalls(calls []CompiledCall, registry CommandRegistry) (Analysis, []D
 		return identifierResult[left].Identifier < identifierResult[right].Identifier
 	})
 	return Analysis{Dependencies: result, Identifiers: identifierResult, Triggers: []Trigger{}, Warnings: []string{}}, diagnostics
+}
+
+func valueOrEmpty(value *string) string {
+	if value == nil {
+		return ""
+	}
+	return *value
 }
 
 func callDiagnostic(call CompiledCall, code, message string) Diagnostic {

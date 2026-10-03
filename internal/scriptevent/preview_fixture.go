@@ -21,6 +21,11 @@ const (
 // not game-specific identifier guesses; canonical identifiers remain the
 // compiler and repository catalog's responsibility.
 func ValidatePreviewFixture(fixture PreviewFixture) error {
+	if fixture.NativeDialogue != nil {
+		if err := fixture.NativeDialogue.Validate(); err != nil {
+			return fmt.Errorf("preview native dialogue: %w", err)
+		}
+	}
 	encoded, err := json.Marshal(fixture)
 	if err != nil {
 		return errors.New("preview fixture must contain finite JSON values")
