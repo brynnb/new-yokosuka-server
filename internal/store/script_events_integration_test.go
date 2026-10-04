@@ -214,6 +214,7 @@ func verifyNativeScriptTransactions(t *testing.T, database *Store, accountID, ch
 	effects := []ScriptEffect{
 		{Sequence: 1, Name: "grant_yen", Arguments: []scriptcontent.CompiledArgument{staticArgument("number", "500"), staticArgument("string", "native transaction fixture")}},
 		bankEffect(2, "2:832", "1"), bankEffect(3, "4:31", "255"),
+		bankEffect(4, "01c7:2", "1"),
 	}
 	// Unrelated scripts do not seize native persistence, but cannot submit a
 	// native effect without compiler-indexed native dependencies either.
@@ -228,6 +229,7 @@ func verifyNativeScriptTransactions(t *testing.T, database *Store, accountID, ch
 	initial.NativeDialogue.State.Banks.Bank2[104] = 2 // Neighbor bit must survive.
 	initial.NativeDialogue.Progress[0] = 71
 	initial.NativeDialogue.GameState.ActorBytes["INE_"] = 9
+	initial.NativeDialogue.GameState.SceneParameters[3] = 57
 	if _, err := database.SaveDialogueState(ctx, accountID, characterID, *initial.NativeDialogue); err != nil {
 		t.Fatal(err)
 	}
@@ -241,7 +243,7 @@ func verifyNativeScriptTransactions(t *testing.T, database *Store, accountID, ch
 	}
 	_, err = database.SaveYarnScriptDraft(ctx, accountID, scriptID, fork.Version, YarnDraftUpdateInput{
 		Revision:   fork.Revision,
-		SourceText: "title: Start\n---\n<<if native_value(\"2:832\") == 0>>\n<<set_native_value \"2:832\" 1>>\n<<grant_yen 500 \"native transaction fixture\">>\n<<endif>>\n<<complete>>\n===\n",
+		SourceText: "title: Start\n---\n<<if native_value(\"2:832\") == 0 && native_value(\"01c7:2\") == 0>>\n<<set_native_value \"2:832\" 1>>\n<<set_native_value \"01c7:2\" 1>>\n<<grant_yen 500 \"native transaction fixture\">>\n<<endif>>\n<<complete>>\n===\n",
 		Triggers:   []scriptcontent.Trigger{{NodeID: "Start", Kind: selector.Kind, Area: selector.Area, Actor: selector.Actor, Priority: 50}},
 	})
 	if err != nil {
@@ -269,6 +271,7 @@ func verifyNativeScriptTransactions(t *testing.T, database *Store, accountID, ch
 	expected.Revision++
 	expected.State.Banks.Bank2[104] = 3
 	expected.State.Banks.Bank4[31] = 255
+	expected.GameState.SceneParameters[2] = 1
 	if !reflect.DeepEqual(*after.NativeDialogue, expected) || after.Yen != before.Yen+500 {
 		t.Fatalf("non-atomic settlement: got=%#v yen=%d", after.NativeDialogue, after.Yen)
 	}
@@ -283,7 +286,7 @@ func verifyNativeScriptTransactions(t *testing.T, database *Store, accountID, ch
 	}
 
 	failed := start()
-	badEffects := append(append([]ScriptEffect(nil), effects...), bankEffect(4, "3:64", "1"))
+	badEffects := append(append([]ScriptEffect(nil), effects...), bankEffect(5, "01c7:32", "1"))
 	if _, err := database.CompleteScriptEvent(ctx, failed.RunID, failed.LeaseToken, failed.State.Revision, badEffects); err == nil {
 		t.Fatal("invalid effect committed")
 	}

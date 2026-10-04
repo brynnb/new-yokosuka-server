@@ -46,11 +46,11 @@ func (state *eventState) resolveQuery(event scriptruntime.Event) (scriptruntime.
 		if err != nil {
 			return scriptruntime.Value{}, err
 		}
-		address, err := dialoguestate.ParseBankAddress(text)
+		address, err := dialoguestate.ParseValueAddress(text)
 		if err != nil {
 			return scriptruntime.Value{}, err
 		}
-		value, err := state.NativeDialogue.State.Banks.Read(address)
+		value, err := address.Read(*state.NativeDialogue)
 		return numberValue(float64(value)), err
 	case "flag_set":
 		key, err := stringArgument(0)
@@ -202,7 +202,7 @@ func (state *eventState) stage(event scriptruntime.Event) error {
 		if err != nil {
 			return err
 		}
-		address, err := dialoguestate.ParseBankAddress(text)
+		address, err := dialoguestate.ParseValueAddress(text)
 		if err != nil {
 			return err
 		}
@@ -210,7 +210,7 @@ func (state *eventState) stage(event scriptruntime.Event) error {
 		if err != nil {
 			return err
 		}
-		if err := state.NativeDialogue.State.Banks.Write(address, value); err != nil {
+		if err := address.Write(state.NativeDialogue, value); err != nil {
 			return err
 		}
 	case "set_flag", "clear_flag":

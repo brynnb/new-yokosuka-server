@@ -119,6 +119,7 @@ func (snapshot Snapshot) Clone() Snapshot {
 	result.State.Banks.Bank4 = append([]byte(nil), snapshot.State.Banks.Bank4...)
 	result.Progress = append([]byte(nil), snapshot.Progress...)
 	result.GameState.ScriptBits = append([]byte(nil), snapshot.GameState.ScriptBits...)
+	result.GameState.SceneParameters = append([]byte(nil), snapshot.GameState.SceneParameters...)
 	if snapshot.GameState.ActorBytes != nil {
 		result.GameState.ActorBytes = make(map[string]uint8, len(snapshot.GameState.ActorBytes))
 		for key, value := range snapshot.GameState.ActorBytes {

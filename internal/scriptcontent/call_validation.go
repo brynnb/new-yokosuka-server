@@ -89,7 +89,7 @@ func AnalyzeCalls(calls []CompiledCall, registry CommandRegistry) (Analysis, []D
 				}
 			}
 			if parameter.IdentifierKind == "native-value" && argument.Value != nil {
-				if _, err := dialoguestate.ParseBankAddress(*argument.Value); err != nil {
+				if _, err := dialoguestate.ParseValueAddress(*argument.Value); err != nil {
 					diagnostics = append(diagnostics, callDiagnostic(call, "NYC0009", err.Error()))
 					validArguments = false
 				}
@@ -99,10 +99,10 @@ func AnalyzeCalls(calls []CompiledCall, registry CommandRegistry) (Analysis, []D
 			continue
 		}
 		if call.Name == "set_native_value" {
-			address, _ := dialoguestate.ParseBankAddress(*call.Arguments[0].Value)
+			address, _ := dialoguestate.ParseValueAddress(*call.Arguments[0].Value)
 			value, err := strconv.ParseFloat(valueOrEmpty(call.Arguments[1].Value), 64)
 			if err != nil || math.IsNaN(value) || math.IsInf(value, 0) || value < 0 || value > 255 || math.Trunc(value) != value || address.ValidateValue(int64(value)) != nil {
-				diagnostics = append(diagnostics, callDiagnostic(call, "NYC0010", "Invalid value for native bank address"))
+				diagnostics = append(diagnostics, callDiagnostic(call, "NYC0010", "Invalid value for native address"))
 				continue
 			}
 		}

@@ -9,7 +9,7 @@ import (
 )
 
 const (
-	Schema                         = "new-yokosuka-native-dialogue-snapshot-v1"
+	Schema                         = "new-yokosuka-native-dialogue-snapshot-v5"
 	StoryBank2ByteLength           = 128
 	StoryBank3ByteLength           = 8
 	StoryBank4ByteLength           = 32
@@ -18,6 +18,7 @@ const (
 	RandomHistoryCount             = 3
 	MaxActorByteStates             = 512
 	PersistentScriptBitsByteLength = 32
+	SceneParametersByteLength      = 32
 )
 
 var freeRoamStoryBank2 = [StoryBank2ByteLength]byte{0xec}
@@ -48,6 +49,9 @@ type RandomState struct {
 type GameState struct {
 	ActorBytes map[string]uint8 `json:"actorBytes"`
 	ScriptBits []byte           `json:"scriptBits"`
+	// Original 0x01c7 parameter buffer, saved at offset 0x1b0. This is
+	// distinct from the script bit bank and from transient load-status bytes.
+	SceneParameters []byte `json:"sceneParameters"`
 }
 
 // Snapshot is the complete, bounded mutable state used by the recovered
@@ -99,8 +103,9 @@ func NewStory() Snapshot {
 			History: make([]*int, RandomHistoryCount),
 		},
 		GameState: GameState{
-			ActorBytes: make(map[string]uint8),
-			ScriptBits: make([]byte, PersistentScriptBitsByteLength),
+			ActorBytes:      make(map[string]uint8),
+			ScriptBits:      make([]byte, PersistentScriptBitsByteLength),
+			SceneParameters: make([]byte, SceneParametersByteLength),
 		},
 	}
 }
@@ -118,6 +123,7 @@ func (snapshot Snapshot) Validate() error {
 		{"story bank 3", len(snapshot.State.Banks.Bank3), StoryBank3ByteLength},
 		{"story bank 4", len(snapshot.State.Banks.Bank4), StoryBank4ByteLength},
 		{"progress", len(snapshot.Progress), ProgressByteLength},
+		{"scene parameters", len(snapshot.GameState.SceneParameters), SceneParametersByteLength},
 		{
 			"persistent script bits",
 			len(snapshot.GameState.ScriptBits),

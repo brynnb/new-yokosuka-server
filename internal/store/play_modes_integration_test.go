@@ -42,6 +42,7 @@ func TestPostgresPersonalModeRoundTrip(t *testing.T) {
 		t.Fatal(err)
 	}
 	free.State.Banks.Bank2[20] = 4
+	free.GameState.SceneParameters[2] = 19
 	free, err = db.SaveDialogueState(ctx, account.ID, character.ID, free)
 	if err != nil {
 		t.Fatal(err)
@@ -84,7 +85,9 @@ func TestPostgresPersonalModeRoundTrip(t *testing.T) {
 		t.Fatal("free dialogue leaked into story")
 	}
 	assertFreshStoryBanks(t, storyState.State.Banks.Bank2, storyState.State.Banks.Bank3, storyState.State.Banks.Bank4)
+	assertFreshStoryBanks(t, storyState.GameState.SceneParameters)
 	storyState.State.Banks.Bank2[21] = 8
+	storyState.GameState.SceneParameters[2] = 7
 	if _, err = db.SaveDialogueState(ctx, account.ID, character.ID, storyState); err != nil {
 		t.Fatal(err)
 	}
@@ -106,6 +109,9 @@ func TestPostgresPersonalModeRoundTrip(t *testing.T) {
 	if freeState.State.Banks.Bank2[20] != 4 || freeState.State.Banks.Bank2[21] != 0 {
 		t.Fatal("free flags lost or mixed")
 	}
+	if freeState.GameState.SceneParameters[2] != 19 {
+		t.Fatal("free room parameters lost or mixed with story")
+	}
 	var flag bool
 	if err = db.db.QueryRow("SELECT value FROM character_story_flags WHERE character_id=$1 AND key='free.test'", character.ID).Scan(&flag); err != nil || !flag {
 		t.Fatalf("free Yarn flags: %v", err)
@@ -123,6 +129,9 @@ func TestPostgresPersonalModeRoundTrip(t *testing.T) {
 	storyState, _ = db.DialogueState(ctx, account.ID, character.ID)
 	if storyState.State.Banks.Bank2[21] != 8 {
 		t.Fatal("story flags not restored")
+	}
+	if storyState.GameState.SceneParameters[2] != 7 {
+		t.Fatal("story room parameters were not restored")
 	}
 }
 

@@ -29,7 +29,7 @@ func applyNativeScriptEffect(snapshot *dialoguestate.Snapshot, effect ScriptEffe
 	if err != nil {
 		return err
 	}
-	address, err := dialoguestate.ParseBankAddress(text)
+	address, err := dialoguestate.ParseValueAddress(text)
 	if err != nil {
 		return err
 	}
@@ -37,7 +37,7 @@ func applyNativeScriptEffect(snapshot *dialoguestate.Snapshot, effect ScriptEffe
 	if err != nil {
 		return err
 	}
-	return snapshot.State.Banks.Write(address, value)
+	return address.Write(snapshot, value)
 }
 
 // The enclosing event transaction holds the character lock, has checked its

@@ -14,9 +14,17 @@ func TestNativeBankCallsValidateAddressesValuesAndDependencies(t *testing.T) {
 	if len(diagnostics) != 0 || len(analysis.Dependencies) != 2 || analysis.Dependencies[0] != (Dependency{Access: "read", Kind: "native-value", Identifier: "2:832"}) || analysis.Dependencies[1].Access != "write" {
 		t.Fatalf("analysis=%#v diagnostics=%#v", analysis, diagnostics)
 	}
+	analysis, diagnostics = AnalyzeCalls([]CompiledCall{
+		{Kind: "function", Name: "native_value", Arguments: []CompiledArgument{argument("string", "01c7:2")}},
+		{Kind: "command", Name: "set_native_value", Arguments: []CompiledArgument{argument("string", "01c7:2"), argument("number", "255")}},
+	}, registry)
+	if len(diagnostics) != 0 || len(analysis.Dependencies) != 2 || analysis.Dependencies[0].Identifier != "01c7:2" || analysis.Dependencies[1].Identifier != "01c7:2" {
+		t.Fatalf("parameter dependencies=%#v diagnostics=%#v", analysis, diagnostics)
+	}
 	for _, input := range []struct{ address, value string }{
 		{"2:1024", "1"}, {"2:0832", "1"}, {"3:64", "1"}, {"4:32", "0"},
 		{"2:0", "2"}, {"4:0", "256"}, {"4:0", "-1"}, {"4:0", "1.5"}, {"4:0", "NaN"},
+		{"01c7:32", "1"}, {"01c7:02", "1"}, {"01c7:2", "256"}, {"01c7:2", "1.5"},
 	} {
 		analysis, diagnostics := AnalyzeCalls([]CompiledCall{{Kind: "command", Name: "set_native_value", Arguments: []CompiledArgument{argument("string", input.address), argument("number", input.value)}}}, registry)
 		if len(diagnostics) == 0 || len(analysis.Dependencies) != 0 {

@@ -121,6 +121,24 @@ must be integers from 0 through 255. Invalid addresses/values fail compilation
 and are checked again during execution/settlement. These are the original
 stored bank values, not aliases for named flags.
 
+The same commands accept `01c7:0` through `01c7:31` for the original saved
+scene-parameter bytes, for example `native_value("01c7:2")`. These are a
+separate buffer, not bank 4 or the persistent script bit bank. Source:
+`1ST_READ.BIN` capture/import helpers `0xc14a910` / `0xc14aa86`, original
+save offset `0x1b0`, documented in the client's operation-01c7 evidence.
+Reads see staged parameter writes; their transaction, revision, lease, and
+receipt rules are identical to native bank writes.
+
+Native snapshot schema **v5** adds the 32-byte base64
+`gameState.sceneParameters` field. Only stored pre-v5 snapshots are upgraded,
+initializing this formerly unsupported buffer to the verified cold-image
+zeros and preserving all existing progress. Missing/malformed v5 fields are
+rejected. Client and server must be released together; an old client's v1 save
+is rejected rather than overwriting new parameters. No SQL migration is needed
+for this JSON snapshot extension. Story/Free-roam contexts remain isolated.
+Native load-status flags and the 48-byte actor/clock restoration record are not
+part of this new field; those require separate session/capture integration.
+
 Migration `007_script_native_state.sql` adds a nullable pinned native revision
 to event runs. Compiler-indexed `native-value` dependencies opt a published
 script into snapshot ownership. Event start loads that character's active-mode

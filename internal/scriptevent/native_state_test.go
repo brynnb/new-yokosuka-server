@@ -64,8 +64,9 @@ func TestOfficialEngineNativeBankReadAfterWriteAndReceipt(t *testing.T) {
 <<if native_value("2:832") == 0>>
 <<set_native_value "2:832" 1>>
 <<set_native_value "4:31" 255>>
+<<set_native_value "01c7:2" 1>>
 <<grant_yen 500 "native state test">>
-<<if native_value("2:832") == 1 && native_value("4:31") == 255>>
+<<if native_value("2:832") == 1 && native_value("4:31") == 255 && native_value("01c7:2") == 1>>
 Ryo: The staged native values are available.
 <<endif>>
 <<endif>>
@@ -102,7 +103,7 @@ Ryo: The staged native values are available.
 	if err != nil || yield.RuntimeEvent.Type != "complete" || yield.State == nil {
 		t.Fatalf("completion=%#v err=%v", yield, err)
 	}
-	if yield.State.Yen != 2500 || yield.State.NativeDialogue.Revision != 10 || yield.State.NativeDialogue.State.Banks.Bank2[104] != 1 || len(repository.completed) != 3 {
+	if yield.State.Yen != 2500 || yield.State.NativeDialogue.Revision != 10 || yield.State.NativeDialogue.State.Banks.Bank2[104] != 1 || yield.State.NativeDialogue.GameState.SceneParameters[2] != 1 || len(repository.completed) != 4 {
 		t.Fatalf("receipt=%#v effects=%#v", yield.State, repository.completed)
 	}
 	if len(settlements) != 1 || !reflect.DeepEqual(settlements[0].State, *yield.State) {
