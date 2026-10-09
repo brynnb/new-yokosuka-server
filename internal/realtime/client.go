@@ -168,7 +168,16 @@ func (c *Client) allowDiagnostic(now time.Time) bool {
 
 func (c *Client) setScriptRun(runID int64) {
 	c.scriptMu.Lock()
+	previous := c.activeScriptRun
 	c.activeScriptRun = runID
+	if c.storyClock != nil {
+		if previous == 0 && runID != 0 {
+			c.storyClock.Pause()
+		}
+		if previous != 0 && runID == 0 {
+			c.storyClock.Resume()
+		}
+	}
 	c.scriptMu.Unlock()
 }
 

@@ -20,6 +20,24 @@ func NewPersonalClock(gameTime time.Time) *Clock {
 func (c *Clock) Pause() {
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	if c.resume != nil {
+		return
+	}
+	originalNow := c.now
 	now := c.now()
 	c.now = func() time.Time { return now }
+	c.resume = func() {
+		c.epoch = c.epoch.Add(originalNow().Sub(now))
+		c.now = originalNow
+	}
+}
+
+func (c *Clock) Resume() {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.resume == nil {
+		return
+	}
+	c.resume()
+	c.resume = nil
 }

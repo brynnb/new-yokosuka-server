@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math"
 	"strconv"
+	"time"
 
 	"github.com/brynnb/new-yokosuka-server/internal/dialoguestate"
 	"github.com/brynnb/new-yokosuka-server/internal/scriptcontent"
@@ -38,6 +39,27 @@ func (state *eventState) resolveQuery(event scriptruntime.Event) (scriptruntime.
 		return *event.Arguments[index].Value, nil
 	}
 	switch event.Name {
+	case "play_mode":
+		if state.PlayMode != store.StoryMode && state.PlayMode != store.FreeRoamMode {
+			return scriptruntime.Value{}, errors.New("authoritative play mode is unavailable")
+		}
+		return scriptruntime.Value{Type: "string", Value: state.PlayMode}, nil
+	case "opening_completed":
+		if state.PlayMode != store.StoryMode && state.PlayMode != store.FreeRoamMode {
+			return scriptruntime.Value{}, errors.New("authoritative opening state is unavailable")
+		}
+		return boolValue(state.OpeningCompleted), nil
+	case "game_day":
+		if state.facts.GameDate == nil {
+			return scriptruntime.Value{}, errors.New("authoritative game date is unavailable")
+		}
+		date := *state.facts.GameDate
+		if err := date.Validate(); err != nil {
+			return scriptruntime.Value{}, err
+		}
+		// Yarn numbers are float32. YYYYMMDD exceeds the exact integer range;
+		// UTC day ordinals remain exact and distinguish adjacent reward dates.
+		return numberValue(float64(time.Date(date.Year, time.Month(date.Month), date.Day, 0, 0, 0, 0, time.UTC).Unix() / 86400)), nil
 	case "native_value":
 		if state.NativeDialogue == nil {
 			return scriptruntime.Value{}, errors.New("native dialogue state was not pinned for this event")
@@ -194,6 +216,20 @@ func (state *eventState) stage(event scriptruntime.Event) error {
 		return *event.Arguments[index].Value, nil
 	}
 	switch event.Name {
+	case "record_game_day":
+		key, err := stringArgument(0)
+		if err != nil {
+			return err
+		}
+		day, err := state.resolveQuery(scriptruntime.Event{Name: "game_day"})
+		if err != nil {
+			return err
+		}
+		// Compile-time command arguments stay literal. Resolve the trusted clock
+		// here and reuse the ordinary transactional progress effect downstream.
+		return state.stage(scriptruntime.Event{Sequence: event.Sequence, Name: "set_progress", Arguments: []scriptcontent.CompiledArgument{
+			{Type: "string", IsStatic: true, Value: &key}, {Type: "number", IsStatic: true, Value: &day.Value},
+		}})
 	case "set_native_value":
 		if state.NativeDialogue == nil {
 			return errors.New("native dialogue state was not pinned for this event")

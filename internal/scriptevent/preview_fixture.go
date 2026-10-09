@@ -21,6 +21,9 @@ const (
 // not game-specific identifier guesses; canonical identifiers remain the
 // compiler and repository catalog's responsibility.
 func ValidatePreviewFixture(fixture PreviewFixture) error {
+	if fixture.PlayMode != "" && fixture.PlayMode != "story" && fixture.PlayMode != "free_roam" {
+		return errors.New("preview play mode must be story or free_roam")
+	}
 	if fixture.NativeDialogue != nil {
 		if err := fixture.NativeDialogue.Validate(); err != nil {
 			return fmt.Errorf("preview native dialogue: %w", err)

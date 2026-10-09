@@ -76,6 +76,28 @@ uses audited soft archival.
 
 ## Commands and triggers
 
+The reviewed `jomo-first-allowance` import is an authored `enter / JOMO`
+prototype. Its server predicates require Story mode, completed opening, an
+uncompleted milestone and membership in the explicitly authored hallway volume.
+The original room controller is not executed. A registered noninteractive scene
+acknowledgment permits the script's reviewed one-time reward; QTE/combat success
+cannot be inferred from that presentation acknowledgment.
+
+`play_mode()` and `opening_completed()` read the character state pinned at
+event start. `game_day()` returns the authoritative UTC day ordinal since 1970;
+`record_game_day "progress-key"` stores it through the existing transactional
+progress effect. The ordinal remains exact through Yarn's float32 numbers,
+unlike a YYYYMMDD integer. Script-event ownership pauses a personal Story clock
+and resumes it without charging the time spent in the scene. Free roam's public
+clock is unchanged.
+
+Authored browser-space volumes live in `internal/scriptevent/story_regions.json`.
+They are distinct from recovered native facing/position records. Both feed
+`actor_in_bounds` from server-accepted presence; coordinates in a trigger request
+are not trusted. Private character profiles include named `storyFlags` for
+notebook/replay UI, but the server still rechecks eligibility and deduplicates
+settlement. No new SQL tables are required for this prototype.
+
 `internal/scriptcontent/commands.v1.json` is the embedded command registry.
 Compilation receives the same registry used by the server so function names,
 parameter types, dependency rules, and identifier kinds are checked against one

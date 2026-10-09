@@ -463,6 +463,7 @@ func (h *Hub) Register(
 	if connection.Character != nil {
 		level := game.LevelForExperience(connection.Character.Experience)
 		welcome.Character = &protocol.CharacterProfile{
+			StoryFlags:        connection.Character.StoryFlags,
 			PlayMode:          connection.Character.PlayMode,
 			ModeRevision:      connection.Character.ModeRevision,
 			OpeningCompleted:  connection.Character.OpeningCompleted,

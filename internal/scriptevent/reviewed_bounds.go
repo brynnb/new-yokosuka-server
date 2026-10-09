@@ -40,6 +40,9 @@ func validateReviewedBoundsCapabilities(registry scriptcontent.CommandRegistry) 
 		}
 	}
 	implemented := make(map[string]bool)
+	for _, region := range storyRegions {
+		implemented[region.ID] = true
+	}
 	for key := range reviewedBounds {
 		separator := strings.LastIndexByte(key, '/')
 		if separator < 0 || separator == len(key)-1 {
@@ -80,6 +83,16 @@ func ReviewedActorBounds(area, actor string, x, y, z, yaw float64) map[string]ma
 			result[actor] = map[string]bool{}
 		}
 		result[actor][key[len(prefix):]] = matchesReviewedBounds(bounds, transform)
+	}
+	return result
+}
+
+// Keep the source-faithful lookup separate from authored story volumes. Both
+// feed the existing actor_in_bounds query, but neither changes the other's ABI.
+func AuthoritativeActorBounds(area, actor string, x, y, z, yaw float64) map[string]map[string]bool {
+	result := ReviewedActorBounds(area, actor, x, y, z, yaw)
+	if finite(x) && finite(y) && finite(z) && finite(yaw) {
+		addStoryActorBounds(result, area, actor, x, y, z)
 	}
 	return result
 }

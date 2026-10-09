@@ -5,6 +5,28 @@ import (
 	"time"
 )
 
+func TestPersonalClockResumesWithoutChargingPausedTime(t *testing.T) {
+	clock := NewPersonalClock(time.Date(1986, 12, 3, 8, 55, 0, 0, time.UTC))
+	now := time.Now()
+	clock.SetNowForTest(func() time.Time { return now })
+	clock.Pause()
+	clock.Pause()
+	before := clock.Snapshot().GameTimeMs
+	now = now.Add(30 * time.Second)
+	if clock.Snapshot().GameTimeMs != before {
+		t.Fatal("paused clock advanced")
+	}
+	clock.Resume()
+	clock.Resume()
+	if clock.Snapshot().GameTimeMs != before {
+		t.Fatal("resuming charged cinematic time")
+	}
+	now = now.Add(time.Second)
+	if clock.Snapshot().GameTimeMs <= before {
+		t.Fatal("resumed clock stopped permanently")
+	}
+}
+
 func TestPersonalClockRestoresInstantAndPauses(t *testing.T) {
 	saved := time.Date(1986, 12, 3, 23, 29, 0, 0, time.UTC)
 	clock := NewPersonalClock(saved)

@@ -70,24 +70,25 @@ type Self struct {
 }
 
 type CharacterProfile struct {
-	PlayMode          string  `json:"playMode"`
-	ModeRevision      int64   `json:"modeRevision"`
-	OpeningCompleted  bool    `json:"openingCompleted"`
-	StoryTimeMs       int64   `json:"storyTimeMs"`
-	ID                int64   `json:"id"`
-	Name              string  `json:"name"`
-	AvatarID          string  `json:"avatarId"`
-	WorldID           string  `json:"worldId"`
-	X                 float64 `json:"x"`
-	Y                 float64 `json:"y"`
-	Z                 float64 `json:"z"`
-	Yaw               float64 `json:"yaw"`
-	Experience        int64   `json:"experience"`
-	Level             int     `json:"level"`
-	CurrentHP         int     `json:"currentHp"`
-	MaxHP             int     `json:"maxHp"`
-	Yen               int64   `json:"yen"`
-	TimePlayedSeconds int64   `json:"timePlayedSeconds"`
+	StoryFlags        map[string]bool `json:"storyFlags,omitempty"`
+	PlayMode          string          `json:"playMode"`
+	ModeRevision      int64           `json:"modeRevision"`
+	OpeningCompleted  bool            `json:"openingCompleted"`
+	StoryTimeMs       int64           `json:"storyTimeMs"`
+	ID                int64           `json:"id"`
+	Name              string          `json:"name"`
+	AvatarID          string          `json:"avatarId"`
+	WorldID           string          `json:"worldId"`
+	X                 float64         `json:"x"`
+	Y                 float64         `json:"y"`
+	Z                 float64         `json:"z"`
+	Yaw               float64         `json:"yaw"`
+	Experience        int64           `json:"experience"`
+	Level             int             `json:"level"`
+	CurrentHP         int             `json:"currentHp"`
+	MaxHP             int             `json:"maxHp"`
+	Yen               int64           `json:"yen"`
+	TimePlayedSeconds int64           `json:"timePlayedSeconds"`
 }
 
 type InventoryItem struct {

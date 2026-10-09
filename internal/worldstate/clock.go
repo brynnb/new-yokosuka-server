@@ -67,6 +67,7 @@ type Clock struct {
 	weather        string
 	revision       uint64
 	now            func() time.Time
+	resume         func()
 	calendarSeason bool
 }
 

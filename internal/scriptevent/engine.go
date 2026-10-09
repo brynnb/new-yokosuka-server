@@ -443,6 +443,7 @@ func cloneNestedMap[V any](input map[string]map[string]V) map[string]map[string]
 }
 
 var queryNames = map[string]bool{
+	"play_mode": true, "opening_completed": true, "game_day": true,
 	"native_value": true,
 	"flag_set":     true, "progress_value": true, "has_item": true, "yen": true,
 	"actor_present": true, "in_scene": true, "game_hour": true,
@@ -452,6 +453,7 @@ var queryNames = map[string]bool{
 }
 
 var durableCommands = map[string]bool{
+	"record_game_day":  true,
 	"set_native_value": true,
 	"set_flag":         true, "clear_flag": true, "set_progress": true, "increment_progress": true,
 	"give_item": true, "remove_item": true, "grant_yen": true, "spend_yen": true,

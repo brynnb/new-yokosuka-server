@@ -1,0 +1,42 @@
+package scriptevent
+
+import (
+	"github.com/brynnb/new-yokosuka-server/internal/scriptruntime"
+	"github.com/brynnb/new-yokosuka-server/internal/store"
+	"math"
+	"strconv"
+	"testing"
+	"time"
+)
+
+func TestAuthoredHallUsesAcceptedBrowserCoordinatesAndDoesNotReplaceNativeBounds(t *testing.T) {
+	for _, p := range []struct {
+		x, y, z float64
+		inside  bool
+	}{{-16.75, 0, 1, true}, {-17.6, 0, 4.1, false}, {16.75, 0, 1, false}, {-16.75, 5, 1, false}} {
+		if got := AuthoritativeActorBounds("JOMO", "AKIR", p.x, p.y, p.z, 0)["AKIR"]["s1.jomo.first-allowance.hall"]; got != p.inside {
+			t.Fatalf("bounds=%v for %+v", got, p)
+		}
+	}
+	if len(AuthoritativeActorBounds("JOMO", "AKIR", math.NaN(), 0, 1, 0)) != 0 {
+		t.Fatal("nonfinite position accepted")
+	}
+	if len(ReviewedActorBounds("JOMO", "AKIR", -16.75, 0, 1, 0)) != 0 {
+		t.Fatal("authored volume became claimed native evidence")
+	}
+}
+
+func TestStoryQueriesUsePinnedCharacterAndAuthoritativeDate(t *testing.T) {
+	date := CalendarDate{Year: 1986, Month: 12, Day: 3}
+	state := eventState{CharacterScriptState: store.CharacterScriptState{PlayMode: store.StoryMode, OpeningCompleted: true}, facts: WorldFacts{GameDate: &date}}
+	for name, want := range map[string]string{"play_mode": "story", "opening_completed": "true", "game_day": strconv.FormatInt(time.Date(1986, 12, 3, 0, 0, 0, 0, time.UTC).Unix()/86400, 10)} {
+		value, err := state.resolveQuery(scriptruntime.Event{Name: name})
+		if err != nil || value.Value != want {
+			t.Fatalf("%s=%+v %v", name, value, err)
+		}
+	}
+	state.facts.GameDate = nil
+	if _, err := state.resolveQuery(scriptruntime.Event{Name: "game_day"}); err == nil {
+		t.Fatal("missing date became guessed reward day")
+	}
+}

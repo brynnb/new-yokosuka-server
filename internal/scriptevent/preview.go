@@ -14,6 +14,8 @@ import (
 const maxPreviewEvents = 512
 
 type PreviewFixture struct {
+	PlayMode         string                        `json:"playMode,omitempty"`
+	OpeningCompleted bool                          `json:"openingCompleted"`
 	NativeDialogue   *dialoguestate.Snapshot       `json:"nativeDialogue,omitempty"`
 	Scene            string                        `json:"scene"`
 	Yen              int64                         `json:"yen"`
@@ -90,6 +92,7 @@ func (runner *PreviewRunner) Preview(ctx context.Context, request PreviewRequest
 	randomIndex, optionIndex := 0, 0
 	state := eventState{
 		CharacterScriptState: cloneState(store.CharacterScriptState{
+			PlayMode: fixture.PlayMode, OpeningCompleted: fixture.OpeningCompleted,
 			Scene: fixture.Scene, Yen: fixture.Yen,
 			Flags: cloneMap(fixture.Flags), Progress: cloneMap(fixture.Progress),
 			Inventory:      cloneMap(fixture.Inventory),

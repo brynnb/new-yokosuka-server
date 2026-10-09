@@ -37,13 +37,15 @@ type PublishedScriptEvent struct {
 }
 
 type CharacterScriptState struct {
-	Revision       int64                   `json:"revision"`
-	Scene          string                  `json:"scene"`
-	Yen            int64                   `json:"yen"`
-	Flags          map[string]bool         `json:"flags"`
-	Progress       map[string]float64      `json:"progress"`
-	Inventory      map[string]int          `json:"inventory"`
-	NativeDialogue *dialoguestate.Snapshot `json:"nativeDialogue,omitempty"`
+	PlayMode         string                  `json:"playMode"`
+	OpeningCompleted bool                    `json:"openingCompleted"`
+	Revision         int64                   `json:"revision"`
+	Scene            string                  `json:"scene"`
+	Yen              int64                   `json:"yen"`
+	Flags            map[string]bool         `json:"flags"`
+	Progress         map[string]float64      `json:"progress"`
+	Inventory        map[string]int          `json:"inventory"`
+	NativeDialogue   *dialoguestate.Snapshot `json:"nativeDialogue,omitempty"`
 }
 
 type ScriptEffect struct {
@@ -165,14 +167,15 @@ func (s *Store) StartPublishedScriptEventExcluding(
 	var mode string
 	var modeRevision int64
 	if err := tx.QueryRowContext(ctx, `
-		SELECT character.world_id, character.yen, character.play_mode, character.mode_revision
+		SELECT character.world_id, character.yen, character.play_mode, character.mode_revision, character.opening_completed
 		FROM characters character
 		WHERE character.id=$1 AND character.account_id=$2 AND character.deleted_at IS NULL
-		FOR UPDATE`, characterID, accountID).Scan(&state.Scene, &state.Yen, &mode, &modeRevision); errors.Is(err, sql.ErrNoRows) {
+		FOR UPDATE`, characterID, accountID).Scan(&state.Scene, &state.Yen, &mode, &modeRevision, &state.OpeningCompleted); errors.Is(err, sql.ErrNoRows) {
 		return PublishedScriptEvent{}, ErrNotFound
 	} else if err != nil {
 		return PublishedScriptEvent{}, err
 	}
+	state.PlayMode = mode
 	if _, err := tx.ExecContext(ctx, `
 		UPDATE script_event_runs
 		SET status='expired', finished_at=now(), updated_at=now()

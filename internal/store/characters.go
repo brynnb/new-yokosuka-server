@@ -92,6 +92,23 @@ func (s *Store) CharacterForAccount(
 	if err != nil {
 		return Character{}, fmt.Errorf("load character: %w", err)
 	}
+	rows, err := s.db.QueryContext(ctx, "SELECT key,value FROM character_story_flags WHERE character_id=$1", characterID)
+	if err != nil {
+		return Character{}, err
+	}
+	defer rows.Close()
+	character.StoryFlags = make(map[string]bool)
+	for rows.Next() {
+		var key string
+		var value bool
+		if err := rows.Scan(&key, &value); err != nil {
+			return Character{}, err
+		}
+		character.StoryFlags[key] = value
+	}
+	if err := rows.Err(); err != nil {
+		return Character{}, err
+	}
 	return character, nil
 }
 

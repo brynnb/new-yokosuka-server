@@ -11,27 +11,28 @@ type Account struct {
 }
 
 type Character struct {
-	PlayMode          string     `json:"playMode"`
-	ModeRevision      int64      `json:"modeRevision"`
-	OpeningCompleted  bool       `json:"openingCompleted"`
-	StoryTimeMs       int64      `json:"storyTimeMs"`
-	ID                int64      `json:"id"`
-	AccountID         int64      `json:"-"`
-	Name              string     `json:"name"`
-	AvatarKey         string     `json:"avatarId"`
-	WorldID           string     `json:"worldId"`
-	X                 float64    `json:"x"`
-	Y                 float64    `json:"y"`
-	Z                 float64    `json:"z"`
-	Yaw               float64    `json:"yaw"`
-	Experience        int64      `json:"experience"`
-	CurrentHP         int        `json:"currentHp"`
-	MaxHP             int        `json:"maxHp"`
-	Yen               int64      `json:"yen"`
-	LastLoginAt       *time.Time `json:"lastLoginAt,omitempty"`
-	TimePlayedSeconds int64      `json:"timePlayedSeconds"`
-	LocationUpdatedAt *time.Time `json:"locationUpdatedAt,omitempty"`
-	CreatedAt         time.Time  `json:"createdAt"`
+	StoryFlags        map[string]bool `json:"storyFlags,omitempty"`
+	PlayMode          string          `json:"playMode"`
+	ModeRevision      int64           `json:"modeRevision"`
+	OpeningCompleted  bool            `json:"openingCompleted"`
+	StoryTimeMs       int64           `json:"storyTimeMs"`
+	ID                int64           `json:"id"`
+	AccountID         int64           `json:"-"`
+	Name              string          `json:"name"`
+	AvatarKey         string          `json:"avatarId"`
+	WorldID           string          `json:"worldId"`
+	X                 float64         `json:"x"`
+	Y                 float64         `json:"y"`
+	Z                 float64         `json:"z"`
+	Yaw               float64         `json:"yaw"`
+	Experience        int64           `json:"experience"`
+	CurrentHP         int             `json:"currentHp"`
+	MaxHP             int             `json:"maxHp"`
+	Yen               int64           `json:"yen"`
+	LastLoginAt       *time.Time      `json:"lastLoginAt,omitempty"`
+	TimePlayedSeconds int64           `json:"timePlayedSeconds"`
+	LocationUpdatedAt *time.Time      `json:"locationUpdatedAt,omitempty"`
+	CreatedAt         time.Time       `json:"createdAt"`
 }
 
 type ItemDefinition struct {
