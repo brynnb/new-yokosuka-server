@@ -62,12 +62,16 @@ func TestEarlyInvestigationConnectedSettlement(t *testing.T) {
 	}
 	// This focused conversation suite supplies earlier encounter outcomes.
 	// Opening/dojo and the bar challenge each have separate real-boundary tests;
-	// the browser continuation earns the actual Charlie prerequisite first.
-	if _, err = db.DB().ExecContext(ctx, "INSERT INTO character_story_flags(character_id,key,value) VALUES($1,'story.s1.first-dojo.completed',true),($1,'notebook.s1.charlie',true)", character.ID); err != nil {
+	// the browser continuation earns the Charlie and ambush prerequisites first.
+	if _, err = db.DB().ExecContext(ctx, "INSERT INTO character_story_flags(character_id,key,value) VALUES($1,'story.s1.first-dojo.completed',true),($1,'notebook.s1.charlie',true),($1,'notebook.s1.tattoo-parlor',true)", character.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = db.DB().ExecContext(ctx, "INSERT INTO character_story_progress(character_id,key,value) VALUES($1,'story.s1.parking-lot-ambush.day',$2)", character.ID, time.Date(1986, 12, 4, 0, 0, 0, 0, time.UTC).Unix()/86400); err != nil {
 		t.Fatal(err)
 	}
 	hour := 10.0
-	facts := scriptevent.WorldFacts{GameHour: &hour}
+	date := scriptevent.CalendarDate{Year: 1986, Month: 12, Day: 4}
+	facts := scriptevent.WorldFacts{GameHour: &hour, GameDate: &date}
 	routes := []struct {
 		name, flag   string
 		participants []string
@@ -92,6 +96,9 @@ func TestEarlyInvestigationConnectedSettlement(t *testing.T) {
 		{"nagai-charlie-inquiry", "notebook.s1.nagai-younger-men", nil, 23.5},
 		{"hasegawa-charlie-inquiry", "notebook.s1.toshiki-charlie", nil, 23.5},
 		{"toshiki-charlie-hangouts", "notebook.s1.charlie-hangouts", nil, 23.5},
+		{"saijo-tattoo-location", "notebook.s1.okayama-heights", nil, 3},
+		{"kurita-okayama-location", "notebook.s1.okayama-second-floor", nil, 20.5},
+		{"first-tattoo-visit", "notebook.s1.charlie-return-tomorrow", nil, 0.1},
 	}
 	for _, route := range routes {
 		definition, _ := Lookup(route.name)
@@ -113,8 +120,17 @@ func TestEarlyInvestigationConnectedSettlement(t *testing.T) {
 			db.DB().Exec("DELETE FROM scripts WHERE id=$1", id)
 		}(detail.ID)
 		trigger := definition.Triggers[0]
-		selector := scriptcontent.TriggerSelector{Kind: "talk", Area: trigger.Area, Actor: trigger.Actor}
-		facts.ActorPresence = map[string]bool{trigger.Actor: false}
+		selector := scriptcontent.TriggerSelector{Kind: trigger.Kind, Area: trigger.Area, Actor: trigger.Actor}
+		primaryActor := trigger.Actor
+		if primaryActor == "" {
+			if len(fixture.ActorPresence) != 1 {
+				t.Fatal("automatic conversation needs one explicit primary actor fixture")
+			}
+			for actor := range fixture.ActorPresence {
+				primaryActor = actor
+			}
+		}
+		facts.ActorPresence = map[string]bool{primaryActor: false}
 		for _, actor := range route.participants {
 			facts.ActorPresence[actor] = true
 		}
@@ -123,7 +139,16 @@ func TestEarlyInvestigationConnectedSettlement(t *testing.T) {
 			t.Fatal(e)
 		}
 		assertYield(t, absent, "declined", "pass_trigger")
-		facts.ActorPresence[trigger.Actor] = true
+		facts.ActorPresence[primaryActor] = true
+		if route.name == "first-tattoo-visit" {
+			date.Day = 5
+			lateVisit, e := engine.Start(ctx, account.ID, character.ID, selector, facts)
+			if e != nil {
+				t.Fatal(e)
+			}
+			assertYield(t, lateVisit, "declined", "pass_trigger")
+			date.Day = 4
+		}
 		for _, actor := range route.participants {
 			facts.ActorPresence[actor] = false
 			missing, e := engine.Start(ctx, account.ID, character.ID, selector, facts)
@@ -160,7 +185,11 @@ func TestEarlyInvestigationConnectedSettlement(t *testing.T) {
 			if e != nil {
 				t.Fatal(e)
 			}
-			assertYield(t, current, "command", "look_at_actor")
+			firstCommand := "look_at_actor"
+			if route.name == "first-tattoo-visit" {
+				firstCommand = "play_sequence"
+			}
+			assertYield(t, current, "command", firstCommand)
 			for current.RuntimeEvent.Type == "command" {
 				current, e = engine.Advance(ctx, account.ID, character.ID, current.RunID, scriptruntime.Continue())
 				if e != nil {
@@ -199,6 +228,9 @@ func TestEarlyInvestigationConnectedSettlement(t *testing.T) {
 			}
 			if route.name == "liu-barber-father" && (current.State.NativeDialogue == nil || current.State.NativeDialogue.State.Banks.Bank2[8]&2 == 0) {
 				t.Fatal("Liu Senior park schedule compatibility flag did not settle with the clue")
+			}
+			if route.name == "first-tattoo-visit" && current.State.Progress["story.s1.first-tattoo-visit.day"] != float64(time.Date(date.Year, time.Month(date.Month), date.Day, 0, 0, 0, 0, time.UTC).Unix()/86400) {
+				t.Fatal("artist's tomorrow clue did not settle with the personal visit day")
 			}
 		}
 		repeat, e := engine.Start(ctx, account.ID, character.ID, selector, facts)

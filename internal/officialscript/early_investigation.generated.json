@@ -1,5 +1,131 @@
 [
   {
+    "Slug": "story-s1-saijo-tattoo-location",
+    "Title": "Saijo — the tattoo parlor in Okayama Heights",
+    "Description": "Original HUMANS.AFS English messages and voice IDs; authored ordering and condensed conversations guided by https://gamefaqs.gamespot.com/dreamcast/198621-shenmue/faqs/72404. Not reconstructed native selectors.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "HUMANS.AFS#SAJO/saijo-tattoo-location",
+        "sha256": "c61b53f0784442505e491a2bba7dc8f608495922f69acfb253be8c10492570a7"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 DBYO SAJO\n---\n<<if play_mode() != \"story\" || !opening_completed() || !actor_present(\"SAJO\") || !flag_set(\"notebook.s1.tattoo-parlor\") || flag_set(\"story.s1.saijo-tattoo-location.completed\") || (game_hour() < 17 && game_hour() >= 3)>>\n    <<pass_trigger>>\n<<endif>>\n<<look_at_actor \"SAJO\" \"AKIR\">>\nRyo Hazuki: Do you know of a Tattoo Parlor[br/]around here? #voice:F1131A034 #speaker:AKIR\nTeruhiko Saijo: Yeah, there's one nearby.[br/]You getting a tattoo? #voice:F1131B049 #speaker:SAJO\nRyo Hazuki: No. I just have some business[br/]with a guy who goes there. #voice:F1131A035 #speaker:AKIR\nRyo Hazuki: About the location of that Tattoo Parlor... #voice:F1131A037 #speaker:AKIR\nTeruhiko Saijo: Okayama Heights. #voice:F1131B051 #speaker:SAJO\nRyo Hazuki: Okayama Heights? #voice:F1131A038 #speaker:AKIR\nTeruhiko Saijo: Run by a crazy guy called Takashiro.[br/]Can't tell by his appearance, but he's good. #voice:F1131B052 #speaker:SAJO\nTeruhiko Saijo: It's in an apartment building near here.[br/]You'll see it close by. #voice:F1131B053 #speaker:SAJO\nTeruhiko Saijo: It's right outside. #voice:F1131B055 #speaker:SAJO\nRyo Hazuki: Thanks. #voice:F1131A074 #speaker:AKIR\nTeruhiko Saijo: Don't do anything crazy. #voice:F1131B056 #speaker:SAJO\nRyo Hazuki: OK. #voice:F1131A040 #speaker:AKIR\n<<clear_actor_look \"SAJO\">>\n<<set_flag \"story.s1.saijo-tattoo-location.completed\">>\n<<set_flag \"notebook.s1.okayama-heights\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "talk",
+        "area": "DBYO",
+        "actor": "SAJO",
+        "priority": 210
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "DBYO",
+          "gameHour": 17,
+          "flags": {
+            "notebook.s1.tattoo-parlor": true
+          },
+          "actorPresence": {
+            "SAJO": true
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-kurita-okayama-location",
+    "Title": "Kurita — Okayama Heights and the second floor",
+    "Description": "Original HUMANS.AFS English messages and voice IDs; authored ordering and condensed conversations guided by https://gamefaqs.gamespot.com/dreamcast/198621-shenmue/faqs/72404. Not reconstructed native selectors.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "HUMANS.AFS#KURI/kurita-okayama-location",
+        "sha256": "c61b53f0784442505e491a2bba7dc8f608495922f69acfb253be8c10492570a7"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 D000 KURI\n---\n<<if play_mode() != \"story\" || !opening_completed() || !actor_present(\"KURI\") || !flag_set(\"notebook.s1.okayama-heights\") || flag_set(\"story.s1.kurita-okayama-location.completed\") || (game_hour() < 10 || game_hour() >= 20.5)>>\n    <<pass_trigger>>\n<<endif>>\n<<look_at_actor \"KURI\" \"AKIR\">>\nRyo Hazuki: I'm looking for Okayama Heights. #voice:F1033A038 #speaker:AKIR\nShiro Kurita: Yeah. That's where I live. Hey man,[br/]why you wanna go there? #voice:F1033B079 #speaker:KURI\nRyo Hazuki: I gotta go to that Tattoo Parlor. #voice:F1033A039 #speaker:AKIR\nRyo Hazuki: I heard that it's in[br/]Okayama Heights. #voice:F1033A040 #speaker:AKIR\nShiro Kurita: Yeah? Really? What room number? #voice:F1033B080 #speaker:KURI\nRyo Hazuki: Don't know. #voice:F1033A041 #speaker:AKIR\nShiro Kurita: I'm in 102 and it's not next door so it must[br/]be one of the two on the second floor. #voice:F1033B081 #speaker:KURI\nShiro Kurita: Well that's news to me.[br/]Man, I had no idea. #voice:F1033B082 #speaker:KURI\nRyo Hazuki: Where's Okayama Heights? #voice:F1033A042 #speaker:AKIR\nShiro Kurita: At the far end of the street, across[br/]from the Yokosuka Bar. #voice:F1033B083 #speaker:KURI\n<<clear_actor_look \"KURI\">>\n<<set_flag \"story.s1.kurita-okayama-location.completed\">>\n<<set_flag \"notebook.s1.okayama-second-floor\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "talk",
+        "area": "D000",
+        "actor": "KURI",
+        "priority": 210
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "D000",
+          "gameHour": 10,
+          "flags": {
+            "notebook.s1.okayama-heights": true
+          },
+          "actorPresence": {
+            "KURI": true
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-first-tattoo-visit",
+    "Title": "Takashiro — return tomorrow for Charlie",
+    "Description": "Original HUMANS.AFS HORS/F1024 first-visit subtitles and voices. Walkthrough-backed same-night visit after the ambush, followed by a later-day return after 14:00; directly finding the parlor is allowed. Later-day first arrivals belong to the subsequent Charlie encounter, not an invented extra waiting day. Shared authored two-person staging around HORS's original room position, without the original grab gesture/camera direction. Server atomically records the personal visit day and notebook, without guessing native flags.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "HUMANS.AFS#HORS/first-tattoo-visit",
+        "sha256": "c61b53f0784442505e491a2bba7dc8f608495922f69acfb253be8c10492570a7"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 TATQ HORS\n---\n<<if play_mode() != \"story\" || !opening_completed() || !actor_present(\"HORS\") || !flag_set(\"notebook.s1.tattoo-parlor\") || flag_set(\"story.s1.first-tattoo-visit.completed\") || (game_hour() < 14 || game_hour() >= 24) || game_day() != progress_value(\"story.s1.parking-lot-ambush.day\")>>\n    <<pass_trigger>>\n<<endif>>\n<<play_sequence \"s1.tatq.first-visit.start\">>\nRyo Hazuki: A guy named Charlie gets[br/]his tattoos here, right? #voice:F1024A001 #speaker:AKIR\nTakashi Takashiro: ...never heard of him. #voice:F1024B002 #speaker:HORS\nRyo Hazuki: That's funny...he's been bragging[br/]about your work. #voice:F1024A002 #speaker:AKIR\nRyo Hazuki: I want to ask him something in person. #voice:F1024A003 #speaker:AKIR\nTakashi Takashiro: That so? #voice:F1024B003 #speaker:HORS\nTakashi Takashiro: Hey man, why don't you[br/]lose the jacket? #voice:F1024B004 #speaker:HORS\nRyo Hazuki: What? #voice:F1024A004 #speaker:AKIR\nTakashi Takashiro: Easy man. I just figure you've[br/]got perfect skin for my work... #voice:F1024B005 #speaker:HORS\nTakashi Takashiro: Nice color, no sag... #voice:F1024B006 #speaker:HORS\nTakashi Takashiro: I would love to get the chance to work[br/]on someone fresh for a change. #voice:F1024B007 #speaker:HORS\nTakashi Takashiro: I'm sick and tired of[br/]those cheap greasy punks... #voice:F1024B008 #speaker:HORS\nRyo Hazuki: No, I'm not into tattoos. #voice:F1024A005 #speaker:AKIR\nRyo Hazuki: I want to know about Charlie. #voice:F1024A006 #speaker:AKIR\nTakashi Takashiro: Hey, let me work on you man.[br/]I won't charge you nothin'. Come on... #voice:F1024B009 #speaker:HORS\nRyo Hazuki: I said no! #voice:F1024A007 #speaker:AKIR\nTakashi Takashiro: Aww man, too bad... #voice:F1024B010 #speaker:HORS\nRyo Hazuki: You know Charlie,[br/]don't you? #voice:F1024A008 #speaker:AKIR\nTakashi Takashiro: Come on back tomorrow. #voice:F1024B011 #speaker:HORS\nRyo Hazuki: Is he coming in tomorrow? #voice:F1024A009 #speaker:AKIR\nTakashi Takashiro: ...he might come. #voice:F1024B012 #speaker:HORS\n<<play_sequence \"s1.tatq.first-visit.finish\">>\n<<record_game_day \"story.s1.first-tattoo-visit.day\">>\n<<set_flag \"story.s1.first-tattoo-visit.completed\">>\n<<set_flag \"notebook.s1.charlie-return-tomorrow\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "automatic",
+        "area": "TATQ",
+        "priority": 200
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "TATQ",
+          "gameHour": 14,
+          "flags": {
+            "notebook.s1.tattoo-parlor": true
+          },
+          "actorPresence": {
+            "HORS": true
+          },
+          "gameDate": "1986-12-04",
+          "progress": {
+            "story.s1.parking-lot-ambush.day": 6181
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-parking-lot-ambush",
     "Title": "Charlie's gang — the parking-lot ambush",
     "Description": "Original DRAUTH introductions and E1068 voice/subtitle pairs. Walkthrough-backed five-opponent fight, nighttime Suzume Park-side approach, and later-than-bar-brawl day. Authored arena/health/basic combat rules and interrogation camera/standing pose are approximations. Failure retries only the fight; successful settlement leaves the player at the approach rather than reproducing the original parking-lot exit. Older prototype saves missing the bar date explicitly record a conservative dating baseline and require another night.",
