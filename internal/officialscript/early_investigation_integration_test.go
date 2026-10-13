@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"reflect"
 	"testing"
 	"time"
 
@@ -18,7 +19,7 @@ func TestEarlyInvestigationConnectedSettlement(t *testing.T) {
 	if url == "" || path == "" {
 		t.Skip("isolated PostgreSQL and Yarn compiler required")
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
 	db, err := store.Open(ctx, url)
 	if err != nil {
@@ -63,11 +64,20 @@ func TestEarlyInvestigationConnectedSettlement(t *testing.T) {
 	}
 	hour := 10.0
 	facts := scriptevent.WorldFacts{GameHour: &hour}
-	routes := []struct{ name, flag string }{
-		{"sumiya-witness", "notebook.s1.yamagishi-witness"},
-		{"yamagishi-black-car", "notebook.s1.dobuita-black-car"},
-		{"nozomi-black-car", "notebook.s1.tom-witness"},
-		{"tom-black-car", "notebook.s1.chinese-community"},
+	routes := []struct {
+		name, flag   string
+		participants []string
+		closing      float64
+	}{
+		{"sumiya-witness", "notebook.s1.yamagishi-witness", nil, 0},
+		{"yamagishi-black-car", "notebook.s1.dobuita-black-car", nil, 19},
+		{"nozomi-black-car", "notebook.s1.tom-witness", nil, 0},
+		{"tom-black-car", "notebook.s1.chinese-community", nil, 0},
+		{"tao-three-blades", "notebook.s1.three-blades", []string{"RNKT"}, 21},
+		{"itoi-liu-referral", "notebook.s1.liu-barber", nil, 20},
+		{"maeda-liu-referral", "notebook.s1.liu-barber", nil, 18},
+		{"liu-barber-father", "notebook.s1.liu-senior", []string{"ONRR"}, 19},
+		{"liu-senior-sailors", "notebook.s1.sailors", nil, 20.5},
 	}
 	for _, route := range routes {
 		definition, _ := Lookup(route.name)
@@ -85,19 +95,31 @@ func TestEarlyInvestigationConnectedSettlement(t *testing.T) {
 		trigger := definition.Triggers[0]
 		selector := scriptcontent.TriggerSelector{Kind: "talk", Area: trigger.Area, Actor: trigger.Actor}
 		facts.ActorPresence = map[string]bool{trigger.Actor: false}
+		for _, actor := range route.participants {
+			facts.ActorPresence[actor] = true
+		}
 		absent, e := engine.Start(ctx, account.ID, character.ID, selector, facts)
 		if e != nil {
 			t.Fatal(e)
 		}
 		assertYield(t, absent, "declined", "pass_trigger")
 		facts.ActorPresence[trigger.Actor] = true
+		for _, actor := range route.participants {
+			facts.ActorPresence[actor] = false
+			missing, e := engine.Start(ctx, account.ID, character.ID, selector, facts)
+			if e != nil {
+				t.Fatal(e)
+			}
+			assertYield(t, missing, "declined", "pass_trigger")
+			facts.ActorPresence[actor] = true
+		}
 		ineligible, e := engine.Start(ctx, account.ID, other.ID, selector, facts)
 		if e != nil {
 			t.Fatal(e)
 		}
 		assertYield(t, ineligible, "declined", "pass_trigger")
-		if route.name == "yamagishi-black-car" {
-			hour = 20
+		if route.closing != 0 {
+			hour = route.closing
 			closed, e := engine.Start(ctx, account.ID, character.ID, selector, facts)
 			if e != nil {
 				t.Fatal(e)
@@ -106,14 +128,24 @@ func TestEarlyInvestigationConnectedSettlement(t *testing.T) {
 			hour = 10
 		}
 		for _, complete := range []bool{false, true} {
+			before, e := db.CharacterForAccount(ctx, account.ID, character.ID)
+			if e != nil {
+				t.Fatal(e)
+			}
+			beforeNative, e := db.DialogueState(ctx, account.ID, character.ID)
+			if e != nil {
+				t.Fatal(e)
+			}
 			current, e := engine.Start(ctx, account.ID, character.ID, selector, facts)
 			if e != nil {
 				t.Fatal(e)
 			}
 			assertYield(t, current, "command", "look_at_actor")
-			current, e = engine.Advance(ctx, account.ID, character.ID, current.RunID, scriptruntime.Continue())
-			if e != nil {
-				t.Fatal(e)
+			for current.RuntimeEvent.Type == "command" {
+				current, e = engine.Advance(ctx, account.ID, character.ID, current.RunID, scriptruntime.Continue())
+				if e != nil {
+					t.Fatal(e)
+				}
 			}
 			if current.RuntimeEvent.Type != "line" {
 				t.Fatalf("missing original dialogue: %+v", current)
@@ -123,8 +155,12 @@ func TestEarlyInvestigationConnectedSettlement(t *testing.T) {
 					t.Fatal(e)
 				}
 				saved, e := db.CharacterForAccount(ctx, account.ID, character.ID)
-				if e != nil || saved.StoryFlags[route.flag] {
-					t.Fatalf("cancelled witness granted clue: %v", e)
+				if e != nil || saved.StoryFlags[route.flag] != before.StoryFlags[route.flag] || saved.StoryFlags["story.s1."+route.name+".completed"] {
+					t.Fatalf("cancelled %s changed progress: %v", route.name, e)
+				}
+				cancelledNative, e := db.DialogueState(ctx, account.ID, character.ID)
+				if e != nil || !reflect.DeepEqual(beforeNative, cancelledNative) {
+					t.Fatalf("cancelled %s changed native schedule state: %v", route.name, e)
 				}
 				continue
 			}
@@ -140,6 +176,9 @@ func TestEarlyInvestigationConnectedSettlement(t *testing.T) {
 			assertYield(t, current, "complete", "")
 			if !current.State.Flags[route.flag] || current.State.Yen != character.Yen {
 				t.Fatalf("bad witness settlement: %+v", current.State)
+			}
+			if route.name == "liu-barber-father" && (current.State.NativeDialogue == nil || current.State.NativeDialogue.State.Banks.Bank2[8]&2 == 0) {
+				t.Fatal("Liu Senior park schedule compatibility flag did not settle with the clue")
 			}
 		}
 		repeat, e := engine.Start(ctx, account.ID, character.ID, selector, facts)
@@ -165,5 +204,9 @@ func TestEarlyInvestigationConnectedSettlement(t *testing.T) {
 		if untouched.StoryFlags[route.flag] {
 			t.Fatalf("clue leaked to another character: %s", route.flag)
 		}
+	}
+	otherNative, err := db.DialogueState(ctx, account.ID, other.ID)
+	if err != nil || otherNative.State.Banks.Bank2[8]&2 != 0 {
+		t.Fatalf("Liu schedule flag leaked to another character: %v", err)
 	}
 }

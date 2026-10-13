@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"strings"
 
+	"github.com/brynnb/new-yokosuka-server/internal/dialoguestate"
+	"github.com/brynnb/new-yokosuka-server/internal/scriptevent"
 	"github.com/brynnb/new-yokosuka-server/internal/store"
 )
 
@@ -23,6 +25,19 @@ func init() {
 			var result store.OfficialYarnImport
 			if err := json.Unmarshal(encoded, &result); err != nil {
 				panic(err)
+			}
+			// Preview fixtures use the canonical fresh Story snapshot instead of
+			// duplicating its binary layout in the client content generator.
+			if strings.Contains(result.SourceText, "<<set_native_value ") {
+				for i := range result.TestFixtures {
+					var fixture scriptevent.PreviewFixture
+					if err := json.Unmarshal(result.TestFixtures[i].Fixture, &fixture); err != nil {
+						panic(err)
+					}
+					snapshot := dialoguestate.NewStory()
+					fixture.NativeDialogue = &snapshot
+					result.TestFixtures[i].Fixture = mustPreviewFixture(fixture)
+				}
 			}
 			return result
 		}
