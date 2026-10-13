@@ -1,5 +1,46 @@
 [
   {
+    "Slug": "story-s1-heartbeats-bar",
+    "Title": "Heartbeats — the bar fight and Charlie lead",
+    "Description": "Original E1030 SRF subtitles and matched STR voices. Winning B,A,B,A order: GameSpot Dreamcast guide https://www.digitpress.com/library/manuals/dreamcast/shenmue_guide.pdf. Condensed line order, held standing poses, fixed camera, two-second windows and strict retry are authored approximations, not native QTE choreography. Remain in the bar on exit; original forced ejection is deferred.",
+    "Summary": "Personal voiced encounter; explicit server-validated QTE before clue settlement. Authored staging; no item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc1/data/SCENE/01/STREAM/E1030.AFS#HATO/heartbeats-bar",
+        "sha256": "293e91c89786994e8747d3057f4cf5731ba5302b2c46f5b753c0455e7566f069"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 DBHB HATO\n---\n<<if play_mode() != \"story\" || !opening_completed() || !actor_present(\"HATO\") || !flag_set(\"notebook.s1.sailors\") || !flag_set(\"story.s1.heartbeats-alley.completed\") || flag_set(\"story.s1.heartbeats-bar.completed\") || (game_hour() < 19 && game_hour() >= 4)>>\n    <<pass_trigger>>\n<<endif>>\n<<jump Attempt>>\n===\ntitle: Attempt\n---\n<<play_sequence \"s1.heartbeats.bar.staging.start\">>\nYoshifumi Hato: Welcome. #voice:E1030E001 #speaker:HATO\nRyo Hazuki: Are those guys sailors? #voice:E1030A011 #speaker:AKIR\nYoshifumi Hato: Maybe. #voice:E1030E002 #speaker:HATO\nRyo Hazuki: I'm looking for sailors[br/]who work with Chinese ships. #voice:E1030A012 #speaker:AKIR\nTakeshi Sera: What are you? Some kinda TV[br/]detective or something? #voice:E1030B001 #speaker:SERA\nJones Henders: Here ya' go! Milk's perfect[br/]for a schoolboy I'd say! #voice:E1030D006 #speaker:JONZ\nRyo Hazuki: Back off. #voice:E1030A001 #speaker:AKIR\nTakeshi Sera: You little punk! #voice:E1030B002 #speaker:SERA\n<<start_challenge \"s1.heartbeats.bar\">>\n<<if challenge_result(\"s1.heartbeats.bar\") != \"success\">>\n<<play_sequence \"s1.heartbeats.bar.staging.finish\">>\n-> Try again\n    <<jump Attempt>>\n-> Leave it for now\n    <<complete>>\n<<else>>\nYoshifumi Hato: That's enough. #voice:E1030E003 #speaker:HATO\nYoshifumi Hato: You put on quite a show, boy! #voice:E1030E004 #speaker:HATO\nRyo Hazuki: I'm looking for info[br/]about a Chinese cartel. #voice:E1030A013 #speaker:AKIR\nYoshifumi Hato: I'll tell you. #voice:E1030E005 #speaker:HATO\nYoshifumi Hato: In return, you don't show[br/]your face here again. #voice:E1030E006 #speaker:HATO\nRyo Hazuki: OK. #voice:E1030A015 #speaker:AKIR\nYoshifumi Hato: Look for a guy named Charlie. #voice:E1030E007 #speaker:HATO\nRyo Hazuki: Charlie? #voice:E1030A016 #speaker:AKIR\nYoshifumi Hato: He deals in smuggled goods.[br/]He's well known in the underworld. #voice:E1030E013 #speaker:HATO\nYoshifumi Hato: He should know about[br/]the Chinese cartel. #voice:E1030E014 #speaker:HATO\nYoshifumi Hato: He loves his hawg. #voice:E1030E015 #speaker:HATO\nYoshifumi Hato: Try asking at the motorcycle[br/]shop nearby. #voice:E1030E016 #speaker:HATO\nRyo Hazuki: What's he look like? #voice:E1030A020 #speaker:AKIR\nYoshifumi Hato: He always wears shades and[br/]a black leather jacket. #voice:E1030E017 #speaker:HATO\nYoshifumi Hato: And, he's got a tattoo on his arm. #voice:E1030E018 #speaker:HATO\nRyo Hazuki: A tattoo on his arm... #voice:E1030A021 #speaker:AKIR\nYoshifumi Hato: Enough talk. Now get out! #voice:E1030E012 #speaker:HATO\n<<play_sequence \"s1.heartbeats.bar.staging.finish\">>\n<<set_flag \"story.s1.heartbeats-bar.completed\">>\n<<set_flag \"notebook.s1.charlie\">>\n<<complete>>\n<<endif>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "automatic",
+        "area": "DBHB",
+        "priority": 200
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "DBHB",
+          "gameHour": 19,
+          "flags": {
+            "notebook.s1.sailors": true,
+            "story.s1.heartbeats-alley.completed": true
+          },
+          "actorPresence": {
+            "HATO": true
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-sumiya-witness",
     "Title": "Sumiya — the injured witness",
     "Description": "Original HUMANS.AFS English messages and voice IDs; authored ordering and condensed conversations guided by https://gamefaqs.gamespot.com/dreamcast/198621-shenmue/faqs/72404. Not reconstructed native selectors.",
