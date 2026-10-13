@@ -135,7 +135,7 @@ func inheritedVisual(
 	actor *compiledActor,
 	variant *compiledVariant,
 	currentJourneyIndex int,
-) *visualAccumulator {
+) (*visualAccumulator, string) {
 	visual := newVisualAccumulator()
 	area := actor.Source.DefaultArea
 	for index := 0; index < currentJourneyIndex; index++ {
@@ -164,5 +164,7 @@ func inheritedVisual(
 			visual.apply(operation, area)
 		}
 	}
-	return visual
+	// Room identity persists across timetable descriptors just like local
+	// object registrations. Later entries may only change pose/animation.
+	return visual, area
 }

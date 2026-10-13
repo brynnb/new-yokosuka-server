@@ -32,7 +32,7 @@ money, HP and experience remain shared character properties.
 Delayed old-mode WebSocket handshakes are rejected. Existing old-mode tabs get
 the terminal session-replaced event, so they cannot reconnect over a new save.
 
-Personal clocks resume from saved game time and use the public clock's 25×
+Personal clocks resume from saved game time and use the public clock's 15×
 waking-day calculation. Offline and inactive-mode wall time is not counted.
 Periodic persistence also checkpoints stationary players. Personal NPC views
 share compiled programs, use native bank-2 flags and personal time, and keep

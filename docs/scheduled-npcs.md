@@ -59,6 +59,18 @@ calendar bounds, and available story conditions. The interpreter resolves
 authored operations into a state containing world, position, facing, movement,
 animation, interaction, local-object, attachment, and visual information.
 
+Room assignments persist between timetable descriptors. A later entry may
+change only pose or animation, without repeating operation 8. The evaluator
+inherits the latest eligible room assignment from earlier entries in the
+selected variant, using the same activation boundary as persistent visual
+registrations. Both primary and secondary routes use that room. An explicit
+later assignment still replaces it; a cold start at the later time produces
+the same room as continued play. Tao's 10:00 restaurant entry is a regression
+case: resetting to `defaultArea` made him disappear from DCHA. The source
+corpus contains 61 placement entries across 27 actor identities that use a
+non-default inherited room; this count describes candidate records, not a
+claim that every one previously produced a visible failure.
+
 The fixed world clock runs a Shenmue day in 96 real minutes. NPC movement is
 evaluated against game time while obstruction delays and avoidance movement use
 real elapsed time. Changing `/api/world-state` resets schedule state and forces

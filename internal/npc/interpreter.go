@@ -129,22 +129,23 @@ func (i *Interpreter) evaluate(
 	if journey == nil {
 		return state, nil
 	}
+	visual, initialArea := inheritedVisual(actor, variant, journeyIndex)
 	if secondary, ok := i.evaluateSecondaryRoute(
 		actor,
 		variant,
 		journeyIndex,
+		initialArea,
 		normalizedSecond,
 		realSecondsPerGameSecond,
 	); ok {
 		secondary.EffectiveSecond = effectiveSecond
 		return secondary, nil
 	}
-	state.Area = source.DefaultArea
+	state.Area = initialArea
 	if state.Area != "" {
 		state.WorldID = i.areaWorlds[state.Area]
 	}
 	state.Mode = ModeActing
-	visual := inheritedVisual(actor, variant, journeyIndex)
 	state.ModelOverrideCode = visual.modelCode
 	descriptorSecond := float64(journey.StartSecond)
 	routeCompletionMotionID := 0

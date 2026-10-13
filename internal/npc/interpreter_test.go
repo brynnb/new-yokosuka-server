@@ -27,6 +27,45 @@ func actorByID(t *testing.T, manifest *npcdata.Manifest, id string) npcdata.Acto
 	return npcdata.Actor{}
 }
 
+func TestTaoRetainsRestaurantAcrossLaterTimetableEntry(t *testing.T) {
+	manifest := loadTestManifest(t)
+	actor := actorByID(t, manifest, "UNO_:95f965c8cbc8")
+	interpreter := NewInterpreter(manifest.AreaWorlds)
+	// Evaluate directly after opening, without requiring an earlier live tick.
+	// Tao's 10:00 descriptor does not repeat the DCHA room assignment.
+	state, err := interpreter.EvaluateAt(actor, 10*3600+60, 1.0/15)
+	if err != nil || !state.Visible() || state.Area != "DCHA" || state.WorldID != "dcha" {
+		t.Fatalf("Tao after opening: %+v, %v", state, err)
+	}
+}
+
+func TestTimetableAreaInheritanceRespectsActivationAndExplicitReplacement(t *testing.T) {
+	actor := npcdata.Actor{InstanceID: "AREA:inheritance", ActorCode: "AREA", DefaultArea: "D000",
+		Journeys: []npcdata.Journey{
+			{StartSecond: 100, Operations: []npcdata.Operation{
+				testOperation(t, 8, "room", map[string]any{"area": "DCHA"}),
+				testOperation(t, 8, "future-room", map[string]any{"area": "JD00", "descriptorActivationSecond": 300}),
+			}},
+			{StartSecond: 200, Operations: []npcdata.Operation{
+				testOperation(t, 3, "pose", map[string]any{"worldPosition": []float64{1, 0, 2}}),
+			}},
+			{StartSecond: 400, Operations: []npcdata.Operation{
+				testOperation(t, 8, "replacement", map[string]any{"area": "DRHT"}),
+				testOperation(t, 3, "pose", map[string]any{"worldPosition": []float64{1, 0, 2}}),
+			}},
+		}}
+	interpreter := NewInterpreter(map[string]string{"D000": "dobuita", "DCHA": "dcha", "JD00": "sakuragaoka", "DRHT": "drht"})
+	for _, point := range []struct {
+		second float64
+		area   string
+	}{{201, "DCHA"}, {401, "DRHT"}} {
+		state, err := interpreter.EvaluateAt(actor, point.second, 1)
+		if err != nil || state.Area != point.area || !state.HasPosition {
+			t.Fatalf("inherited area at %v: %+v, %v", point.second, state, err)
+		}
+	}
+}
+
 func TestPrimaryRouteUsesRealTimeAndLetsAbsoluteWaitAbsorbDelay(t *testing.T) {
 	actor := npcdata.Actor{
 		InstanceID:                          "WALK:native-clock",

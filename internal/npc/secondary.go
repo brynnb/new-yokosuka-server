@@ -9,6 +9,7 @@ func (i *Interpreter) evaluateSecondaryRoute(
 	actor *compiledActor,
 	variant *compiledVariant,
 	journeyIndex int,
+	initialArea string,
 	normalizedSecond float64,
 	realSecondsPerGameSecond float64,
 ) (State, bool) {
@@ -17,7 +18,7 @@ func (i *Interpreter) evaluateSecondaryRoute(
 	}
 	journey := variant.Journeys[journeyIndex]
 	routes := make([]compiledOperation, 0)
-	area := actor.Source.DefaultArea
+	area := initialArea
 	for _, operation := range journey.Operations {
 		if operation.Source.Code == 8 {
 			area = operation.Payload.Area
