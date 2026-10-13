@@ -2,6 +2,7 @@ package officialscript
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"os"
 	"reflect"
@@ -59,7 +60,10 @@ func TestEarlyInvestigationConnectedSettlement(t *testing.T) {
 	if _, err = db.CompleteOpening(ctx, account.ID, other.ID, 0); err != nil {
 		t.Fatal(err)
 	}
-	if _, err = db.DB().ExecContext(ctx, "INSERT INTO character_story_flags(character_id,key,value) VALUES($1,'story.s1.first-dojo.completed',true)", character.ID); err != nil {
+	// This focused conversation suite supplies earlier encounter outcomes.
+	// Opening/dojo and the bar challenge each have separate real-boundary tests;
+	// the browser continuation earns the actual Charlie prerequisite first.
+	if _, err = db.DB().ExecContext(ctx, "INSERT INTO character_story_flags(character_id,key,value) VALUES($1,'story.s1.first-dojo.completed',true),($1,'notebook.s1.charlie',true)", character.ID); err != nil {
 		t.Fatal(err)
 	}
 	hour := 10.0
@@ -81,14 +85,22 @@ func TestEarlyInvestigationConnectedSettlement(t *testing.T) {
 		{"junko-yong-wu", "notebook.s1.yong-wu", nil, 4},
 		{"yong-wu-liu-referral", "notebook.s1.liu-barber", []string{"ECHO"}, 3},
 		{"saijo-sailor-bars", "notebook.s1.heartbeats", nil, 3},
+		{"ono-charlie-jackets", "notebook.s1.charlie-jackets", nil, 21},
+		{"tsuruoka-charlie-evening", "notebook.s1.charlie-evening", nil, 20},
+		{"kurita-charlie-evening", "notebook.s1.charlie-evening", nil, 20.5},
+		{"kinuyo-nagai-referral", "notebook.s1.nagai-industries", nil, 20},
+		{"nagai-charlie-inquiry", "notebook.s1.nagai-younger-men", nil, 23.5},
+		{"hasegawa-charlie-inquiry", "notebook.s1.toshiki-charlie", nil, 23.5},
+		{"toshiki-charlie-hangouts", "notebook.s1.charlie-hangouts", nil, 23.5},
 	}
 	for _, route := range routes {
-		eligibleHour := 10.0
-		if route.closing > 0 && route.closing < 8 {
-			eligibleHour = 19
-		}
-		hour = eligibleHour
 		definition, _ := Lookup(route.name)
+		var fixture scriptevent.PreviewFixture
+		if err := json.Unmarshal(definition.TestFixtures[0].Fixture, &fixture); err != nil || fixture.GameHour == nil {
+			t.Fatalf("invalid eligible-hour fixture: %v", err)
+		}
+		eligibleHour := *fixture.GameHour
+		hour = eligibleHour
 		definition.Slug += "-" + suffix
 		definition.Triggers[0].Area += "_TEST_" + suffix
 		definition.NativeSources[0].Locator += "?test=" + suffix

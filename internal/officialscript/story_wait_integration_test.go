@@ -56,10 +56,21 @@ func TestStoryWaitingRealSettlementAndStaleCheckpoint(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	hour := 10.0
+	hour := 8.5
 	date := scriptevent.CalendarDate{Year: 1986, Month: 12, Day: 3}
 	facts := scriptevent.WorldFacts{GameHour: &hour, GameDate: &date}
-	for _, id := range []string{"s1.wait.evening", "s1.wait.morning"} {
+	for _, target := range []struct {
+		id         string
+		beforeHour float64
+		expected   time.Time
+	}{
+		{"s1.wait.late-morning", 8.5, time.Date(1986, 12, 3, 10, 0, 0, 0, time.UTC)},
+		{"s1.wait.afternoon", 10, time.Date(1986, 12, 3, 13, 0, 0, 0, time.UTC)},
+		{"s1.wait.evening", 13, time.Date(1986, 12, 3, 19, 0, 0, 0, time.UTC)},
+		{"s1.wait.morning", 19, time.Date(1986, 12, 4, 8, 30, 0, 0, time.UTC)},
+	} {
+		id := target.id
+		hour = target.beforeHour
 		definition, _ := Lookup(id)
 		definition.Slug += "-" + suffix
 		definition.Triggers[0].Activity += "-" + suffix
@@ -104,10 +115,7 @@ func TestStoryWaitingRealSettlementAndStaleCheckpoint(t *testing.T) {
 				}
 				continue
 			}
-			expected := time.Date(1986, 12, 3, 19, 0, 0, 0, time.UTC)
-			if id == "s1.wait.morning" {
-				expected = time.Date(1986, 12, 4, 8, 30, 0, 0, time.UTC)
-			}
+			expected := target.expected
 			assertYield(t, yield, "complete", "")
 			if yield.State.StoryTimeMs == nil || *yield.State.StoryTimeMs != expected.UnixMilli() || saved.StoryTimeMs != expected.UnixMilli() || saved.Yen != before.Yen || saved.WorldID != before.WorldID || saved.X != before.X || saved.Z != before.Z {
 				t.Fatalf("bad waiting settlement: %+v", saved)
@@ -124,8 +132,8 @@ func TestStoryWaitingRealSettlementAndStaleCheckpoint(t *testing.T) {
 				t.Fatal("finished waiting accepted duplicate choice")
 			}
 		}
-		if id == "s1.wait.evening" {
-			hour = 19
+		if id != "s1.wait.morning" {
+			hour = float64(target.expected.Hour())
 			repeat, err := engine.Start(ctx, account.ID, character.ID, selector, facts)
 			if err != nil {
 				t.Fatal(err)

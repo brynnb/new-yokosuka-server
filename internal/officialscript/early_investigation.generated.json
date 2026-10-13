@@ -1,5 +1,292 @@
 [
   {
+    "Slug": "story-s1-ono-charlie-jackets",
+    "Title": "Ono — Charlie and the jacket shop",
+    "Description": "Original HUMANS.AFS English messages and voice IDs; authored ordering and condensed conversations guided by https://gamefaqs.gamespot.com/dreamcast/198621-shenmue/faqs/72404. Not reconstructed native selectors.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "HUMANS.AFS#ONO_/ono-charlie-jackets",
+        "sha256": "c61b53f0784442505e491a2bba7dc8f608495922f69acfb253be8c10492570a7"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 D000 ONO_\n---\n<<if play_mode() != \"story\" || !opening_completed() || !actor_present(\"ONO_\") || !flag_set(\"notebook.s1.charlie\") || flag_set(\"story.s1.ono-charlie-jackets.completed\") || (game_hour() < 10 || game_hour() >= 21)>>\n    <<pass_trigger>>\n<<endif>>\n<<look_at_actor \"ONO_\" \"AKIR\">>\nRyo Hazuki: Do you know a guy[br/]named Charlie? #voice:F1114A032 #speaker:AKIR\nGoro Ono: Charlie? #voice:F1114B048 #speaker:ONO_\nRyo Hazuki: You know him? #voice:F1114A033 #speaker:AKIR\nGoro Ono: He's such a poser. Thinks riding a hawg[br/]makes him look cool, but it don't. #voice:F1114B049 #speaker:ONO_\nGoro Ono: He ain't a real biker. #voice:F1114B050 #speaker:ONO_\nRyo Hazuki: Do you know where he lives? #voice:F1114A035 #speaker:AKIR\nGoro Ono: No idea. He only stops by sometimes. #voice:F1114B051 #speaker:ONO_\nGoro Ono: Oh yeah, go to Tsuruoka's place. #voice:F1114B052 #speaker:ONO_\nRyo Hazuki: You mean Tsuruoka-san at the jacket shop? #voice:F1114A036 #speaker:AKIR\nGoro Ono: I heard Charlie goes there sometimes. #voice:F1114B053 #speaker:ONO_\n<<clear_actor_look \"ONO_\">>\n<<set_flag \"story.s1.ono-charlie-jackets.completed\">>\n<<set_flag \"notebook.s1.charlie-jackets\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "talk",
+        "area": "D000",
+        "actor": "ONO_",
+        "priority": 200
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "D000",
+          "gameHour": 10,
+          "flags": {
+            "notebook.s1.charlie": true
+          },
+          "actorPresence": {
+            "ONO_": true
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-tsuruoka-charlie-evening",
+    "Title": "Tsuruoka — Charlie's evening visits",
+    "Description": "Original HUMANS.AFS English messages and voice IDs; authored ordering and condensed conversations guided by https://gamefaqs.gamespot.com/dreamcast/198621-shenmue/faqs/72404. Not reconstructed native selectors.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "HUMANS.AFS#TURU/tsuruoka-charlie-evening",
+        "sha256": "c61b53f0784442505e491a2bba7dc8f608495922f69acfb253be8c10492570a7"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 D000 TURU\n---\n<<if play_mode() != \"story\" || !opening_completed() || !actor_present(\"TURU\") || !flag_set(\"notebook.s1.charlie\") || flag_set(\"story.s1.tsuruoka-charlie-evening.completed\") || (game_hour() < 10 || game_hour() >= 20)>>\n    <<pass_trigger>>\n<<endif>>\n<<look_at_actor \"TURU\" \"AKIR\">>\nRyo Hazuki: I'm looking for a guy[br/]named Charlie. #voice:F1032A026 #speaker:AKIR\nNoriyuki Tsuruoka: Charlie? What's[br/]he like? #voice:F1032B041 #speaker:TURU\nRyo Hazuki: He always wears a black leather jacket and[br/]sunglasses. Has a tattoo on his arm. #voice:F1032A027 #speaker:AKIR\nNoriyuki Tsuruoka: Ah! #voice:F1032B042 #speaker:TURU\nRyo Hazuki: You know him? #voice:F1032A028 #speaker:AKIR\nNoriyuki Tsuruoka: There's this guy who's always[br/]whining about our jackets... #voice:F1032B043 #speaker:TURU\nNoriyuki Tsuruoka: like he knows what he's talking about.[br/]Always showing off his tattoo. #voice:F1032B044 #speaker:TURU\nRyo Hazuki: About that guy with the tattoo... #voice:F1032A029 #speaker:AKIR\nNoriyuki Tsuruoka: Yeah. He came by four or five days ago. #voice:F1032B045 #speaker:TURU\nNoriyuki Tsuruoka: What a loser. #voice:F1032B047 #speaker:TURU\nRyo Hazuki: Know where I can find him? #voice:F1032A030 #speaker:AKIR\nNoriyuki Tsuruoka: Nah, I wouldn't know, and don't care.[br/]Sorry I can't be of more help. #voice:F1032B048 #speaker:TURU\nRyo Hazuki: That guy with the tattoo on his arm... #voice:F1032A031 #speaker:AKIR\nNoriyuki Tsuruoka: Came in four or five days ago.[br/]Around seven o'clock. #voice:F1032B049 #speaker:TURU\nNoriyuki Tsuruoka: Probably killing time before going[br/]to a bar, somewhere. #voice:F1032B052 #speaker:TURU\n<<clear_actor_look \"TURU\">>\n<<set_flag \"story.s1.tsuruoka-charlie-evening.completed\">>\n<<set_flag \"notebook.s1.charlie-evening\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "talk",
+        "area": "D000",
+        "actor": "TURU",
+        "priority": 200
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "D000",
+          "gameHour": 10,
+          "flags": {
+            "notebook.s1.charlie": true
+          },
+          "actorPresence": {
+            "TURU": true
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-kurita-charlie-evening",
+    "Title": "Kurita — Charlie's evening visits",
+    "Description": "Original HUMANS.AFS English messages and voice IDs; authored ordering and condensed conversations guided by https://gamefaqs.gamespot.com/dreamcast/198621-shenmue/faqs/72404. Not reconstructed native selectors.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "HUMANS.AFS#KURI/kurita-charlie-evening",
+        "sha256": "c61b53f0784442505e491a2bba7dc8f608495922f69acfb253be8c10492570a7"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 D000 KURI\n---\n<<if play_mode() != \"story\" || !opening_completed() || !actor_present(\"KURI\") || !flag_set(\"notebook.s1.charlie\") || flag_set(\"story.s1.kurita-charlie-evening.completed\") || (game_hour() < 10 || game_hour() >= 20.5)>>\n    <<pass_trigger>>\n<<endif>>\n<<look_at_actor \"KURI\" \"AKIR\">>\nRyo Hazuki: Do you know a man[br/]named Charlie? #voice:F1033A028 #speaker:AKIR\nShiro Kurita: Huh? Charlie? #voice:F1033B047 #speaker:KURI\nRyo Hazuki: Wears a black leather jacket, sunglasses[br/]and has a tattoo on his arm. #voice:F1033A029 #speaker:AKIR\nShiro Kurita: I see that guy out in front[br/]of the shop sometimes. #voice:F1033B048 #speaker:KURI\nShiro Kurita: Always ragging my merchandise.[br/]Like he'd ever buy anything, ha! #voice:F1033B049 #speaker:KURI\nRyo Hazuki: When does this Charlie come around? #voice:F1033A031 #speaker:AKIR\nShiro Kurita: He usually heads over this way[br/]after hitting the jacket shop. #voice:F1033B050 #speaker:KURI\nShiro Kurita: You know man, guys like that almost always[br/]look around without buying anything. #voice:F1033B051 #speaker:KURI\nRyo Hazuki: About Charlie... #voice:F1033A032 #speaker:AKIR\nShiro Kurita: Last time he came around it was about[br/]7 p.m. Came from the jacket shop. #voice:F1033B053 #speaker:KURI\nShiro Kurita: Like he's on his way out to go have[br/]a good time or something. #voice:F1033B055 #speaker:KURI\nRyo Hazuki: I see...[br/]Thanks. #voice:F1033A030 #speaker:AKIR\n<<clear_actor_look \"KURI\">>\n<<set_flag \"story.s1.kurita-charlie-evening.completed\">>\n<<set_flag \"notebook.s1.charlie-evening\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "talk",
+        "area": "D000",
+        "actor": "KURI",
+        "priority": 200
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "D000",
+          "gameHour": 10,
+          "flags": {
+            "notebook.s1.charlie": true
+          },
+          "actorPresence": {
+            "KURI": true
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-kinuyo-nagai-referral",
+    "Title": "Kinuyo — Nagai Industries",
+    "Description": "Original HUMANS.AFS English messages and voice IDs; authored ordering and condensed conversations guided by https://gamefaqs.gamespot.com/dreamcast/198621-shenmue/faqs/72404. Not reconstructed native selectors.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "HUMANS.AFS#FKSM/kinuyo-nagai-referral",
+        "sha256": "c61b53f0784442505e491a2bba7dc8f608495922f69acfb253be8c10492570a7"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 D000 FKSM\n---\n<<if play_mode() != \"story\" || !opening_completed() || !actor_present(\"FKSM\") || !flag_set(\"notebook.s1.charlie\") || flag_set(\"story.s1.kinuyo-nagai-referral.completed\") || (game_hour() < 10 || game_hour() >= 20)>>\n    <<pass_trigger>>\n<<endif>>\n<<look_at_actor \"FKSM\" \"AKIR\">>\nRyo Hazuki: Do you know a man named Charlie? #voice:F1155A030 #speaker:AKIR\nKinuyo Sawano: Charlie? Is that a foreign name? #voice:F1155B059 #speaker:FKSM\nKinuyo Sawano: What does he look like? #voice:F1155B060 #speaker:FKSM\nRyo Hazuki: He wears a black leather jacket[br/]and sunglasses... #voice:F1155A031 #speaker:AKIR\nRyo Hazuki: he also has a tattoo on his arm. #voice:F1155A032 #speaker:AKIR\nKinuyo Sawano: He's not Yakuza, is he... #voice:F1155B061 #speaker:FKSM\nRyo Hazuki: Huh? #voice:F1155A033 #speaker:AKIR\nKinuyo Sawano: Well, I've only heard rumors[br/]about it but... #voice:F1155B062 #speaker:FKSM\nKinuyo Sawano: there's apparently an office where[br/]people like that are seen. #voice:F1155B063 #speaker:FKSM\nKinuyo Sawano: It's called Nagai Industries... #voice:F1155B064 #speaker:FKSM\nRyo Hazuki: Nagai Industries... #voice:F1155A034 #speaker:AKIR\nRyo Hazuki: Sawano-san, do you know where[br/]this Nagai Industries is... #voice:F1155A035 #speaker:AKIR\nKinuyo Sawano: Yeah. But Ryo, you really[br/]aren't going there, are you? #voice:F1155B065 #speaker:FKSM\nKinuyo Sawano: Well now, you be extra careful.[br/]Don't get yourself into trouble. #voice:F1155B066 #speaker:FKSM\nKinuyo Sawano: do you know where the fortune teller is?[br/]That little shop called Lapis... #voice:F1155B068 #speaker:FKSM\nKinuyo Sawano: I live just in front of that shop.[br/]But, Nagai Industries is down past there. #voice:F1155B069 #speaker:FKSM\nKinuyo Sawano: Now you be careful, Ryo. #voice:F1155B070 #speaker:FKSM\n<<clear_actor_look \"FKSM\">>\n<<set_flag \"story.s1.kinuyo-nagai-referral.completed\">>\n<<set_flag \"notebook.s1.nagai-industries\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "talk",
+        "area": "D000",
+        "actor": "FKSM",
+        "priority": 200
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "D000",
+          "gameHour": 10,
+          "flags": {
+            "notebook.s1.charlie": true
+          },
+          "actorPresence": {
+            "FKSM": true
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-nagai-charlie-inquiry",
+    "Title": "Nagai — ask the younger men",
+    "Description": "Original HUMANS.AFS English messages and voice IDs; authored ordering and condensed conversations guided by https://gamefaqs.gamespot.com/dreamcast/198621-shenmue/faqs/72404. Not reconstructed native selectors.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "HUMANS.AFS#NGAI/nagai-charlie-inquiry",
+        "sha256": "c61b53f0784442505e491a2bba7dc8f608495922f69acfb253be8c10492570a7"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 DYKZ NGAI\n---\n<<if play_mode() != \"story\" || !opening_completed() || !actor_present(\"NGAI\") || !flag_set(\"notebook.s1.nagai-industries\") || flag_set(\"story.s1.nagai-charlie-inquiry.completed\") || (game_hour() < 13 || game_hour() >= 23.5)>>\n    <<pass_trigger>>\n<<endif>>\n<<look_at_actor \"NGAI\" \"AKIR\">>\nRyo Hazuki: Excuse me, but may[br/]I ask you something? #voice:F1223A001 #speaker:AKIR\nAkira Nagai: I hope I'm not rude but, who are you? #voice:F1223B001 #speaker:NGAI\nRyo Hazuki: My name is Ryo Hazuki. #voice:F1223A002 #speaker:AKIR\nAkira Nagai: Ryo? I see... #voice:F1223B002 #speaker:NGAI\nAkira Nagai: I heard about that incident.[br/]My condolences. #voice:F1223B003 #speaker:NGAI\nRyo Hazuki: Thank you. #voice:F1223A003 #speaker:AKIR\nRyo Hazuki: I'm looking for a man who[br/]goes by the name Charlie. #voice:F1223A006 #speaker:AKIR\nAkira Nagai: Charlie? Don't believe I've[br/]ever heard of him. #voice:F1223B004 #speaker:NGAI\nAkira Nagai: Anything to do with that[br/]incident perchance? #voice:F1223B005 #speaker:NGAI\nRyo Hazuki: Yes. #voice:F1223A007 #speaker:AKIR\nAkira Nagai: Is he a gangster? #voice:F1223B006 #speaker:NGAI\nRyo Hazuki: I don't know, but apparently[br/]he has a tattoo. #voice:F1223A008 #speaker:AKIR\nAkira Nagai: Mmm... in that case... #voice:F1223B007 #speaker:NGAI\nAkira Nagai: Ask one of our younger guys.[br/]One of them just may know something. #voice:F1223B008 #speaker:NGAI\n<<clear_actor_look \"NGAI\">>\n<<set_flag \"story.s1.nagai-charlie-inquiry.completed\">>\n<<set_flag \"notebook.s1.nagai-younger-men\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "talk",
+        "area": "DYKZ",
+        "actor": "NGAI",
+        "priority": 200
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "DYKZ",
+          "gameHour": 13,
+          "flags": {
+            "notebook.s1.nagai-industries": true
+          },
+          "actorPresence": {
+            "NGAI": true
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-hasegawa-charlie-inquiry",
+    "Title": "Hasegawa — ask Toshiki",
+    "Description": "Original HUMANS.AFS English messages and voice IDs; authored ordering and condensed conversations guided by https://gamefaqs.gamespot.com/dreamcast/198621-shenmue/faqs/72404. Not reconstructed native selectors.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "HUMANS.AFS#TYHG/hasegawa-charlie-inquiry",
+        "sha256": "c61b53f0784442505e491a2bba7dc8f608495922f69acfb253be8c10492570a7"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 DYKZ TYHG\n---\n<<if play_mode() != \"story\" || !opening_completed() || !actor_present(\"TYHG\") || !flag_set(\"notebook.s1.nagai-industries\") || flag_set(\"story.s1.hasegawa-charlie-inquiry.completed\") || (game_hour() < 13 || game_hour() >= 23.5)>>\n    <<pass_trigger>>\n<<endif>>\n<<look_at_actor \"TYHG\" \"AKIR\">>\nRyo Hazuki: Can I ask you something? #voice:F1107A002 #speaker:AKIR\nRyo Hazuki: Can you tell me about[br/]a man named Charlie? #voice:F1107A004 #speaker:AKIR\nToya Hasegawa: Charlie? #voice:F1107B003 #speaker:TYHG\nRyo Hazuki: He always wears a leather jacket[br/]and sunglasses. #voice:F1107A005 #speaker:AKIR\nToya Hasegawa: You mean that bad-ass dude[br/]with a tattoo on his arm? #voice:F1107B004 #speaker:TYHG\nRyo Hazuki: That's him. #voice:F1107A006 #speaker:AKIR\nToya Hasegawa: I've seen him around at night. #voice:F1107B005 #speaker:TYHG\nRyo Hazuki: Really? #voice:F1107A007 #speaker:AKIR\nToya Hasegawa: For details, #voice:F1107B006 #speaker:TYHG\nToya Hasegawa: go ask Toshiki over there. #voice:F1107B007 #speaker:TYHG\nRyo Hazuki: Got it. #voice:F1107A008 #speaker:AKIR\nToya Hasegawa: Toshiki knows way more than I do. #voice:F1107B010 #speaker:TYHG\n<<clear_actor_look \"TYHG\">>\n<<set_flag \"story.s1.hasegawa-charlie-inquiry.completed\">>\n<<set_flag \"notebook.s1.toshiki-charlie\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "talk",
+        "area": "DYKZ",
+        "actor": "TYHG",
+        "priority": 200
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "DYKZ",
+          "gameHour": 13,
+          "flags": {
+            "notebook.s1.nagai-industries": true
+          },
+          "actorPresence": {
+            "TYHG": true
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-toshiki-charlie-hangouts",
+    "Title": "Toshiki — Charlie's hangouts",
+    "Description": "Original HUMANS.AFS English messages and voice IDs; authored ordering and condensed conversations guided by https://gamefaqs.gamespot.com/dreamcast/198621-shenmue/faqs/72404. Not reconstructed native selectors.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "HUMANS.AFS#TOSK/toshiki-charlie-hangouts",
+        "sha256": "c61b53f0784442505e491a2bba7dc8f608495922f69acfb253be8c10492570a7"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 DYKZ TOSK\n---\n<<if play_mode() != \"story\" || !opening_completed() || !actor_present(\"TOSK\") || !flag_set(\"notebook.s1.nagai-industries\") || flag_set(\"story.s1.toshiki-charlie-hangouts.completed\") || (game_hour() < 13 || game_hour() >= 23.5)>>\n    <<pass_trigger>>\n<<endif>>\n<<look_at_actor \"TOSK\" \"AKIR\">>\nRyo Hazuki: Got a minute? #voice:F1150A001 #speaker:AKIR\nToshiki Kagawa: Hey, what's up? #voice:F1150B001 #speaker:TOSK\nRyo Hazuki: I want to ask you about[br/]that guy Charlie. #voice:F1150A003 #speaker:AKIR\nToshiki Kagawa: Oh, that low life... #voice:F1150B002 #speaker:TOSK\nToshiki Kagawa: That guy walks around Dobuita[br/]at night like he owns the place. #voice:F1150B003 #speaker:TOSK\nRyo Hazuki: Where? #voice:F1150A004 #speaker:AKIR\nToshiki Kagawa: You know the military surplus shop right.[br/]And the Yokosuka jacket shop...? #voice:F1150B004 #speaker:TOSK\nToshiki Kagawa: I hear he's a real pain down there. #voice:F1150B005 #speaker:TOSK\nRyo Hazuki: Right... #voice:F1150A005 #speaker:AKIR\nToshiki Kagawa: He's not very smart, but he's tough.[br/]So you be careful... #voice:F1150B009 #speaker:TOSK\n<<clear_actor_look \"TOSK\">>\n<<set_flag \"story.s1.toshiki-charlie-hangouts.completed\">>\n<<set_flag \"notebook.s1.charlie-hangouts\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "talk",
+        "area": "DYKZ",
+        "actor": "TOSK",
+        "priority": 200
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "DYKZ",
+          "gameHour": 13,
+          "flags": {
+            "notebook.s1.nagai-industries": true
+          },
+          "actorPresence": {
+            "TOSK": true
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-heartbeats-bar",
     "Title": "Heartbeats — the bar fight and Charlie lead",
     "Description": "Original E1030 SRF subtitles and matched STR voices. Winning B,A,B,A order: GameSpot Dreamcast guide https://www.digitpress.com/library/manuals/dreamcast/shenmue_guide.pdf. Condensed line order, held standing poses, fixed camera, two-second windows and strict retry are authored approximations, not native QTE choreography. Remain in the bar on exit; original forced ejection is deferred.",
