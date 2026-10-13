@@ -62,6 +62,25 @@ func TestFirstAllowanceRealYarnAndPostgresSettlement(t *testing.T) {
 		t.Fatal(err)
 	}
 	date := scriptevent.CalendarDate{Year: 1986, Month: 12, Day: 3}
+	dojo, _ := Lookup("jhd0-first-dojo")
+	dojo.Slug += "-" + suffix
+	dojo.Triggers[0].Area = "JHD0_TEST_" + suffix
+	dojo.NativeSources[0].Locator += "?test=" + suffix
+	dojoDetail, err := db.ImportOfficialYarnScript(ctx, dojo)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		db.DB().Exec("UPDATE scripts SET current_published_version_id=NULL WHERE id=$1", dojoDetail.ID)
+		db.DB().Exec("DELETE FROM scripts WHERE id=$1", dojoDetail.ID)
+	})
+	dojoSelector := scriptcontent.TriggerSelector{Kind: "enter", Area: dojo.Triggers[0].Area}
+	dojoFacts := scriptevent.WorldFacts{GameDate: &date, ActorBounds: map[string]map[string]bool{"AKIR": {"s1.jhd0.first-dojo.entrance": true}}}
+	dojoYield, err := engine.Start(ctx, account.ID, character.ID, dojoSelector, dojoFacts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertYield(t, dojoYield, "declined", "pass_trigger")
 	facts := scriptevent.WorldFacts{GameDate: &date, ActorBounds: map[string]map[string]bool{"AKIR": {"s1.jomo.first-allowance.hall": true}}}
 	selector := scriptcontent.TriggerSelector{Kind: "enter", Area: definition.Triggers[0].Area}
 	yield, err := engine.Start(ctx, account.ID, character.ID, selector, facts)
@@ -120,6 +139,35 @@ func TestFirstAllowanceRealYarnAndPostgresSettlement(t *testing.T) {
 	if err != nil || reloaded.Yen != character.Yen+500 || !reloaded.StoryFlags["notebook.s1.allowance"] {
 		t.Fatalf("reload=%+v %v", reloaded, err)
 	}
+	dojoYield, err = engine.Start(ctx, account.ID, character.ID, dojoSelector, dojoFacts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertYield(t, dojoYield, "command", "start_activity")
+	if _, err = engine.Advance(ctx, account.ID, character.ID, dojoYield.RunID, scriptruntime.Cancel()); err != nil {
+		t.Fatal(err)
+	}
+	unchanged, err = db.CharacterForAccount(ctx, account.ID, character.ID)
+	if err != nil || unchanged.StoryFlags["notebook.s1.men-in-black"] {
+		t.Fatalf("cancelled dojo settled: %v", err)
+	}
+	dojoYield, err = engine.Start(ctx, account.ID, character.ID, dojoSelector, dojoFacts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dojoYield, err = engine.Advance(ctx, account.ID, character.ID, dojoYield.RunID, scriptruntime.Continue())
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertYield(t, dojoYield, "complete", "")
+	if !dojoYield.State.Flags["story.s1.first-dojo.completed"] || !dojoYield.State.Flags["notebook.s1.men-in-black"] || dojoYield.State.Yen != character.Yen+500 {
+		t.Fatalf("dojo settlement: %+v", dojoYield.State)
+	}
+	dojoYield, err = engine.Start(ctx, account.ID, character.ID, dojoSelector, dojoFacts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertYield(t, dojoYield, "declined", "pass_trigger")
 	if _, err = db.ChangePlayMode(ctx, account.ID, character.ID, store.FreeRoamMode, 0); err != nil {
 		t.Fatal(err)
 	}
@@ -128,4 +176,9 @@ func TestFirstAllowanceRealYarnAndPostgresSettlement(t *testing.T) {
 		t.Fatal(err)
 	}
 	assertYield(t, yield, "declined", "pass_trigger")
+	dojoYield, err = engine.Start(ctx, account.ID, character.ID, dojoSelector, dojoFacts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertYield(t, dojoYield, "declined", "pass_trigger")
 }

@@ -17,6 +17,7 @@ type catalogEntry struct {
 
 var catalog = []catalogEntry{
 	{name: "jomo-first-allowance", build: jomoFirstAllowance},
+	{name: "jhd0-first-dojo", build: jhd0FirstDojo},
 	{name: "d000-hato", build: d000Hato},
 	{name: "jomo-goro-telephone", build: jomoGoroTelephone},
 	{name: "d000-telephone-book", build: d000TelephoneBook},
