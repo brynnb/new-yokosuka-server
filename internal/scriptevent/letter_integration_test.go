@@ -50,7 +50,7 @@ func TestDojoPracticeAndChineseLetterConnectedSettlement(t *testing.T) {
 	}
 	suffix := fmt.Sprint(time.Now().UnixNano())
 	selectors := map[string]scriptcontent.TriggerSelector{}
-	for _, name := range []string{"cartel-dojo", "chinese-letter"} {
+	for _, name := range []string{"cartel-dojo", "chinese-letter", "fuku-letter-gate"} {
 		var def store.OfficialYarnImport
 		for _, candidate := range catalog {
 			if candidate.Slug == "story-s1-"+name {
@@ -91,7 +91,7 @@ func TestDojoPracticeAndChineseLetterConnectedSettlement(t *testing.T) {
 	}
 	hour := 8.5
 	date := CalendarDate{Year: 1986, Month: 12, Day: 4}
-	facts := WorldFacts{GameHour: &hour, GameDate: &date, ActorBounds: map[string]map[string]bool{"AKIR": {"s1.jhd0.cartel-dojo.entrance": true}}}
+	facts := WorldFacts{GameHour: &hour, GameDate: &date, ActorBounds: map[string]map[string]bool{"AKIR": {"s1.jhd0.cartel-dojo.entrance": true, "s1.jhd0.fuku-letter-gate": false}}}
 	start := func(name string) Yield {
 		t.Helper()
 		y, e := engine.Start(ctx, account.ID, character.ID, selectors[name], facts)
@@ -115,6 +115,7 @@ func TestDojoPracticeAndChineseLetterConnectedSettlement(t *testing.T) {
 		}
 	}
 	assertType(start("chinese-letter"), "declined")
+	assertType(start("fuku-letter-gate"), "declined")
 	// Earlier Charlie progression is supplied in this focused boundary test;
 	// the rendered continuation starts from the genuinely earned checkpoint.
 	if _, err = db.DB().ExecContext(ctx, "INSERT INTO character_story_flags(character_id,key,value) VALUES($1,'story.s1.charlie-tattoo-confrontation.completed',true)", character.ID); err != nil {
@@ -184,6 +185,41 @@ func TestDojoPracticeAndChineseLetterConnectedSettlement(t *testing.T) {
 		}
 	}
 	assertType(start("chinese-letter"), "declined")
+	// The follow-up requires both the settled milestone and actual possession,
+	// not a browser-reported flag or a replay that grants a second letter.
+	assertType(start("fuku-letter-gate"), "declined") // Outside the grounds gate.
+	facts.ActorBounds["AKIR"]["s1.jhd0.fuku-letter-gate"] = true
+	hour = 23.5
+	assertType(start("fuku-letter-gate"), "declined")
+	hour = 9
+	if _, err = db.DB().ExecContext(ctx, "DELETE FROM character_inventory WHERE character_id=$1 AND item_key='chinese_letter'", character.ID); err != nil {
+		t.Fatal(err)
+	}
+	assertType(start("fuku-letter-gate"), "declined")
+	if _, err = db.DB().ExecContext(ctx, "INSERT INTO character_inventory(character_id,item_key,quantity) VALUES($1,'chinese_letter',1)", character.ID); err != nil {
+		t.Fatal(err)
+	}
+	gate := start("fuku-letter-gate")
+	assertType(gate, "command")
+	advance(gate, scriptruntime.Cancel())
+	state, e := db.CharacterState(ctx, account.ID, character.ID)
+	if e != nil || state.Character.StoryFlags["story.s1.fuku-letter-gate.completed"] {
+		t.Fatal("cancelled gate scene settled", e)
+	}
+	gateRetry := start("fuku-letter-gate")
+	assertType(gateRetry, "command")
+	if _, err = engine.Advance(ctx, account.ID, character.ID, gate.RunID, scriptruntime.Continue()); err == nil {
+		t.Fatal("stale gate-scene acknowledgement accepted")
+	}
+	assertType(advance(gateRetry, scriptruntime.Continue()), "complete")
+	assertType(start("fuku-letter-gate"), "declined")
+	state, e = db.CharacterState(ctx, account.ID, character.ID)
+	if e != nil || !state.Character.StoryFlags["story.s1.fuku-letter-gate.completed"] || state.Character.Yen != character.Yen || state.Character.CurrentHP != character.CurrentHP {
+		t.Fatal("gate scene did not settle independently", e)
+	}
+	if len(state.Inventory) != 1 || state.Inventory[0].Key != "chinese_letter" || state.Inventory[0].Quantity != 1 {
+		t.Fatal("gate conversation mutated letter possession", state.Inventory)
+	}
 	var grants int
 	if err = db.DB().QueryRowContext(ctx, "SELECT count(*) FROM economy_events WHERE character_id=$1 AND item_key='chinese_letter' AND kind='item_grant'", character.ID).Scan(&grants); err != nil {
 		t.Fatal(err)
@@ -192,7 +228,7 @@ func TestDojoPracticeAndChineseLetterConnectedSettlement(t *testing.T) {
 		t.Fatal("duplicate letter grant", grants)
 	}
 	untouched, e := db.CharacterState(ctx, account.ID, other.ID)
-	if e != nil || len(untouched.Inventory) != 0 || untouched.Character.StoryFlags["notebook.s1.chinese-letter"] {
+	if e != nil || len(untouched.Inventory) != 0 || untouched.Character.StoryFlags["notebook.s1.chinese-letter"] || untouched.Character.StoryFlags["story.s1.fuku-letter-gate.completed"] {
 		t.Fatal("letter leaked to another character", e)
 	}
 }

@@ -1,5 +1,56 @@
 [
   {
+    "Slug": "story-s1-fuku-letter-gate",
+    "Title": "Fuku-san — the Chinese letter at the gate",
+    "Description": "Original TGMA/A0139 conversation: Fuku asks Ryo about Ine-san's Chinese letter, rather than giving him another letter. GameSpot 2000 guide places it at the grounds gate after the handoff. Authored approach around TGMA's original Ryo anchor, daytime window and restoring the player's approach are adaptations. Uses existing original motion/camera/audio/letter attachment. Requires saved possession; no duplicate letter, money, calendar jump or guessed native flags.",
+    "Summary": "Original noninteractive presentation; completion or explicit skip settles the personal milestone/notebook through Yarn. Cancellation or preparation failure settles nothing.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc1/data/SCENE/01/STREAM/A0139.AFS#FUKU/fuku-letter-gate",
+        "sha256": "5d4284d25e61bef963dece6291eb9203b88ac6da96ff0c75d1a0916f21085655"
+      },
+      {
+        "role": "presentation",
+        "locator": "disc1/data/SCENE/01/JHD0/TGMA.PKS#SEQDATA4.AUTH",
+        "sha256": "095c988fcb8cf05c8559188b8705cc720c48305e9f1f8de3b577d97d676b95c2"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 JHD0 FUKU\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.chinese-letter.completed\") || !has_item(\"chinese_letter\", 1) || flag_set(\"story.s1.fuku-letter-gate.completed\") || (game_hour() < 8.5 || game_hour() >= 23.5) || !actor_in_bounds(\"AKIR\", \"s1.jhd0.fuku-letter-gate\")>>\n    <<pass_trigger>>\n<<endif>>\n<<start_activity \"s1.jhd0.fuku-letter-gate.scene\">>\n<<set_flag \"story.s1.fuku-letter-gate.completed\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "JHD0",
+        "priority": 220
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JHD0",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.chinese-letter.completed": true
+          },
+          "inventory": {
+            "chinese_letter": 1
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.jhd0.fuku-letter-gate": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-cartel-dojo",
     "Title": "Fuku-san — practice before the cartel meeting",
     "Description": "GameSpot 2000 guide's next-day dojo spar, Fuku conversation and Ine-san invitation. Reuses KAKG slot 2/3 voices, motion and cameras after real server-timed nonlethal practice. Thirty-second duration, generic basic combat and walking into the dojo instead of a forced wake-up teleport are adaptations. The preceding meditation is not recreated. Completing movies cannot complete the practice; cancellation saves no invitation.",
