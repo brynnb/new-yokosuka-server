@@ -1,5 +1,53 @@
 [
   {
+    "Slug": "story-s1-parking-lot-ambush",
+    "Title": "Charlie's gang — the parking-lot ambush",
+    "Description": "Original DRAUTH introductions and E1068 voice/subtitle pairs. Walkthrough-backed five-opponent fight, nighttime Suzume Park-side approach, and later-than-bar-brawl day. Authored arena/health/basic combat rules and interrogation camera/standing pose are approximations. Failure retries only the fight; successful settlement leaves the player at the approach rather than reproducing the original parking-lot exit. Older prototype saves missing the bar date explicitly record a conservative dating baseline and require another night.",
+    "Summary": "Original introduction, server-controlled fight, original clue dialogue. No movie-completion victory or currency/item reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc1/data/SCENE/01/STREAM/E1068.AFS#TONY/parking-lot-ambush",
+        "sha256": "7be992b858de13bcd6522cd242b784ed8fa480f189b9b2f27abb9c940732349a"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 D000 TONY\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.heartbeats-bar.completed\") || !flag_set(\"notebook.s1.charlie-evening\") || flag_set(\"story.s1.parking-lot-ambush.completed\") || (game_hour() < 19 || game_hour() >= 23.5) || !actor_in_bounds(\"AKIR\", \"s1.d000.arcade-ambush\")>>\n    <<pass_trigger>>\n<<endif>>\n<<if progress_value(\"story.s1.heartbeats-bar.day\") == 0>>\nRyo Hazuki: This older Story save has no date for the bar fight. I'll continue this lead on another night. #speaker:AKIR\n<<record_game_day \"story.s1.heartbeats-bar.day\">>\n<<jump Done>>\n<<endif>>\n<<if game_day() <= progress_value(\"story.s1.heartbeats-bar.day\")>>\n<<pass_trigger>>\n<<endif>>\n<<start_activity \"s1.d000.ambush.introduction\">>\n<<start_activity \"s1.d000.ambush.trap\">>\n<<jump Fight>>\n===\ntitle: Fight\n---\n<<start_combat \"s1.d000.parking-lot\">>\n<<if combat_result(\"s1.d000.parking-lot\") != \"success\">>\n-> Try again\n    <<jump Fight>>\n-> Leave it for now\n    <<complete>>\n<<else>>\n<<play_sequence \"s1.d000.ambush.interrogation.start\">>\n-> Ask about Charlie\n    Ryo Hazuki: So, do you know Charlie? #voice:E1068A001 #speaker:AKIR\n    Tony Abrams: I... I don't know any Charlie. #voice:E1068B001 #speaker:TONY\n    Tony Abrams: I swear! #voice:E1068B003 #speaker:TONY\n    <<jump Clue>>\n-> Ask about the tattoo\n\n    <<jump Clue>>\n<<endif>>\n===\ntitle: Clue\n---\nRyo Hazuki: Where'd you get the tattoo? #voice:E1068A002 #speaker:AKIR\nTony Abrams: Okinawa. #voice:E1068B004 #speaker:TONY\nTony Abrams: I'm not lying! But there is a Tattoo[br/]Parlor in Yokosuka, too. #voice:E1068B005 #speaker:TONY\nTony Abrams: A friend told me about it. #voice:E1068B006 #speaker:TONY\nRyo Hazuki: Where's the Tattoo Parlor? #voice:E1068A003 #speaker:AKIR\nTony Abrams: I don't know. #voice:E1068B007 #speaker:TONY\nTony Abrams: You've got to believe me. #voice:E1068B008 #speaker:TONY\n<<play_sequence \"s1.d000.ambush.interrogation.finish\">>\n<<record_game_day \"story.s1.parking-lot-ambush.day\">>\n<<set_flag \"story.s1.parking-lot-ambush.completed\">>\n<<set_flag \"notebook.s1.tattoo-parlor\">>\n<<complete>>\n\n===\ntitle: Done\n---\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "D000",
+        "priority": 200
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "D000",
+          "gameHour": 19,
+          "flags": {
+            "story.s1.heartbeats-bar.completed": true,
+            "notebook.s1.charlie-evening": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "progress": {
+            "story.s1.heartbeats-bar.day": 6180
+          },
+          "actorBounds": {
+            "AKIR": {
+              "s1.d000.arcade-ambush": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-ono-charlie-jackets",
     "Title": "Ono — Charlie and the jacket shop",
     "Description": "Original HUMANS.AFS English messages and voice IDs; authored ordering and condensed conversations guided by https://gamefaqs.gamespot.com/dreamcast/198621-shenmue/faqs/72404. Not reconstructed native selectors.",
@@ -298,7 +346,7 @@
         "sha256": "293e91c89786994e8747d3057f4cf5731ba5302b2c46f5b753c0455e7566f069"
       }
     ],
-    "SourceText": "title: Start\ntags: adaptation story disc1 DBHB HATO\n---\n<<if play_mode() != \"story\" || !opening_completed() || !actor_present(\"HATO\") || !flag_set(\"notebook.s1.sailors\") || !flag_set(\"story.s1.heartbeats-alley.completed\") || flag_set(\"story.s1.heartbeats-bar.completed\") || (game_hour() < 19 && game_hour() >= 4)>>\n    <<pass_trigger>>\n<<endif>>\n<<jump Attempt>>\n===\ntitle: Attempt\n---\n<<play_sequence \"s1.heartbeats.bar.staging.start\">>\nYoshifumi Hato: Welcome. #voice:E1030E001 #speaker:HATO\nRyo Hazuki: Are those guys sailors? #voice:E1030A011 #speaker:AKIR\nYoshifumi Hato: Maybe. #voice:E1030E002 #speaker:HATO\nRyo Hazuki: I'm looking for sailors[br/]who work with Chinese ships. #voice:E1030A012 #speaker:AKIR\nTakeshi Sera: What are you? Some kinda TV[br/]detective or something? #voice:E1030B001 #speaker:SERA\nJones Henders: Here ya' go! Milk's perfect[br/]for a schoolboy I'd say! #voice:E1030D006 #speaker:JONZ\nRyo Hazuki: Back off. #voice:E1030A001 #speaker:AKIR\nTakeshi Sera: You little punk! #voice:E1030B002 #speaker:SERA\n<<start_challenge \"s1.heartbeats.bar\">>\n<<if challenge_result(\"s1.heartbeats.bar\") != \"success\">>\n<<play_sequence \"s1.heartbeats.bar.staging.finish\">>\n-> Try again\n    <<jump Attempt>>\n-> Leave it for now\n    <<complete>>\n<<else>>\nYoshifumi Hato: That's enough. #voice:E1030E003 #speaker:HATO\nYoshifumi Hato: You put on quite a show, boy! #voice:E1030E004 #speaker:HATO\nRyo Hazuki: I'm looking for info[br/]about a Chinese cartel. #voice:E1030A013 #speaker:AKIR\nYoshifumi Hato: I'll tell you. #voice:E1030E005 #speaker:HATO\nYoshifumi Hato: In return, you don't show[br/]your face here again. #voice:E1030E006 #speaker:HATO\nRyo Hazuki: OK. #voice:E1030A015 #speaker:AKIR\nYoshifumi Hato: Look for a guy named Charlie. #voice:E1030E007 #speaker:HATO\nRyo Hazuki: Charlie? #voice:E1030A016 #speaker:AKIR\nYoshifumi Hato: He deals in smuggled goods.[br/]He's well known in the underworld. #voice:E1030E013 #speaker:HATO\nYoshifumi Hato: He should know about[br/]the Chinese cartel. #voice:E1030E014 #speaker:HATO\nYoshifumi Hato: He loves his hawg. #voice:E1030E015 #speaker:HATO\nYoshifumi Hato: Try asking at the motorcycle[br/]shop nearby. #voice:E1030E016 #speaker:HATO\nRyo Hazuki: What's he look like? #voice:E1030A020 #speaker:AKIR\nYoshifumi Hato: He always wears shades and[br/]a black leather jacket. #voice:E1030E017 #speaker:HATO\nYoshifumi Hato: And, he's got a tattoo on his arm. #voice:E1030E018 #speaker:HATO\nRyo Hazuki: A tattoo on his arm... #voice:E1030A021 #speaker:AKIR\nYoshifumi Hato: Enough talk. Now get out! #voice:E1030E012 #speaker:HATO\n<<play_sequence \"s1.heartbeats.bar.staging.finish\">>\n<<set_flag \"story.s1.heartbeats-bar.completed\">>\n<<set_flag \"notebook.s1.charlie\">>\n<<complete>>\n<<endif>>\n===\n",
+    "SourceText": "title: Start\ntags: adaptation story disc1 DBHB HATO\n---\n<<if play_mode() != \"story\" || !opening_completed() || !actor_present(\"HATO\") || !flag_set(\"notebook.s1.sailors\") || !flag_set(\"story.s1.heartbeats-alley.completed\") || flag_set(\"story.s1.heartbeats-bar.completed\") || (game_hour() < 19 && game_hour() >= 4)>>\n    <<pass_trigger>>\n<<endif>>\n<<jump Attempt>>\n===\ntitle: Attempt\n---\n<<play_sequence \"s1.heartbeats.bar.staging.start\">>\nYoshifumi Hato: Welcome. #voice:E1030E001 #speaker:HATO\nRyo Hazuki: Are those guys sailors? #voice:E1030A011 #speaker:AKIR\nYoshifumi Hato: Maybe. #voice:E1030E002 #speaker:HATO\nRyo Hazuki: I'm looking for sailors[br/]who work with Chinese ships. #voice:E1030A012 #speaker:AKIR\nTakeshi Sera: What are you? Some kinda TV[br/]detective or something? #voice:E1030B001 #speaker:SERA\nJones Henders: Here ya' go! Milk's perfect[br/]for a schoolboy I'd say! #voice:E1030D006 #speaker:JONZ\nRyo Hazuki: Back off. #voice:E1030A001 #speaker:AKIR\nTakeshi Sera: You little punk! #voice:E1030B002 #speaker:SERA\n<<start_challenge \"s1.heartbeats.bar\">>\n<<if challenge_result(\"s1.heartbeats.bar\") != \"success\">>\n<<play_sequence \"s1.heartbeats.bar.staging.finish\">>\n-> Try again\n    <<jump Attempt>>\n-> Leave it for now\n    <<complete>>\n<<else>>\nYoshifumi Hato: That's enough. #voice:E1030E003 #speaker:HATO\nYoshifumi Hato: You put on quite a show, boy! #voice:E1030E004 #speaker:HATO\nRyo Hazuki: I'm looking for info[br/]about a Chinese cartel. #voice:E1030A013 #speaker:AKIR\nYoshifumi Hato: I'll tell you. #voice:E1030E005 #speaker:HATO\nYoshifumi Hato: In return, you don't show[br/]your face here again. #voice:E1030E006 #speaker:HATO\nRyo Hazuki: OK. #voice:E1030A015 #speaker:AKIR\nYoshifumi Hato: Look for a guy named Charlie. #voice:E1030E007 #speaker:HATO\nRyo Hazuki: Charlie? #voice:E1030A016 #speaker:AKIR\nYoshifumi Hato: He deals in smuggled goods.[br/]He's well known in the underworld. #voice:E1030E013 #speaker:HATO\nYoshifumi Hato: He should know about[br/]the Chinese cartel. #voice:E1030E014 #speaker:HATO\nYoshifumi Hato: He loves his hawg. #voice:E1030E015 #speaker:HATO\nYoshifumi Hato: Try asking at the motorcycle[br/]shop nearby. #voice:E1030E016 #speaker:HATO\nRyo Hazuki: What's he look like? #voice:E1030A020 #speaker:AKIR\nYoshifumi Hato: He always wears shades and[br/]a black leather jacket. #voice:E1030E017 #speaker:HATO\nYoshifumi Hato: And, he's got a tattoo on his arm. #voice:E1030E018 #speaker:HATO\nRyo Hazuki: A tattoo on his arm... #voice:E1030A021 #speaker:AKIR\nYoshifumi Hato: Enough talk. Now get out! #voice:E1030E012 #speaker:HATO\n<<play_sequence \"s1.heartbeats.bar.staging.finish\">>\n<<record_game_day \"story.s1.heartbeats-bar.day\">>\n<<set_flag \"story.s1.heartbeats-bar.completed\">>\n<<set_flag \"notebook.s1.charlie\">>\n<<complete>>\n<<endif>>\n===\n",
     "Triggers": [
       {
         "nodeId": "Start",
@@ -322,7 +370,8 @@
           },
           "actorPresence": {
             "HATO": true
-          }
+          },
+          "gameDate": "1986-12-04"
         }
       }
     ]

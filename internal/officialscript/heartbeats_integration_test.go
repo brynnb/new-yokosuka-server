@@ -69,7 +69,8 @@ func TestHeartbeatsBarRealChallengeAndSettlement(t *testing.T) {
 	}
 	selector := scriptcontent.TriggerSelector{Kind: "automatic", Area: definition.Triggers[0].Area}
 	hour := 19.0
-	facts := scriptevent.WorldFacts{GameHour: &hour, ActorPresence: map[string]bool{"HATO": true}}
+	date := scriptevent.CalendarDate{Year: 1986, Month: 12, Day: 3}
+	facts := scriptevent.WorldFacts{GameHour: &hour, GameDate: &date, ActorPresence: map[string]bool{"HATO": true}}
 	start := func() scriptevent.Yield {
 		t.Helper()
 		y, e := engine.Start(ctx, account.ID, character.ID, selector, facts)

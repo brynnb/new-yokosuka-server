@@ -40,6 +40,14 @@ func (h *Hub) SetScriptEngine(engine ScriptEventEngine, areaWorlds map[string]st
 }
 
 func (h *Hub) sendScriptYield(client *Client, requestID string, yield scriptevent.Yield) bool {
+	var combat json.RawMessage
+	if yield.Combat != nil {
+		encoded, err := json.Marshal(yield.Combat)
+		if err != nil {
+			return false
+		}
+		combat = encoded
+	}
 	var challenge json.RawMessage
 	if yield.Challenge != nil {
 		encoded, err := json.Marshal(yield.Challenge)
@@ -52,7 +60,7 @@ func (h *Hub) sendScriptYield(client *Client, requestID string, yield scripteven
 		Header: protocol.NewHeader(protocol.TypeScriptEventYield), RequestID: requestID,
 		RunID: yield.RunID, ScriptID: yield.ScriptID, VersionID: yield.VersionID,
 		ScriptSlug: yield.ScriptSlug, Event: yield.RuntimeEvent,
-		Line: yield.Line, Options: yield.Options, State: yield.State, Challenge: challenge,
+		Line: yield.Line, Options: yield.Options, State: yield.State, Challenge: challenge, Combat: combat,
 	})
 }
 
@@ -157,6 +165,15 @@ func (h *Hub) HandleScriptEventAdvance(client *Client, request protocol.ScriptEv
 	}
 	var input scriptruntime.Input
 	switch request.Action {
+	case "combat_ready", "combat_input":
+		if len(request.CombatToken) != 32 || request.OptionID != nil || request.ChallengeToken != "" || request.Button != "" || request.Action == "combat_input" && !scriptevent.ValidateCombatIntent(request.Combat) || request.Action == "combat_ready" && request.Combat != nil {
+			return h.rejectScriptEvent(client, request.RequestID, request.RunID, "invalid_request", "Invalid combat intent.")
+		}
+		kind := "combatReady"
+		if request.Action == "combat_input" {
+			kind = "combatInput"
+		}
+		input = scriptruntime.Input{Type: kind, CombatToken: request.CombatToken, Combat: request.Combat}
 	case "challenge_ready", "challenge_input", "challenge_poll":
 		if request.OptionID != nil || len(request.ChallengeToken) != 32 || request.Action == "challenge_input" && request.Button != "A" && request.Button != "B" || request.Action != "challenge_input" && request.Button != "" {
 			return h.rejectScriptEvent(client, request.RequestID, request.RunID, "invalid_request", "Invalid challenge response.")
@@ -191,6 +208,9 @@ func (h *Hub) HandleScriptEventAdvance(client *Client, request protocol.ScriptEv
 	defer cancel()
 	yield, err := engine.Advance(ctx, client.accountID, client.characterID, request.RunID, input)
 	if err != nil {
+		if errors.Is(err, scriptevent.ErrStaleCombatInput) || errors.Is(err, scriptevent.ErrInvalidCombatInput) {
+			return h.rejectScriptEvent(client, request.RequestID, request.RunID, "invalid_combat", err.Error())
+		}
 		if errors.Is(err, scriptevent.ErrStaleChallengeInput) {
 			return h.rejectScriptEvent(client, request.RequestID, request.RunID, "stale_challenge", err.Error())
 		}

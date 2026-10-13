@@ -127,6 +127,31 @@ to the current Yarn run. Stale tokens do not answer a new prompt. A failed or
 cancelled challenge cannot settle the success branch. The alley definition's
 two-second timing and strict restart policy are explicit adaptations.
 
+Registered combat also accepts `combat_ready` and `combat_input`, with the
+current fight token. Input contains a monotonically increasing sequence,
+bounded movement direction (`moveX`, `moveZ`), guard/sprint state and one of
+hand/leg/throw. Clients never submit positions, health, damage, elapsed time or
+victory. `start_combat` selects the embedded closed catalog in
+`internal/scriptevent/combats.json`; `combat_result` reads that run's computed
+success/failure. Readiness starts the timer only after assets are prepared.
+Duplicate inputs cannot repeat an attack or refresh liveness; stale attempt
+tokens cannot prepare a newer fight. A three-second missing-input timeout or
+the catalog's total limit fails the attempt. Continue/skip cannot win.
+
+Simulation is ephemeral within the existing script lease. Combat snapshots
+return private poses/health to that player; only terminal fight outcomes enter
+the durable trace. Lease renewal is bounded to roughly once per second, not one
+database write per input. Losing/retrying does not modify persistent character
+HP. Victory alone does not commit a clue: the enclosing Yarn conversation must
+reach its normal atomic settlement. Disconnect/cancel discards the unfinished
+fight; committed progress is recovered through the ordinary save path.
+
+The parking-lot adaptation uses original cast/positions and shared basic move
+rules, with deliberately authored health, speed, arena and restart behavior.
+It is not the original full free-battle engine. The client's
+`tools/scripting/build_story_combat.mjs` is the canonical catalog producer;
+client/server contract checks require the same generated catalog.
+
 Client presentation begins only after a server yield. The client may render a
 line, choices, movement, or other declared events, but it does not decide
 durable effects or story progression.

@@ -192,7 +192,7 @@ func (state *eventState) resolveQuery(event scriptruntime.Event) (scriptruntime.
 			return scriptruntime.Value{}, fmt.Errorf("object existence for %q was not supplied by the authoritative world", object)
 		}
 		return boolValue(value), nil
-	case "activity_result", "challenge_result":
+	case "activity_result", "challenge_result", "combat_result":
 		activity, err := stringArgument(0)
 		if err != nil {
 			return scriptruntime.Value{}, err

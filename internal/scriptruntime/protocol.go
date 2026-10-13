@@ -35,12 +35,23 @@ type functionDefinition struct {
 }
 
 type Input struct {
-	Type           string `json:"type"`
-	QueryID        *int   `json:"queryId,omitempty"`
-	OptionID       *int   `json:"optionId,omitempty"`
-	Value          *Value `json:"value,omitempty"`
-	ChallengeToken string `json:"challengeToken,omitempty"`
-	Button         string `json:"button,omitempty"`
+	Type           string        `json:"type"`
+	QueryID        *int          `json:"queryId,omitempty"`
+	OptionID       *int          `json:"optionId,omitempty"`
+	Value          *Value        `json:"value,omitempty"`
+	ChallengeToken string        `json:"challengeToken,omitempty"`
+	Button         string        `json:"button,omitempty"`
+	CombatToken    string        `json:"combatToken,omitempty"`
+	Combat         *CombatIntent `json:"combat,omitempty"`
+}
+
+type CombatIntent struct {
+	Sequence int64   `json:"sequence"`
+	MoveX    float64 `json:"moveX"`
+	MoveZ    float64 `json:"moveZ"`
+	Guard    bool    `json:"guard"`
+	Sprint   bool    `json:"sprint"`
+	Action   string  `json:"action,omitempty"`
 }
 
 type Event struct {

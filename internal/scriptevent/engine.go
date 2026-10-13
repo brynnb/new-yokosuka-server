@@ -40,6 +40,7 @@ type Yield struct {
 	Options      []scriptcontent.PresentedOption `json:"options,omitempty"`
 	State        *store.CharacterScriptState     `json:"state,omitempty"`
 	Challenge    *ChallengePrompt                `json:"challenge,omitempty"`
+	Combat       *CombatView                     `json:"combat,omitempty"`
 }
 
 // Settlement is already durable. Notification failure cannot roll it back or
@@ -61,6 +62,7 @@ type activeEvent struct {
 	traceOrdinal        int
 	lastRuntimeSequence int
 	challenge           *challengeAttempt
+	combat              *combatAttempt
 }
 
 type Engine struct {
@@ -190,6 +192,42 @@ func (engine *Engine) Advance(
 	}
 	active.mu.Lock()
 	defer active.mu.Unlock()
+	now := time.Now()
+	if engine.now != nil {
+		now = engine.now()
+	}
+	if active.combat != nil && input.Type != "cancel" {
+		// Input snapshots are frequent, but durable lease renewal is bounded.
+		// Settlement still validates the exact lease/mode/revision transactionally.
+		if now.Sub(active.combat.lastRenew) > time.Second {
+			if _, err := engine.repository.RenewScriptEvent(ctx, runID, active.record.LeaseToken); err != nil {
+				engine.remove(active)
+				_ = active.session.Close()
+				return Yield{}, err
+			}
+			active.combat.lastRenew = now
+		}
+		result, err := active.combat.respond(input, now)
+		if err != nil {
+			return Yield{}, err
+		}
+		if result == "" {
+			return active.combatYield(now), nil
+		}
+		if err := engine.recordTrace(ctx, active, active.lastRuntimeSequence, "runtime", "combat_"+result, active.combat.view(now)); err != nil {
+			return Yield{}, engine.fail(ctx, active, "trace", err)
+		}
+		if active.state.facts.ActivityResults == nil {
+			active.state.facts.ActivityResults = map[string]string{}
+		}
+		active.state.facts.ActivityResults[active.combat.definition.ID] = result
+		active.combat = nil
+		continued := scriptruntime.Continue()
+		return engine.pump(ctx, active, &continued)
+	}
+	if active.combat == nil && (input.Type == "combatReady" || input.Type == "combatInput") {
+		return Yield{}, ErrStaleCombatInput
+	}
 	if _, err := engine.repository.RenewScriptEvent(ctx, runID, active.record.LeaseToken); err != nil {
 		engine.remove(active)
 		_ = active.session.Close()
@@ -251,6 +289,22 @@ func (engine *Engine) pump(ctx context.Context, active *activeEvent, input *scri
 			input = &inputValue
 		case "command":
 			switch {
+			case event.Name == "start_combat":
+				if len(event.Arguments) != 1 || event.Arguments[0].Value == nil {
+					return Yield{}, engine.fail(ctx, active, "combat", errors.New("combat ID missing"))
+				}
+				attempt, err := newCombat(*event.Arguments[0].Value)
+				if err != nil {
+					return Yield{}, engine.fail(ctx, active, "combat", err)
+				}
+				now := time.Now()
+				if engine.now != nil {
+					now = engine.now()
+				}
+				attempt.lastRenew = now
+				active.combat = attempt
+				active.visibleYielded = true
+				return active.combatYield(now), nil
 			case event.Name == "start_challenge":
 				if len(event.Arguments) != 1 || event.Arguments[0].Value == nil {
 					return Yield{}, engine.fail(ctx, active, "challenge", errors.New("challenge ID is missing"))
@@ -487,6 +541,7 @@ func cloneNestedMap[V any](input map[string]map[string]V) map[string]map[string]
 }
 
 var queryNames = map[string]bool{
+	"combat_result":    true,
 	"challenge_result": true,
 	"play_mode":        true, "opening_completed": true, "game_day": true,
 	"native_value": true,
@@ -506,6 +561,7 @@ var durableCommands = map[string]bool{
 }
 
 var externalCommands = map[string]bool{
+	"start_combat":       true,
 	"start_challenge":    true,
 	"play_player_motion": true, "look_at_actor": true, "clear_actor_look": true,
 	"start_camera": true, "stop_camera": true,
