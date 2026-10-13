@@ -1,0 +1,167 @@
+[
+  {
+    "Slug": "story-s1-sumiya-witness",
+    "Title": "Sumiya — the injured witness",
+    "Description": "Original HUMANS.AFS English messages and voice IDs; authored ordering and condensed conversations guided by https://gamefaqs.gamespot.com/dreamcast/198621-shenmue/faqs/72404. Not reconstructed native selectors.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "HUMANS.AFS#SUMI/sumiya-witness",
+        "sha256": "c61b53f0784442505e491a2bba7dc8f608495922f69acfb253be8c10492570a7"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 JD00 SUMI\n---\n<<if play_mode() != \"story\" || !opening_completed() || !actor_present(\"SUMI\") || !flag_set(\"story.s1.first-dojo.completed\") || flag_set(\"story.s1.sumiya-witness.completed\")>>\n    <<pass_trigger>>\n<<endif>>\n<<look_at_actor \"SUMI\" \"AKIR\">>\nRyo: Sumiya-san. #voice:F1129A001 #speaker:AKIR\nNatsuki Sumiya: Hi, Ryo. #voice:F1129B001 #speaker:SUMI\nRyo: On the day of the incident,[br/]did you see some men in black suits? #voice:F1129A003 #speaker:AKIR\nNatsuki Sumiya: In black suits? No, I didn't.[br/]But I did see a cat, though. #voice:F1129B002 #speaker:SUMI\nRyo: You mean a black cat? #voice:F1129A004 #speaker:AKIR\nNatsuki Sumiya: Yes. It was run over by a car.[br/]A kitten was crying nearby. #voice:F1129B003 #speaker:SUMI\nNatsuki Sumiya: I also saw little Megumi[br/]crying with it. #voice:F1129B004 #speaker:SUMI\nRyo: I see. #voice:F1129A005 #speaker:AKIR\nRyo: Was there anything else[br/]unusual about that day? #voice:F1129A007 #speaker:AKIR\nNatsuki Sumiya: Now that you mention it, Yamagishi-san took[br/]a terrible spill at the corner by the park. #voice:F1129B005 #speaker:SUMI\nNatsuki Sumiya: He was trying to dodge a speeding car.[br/]Looked as if he hurt his back. #voice:F1129B006 #speaker:SUMI\nNatsuki Sumiya: I think it was the same car that hit the[br/]cat. It must have been going really fast. #voice:F1129B007 #speaker:SUMI\nRyo: About Yamagishi-san... #voice:F1129A008 #speaker:AKIR\nNatsuki Sumiya: I haven't seen him at the park recently. #voice:F1129B008 #speaker:SUMI\nNatsuki Sumiya: I would assume he is still[br/]laid up at home. #voice:F1129B009 #speaker:SUMI\nNatsuki Sumiya: If you visited, I'm sure he'd be cheered up.[br/]You know his house? Left at the Abe Store. #voice:F1129B013 #speaker:SUMI\nRyo: You're right. I'll visit him. #voice:F1129A009 #speaker:AKIR\n<<clear_actor_look \"SUMI\">>\n<<set_flag \"story.s1.sumiya-witness.completed\">>\n<<set_flag \"notebook.s1.yamagishi-witness\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "talk",
+        "area": "JD00",
+        "actor": "SUMI",
+        "priority": 200
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JD00",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.first-dojo.completed": true
+          },
+          "actorPresence": {
+            "SUMI": true
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-yamagishi-black-car",
+    "Title": "Yamagishi — toward Dobuita",
+    "Description": "Original HUMANS.AFS English messages and voice IDs; authored ordering and condensed conversations guided by https://gamefaqs.gamespot.com/dreamcast/198621-shenmue/faqs/72404. Not reconstructed native selectors.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "HUMANS.AFS#YAMA/yamagishi-black-car",
+        "sha256": "c61b53f0784442505e491a2bba7dc8f608495922f69acfb253be8c10492570a7"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 JD00 YAMA\n---\n<<if play_mode() != \"story\" || !opening_completed() || !actor_present(\"YAMA\") || !flag_set(\"story.s1.first-dojo.completed\") || !flag_set(\"notebook.s1.yamagishi-witness\") || flag_set(\"story.s1.yamagishi-black-car.completed\") || game_hour() < 8.5 || game_hour() >= 19>>\n    <<pass_trigger>>\n<<endif>>\n<<look_at_actor \"YAMA\" \"AKIR\">>\nRyo: Yamagishi-san. #voice:F1053A001 #speaker:AKIR\nShigeo Yamagishi: Oh, it's you Ryo. #voice:F1053B005 #speaker:YAMA\nRyo: How is your back? #voice:F1053A005 #speaker:AKIR\nShigeo Yamagishi: Yes, it's much better...[br/]But, how did you know? #voice:F1053B006 #speaker:YAMA\nRyo: I heard from someone in the neighborhood,[br/]that you almost got ran over by a car. #voice:F1053A006 #speaker:AKIR\nShigeo Yamagishi: Well, it must have been Megumi or Sumiya-san[br/]who told you. That driver was insane! #voice:F1053B007 #speaker:YAMA\nRyo: Could you tell me about what[br/]happened with that car? #voice:F1053A008 #speaker:AKIR\nShigeo Yamagishi: Sure... #voice:F1053B008 #speaker:YAMA\nShigeo Yamagishi: This black car came flying around the corner[br/]over by Sakuragaoka Park... #voice:F1053B009 #speaker:YAMA\nShigeo Yamagishi: ...and went towards Dobuita. #voice:F1053B010 #speaker:YAMA\nRyo: A black car... #voice:F1053A009 #speaker:AKIR\nRyo: ...did you see the license plate number? #voice:F1053A010 #speaker:AKIR\nShigeo Yamagishi: Maybe, if there hadn't been any snow. #voice:F1053B011 #speaker:YAMA\nShigeo Yamagishi: And to make matters worse, I fell over.[br/]So I never had the chance. #voice:F1053B012 #speaker:YAMA\nRyo: Oh, well I'm glad to hear you're OK. #voice:F1053A011 #speaker:AKIR\nShigeo Yamagishi: You might find out more [br/]if you go to Dobuita. #voice:F1053B016 #speaker:YAMA\nRyo: Thanks a lot. #voice:F1053A014 #speaker:AKIR\nRyo: I'll try going there. #voice:F1053A015 #speaker:AKIR\n<<clear_actor_look \"YAMA\">>\n<<set_flag \"story.s1.yamagishi-black-car.completed\">>\n<<set_flag \"notebook.s1.dobuita-black-car\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "talk",
+        "area": "JD00",
+        "actor": "YAMA",
+        "priority": 200
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JD00",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.first-dojo.completed": true,
+            "notebook.s1.yamagishi-witness": true
+          },
+          "actorPresence": {
+            "YAMA": true
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-nozomi-black-car",
+    "Title": "Nozomi — Tom's argument",
+    "Description": "Original HUMANS.AFS English messages and voice IDs; authored ordering and condensed conversations guided by https://gamefaqs.gamespot.com/dreamcast/198621-shenmue/faqs/72404. Not reconstructed native selectors.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "HUMANS.AFS#HRSK/nozomi-black-car",
+        "sha256": "c61b53f0784442505e491a2bba7dc8f608495922f69acfb253be8c10492570a7"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 D000 HRSK\n---\n<<if play_mode() != \"story\" || !opening_completed() || !actor_present(\"HRSK\") || !flag_set(\"story.s1.yamagishi-black-car.completed\") || flag_set(\"story.s1.nozomi-black-car.completed\")>>\n    <<pass_trigger>>\n<<endif>>\n<<look_at_actor \"HRSK\" \"AKIR\">>\nRyo: Nozomi... #voice:F1239A001 #speaker:AKIR\nNozomi Harasaki: Ryo. #voice:F1239B001 #speaker:HRSK\nNozomi Harasaki: Have things settled down for you any? #voice:F1239B002 #speaker:HRSK\nRyo: Yeah. #voice:F1239A002 #speaker:AKIR\nNozomi Harasaki: If there's anything I can do,[br/]be sure to let me know. #voice:F1239B003 #speaker:HRSK\nRyo: Did you happen to see a[br/]black car that day? #voice:F1239A003 #speaker:AKIR\nNozomi Harasaki: A black car? #voice:F1239B004 #speaker:HRSK\nRyo: Yeah, it wasn't the kind of car[br/]usually seen around here. #voice:F1239A004 #speaker:AKIR\nNozomi Harasaki: You know, a car like that splashed mud[br/]on me when it sped past. #voice:F1239B005 #speaker:HRSK\nRyo: Really!? #voice:F1239A005 #speaker:AKIR\nNozomi Harasaki: Yeah. #voice:F1239B006 #speaker:HRSK\nRyo: What kind of car was it? #voice:F1239A008 #speaker:AKIR\nNozomi Harasaki: It was black, and the kind of luxury car[br/]you don't normally see around here. #voice:F1239B007 #speaker:HRSK\nRyo: Did you see who was in the car? #voice:F1239A009 #speaker:AKIR\nNozomi Harasaki: No, I didn't...it was too fast.[br/]But I heard a rumor... #voice:F1239B008 #speaker:HRSK\nNozomi Harasaki: that Tom had an argument[br/]with the people in the car. #voice:F1239B009 #speaker:HRSK\nRyo: Do you mean Tom at the hot dog truck? #voice:F1239A010 #speaker:AKIR\nNozomi Harasaki: Yeah. Why are you asking about that car? #voice:F1239B010 #speaker:HRSK\nRyo: No reason. See you later. #voice:F1239A011 #speaker:AKIR\nNozomi Harasaki: Cheer up, will ya'. #voice:F1239B011 #speaker:HRSK\nRyo: Yeah. See you. #voice:F1239A013 #speaker:AKIR\n<<clear_actor_look \"HRSK\">>\n<<set_flag \"story.s1.nozomi-black-car.completed\">>\n<<set_flag \"notebook.s1.tom-witness\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "talk",
+        "area": "D000",
+        "actor": "HRSK",
+        "priority": 200
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "D000",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.yamagishi-black-car.completed": true
+          },
+          "actorPresence": {
+            "HRSK": true
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-tom-black-car",
+    "Title": "Tom — the man in green",
+    "Description": "Original HUMANS.AFS English messages and voice IDs; authored ordering and condensed conversations guided by https://gamefaqs.gamespot.com/dreamcast/198621-shenmue/faqs/72404. Not reconstructed native selectors.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "HUMANS.AFS#TOM_/tom-black-car",
+        "sha256": "c61b53f0784442505e491a2bba7dc8f608495922f69acfb253be8c10492570a7"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 D000 TOM_\n---\n<<if play_mode() != \"story\" || !opening_completed() || !actor_present(\"TOM_\") || !flag_set(\"story.s1.nozomi-black-car.completed\") || flag_set(\"story.s1.tom-black-car.completed\")>>\n    <<pass_trigger>>\n<<endif>>\n<<look_at_actor \"TOM_\" \"AKIR\">>\nRyo: Tom. #voice:F1038A001 #speaker:AKIR\nTom Johnson: Hey, Ryo. #voice:F1038B008 #speaker:TOM_\nRyo: Tell me about those men[br/]in the black car. #voice:F1038A007 #speaker:AKIR\nTom Johnson: What? #voice:F1038B009 #speaker:TOM_\nRyo: Nozomi told me you had words with[br/]the guys driving the black car. #voice:F1038A008 #speaker:AKIR\nTom Johnson: No. No, I don't remember. #voice:F1038B010 #speaker:TOM_\nRyo: They might've been the ones[br/]who murdered my father. #voice:F1038A009 #speaker:AKIR\nTom Johnson: Your father? #voice:F1038B011 #speaker:TOM_\nRyo: Please, try to think. #voice:F1038A010 #speaker:AKIR\nTom Johnson: Right, man. I'll try! #voice:F1038B012 #speaker:TOM_\nRyo: Those guys in the black car,[br/]what were they like? #voice:F1038A012 #speaker:AKIR\nTom Johnson: I saw a guy wearing this weird coat. #voice:F1038B013 #speaker:TOM_\nRyo: What kind of coat? #voice:F1038A013 #speaker:AKIR\nTom Johnson: It was a deep green. #voice:F1038B014 #speaker:TOM_\nTom Johnson: Maybe velvet...or silk.[br/]Like something Chinese. #voice:F1038B015 #speaker:TOM_\nRyo: That's Lan Di... #voice:F1038A014 #speaker:AKIR\nRyo: What happened? #voice:F1038A015 #speaker:AKIR\nTom Johnson: They almost hit one of my customers[br/]so I gave them a piece of my mind... #voice:F1038B016 #speaker:TOM_\nTom Johnson: But that man, he gave me this glare...[br/]I ain't never seen such a cold stare, man. #voice:F1038B017 #speaker:TOM_\nRyo: Do you remember anything else? #voice:F1038A016 #speaker:AKIR\nTom Johnson: Nope. #voice:F1038B018 #speaker:TOM_\nTom Johnson: Try asking Chinese people[br/]about Chinese. #voice:F1038B019 #speaker:TOM_\nRyo: Do you know any Chinese? #voice:F1038A017 #speaker:AKIR\nTom Johnson: Sorry, man. #voice:F1038B020 #speaker:TOM_\nTom Johnson: But, see that travel agency over there?[br/]They get some Chinese customers. #voice:F1038B021 #speaker:TOM_\nTom Johnson: I'll ask around for you too, man. #voice:F1038B022 #speaker:TOM_\nTom Johnson: Come by later. #voice:F1038B023 #speaker:TOM_\nRyo: Sure. #voice:F1038A018 #speaker:AKIR\n<<clear_actor_look \"TOM_\">>\n<<set_flag \"story.s1.tom-black-car.completed\">>\n<<set_flag \"notebook.s1.chinese-community\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "talk",
+        "area": "D000",
+        "actor": "TOM_",
+        "priority": 200
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "D000",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.nozomi-black-car.completed": true
+          },
+          "actorPresence": {
+            "TOM_": true
+          }
+        }
+      }
+    ]
+  }
+]
