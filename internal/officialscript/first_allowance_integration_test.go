@@ -168,6 +168,95 @@ func TestFirstAllowanceRealYarnAndPostgresSettlement(t *testing.T) {
 		t.Fatal(err)
 	}
 	assertYield(t, dojoYield, "declined", "pass_trigger")
+	kitten, _ := Lookup("ju00-first-kitten")
+	kitten.Slug += "-" + suffix
+	kitten.Triggers[0].Area = "JU00_TEST_" + suffix
+	kitten.NativeSources[0].Locator += "?test=" + suffix
+	kittenDetail, err := db.ImportOfficialYarnScript(ctx, kitten)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		db.DB().Exec("UPDATE scripts SET current_published_version_id=NULL WHERE id=$1", kittenDetail.ID)
+		db.DB().Exec("DELETE FROM scripts WHERE id=$1", kittenDetail.ID)
+	})
+	kittenSelector := scriptcontent.TriggerSelector{Kind: "enter", Area: kitten.Triggers[0].Area}
+	kittenFacts := scriptevent.WorldFacts{GameDate: &date, ActorBounds: map[string]map[string]bool{"AKIR": {"s1.ju00.first-kitten.shrine": true}}}
+	// Both branches run through the real compiler, choice protocol and activity
+	// receipt. Cancel the tofu attempt; retry fish and verify only earned clues.
+	for _, choice := range []int{1, 0} {
+		current, e := engine.Start(ctx, account.ID, character.ID, kittenSelector, kittenFacts)
+		if e != nil {
+			t.Fatal(e)
+		}
+		assertYield(t, current, "command", "start_activity")
+		current, e = engine.Advance(ctx, account.ID, character.ID, current.RunID, scriptruntime.Continue())
+		if e != nil || current.RuntimeEvent.Type != "options" || len(current.Options) != 2 {
+			t.Fatalf("food choices: %+v %v", current, e)
+		}
+		current, e = engine.Advance(ctx, account.ID, character.ID, current.RunID, scriptruntime.Select(current.Options[choice].ID))
+		if e != nil {
+			t.Fatal(e)
+		}
+		assertYield(t, current, "command", "start_activity")
+		if choice == 1 {
+			_, e = engine.Advance(ctx, account.ID, character.ID, current.RunID, scriptruntime.Cancel())
+			if e != nil {
+				t.Fatal(e)
+			}
+			state, e := db.CharacterForAccount(ctx, account.ID, character.ID)
+			if e != nil || state.StoryFlags["notebook.s1.black-car"] || state.StoryFlags["notebook.s1.yamagishi-witness"] {
+				t.Fatalf("cancelled kitten settled: %v", e)
+			}
+			continue
+		}
+		current, e = engine.Advance(ctx, account.ID, character.ID, current.RunID, scriptruntime.Continue())
+		if e != nil {
+			t.Fatal(e)
+		}
+		assertYield(t, current, "complete", "")
+		if !current.State.Flags["story.s1.first-kitten.completed"] || !current.State.Flags["notebook.s1.black-car"] || !current.State.Flags["notebook.s1.yamagishi-witness"] || current.State.Yen != character.Yen+500 {
+			t.Fatalf("kitten settlement: %+v", current.State)
+		}
+	}
+	current, err := engine.Start(ctx, account.ID, character.ID, kittenSelector, kittenFacts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertYield(t, current, "declined", "pass_trigger")
+	// A separate saved character demonstrates that the tofu branch does not
+	// inherit the first character's witness clue. Seed only its prior milestone.
+	other, err := db.CreateCharacter(ctx, account.ID, "Tofu"+suffix, "ryo", "yamanose", 36, 2.6, 42, 0, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = db.CompleteOpening(ctx, account.ID, other.ID, 0); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = db.DB().ExecContext(ctx, "INSERT INTO character_story_flags (character_id,key,value) VALUES ($1,'story.s1.first-dojo.completed',true)", other.ID); err != nil {
+		t.Fatal(err)
+	}
+	current, err = engine.Start(ctx, account.ID, other.ID, kittenSelector, kittenFacts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	current, err = engine.Advance(ctx, account.ID, other.ID, current.RunID, scriptruntime.Continue())
+	if err != nil || len(current.Options) != 2 {
+		t.Fatalf("tofu choices: %+v %v", current, err)
+	}
+	current, err = engine.Advance(ctx, account.ID, other.ID, current.RunID, scriptruntime.Select(current.Options[1].ID))
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertYield(t, current, "command", "start_activity")
+	current, err = engine.Advance(ctx, account.ID, other.ID, current.RunID, scriptruntime.Continue())
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertYield(t, current, "complete", "")
+	if !current.State.Flags["notebook.s1.black-car"] || current.State.Flags["notebook.s1.yamagishi-witness"] || current.State.Yen != other.Yen {
+		t.Fatalf("tofu earned wrong clue/reward: %+v", current.State)
+	}
 	if _, err = db.ChangePlayMode(ctx, account.ID, character.ID, store.FreeRoamMode, 0); err != nil {
 		t.Fatal(err)
 	}
