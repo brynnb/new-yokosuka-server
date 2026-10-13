@@ -1,5 +1,96 @@
 [
   {
+    "Slug": "story-s1-gao-rescue",
+    "Title": "Gao Wen — Charlie's broken promise",
+    "Description": "Walkthrough-guided encounter after the Chinese-letter/gate sequence: original E1049 voices, KOJI cast/ball/motions, real three-opponent fight then server-validated A QTE. Daytime availability on later dates, roadside staging around the existing Sakuragaoka entry, held introduction and simplified kick/ball choreography are explicit adaptations. Lost fight retries the fight; lost QTE retries only the hostage attempt. Cancelled aftermath saves no clue. No reward, native-flag guess or public NPC mutation.",
+    "Summary": "Original introduction, server-controlled fight, original clue dialogue. No movie-completion victory or currency/item reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc1/data/SCENE/01/STREAM/E1049.AFS#KKBN/gao-rescue",
+        "sha256": "ca98be773bb90fea1b32346b8422da7dace74e84d1f695edff80c6f0ec8c4af2"
+      },
+      {
+        "role": "models-motion",
+        "locator": "disc1/data/SCENE/01/JD00/KOJI.PKS",
+        "sha256": "0443e8099ea5d0e25aa1319b7cc539d160283d95b79b1e18ef95b6f8696d85a6"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 JD00 KKBN\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.fuku-letter-gate.completed\") || !has_item(\"chinese_letter\", 1) || flag_set(\"story.s1.gao-rescue.completed\") || (game_hour() < 8.5 || game_hour() >= 23.5)>>\n    <<pass_trigger>>\n<<endif>>\n\n<<play_sequence \"s1.jd00.gao-introduction.start\">>\nRyo Hazuki: What's wrong? #voice:E1049A001 #speaker:AKIR\nXie Gao Wen: A man with sunglasses took my soccer ball! #voice:E1049B001 #speaker:KKBN\nXie Gao Wen: He said he'd give it back[br/]if I brought you to him. #voice:E1049B002 #speaker:KKBN\nRyo Hazuki: What? Where is he? #voice:E1049A002 #speaker:AKIR\nXie Gao Wen: At the construction site. #voice:E1049B003 #speaker:KKBN\nCharlie: I knew you couldn't resist...boy. #voice:E1049C011 #speaker:CHRL\nCharlie: Remember the Tattoo Parlor?[br/]Payback time! #voice:E1049C012 #speaker:CHRL\n<<play_sequence \"s1.jd00.gao-introduction.finish\">>\n<<jump Fight>>\n===\ntitle: Fight\n---\n<<start_combat \"s1.jd00.gao-rescue\">>\n<<if combat_result(\"s1.jd00.gao-rescue\") != \"success\">>\n-> Try again\n    <<jump Fight>>\n-> Leave it for now\n    <<complete>>\n<<else>>\n<<jump Rescue>>\n<<endif>>\n===\ntitle: Rescue\n---\n<<play_sequence \"s1.jd00.gao-hostage.start\">>\nCharlie: That's enough. #voice:E1049C006 #speaker:CHRL\nXie Gao Wen: You're hurting me! Let go! #voice:E1049B004 #speaker:KKBN\nRyo Hazuki: You. #voice:E1049A009 #speaker:AKIR\n<<start_challenge \"s1.jd00.gao-ball\">>\n<<if challenge_result(\"s1.jd00.gao-ball\") != \"success\">>\n<<play_sequence \"s1.jd00.gao-hostage.finish\">>\n-> Try again\n    <<jump Rescue>>\n-> Leave it for now\n    <<complete>>\n<<else>>\n<<play_sequence \"s1.jd00.gao-hostage.finish\">>\n<<play_sequence \"s1.jd00.gao-kick.start\">>\n<<play_sequence \"s1.jd00.gao-kick.finish\">>\n<<play_sequence \"s1.jd00.gao-aftermath.start\">>\nRyo Hazuki: Are you OK? #voice:E1049A008 #speaker:AKIR\nXie Gao Wen: Shey shey. Thank you. #voice:E1049B009 #speaker:KKBN\nRyo Hazuki: What? #voice:E1049A010 #speaker:AKIR\nRyo Hazuki: Shey shey? Hey are you Chinese? #voice:E1049A011 #speaker:AKIR\nXie Gao Wen: Yes! My name's Xie Gao Wen. #voice:E1049B010 #speaker:KKBN\nXie Gao Wen: What's your name? #voice:E1049B011 #speaker:KKBN\nRyo Hazuki: Ryo, Ryo Hazuki. #voice:E1049A012 #speaker:AKIR\nXie Gao Wen: Ryo...Hazuki. #voice:E1049B012 #speaker:KKBN\nRyo Hazuki: Yeah. #voice:E1049A013 #speaker:AKIR\nXie Gao Wen: Shey shey, Ryo-san. #voice:E1049B013 #speaker:KKBN\n<<play_sequence \"s1.jd00.gao-aftermath.finish\">>\n<<set_flag \"story.s1.gao-rescue.completed\">>\n<<set_flag \"notebook.s1.gao-wen\">>\n<<complete>>\n<<endif>>\n===\ntitle: Done\n---\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "automatic",
+        "area": "JD00",
+        "priority": 210
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JD00",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.fuku-letter-gate.completed": true
+          },
+          "inventory": {
+            "chinese_letter": 1
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04"
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-gao-translator",
+    "Title": "Gao Wen — grandmother at Russiya China Shop",
+    "Description": "Original F1060 Gao Wen dialogue, condensed into one optional daytime talk after the rescue. It identifies his grandmother Xia Xiu Yu and Russiya China Shop. No native selector reconstruction, item consumption or public schedule changes.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "HUMANS.AFS#KKBN/gao-translator",
+        "sha256": "c61b53f0784442505e491a2bba7dc8f608495922f69acfb253be8c10492570a7"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 D000 KKBN\n---\n<<if play_mode() != \"story\" || !opening_completed() || !actor_present(\"KKBN\") || !flag_set(\"story.s1.gao-rescue.completed\") || !has_item(\"chinese_letter\", 1) || flag_set(\"story.s1.gao-translator.completed\") || (game_hour() < 8.5 || game_hour() >= 19)>>\n    <<pass_trigger>>\n<<endif>>\n<<look_at_actor \"KKBN\" \"AKIR\">>\nRyo Hazuki: Hi Gao Wen. #voice:F1060A001 #speaker:AKIR\nXie Gao Wen: Hi Ryo! #voice:F1060B001 #speaker:KKBN\nRyo Hazuki: By the way, Gao Wen, you're[br/]Chinese aren't you? #voice:F1060A003 #speaker:AKIR\nRyo Hazuki: I'm looking for somebody who can[br/]read a letter written in Chinese. #voice:F1060A004 #speaker:AKIR\nXie Gao Wen: My grandmother can. #voice:F1060B004 #speaker:KKBN\nRyo Hazuki: Your grandmother? #voice:F1060A005 #speaker:AKIR\nXie Gao Wen: Her name is Xia Xiu Yu. #voice:F1060B005 #speaker:KKBN\nRyo Hazuki: Where is she? #voice:F1060A009 #speaker:AKIR\nXie Gao Wen: It's called Russiya. #voice:F1060B009 #speaker:KKBN\nRyo Hazuki: You mean Russiya China Shop, right? #voice:F1060A011 #speaker:AKIR\nXie Gao Wen: It says Russiya in big letters[br/]next to the door. #voice:F1060B012 #speaker:KKBN\n<<clear_actor_look \"KKBN\">>\n<<set_flag \"story.s1.gao-translator.completed\">>\n<<set_flag \"notebook.s1.russiya-translator\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "talk",
+        "area": "D000",
+        "actor": "KKBN",
+        "priority": 220
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "D000",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.gao-rescue.completed": true
+          },
+          "inventory": {
+            "chinese_letter": 1
+          },
+          "actorPresence": {
+            "KKBN": true
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-fuku-letter-gate",
     "Title": "Fuku-san — the Chinese letter at the gate",
     "Description": "Original TGMA/A0139 conversation: Fuku asks Ryo about Ine-san's Chinese letter, rather than giving him another letter. GameSpot 2000 guide places it at the grounds gate after the handoff. Authored approach around TGMA's original Ryo anchor, daytime window and restoring the player's approach are adaptations. Uses existing original motion/camera/audio/letter attachment. Requires saved possession; no duplicate letter, money, calendar jump or guessed native flags.",
@@ -67,7 +158,7 @@
         "sha256": "a8949fed9faa0f0825e43361fc6ece41ebecd411fae21d4e88235008d4d64411"
       }
     ],
-    "SourceText": "title: Start\ntags: adaptation story disc1 JHD0 FUKU\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.charlie-tattoo-confrontation.completed\") || flag_set(\"story.s1.cartel-dojo.completed\") || (game_hour() < 8.5 || game_hour() >= 23.5) || !actor_in_bounds(\"AKIR\", \"s1.jhd0.cartel-dojo.entrance\") || progress_value(\"story.s1.charlie-parlor.day\") == 0 || game_day() <= progress_value(\"story.s1.charlie-parlor.day\")>>\n    <<pass_trigger>>\n<<endif>>\n<<if progress_value(\"story.s1.charlie-parlor.day\") == 0>>\n<<pass_trigger>>\n<<endif>>\n<<if game_day() <= progress_value(\"story.s1.charlie-parlor.day\")>>\n<<pass_trigger>>\n<<endif>>\n\n<<jump Fight>>\n===\ntitle: Fight\n---\n<<start_combat \"s1.jhd0.fuku-practice\">>\n<<if combat_result(\"s1.jhd0.fuku-practice\") != \"practiced\">>\n-> Try again\n    <<jump Fight>>\n-> Leave it for now\n    <<complete>>\n<<else>>\n<<start_activity \"s1.jhd0.fuku-resolve.scene\">>\n<<start_activity \"s1.jhd0.ine-letter-invitation.scene\">>\n<<record_game_day \"story.s1.cartel-dojo.day\">>\n<<set_flag \"story.s1.cartel-dojo.completed\">>\n<<set_flag \"story.s1.ine-letter-invitation\">>\n<<complete>>\n<<endif>>\n===\ntitle: Done\n---\n<<complete>>\n===\n",
+    "SourceText": "title: Start\ntags: adaptation story disc1 JHD0 FUKU\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.charlie-tattoo-confrontation.completed\") || flag_set(\"story.s1.cartel-dojo.completed\") || (game_hour() < 8.5 || game_hour() >= 23.5) || !actor_in_bounds(\"AKIR\", \"s1.jhd0.cartel-dojo.entrance\") || progress_value(\"story.s1.charlie-parlor.day\") == 0 || game_day() <= progress_value(\"story.s1.charlie-parlor.day\")>>\n    <<pass_trigger>>\n<<endif>>\n<<if progress_value(\"story.s1.charlie-parlor.day\") == 0>>\n<<pass_trigger>>\n<<endif>>\n<<if game_day() <= progress_value(\"story.s1.charlie-parlor.day\")>>\n<<pass_trigger>>\n<<endif>>\n\n\n<<jump Fight>>\n===\ntitle: Fight\n---\n<<start_combat \"s1.jhd0.fuku-practice\">>\n<<if combat_result(\"s1.jhd0.fuku-practice\") != \"practiced\">>\n-> Try again\n    <<jump Fight>>\n-> Leave it for now\n    <<complete>>\n<<else>>\n<<start_activity \"s1.jhd0.fuku-resolve.scene\">>\n<<start_activity \"s1.jhd0.ine-letter-invitation.scene\">>\n<<record_game_day \"story.s1.cartel-dojo.day\">>\n<<set_flag \"story.s1.cartel-dojo.completed\">>\n<<set_flag \"story.s1.ine-letter-invitation\">>\n<<complete>>\n<<endif>>\n===\ntitle: Done\n---\n<<complete>>\n===\n",
     "Triggers": [
       {
         "nodeId": "Start",
@@ -384,7 +475,7 @@
         "sha256": "7be992b858de13bcd6522cd242b784ed8fa480f189b9b2f27abb9c940732349a"
       }
     ],
-    "SourceText": "title: Start\ntags: adaptation story disc1 D000 TONY\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.heartbeats-bar.completed\") || !flag_set(\"notebook.s1.charlie-evening\") || flag_set(\"story.s1.parking-lot-ambush.completed\") || (game_hour() < 19 || game_hour() >= 23.5) || !actor_in_bounds(\"AKIR\", \"s1.d000.arcade-ambush\")>>\n    <<pass_trigger>>\n<<endif>>\n<<if progress_value(\"story.s1.heartbeats-bar.day\") == 0>>\nRyo Hazuki: This older Story save has no date for the bar fight. I'll continue this lead on another night. #speaker:AKIR\n<<record_game_day \"story.s1.heartbeats-bar.day\">>\n<<jump Done>>\n<<endif>>\n<<if game_day() <= progress_value(\"story.s1.heartbeats-bar.day\")>>\n<<pass_trigger>>\n<<endif>>\n<<start_activity \"s1.d000.ambush.introduction\">>\n<<start_activity \"s1.d000.ambush.trap\">>\n<<jump Fight>>\n===\ntitle: Fight\n---\n<<start_combat \"s1.d000.parking-lot\">>\n<<if combat_result(\"s1.d000.parking-lot\") != \"success\">>\n-> Try again\n    <<jump Fight>>\n-> Leave it for now\n    <<complete>>\n<<else>>\n<<play_sequence \"s1.d000.ambush.interrogation.start\">>\n-> Ask about Charlie\n    Ryo Hazuki: So, do you know Charlie? #voice:E1068A001 #speaker:AKIR\n    Tony Abrams: I... I don't know any Charlie. #voice:E1068B001 #speaker:TONY\n    Tony Abrams: I swear! #voice:E1068B003 #speaker:TONY\n    <<jump Clue>>\n-> Ask about the tattoo\n\n    <<jump Clue>>\n<<endif>>\n===\ntitle: Clue\n---\nRyo Hazuki: Where'd you get the tattoo? #voice:E1068A002 #speaker:AKIR\nTony Abrams: Okinawa. #voice:E1068B004 #speaker:TONY\nTony Abrams: I'm not lying! But there is a Tattoo[br/]Parlor in Yokosuka, too. #voice:E1068B005 #speaker:TONY\nTony Abrams: A friend told me about it. #voice:E1068B006 #speaker:TONY\nRyo Hazuki: Where's the Tattoo Parlor? #voice:E1068A003 #speaker:AKIR\nTony Abrams: I don't know. #voice:E1068B007 #speaker:TONY\nTony Abrams: You've got to believe me. #voice:E1068B008 #speaker:TONY\n<<play_sequence \"s1.d000.ambush.interrogation.finish\">>\n<<record_game_day \"story.s1.parking-lot-ambush.day\">>\n<<set_flag \"story.s1.parking-lot-ambush.completed\">>\n<<set_flag \"notebook.s1.tattoo-parlor\">>\n<<complete>>\n\n===\ntitle: Done\n---\n<<complete>>\n===\n",
+    "SourceText": "title: Start\ntags: adaptation story disc1 D000 TONY\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.heartbeats-bar.completed\") || !flag_set(\"notebook.s1.charlie-evening\") || flag_set(\"story.s1.parking-lot-ambush.completed\") || (game_hour() < 19 || game_hour() >= 23.5) || !actor_in_bounds(\"AKIR\", \"s1.d000.arcade-ambush\")>>\n    <<pass_trigger>>\n<<endif>>\n<<if progress_value(\"story.s1.heartbeats-bar.day\") == 0>>\nRyo Hazuki: This older Story save has no date for the bar fight. I'll continue this lead on another night. #speaker:AKIR\n<<record_game_day \"story.s1.heartbeats-bar.day\">>\n<<jump Done>>\n<<endif>>\n<<if game_day() <= progress_value(\"story.s1.heartbeats-bar.day\")>>\n<<pass_trigger>>\n<<endif>>\n<<start_activity \"s1.d000.ambush.introduction\">>\n<<start_activity \"s1.d000.ambush.trap\">>\n\n<<jump Fight>>\n===\ntitle: Fight\n---\n<<start_combat \"s1.d000.parking-lot\">>\n<<if combat_result(\"s1.d000.parking-lot\") != \"success\">>\n-> Try again\n    <<jump Fight>>\n-> Leave it for now\n    <<complete>>\n<<else>>\n<<play_sequence \"s1.d000.ambush.interrogation.start\">>\n-> Ask about Charlie\n    Ryo Hazuki: So, do you know Charlie? #voice:E1068A001 #speaker:AKIR\n    Tony Abrams: I... I don't know any Charlie. #voice:E1068B001 #speaker:TONY\n    Tony Abrams: I swear! #voice:E1068B003 #speaker:TONY\n    <<jump Clue>>\n-> Ask about the tattoo\n\n    <<jump Clue>>\n<<endif>>\n===\ntitle: Clue\n---\nRyo Hazuki: Where'd you get the tattoo? #voice:E1068A002 #speaker:AKIR\nTony Abrams: Okinawa. #voice:E1068B004 #speaker:TONY\nTony Abrams: I'm not lying! But there is a Tattoo[br/]Parlor in Yokosuka, too. #voice:E1068B005 #speaker:TONY\nTony Abrams: A friend told me about it. #voice:E1068B006 #speaker:TONY\nRyo Hazuki: Where's the Tattoo Parlor? #voice:E1068A003 #speaker:AKIR\nTony Abrams: I don't know. #voice:E1068B007 #speaker:TONY\nTony Abrams: You've got to believe me. #voice:E1068B008 #speaker:TONY\n<<play_sequence \"s1.d000.ambush.interrogation.finish\">>\n<<record_game_day \"story.s1.parking-lot-ambush.day\">>\n<<set_flag \"story.s1.parking-lot-ambush.completed\">>\n<<set_flag \"notebook.s1.tattoo-parlor\">>\n<<complete>>\n\n===\ntitle: Done\n---\n<<complete>>\n===\n",
     "Triggers": [
       {
         "nodeId": "Start",
