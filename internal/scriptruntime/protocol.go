@@ -35,10 +35,12 @@ type functionDefinition struct {
 }
 
 type Input struct {
-	Type     string `json:"type"`
-	QueryID  *int   `json:"queryId,omitempty"`
-	OptionID *int   `json:"optionId,omitempty"`
-	Value    *Value `json:"value,omitempty"`
+	Type           string `json:"type"`
+	QueryID        *int   `json:"queryId,omitempty"`
+	OptionID       *int   `json:"optionId,omitempty"`
+	Value          *Value `json:"value,omitempty"`
+	ChallengeToken string `json:"challengeToken,omitempty"`
+	Button         string `json:"button,omitempty"`
 }
 
 type Event struct {

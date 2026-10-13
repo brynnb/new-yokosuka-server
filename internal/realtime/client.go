@@ -30,6 +30,7 @@ type Client struct {
 	lastLocation          store.Location
 	lastStoryClockPublish int64
 	storyDialogueRevision uint64
+	storyTimeRevision     int64
 	hub                   *Hub
 	conn                  *websocket.Conn
 	id                    string

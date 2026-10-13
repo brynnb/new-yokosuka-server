@@ -214,7 +214,7 @@ func (s *Store) SaveLocation(
 		SET world_id = $2, x = $3, y = $4, z = $5, yaw = $6,
 		    time_played_seconds = time_played_seconds + $7,
 		    location_updated_at = now(), updated_at = now(),
-		    story_time_ms = CASE WHEN play_mode = 'story' AND $9::bigint > 0 THEN $9::bigint ELSE story_time_ms END
+		    story_time_ms = CASE WHEN play_mode = 'story' AND $9::bigint > 0 THEN GREATEST(story_time_ms,$9::bigint) ELSE story_time_ms END
 		WHERE id = $1 AND deleted_at IS NULL AND mode_revision = $8`,
 		characterID,
 		location.WorldID,

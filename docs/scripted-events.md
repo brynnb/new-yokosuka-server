@@ -119,6 +119,13 @@ Each character may have at most one active script event. The server owns the
 run lease, selected script/version, current node, variables, choices, effects,
 trace, and per-character story state. Supported advance actions are
 `continue`, `select`, and `cancel`; option selection includes an option ID.
+Registered timed challenges also accept `challenge_ready`, `challenge_input`
+and `challenge_poll`, carrying the current prompt token. Button input is A/B;
+timestamps and a browser-reported success boolean are never accepted. The server
+checks order and its own response deadlines, then supplies `challenge_result`
+to the current Yarn run. Stale tokens do not answer a new prompt. A failed or
+cancelled challenge cannot settle the success branch. The alley definition's
+two-second timing and strict restart policy are explicit adaptations.
 
 Client presentation begins only after a server yield. The client may render a
 line, choices, movement, or other declared events, but it does not decide

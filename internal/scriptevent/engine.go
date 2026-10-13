@@ -39,6 +39,7 @@ type Yield struct {
 	Line         *scriptcontent.CompiledLine     `json:"line,omitempty"`
 	Options      []scriptcontent.PresentedOption `json:"options,omitempty"`
 	State        *store.CharacterScriptState     `json:"state,omitempty"`
+	Challenge    *ChallengePrompt                `json:"challenge,omitempty"`
 }
 
 // Settlement is already durable. Notification failure cannot roll it back or
@@ -59,6 +60,7 @@ type activeEvent struct {
 	lines               map[string]scriptcontent.CompiledLine
 	traceOrdinal        int
 	lastRuntimeSequence int
+	challenge           *challengeAttempt
 }
 
 type Engine struct {
@@ -68,6 +70,7 @@ type Engine struct {
 	mu            sync.Mutex
 	active        map[int64]*activeEvent
 	onCommitted   func(Settlement)
+	now           func() time.Time
 }
 
 func (engine *Engine) SetCommitObserver(observer func(Settlement)) {
@@ -192,6 +195,31 @@ func (engine *Engine) Advance(
 		_ = active.session.Close()
 		return Yield{}, err
 	}
+	if active.challenge == nil && (input.Type == "challengeReady" || input.Type == "challengeInput" || input.Type == "challengePoll") {
+		return Yield{}, ErrStaleChallengeInput
+	}
+	if active.challenge != nil && input.Type != "cancel" {
+		if err := engine.recordTrace(ctx, active, active.lastRuntimeSequence, "controller", input.Type, input); err != nil {
+			return Yield{}, engine.fail(ctx, active, "trace", err)
+		}
+		now := time.Now()
+		if engine.now != nil {
+			now = engine.now()
+		}
+		result, err := active.challenge.respond(input.Type, input.ChallengeToken, input.Button, now)
+		if err != nil {
+			return Yield{}, engine.fail(ctx, active, "challenge", err)
+		}
+		if result == "" {
+			return active.challengeYield(now), nil
+		}
+		if active.state.facts.ActivityResults == nil {
+			active.state.facts.ActivityResults = map[string]string{}
+		}
+		active.state.facts.ActivityResults[active.challenge.definition.ID] = result
+		active.challenge = nil
+		input = scriptruntime.Continue()
+	}
 	return engine.pump(ctx, active, &input)
 }
 
@@ -223,6 +251,22 @@ func (engine *Engine) pump(ctx context.Context, active *activeEvent, input *scri
 			input = &inputValue
 		case "command":
 			switch {
+			case event.Name == "start_challenge":
+				if len(event.Arguments) != 1 || event.Arguments[0].Value == nil {
+					return Yield{}, engine.fail(ctx, active, "challenge", errors.New("challenge ID is missing"))
+				}
+				attempt, err := newChallenge(*event.Arguments[0].Value)
+				if err != nil {
+					return Yield{}, engine.fail(ctx, active, "challenge", err)
+				}
+				active.challenge = attempt
+				delete(active.state.facts.ActivityResults, attempt.definition.ID)
+				active.visibleYielded = true
+				now := time.Now()
+				if engine.now != nil {
+					now = engine.now()
+				}
+				return active.challengeYield(now), nil
 			case durableCommands[event.Name]:
 				if err := active.state.stage(event); err != nil {
 					return Yield{}, engine.fail(ctx, active, "effect", err)
@@ -443,7 +487,8 @@ func cloneNestedMap[V any](input map[string]map[string]V) map[string]map[string]
 }
 
 var queryNames = map[string]bool{
-	"play_mode": true, "opening_completed": true, "game_day": true,
+	"challenge_result": true,
+	"play_mode":        true, "opening_completed": true, "game_day": true,
 	"native_value": true,
 	"flag_set":     true, "progress_value": true, "has_item": true, "yen": true,
 	"actor_present": true, "in_scene": true, "game_hour": true,
@@ -453,13 +498,15 @@ var queryNames = map[string]bool{
 }
 
 var durableCommands = map[string]bool{
-	"record_game_day":  true,
-	"set_native_value": true,
-	"set_flag":         true, "clear_flag": true, "set_progress": true, "increment_progress": true,
+	"advance_story_time": true,
+	"record_game_day":    true,
+	"set_native_value":   true,
+	"set_flag":           true, "clear_flag": true, "set_progress": true, "increment_progress": true,
 	"give_item": true, "remove_item": true, "grant_yen": true, "spend_yen": true,
 }
 
 var externalCommands = map[string]bool{
+	"start_challenge":    true,
 	"play_player_motion": true, "look_at_actor": true, "clear_actor_look": true,
 	"start_camera": true, "stop_camera": true,
 	"play_sequence": true, "start_activity": true,

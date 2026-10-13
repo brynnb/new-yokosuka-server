@@ -59,6 +59,44 @@ func TestModeSwitchRejectsDelayedOldSocket(t *testing.T) {
 	}
 }
 
+func TestPersonalTimeReceiptIsPrivateAndRejectsStaleRewind(t *testing.T) {
+	rig := newTestRig(t, 5)
+	register := func(id int64) *Client {
+		character := store.Character{ID: id, AccountID: id, PlayMode: store.StoryMode, ModeRevision: 7, StoryTimeMs: store.StoryOpeningCompletedTime.UnixMilli(), WorldID: "dobuita"}
+		client, err := rig.hub.Register(nil, ConnectionMetadata{AccountID: id, Character: &character})
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { rig.hub.Unregister(client) })
+		drainModeEvents(client)
+		return client
+	}
+	one, other := register(21), register(22)
+	one.setScriptRun(31)
+	target := time.Date(1986, 12, 3, 19, 0, 0, 0, time.UTC).UnixMilli()
+	receipt := scriptevent.Settlement{AccountID: 21, CharacterID: 21, ModeRevision: 7, RunID: 31, State: store.CharacterScriptState{Revision: 1, StoryTimeMs: &target}}
+	rig.hub.PublishScriptSettlement(receipt)
+	if delta := one.worldState().GameTimeMs - target; delta < -25 || delta > 100 {
+		t.Fatalf("bad live clock receipt delta=%d", delta)
+	}
+	if other.worldState().GameTimeMs >= target || len(drainModeEvents(other)) != 0 {
+		t.Fatal("time jump leaked to another viewer")
+	}
+	before := one.worldState().GameTimeMs
+	if one.applyStoryTime(target, 1) || one.applyStoryTime(store.StoryStartTime.UnixMilli(), 2) {
+		t.Fatal("duplicate/stale time receipt was accepted")
+	}
+	receipt.ModeRevision = 6
+	wrongTarget := time.Date(1986, 12, 4, 8, 30, 0, 0, time.UTC).UnixMilli()
+	receipt.State.StoryTimeMs = &wrongTarget
+	receipt.State.Revision = 3
+	rig.hub.PublishScriptSettlement(receipt)
+	if one.worldState().GameTimeMs != before {
+		t.Fatal("superseded-mode receipt changed current time")
+	}
+	one.setScriptRun(0)
+}
+
 func TestPersonalClockAndNPCsKeepSharedPlayerRoom(t *testing.T) {
 	rig := newTestRig(t, 5)
 	manifest, err := npcdata.Load()

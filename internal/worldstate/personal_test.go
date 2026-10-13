@@ -51,3 +51,27 @@ func TestPersonalClockRestoresInstantAndPauses(t *testing.T) {
 		t.Fatal("offline time changed save")
 	}
 }
+
+func TestPersonalTimeAdvancePreservesPauseAndResumesFromTarget(t *testing.T) {
+	clock := NewPersonalClock(time.Date(1986, 12, 3, 10, 0, 0, 0, time.UTC))
+	now := time.Now()
+	clock.SetNowForTest(func() time.Time { return now })
+	clock.Pause()
+	now = now.Add(20 * time.Second)
+	target := time.Date(1986, 12, 3, 19, 0, 0, 0, time.UTC)
+	if err := clock.AdvancePersonalTime(target); err != nil {
+		t.Fatal(err)
+	}
+	if delta := clock.Snapshot().GameTimeMs - target.UnixMilli(); delta < -25 || delta > 25 {
+		t.Fatalf("advance delta=%d", delta)
+	}
+	clock.Resume()
+	clock.Resume()
+	if delta := clock.Snapshot().GameTimeMs - target.UnixMilli(); delta < -25 || delta > 25 {
+		t.Fatalf("resume charged paused time: %d", delta)
+	}
+	now = now.Add(time.Second)
+	if clock.Snapshot().GameTimeMs <= target.UnixMilli() {
+		t.Fatal("advanced clock did not resume")
+	}
+}

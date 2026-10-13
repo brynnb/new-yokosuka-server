@@ -34,6 +34,16 @@ the terminal session-replaced event, so they cannot reconnect over a new save.
 
 Personal clocks resume from saved game time and use the public clock's 15×
 waking-day calculation. Offline and inactive-mode wall time is not counted.
+
+Reviewed waiting actions are ordinary Yarn events. `advance_story_time` resolves
+a target from the authoritative personal date/hour, stages an internal RFC3339
+clock effect and commits it with the existing script transaction. The private
+receipt advances the live clock and resets only that viewer's NPC schedule.
+Revision/mode fences ignore old receipts, and monotonic location checkpointing
+prevents a pre-wait flush from rewinding the stored clock. Cancel/decline grants
+no jump; reconnect restores the durable time. The current targets are 19:00
+today and 08:30 tomorrow. This is an authored wait-anywhere adaptation, without
+bed animation, automatic allowance or a new curfew destination.
 Periodic persistence also checkpoints stationary players. Personal NPC views
 share compiled programs, use native bank-2 flags and personal time, and keep
 their movement/revision state separate. Timed doors and script eligibility use

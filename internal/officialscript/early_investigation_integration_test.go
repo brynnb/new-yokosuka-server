@@ -78,8 +78,16 @@ func TestEarlyInvestigationConnectedSettlement(t *testing.T) {
 		{"maeda-liu-referral", "notebook.s1.liu-barber", nil, 18},
 		{"liu-barber-father", "notebook.s1.liu-senior", []string{"ONRR"}, 19},
 		{"liu-senior-sailors", "notebook.s1.sailors", nil, 20.5},
+		{"junko-yong-wu", "notebook.s1.yong-wu", nil, 4},
+		{"yong-wu-liu-referral", "notebook.s1.liu-barber", []string{"ECHO"}, 3},
+		{"saijo-sailor-bars", "notebook.s1.heartbeats", nil, 3},
 	}
 	for _, route := range routes {
+		eligibleHour := 10.0
+		if route.closing > 0 && route.closing < 8 {
+			eligibleHour = 19
+		}
+		hour = eligibleHour
 		definition, _ := Lookup(route.name)
 		definition.Slug += "-" + suffix
 		definition.Triggers[0].Area += "_TEST_" + suffix
@@ -125,7 +133,7 @@ func TestEarlyInvestigationConnectedSettlement(t *testing.T) {
 				t.Fatal(e)
 			}
 			assertYield(t, closed, "declined", "pass_trigger")
-			hour = 10
+			hour = eligibleHour
 		}
 		for _, complete := range []bool{false, true} {
 			before, e := db.CharacterForAccount(ctx, account.ID, character.ID)

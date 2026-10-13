@@ -192,7 +192,7 @@ func (state *eventState) resolveQuery(event scriptruntime.Event) (scriptruntime.
 			return scriptruntime.Value{}, fmt.Errorf("object existence for %q was not supplied by the authoritative world", object)
 		}
 		return boolValue(value), nil
-	case "activity_result":
+	case "activity_result", "challenge_result":
 		activity, err := stringArgument(0)
 		if err != nil {
 			return scriptruntime.Value{}, err
@@ -216,6 +216,34 @@ func (state *eventState) stage(event scriptruntime.Event) error {
 		return *event.Arguments[index].Value, nil
 	}
 	switch event.Name {
+	case "advance_story_time":
+		if state.PlayMode != store.StoryMode || !state.OpeningCompleted || state.facts.GameDate == nil || state.facts.GameHour == nil {
+			return errors.New("waiting requires a completed opening and an authoritative personal clock")
+		}
+		id, err := stringArgument(0)
+		if err != nil {
+			return err
+		}
+		date := *state.facts.GameDate
+		if err := date.Validate(); err != nil {
+			return err
+		}
+		hour := *state.facts.GameHour
+		if math.IsNaN(hour) || math.IsInf(hour, 0) || hour < 0 || hour >= 24 {
+			return errors.New("invalid personal game hour")
+		}
+		current := time.Date(date.Year, time.Month(date.Month), date.Day, 0, 0, 0, 0, time.UTC).Add(time.Duration(hour * float64(time.Hour)))
+		target, err := scriptcontent.ResolveStoryTimeTransition(id, current)
+		if err != nil {
+			return err
+		}
+		value := target.Format(time.RFC3339)
+		stamp := target.UnixMilli()
+		state.StoryTimeMs = &stamp
+		// Like record_game_day, resolve trusted clock facts before the ordinary
+		// transaction. RFC3339 avoids Yarn's float32 timestamp precision loss.
+		state.effects = append(state.effects, store.ScriptEffect{Sequence: event.Sequence, Name: "set_story_clock", Arguments: []scriptcontent.CompiledArgument{{Type: "string", IsStatic: true, Value: &value}}})
+		return nil
 	case "record_game_day":
 		key, err := stringArgument(0)
 		if err != nil {

@@ -2,6 +2,7 @@ package realtime
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"regexp"
 	"time"
@@ -39,11 +40,19 @@ func (h *Hub) SetScriptEngine(engine ScriptEventEngine, areaWorlds map[string]st
 }
 
 func (h *Hub) sendScriptYield(client *Client, requestID string, yield scriptevent.Yield) bool {
+	var challenge json.RawMessage
+	if yield.Challenge != nil {
+		encoded, err := json.Marshal(yield.Challenge)
+		if err != nil {
+			return false
+		}
+		challenge = encoded
+	}
 	return h.sendOne(client, protocol.ScriptEventYield{
 		Header: protocol.NewHeader(protocol.TypeScriptEventYield), RequestID: requestID,
 		RunID: yield.RunID, ScriptID: yield.ScriptID, VersionID: yield.VersionID,
 		ScriptSlug: yield.ScriptSlug, Event: yield.RuntimeEvent,
-		Line: yield.Line, Options: yield.Options, State: yield.State,
+		Line: yield.Line, Options: yield.Options, State: yield.State, Challenge: challenge,
 	})
 }
 
@@ -58,6 +67,13 @@ func (h *Hub) PublishScriptSettlement(settlement scriptevent.Settlement) {
 	}
 	if snapshot := settlement.State.NativeDialogue; snapshot != nil {
 		client.applyPersonalDialogue(*snapshot)
+	}
+	if target := settlement.State.StoryTimeMs; target != nil && client.applyStoryTime(*target, settlement.State.Revision) {
+		world := client.worldState()
+		h.sendOne(client, protocol.WorldStateEvent{Header: protocol.NewHeader(protocol.TypeWorldState), WorldState: world})
+		if client.storyNPCs != nil {
+			client.storyNPCs.ResetScheduleState()
+		}
 	}
 	h.sendOne(client, protocol.ScriptEventCommitted{
 		Header: protocol.NewHeader(protocol.TypeScriptEventCommitted),
@@ -141,6 +157,12 @@ func (h *Hub) HandleScriptEventAdvance(client *Client, request protocol.ScriptEv
 	}
 	var input scriptruntime.Input
 	switch request.Action {
+	case "challenge_ready", "challenge_input", "challenge_poll":
+		if request.OptionID != nil || len(request.ChallengeToken) != 32 || request.Action == "challenge_input" && request.Button != "A" && request.Button != "B" || request.Action != "challenge_input" && request.Button != "" {
+			return h.rejectScriptEvent(client, request.RequestID, request.RunID, "invalid_request", "Invalid challenge response.")
+		}
+		kind := map[string]string{"challenge_ready": "challengeReady", "challenge_input": "challengeInput", "challenge_poll": "challengePoll"}[request.Action]
+		input = scriptruntime.Input{Type: kind, ChallengeToken: request.ChallengeToken, Button: request.Button}
 	case "continue":
 		if request.OptionID != nil {
 			return h.rejectScriptEvent(client, request.RequestID, request.RunID, "invalid_request", "Continue does not accept an option.")
@@ -169,6 +191,9 @@ func (h *Hub) HandleScriptEventAdvance(client *Client, request protocol.ScriptEv
 	defer cancel()
 	yield, err := engine.Advance(ctx, client.accountID, client.characterID, request.RunID, input)
 	if err != nil {
+		if errors.Is(err, scriptevent.ErrStaleChallengeInput) {
+			return h.rejectScriptEvent(client, request.RequestID, request.RunID, "stale_challenge", err.Error())
+		}
 		client.setScriptRun(0)
 		return h.handleScriptError(client, request.RequestID, request.RunID, err)
 	}

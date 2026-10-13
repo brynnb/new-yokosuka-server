@@ -122,3 +122,16 @@ func (client *Client) applyPersonalDialogue(snapshot dialoguestate.Snapshot) {
 		client.storyDialogueRevision = snapshot.Revision
 	}
 }
+
+func (client *Client) applyStoryTime(target int64, revision int64) bool {
+	client.locationMu.Lock()
+	defer client.locationMu.Unlock()
+	if client.storyClock == nil || revision <= client.storyTimeRevision || target < client.storyClock.Snapshot().GameTimeMs {
+		return false
+	}
+	if err := client.storyClock.AdvancePersonalTime(time.UnixMilli(target)); err != nil {
+		return false
+	}
+	client.storyTimeRevision = revision
+	return true
+}

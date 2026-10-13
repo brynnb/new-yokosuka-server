@@ -46,6 +46,7 @@ type CharacterScriptState struct {
 	Progress         map[string]float64      `json:"progress"`
 	Inventory        map[string]int          `json:"inventory"`
 	NativeDialogue   *dialoguestate.Snapshot `json:"nativeDialogue,omitempty"`
+	StoryTimeMs      *int64                  `json:"storyTimeMs,omitempty"`
 }
 
 type ScriptEffect struct {
@@ -513,6 +514,27 @@ func applyScriptEffect(ctx context.Context, tx *sql.Tx, characterID, runID int64
 		return *effect.Arguments[index].Value, nil
 	}
 	switch effect.Name {
+	case "set_story_clock":
+		if len(effect.Arguments) != 1 {
+			return errors.New("expected one resolved Story timestamp")
+		}
+		value, err := argument(0, "string")
+		if err != nil {
+			return err
+		}
+		target, err := time.Parse(time.RFC3339, value)
+		if err != nil || target.Location() != time.UTC {
+			return errors.New("invalid resolved Story timestamp")
+		}
+		result, err := tx.ExecContext(ctx, `UPDATE characters SET story_time_ms=$2,updated_at=now()
+			WHERE id=$1 AND play_mode='story' AND opening_completed AND story_time_ms<=$2`, characterID, target.UnixMilli())
+		if err != nil {
+			return err
+		}
+		if count, _ := result.RowsAffected(); count != 1 {
+			return ErrRevisionConflict
+		}
+		return nil
 	case "set_flag", "clear_flag":
 		if len(effect.Arguments) != 1 {
 			return errors.New("expected one argument")
