@@ -1,5 +1,54 @@
 [
   {
+    "Slug": "story-s1-charlie-tattoo-confrontation",
+    "Title": "Charlie — the cartel appointment",
+    "Description": "Original TATQ A0136A/A0136 dialogue and QTE.PKS body assets. Walkthrough-backed later-than-ambush day, 14:00 opening, Left/A QTE and next-day 15:00 appointment. First-night artist visit is optional when arriving on a later day. Held cast/camera staging and prompt timing are authored; knife/curtain/throw choreography is not recreated. Failure retries the encounter; only a real server-validated challenge followed by complete conversation settles the appointment.",
+    "Summary": "Personal voiced encounter; explicit server-validated QTE before clue settlement. Authored staging; no item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc1/data/SCENE/01/STREAM/A0136A.AFS#CHRL/charlie-tattoo-confrontation",
+        "sha256": "b5b0652fb0b71f3bc64f361d35bd9699b1836dc2b4c794a1f2a337f1ba8528d6"
+      },
+      {
+        "role": "dialogue",
+        "locator": "disc1/data/SCENE/01/STREAM/A0136.AFS#CHRL/charlie-tattoo-confrontation",
+        "sha256": "d4c15c2353ecd53bc2a9afda1e46131f62e019bcd583d8d40071cea134514a9a"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 TATQ CHRL\n---\n<<if play_mode() != \"story\" || !opening_completed() || !actor_present(\"HORS\") || !flag_set(\"notebook.s1.tattoo-parlor\") || flag_set(\"story.s1.charlie-tattoo-confrontation.completed\") || (game_hour() < 14 || game_hour() >= 24) || progress_value(\"story.s1.parking-lot-ambush.day\") == 0 || game_day() <= progress_value(\"story.s1.parking-lot-ambush.day\")>>\n    <<pass_trigger>>\n<<endif>>\n<<jump Attempt>>\n===\ntitle: Attempt\n---\n<<play_sequence \"s1.tatq.charlie-introduction.start\">>\nTony Abrams: Gimme something tough.[br/]So no one'll mess with me. #voice:A0136AB001 #speaker:TONY\nSmith Bradley: Yeah, like that schoolboy! #voice:A0136AC001 #speaker:SMTH\nTony Abrams: Shut up![br/]He kicked your butt too! #voice:A0136AB002 #speaker:TONY\nTony Abrams: That schoolboy. #voice:A0136AB003 #speaker:TONY\nSmith Bradley: It's him!? #voice:A0136AC002 #speaker:SMTH\nTony Abrams: Oh, no! #voice:A0136AB005 #speaker:TONY\nSmith Bradley: I'm outta here! #voice:A0136AC003 #speaker:SMTH\nTakashi Takashiro: Have you come for a tattoo? #voice:A0136AD001 #speaker:HORS\nRyo Hazuki: I'm looking for a guy named Charlie... #voice:A0136AA001 #speaker:AKIR\nTakashi Takashiro: He's over there... #voice:A0136AD002 #speaker:HORS\nTakashi Takashiro: He's sleepin'. Wouldn't wake him,[br/]lest ya' wanna get hurt. #voice:A0136AD003 #speaker:HORS\n<<play_sequence \"s1.tatq.charlie-introduction.finish\">>\n<<play_sequence \"s1.tatq.charlie-confrontation.start\">>\n<<start_challenge \"s1.tatq.charlie\">>\n<<if challenge_result(\"s1.tatq.charlie\") != \"success\">>\n<<play_sequence \"s1.tatq.charlie-confrontation.finish\">>\n-> Try again\n    <<jump Attempt>>\n-> Leave it for now\n    <<complete>>\n<<else>>\nCharlie: What do you want? #voice:A0136B002 #speaker:CHRL\nRyo Hazuki: I want to know about the cartel. #voice:A0136A002 #speaker:AKIR\nCharlie: I don't know. #voice:A0136B003 #speaker:CHRL\nCharlie: Why do you want to know?! #voice:A0136B005 #speaker:CHRL\nRyo Hazuki: That's none of your business.[br/]Just tell me! #voice:A0136A003 #speaker:AKIR\nCharlie: OK. Lemme go. I'll tell you! #voice:A0136B007 #speaker:CHRL\nCharlie: I'll arrange for you[br/]to meet some of them...OK? #voice:A0136B008 #speaker:CHRL\nCharlie: You didn't need to rip my arm off!! #voice:A0136B009 #speaker:CHRL\nRyo Hazuki: OK. So when? #voice:A0136A004 #speaker:AKIR\nCharlie: Tomorrow at 3.[br/]Wait at the arcade. #voice:A0136B010 #speaker:CHRL\nRyo Hazuki: I have your word? #voice:A0136A005 #speaker:AKIR\nCharlie: Yeah! #voice:A0136B011 #speaker:CHRL\nRyo Hazuki: You know what I'll do if you don't show! #voice:A0136A006 #speaker:AKIR\n<<play_sequence \"s1.tatq.charlie-confrontation.finish\">>\n<<record_game_day \"story.s1.charlie-parlor.day\">>\n<<set_flag \"story.s1.charlie-tattoo-confrontation.completed\">>\n<<set_flag \"notebook.s1.charlie-cartel-appointment\">>\n<<complete>>\n<<endif>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "automatic",
+        "area": "TATQ",
+        "priority": 210
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "TATQ",
+          "gameHour": 14,
+          "flags": {
+            "notebook.s1.tattoo-parlor": true
+          },
+          "actorPresence": {
+            "HORS": true
+          },
+          "gameDate": "1986-12-04",
+          "progress": {
+            "story.s1.parking-lot-ambush.day": 6180
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-saijo-tattoo-location",
     "Title": "Saijo — the tattoo parlor in Okayama Heights",
     "Description": "Original HUMANS.AFS English messages and voice IDs; authored ordering and condensed conversations guided by https://gamefaqs.gamespot.com/dreamcast/198621-shenmue/faqs/72404. Not reconstructed native selectors.",

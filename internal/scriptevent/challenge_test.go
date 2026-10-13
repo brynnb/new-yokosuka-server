@@ -11,6 +11,38 @@ import (
 	"github.com/brynnb/new-yokosuka-server/internal/store"
 )
 
+func TestDirectionalChallengeVocabularyAndOrdering(t *testing.T) {
+	for _, code := range []string{"A", "B", "Left", "Right", "Up", "Down"} {
+		if !ValidChallengeButton(code) {
+			t.Fatalf("missing button %s", code)
+		}
+	}
+	for _, code := range []string{"left", "KeyA", "win", "", "Left;DROP TABLE characters"} {
+		if ValidChallengeButton(code) {
+			t.Fatalf("accepted invalid button %q", code)
+		}
+	}
+	a, err := newChallenge("s1.tatq.charlie")
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := time.Unix(1000, 0)
+	a.respond("challengeReady", a.token, "", now)
+	old := a.token
+	result, err := a.respond("challengeInput", old, "Left", now)
+	if result != "" || err != nil || a.index != 1 || a.token == old {
+		t.Fatal("Left did not advance to A")
+	}
+	a.respond("challengeInput", old, "A", now)
+	if a.index != 1 {
+		t.Fatal("old direction prompt answered A")
+	}
+	result, err = a.respond("challengeInput", a.token, "A", now)
+	if result != "success" || err != nil {
+		t.Fatal("valid directional QTE did not win")
+	}
+}
+
 func TestChallengeEngineRequiresTimedInputsBeforeSettlement(t *testing.T) {
 	path := os.Getenv("NEW_YOKOSUKA_YARN_COMPILER")
 	if path == "" {

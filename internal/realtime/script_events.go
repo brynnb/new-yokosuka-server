@@ -175,7 +175,7 @@ func (h *Hub) HandleScriptEventAdvance(client *Client, request protocol.ScriptEv
 		}
 		input = scriptruntime.Input{Type: kind, CombatToken: request.CombatToken, Combat: request.Combat}
 	case "challenge_ready", "challenge_input", "challenge_poll":
-		if request.OptionID != nil || len(request.ChallengeToken) != 32 || request.Action == "challenge_input" && request.Button != "A" && request.Button != "B" || request.Action != "challenge_input" && request.Button != "" {
+		if request.OptionID != nil || len(request.ChallengeToken) != 32 || request.Action == "challenge_input" && !scriptevent.ValidChallengeButton(request.Button) || request.Action != "challenge_input" && request.Button != "" {
 			return h.rejectScriptEvent(client, request.RequestID, request.RunID, "invalid_request", "Invalid challenge response.")
 		}
 		kind := map[string]string{"challenge_ready": "challengeReady", "challenge_input": "challengeInput", "challenge_poll": "challengePoll"}[request.Action]

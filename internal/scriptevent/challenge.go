@@ -17,6 +17,19 @@ var challengeJSON []byte
 
 var ErrStaleChallengeInput = errors.New("challenge input no longer belongs to an active prompt")
 
+func ValidChallengeButton(code string) bool {
+	var catalog struct{ ButtonCodes []string }
+	if json.Unmarshal(challengeJSON, &catalog) != nil {
+		return false
+	}
+	for _, allowed := range catalog.ButtonCodes {
+		if code == allowed {
+			return true
+		}
+	}
+	return false
+}
+
 type challengeDefinition struct {
 	ID       string   `json:"id"`
 	Label    string   `json:"label"`
@@ -54,6 +67,14 @@ func newChallenge(id string) (*challengeAttempt, error) {
 	for _, definition := range catalog.Challenges {
 		if definition.ID != id {
 			continue
+		}
+		if len(definition.Buttons) == 0 || definition.WindowMs <= 0 {
+			return nil, fmt.Errorf("invalid challenge %s", id)
+		}
+		for _, button := range definition.Buttons {
+			if !ValidChallengeButton(button) {
+				return nil, fmt.Errorf("unknown challenge button %q", button)
+			}
 		}
 		attempt := &challengeAttempt{definition: definition}
 		if err := attempt.nextToken(); err != nil {

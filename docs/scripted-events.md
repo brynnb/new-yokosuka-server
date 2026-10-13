@@ -120,8 +120,10 @@ run lease, selected script/version, current node, variables, choices, effects,
 trace, and per-character story state. Supported advance actions are
 `continue`, `select`, and `cancel`; option selection includes an option ID.
 Registered timed challenges also accept `challenge_ready`, `challenge_input`
-and `challenge_poll`, carrying the current prompt token. Button input is A/B;
-timestamps and a browser-reported success boolean are never accepted. The server
+and `challenge_poll`, carrying the current prompt token. The shared closed
+button vocabulary is A/B and Left/Right/Up/Down in `challenges.json`; the client
+uses the identical projected catalog for keyboard/touch presentation.
+Timestamps and a browser-reported success boolean are never accepted. The server
 checks order and its own response deadlines, then supplies `challenge_result`
 to the current Yarn run. Stale tokens do not answer a new prompt. A failed or
 cancelled challenge cannot settle the success branch. The alley definition's
