@@ -26,6 +26,21 @@ func TestAuthoredHallUsesAcceptedBrowserCoordinatesAndDoesNotReplaceNativeBounds
 	}
 }
 
+func TestNozomiApproachIncludesStreetButNotUpstairsArrival(t *testing.T) {
+	for _, p := range []struct {
+		x, y, z float64
+		inside  bool
+	}{
+		{101.3, 0.0724, 100.08, true},
+		{100.4, 2.7724, 99.9, false},
+		{101.3, 0, 100.8, false},
+	} {
+		if got := AuthoritativeActorBounds("D000", "AKIR", p.x, p.y, p.z, 0)["AKIR"]["s1.d000.nozomi-after-parlor"]; got != p.inside {
+			t.Fatalf("Nozomi bounds=%v for %+v", got, p)
+		}
+	}
+}
+
 func TestStoryQueriesUsePinnedCharacterAndAuthoritativeDate(t *testing.T) {
 	date := CalendarDate{Year: 1986, Month: 12, Day: 3}
 	state := eventState{CharacterScriptState: store.CharacterScriptState{PlayMode: store.StoryMode, OpeningCompleted: true}, facts: WorldFacts{GameDate: &date}}
