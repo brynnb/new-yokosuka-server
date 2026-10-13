@@ -42,6 +42,7 @@ type combatDefinition struct {
 	MaxAttackers            int
 	TimeoutMs               int64
 	InputBufferMs           int64
+	PracticeDurationMs      int64
 }
 type CombatActorView struct {
 	Tag       string  `json:"tag"`
@@ -63,6 +64,7 @@ type CombatView struct {
 	Ready       bool              `json:"ready"`
 	Sequence    int64             `json:"sequence"`
 	RemainingMs int64             `json:"remainingMs"`
+	Practice    bool              `json:"practice,omitempty"`
 	Actors      []CombatActorView `json:"actors"`
 }
 type combatFighter struct {
@@ -101,6 +103,9 @@ func newCombat(id string) (*combatAttempt, error) {
 		if len(def.Actors) < 2 || def.Actors[0].Tag != "AKIR" || len(def.Actions) == 0 || def.MaxAttackers < 1 {
 			return nil, fmt.Errorf("invalid combat definition %s", id)
 		}
+		if def.PracticeDurationMs < 0 || def.PracticeDurationMs >= def.TimeoutMs {
+			return nil, fmt.Errorf("invalid practice duration %s", id)
+		}
 		var nonce [16]byte
 		if _, err := rand.Read(nonce[:]); err != nil {
 			return nil, err
@@ -110,6 +115,15 @@ func newCombat(id string) (*combatAttempt, error) {
 			a.fighters = append(a.fighters, &combatFighter{CombatActorView: CombatActorView{Tag: s.Tag, X: s.X, Y: s.Y, Z: s.Z, Health: s.Health, MaxHealth: s.Health, Pose: "stance"}, nextAttack: float64(i) * .25})
 		}
 		a.separate()
+		// Publish a useful initial stance before the first intent advances AI.
+		// Otherwise every prepared fighter briefly faces world +Z together.
+		player := a.fighters[0]
+		if target := a.nearest(player); target != nil {
+			player.Yaw = facing(player, target)
+		}
+		for _, opponent := range a.fighters[1:] {
+			opponent.Yaw = facing(opponent, player)
+		}
 		return a, nil
 	}
 	return nil, fmt.Errorf("unknown combat %q", id)
@@ -213,6 +227,12 @@ func (a *combatAttempt) nearest(p *combatFighter) *combatFighter {
 	return target
 }
 func (a *combatAttempt) step(dt float64) {
+	// Friendly practice ends on the server's elapsed active time, not defeat
+	// or a cinematic acknowledgement. Missed heartbeats still fail in respond.
+	if a.definition.PracticeDurationMs > 0 && a.elapsed*1000 >= float64(a.definition.PracticeDurationMs) {
+		a.result = "practiced"
+		return
+	}
 	p := a.fighters[0]
 	if p.Health <= 0 {
 		a.result = "failure"
@@ -314,7 +334,11 @@ func (a *combatAttempt) step(dt float64) {
 					damage = f.action.GuardDamage
 				}
 				v.invulnerableUntil = a.elapsed + 4.0/30 // Same brief post-hit grace as the existing practice core.
-				v.Health = max(0, v.Health-damage)
+				minimumHealth := 0
+				if a.definition.PracticeDurationMs > 0 {
+					minimumHealth = 1
+				}
+				v.Health = max(minimumHealth, v.Health-damage)
 				v.damagedAt = a.elapsed
 				if damage > 0 {
 					v.Guard = false
@@ -392,8 +416,12 @@ func (a *combatAttempt) separate() {
 }
 func (a *combatAttempt) view(now time.Time) *CombatView {
 	v := &CombatView{ID: a.definition.ID, Label: a.definition.Label, Token: a.token, Ready: a.ready, Sequence: a.sequence, RemainingMs: a.definition.TimeoutMs}
+	if a.definition.PracticeDurationMs > 0 {
+		v.Practice = true
+		v.RemainingMs = a.definition.PracticeDurationMs
+	}
 	if a.ready {
-		v.RemainingMs = max(0, a.definition.TimeoutMs-now.Sub(a.started).Milliseconds())
+		v.RemainingMs = max(0, v.RemainingMs-now.Sub(a.started).Milliseconds())
 	}
 	for _, f := range a.fighters {
 		view := f.CombatActorView

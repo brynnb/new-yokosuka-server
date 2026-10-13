@@ -140,6 +140,14 @@ Duplicate inputs cannot repeat an attack or refresh liveness; stale attempt
 tokens cannot prepare a newer fight. A three-second missing-input timeout or
 the catalog's total limit fails the attempt. Continue/skip cannot win.
 
+A catalog entry can instead declare `practiceDurationMs` for friendly practice.
+It uses the same intent/simulation/lease boundary, keeps both fighters alive,
+and returns `practiced` after the server's active duration. This is not a combat
+victory. The dojo event checks that distinct result before its original
+conversations; cancelling those conversations still commits no invitation.
+The separate house event grants `chinese_letter` and its notebook flag together
+through ordinary transactional `give_item`/`set_flag` effects.
+
 Simulation is ephemeral within the existing script lease. Combat snapshots
 return private poses/health to that player; only terminal fight outcomes enter
 the durable trace. Lease renewal is bounded to roughly once per second, not one

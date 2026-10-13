@@ -161,6 +161,50 @@ func TestCombatTimeoutAndStaleTokenCannotWin(t *testing.T) {
 	}
 }
 
+func TestFriendlyPracticeUsesServerTimeNotDefeatOrMovieCompletion(t *testing.T) {
+	a, err := newCombat("s1.jhd0.fuku-practice")
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := time.Unix(1000, 0)
+	if !a.view(now).Practice || a.view(now).RemainingMs != 30000 {
+		t.Fatal("missing practice policy")
+	}
+	if a.fighters[0].Yaw != facing(a.fighters[0], a.fighters[1]) || a.fighters[1].Yaw != facing(a.fighters[1], a.fighters[0]) {
+		t.Fatal("prepared practice partners do not face each other")
+	}
+	a.respond(scriptruntime.Input{Type: "combatReady", CombatToken: a.token}, now)
+	// Continue is a movie/dialogue acknowledgement, never practice input.
+	if result, _ := a.respond(scriptruntime.Continue(), now.Add(time.Second)); result != "" || a.elapsed != 0 {
+		t.Fatal("movie acknowledgement advanced practice")
+	}
+	a.fighters[1].Health = 1
+	var result string
+	for seq := int64(1); seq <= 305 && result == ""; seq++ {
+		now = now.Add(100 * time.Millisecond)
+		result, err = a.respond(scriptruntime.Input{Type: "combatInput", CombatToken: a.token, Combat: &scriptruntime.CombatIntent{Sequence: seq, Action: "leg"}}, now)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if seq < 300 && result != "" {
+			t.Fatal("practice ended early", result)
+		}
+	}
+	if result != "practiced" {
+		t.Fatal("wrong practice ending", result)
+	}
+	for _, fighter := range a.fighters {
+		if fighter.Health < 1 {
+			t.Fatal("friendly spar defeated an actor")
+		}
+	}
+	b, _ := newCombat("s1.jhd0.fuku-practice")
+	b.respond(scriptruntime.Input{Type: "combatReady", CombatToken: b.token}, now)
+	if result, _ = b.respond(scriptruntime.Continue(), now.Add(4*time.Second)); result != "failure" {
+		t.Fatal("missing heartbeat completed practice")
+	}
+}
+
 func TestCombatHumanAttackCadence(t *testing.T) {
 	for _, cadence := range []time.Duration{100, 250, 500, 800} {
 		t.Run(fmt.Sprintf("%dms", cadence), func(t *testing.T) {

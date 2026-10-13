@@ -1,5 +1,100 @@
 [
   {
+    "Slug": "story-s1-cartel-dojo",
+    "Title": "Fuku-san — practice before the cartel meeting",
+    "Description": "GameSpot 2000 guide's next-day dojo spar, Fuku conversation and Ine-san invitation. Reuses KAKG slot 2/3 voices, motion and cameras after real server-timed nonlethal practice. Thirty-second duration, generic basic combat and walking into the dojo instead of a forced wake-up teleport are adaptations. The preceding meditation is not recreated. Completing movies cannot complete the practice; cancellation saves no invitation.",
+    "Summary": "Original introduction, server-controlled fight, original clue dialogue. No movie-completion victory or currency/item reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc1/data/SCENE/01/STREAM/01KAK.AFS#FUKU/cartel-dojo",
+        "sha256": "e1480d24adc6921e9c17fd5a9d71828b9796f1baaf25d0e3fab6c7975c12ec76"
+      },
+      {
+        "role": "presentation",
+        "locator": "disc1/data/SCENE/01/JHD0/KAKG.PKS#SEQDATK2,SEQDATK3",
+        "sha256": "a8949fed9faa0f0825e43361fc6ece41ebecd411fae21d4e88235008d4d64411"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 JHD0 FUKU\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.charlie-tattoo-confrontation.completed\") || flag_set(\"story.s1.cartel-dojo.completed\") || (game_hour() < 8.5 || game_hour() >= 23.5) || !actor_in_bounds(\"AKIR\", \"s1.jhd0.cartel-dojo.entrance\") || progress_value(\"story.s1.charlie-parlor.day\") == 0 || game_day() <= progress_value(\"story.s1.charlie-parlor.day\")>>\n    <<pass_trigger>>\n<<endif>>\n<<if progress_value(\"story.s1.charlie-parlor.day\") == 0>>\n<<pass_trigger>>\n<<endif>>\n<<if game_day() <= progress_value(\"story.s1.charlie-parlor.day\")>>\n<<pass_trigger>>\n<<endif>>\n\n<<jump Fight>>\n===\ntitle: Fight\n---\n<<start_combat \"s1.jhd0.fuku-practice\">>\n<<if combat_result(\"s1.jhd0.fuku-practice\") != \"practiced\">>\n-> Try again\n    <<jump Fight>>\n-> Leave it for now\n    <<complete>>\n<<else>>\n<<start_activity \"s1.jhd0.fuku-resolve.scene\">>\n<<start_activity \"s1.jhd0.ine-letter-invitation.scene\">>\n<<record_game_day \"story.s1.cartel-dojo.day\">>\n<<set_flag \"story.s1.cartel-dojo.completed\">>\n<<set_flag \"story.s1.ine-letter-invitation\">>\n<<complete>>\n<<endif>>\n===\ntitle: Done\n---\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "JHD0",
+        "priority": 210
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JHD0",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.charlie-tattoo-confrontation.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "progress": {
+            "story.s1.charlie-parlor.day": 6180
+          },
+          "actorBounds": {
+            "AKIR": {
+              "s1.jhd0.cartel-dojo.entrance": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-chinese-letter",
+    "Title": "Ine-san — the Chinese letter",
+    "Description": "Original JOMO letter handoff AUTH at 0xa8860, COMMON01 M_01CRY motion and A01124 dialogue. Authoring connects the prior dojo/Ine-san invitation to normal house entry, without reconstructing its room controller. Server grants the non-stackable Chinese letter and notebook atomically after presentation cleanup, without changing the calendar or guessing native flags.",
+    "Summary": "Original noninteractive presentation; completion or explicit skip settles the personal milestone/notebook through Yarn. Cancellation or preparation failure settles nothing.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc1/data/SCENE/01/STREAM/A01124.AFS#INE_/chinese-letter",
+        "sha256": "7ac4574163fbd50637288bcf2a16869c6b36a928ce7693bf8bd771ef85902d2d"
+      },
+      {
+        "role": "presentation",
+        "locator": "disc1/data/SCENE/01/JOMO/MAPINFO.BIN#AUTH@0xa8860",
+        "sha256": "4af865fbb62a06e917d6625149f4bcf77fa6a6bba19b08b8433440f96712a2b9"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 JOMO INE_\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.ine-letter-invitation\") || flag_set(\"story.s1.chinese-letter.completed\") || (game_hour() < 8.5 || game_hour() >= 23.5)>>\n    <<pass_trigger>>\n<<endif>>\n<<start_activity \"s1.jomo.chinese-letter.scene\">>\n<<give_item \"chinese_letter\" 1>>\n<<set_flag \"story.s1.chinese-letter.completed\">>\n<<set_flag \"notebook.s1.chinese-letter\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "automatic",
+        "area": "JOMO",
+        "priority": 210
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JOMO",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.ine-letter-invitation": true
+          },
+          "actorPresence": {}
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-nozomi-after-parlor",
     "Title": "Nozomi — concern after the tattoo parlor",
     "Description": "Original YBHN/SEQDATA0.AUTH, M_01YOB and 01YOB voices/cameras. GameSpot's 2000 guide places Nozomi's concern after descending the tattoo-parlor stairs. The authored approach surrounds the original Ryo anchor; this optional same-day event is not required for the Chinese letter. Personal 14:00–23:30 eligibility and restoring the approach position are adaptations. No item, reward, native-flag guess or public NPC mutation.",

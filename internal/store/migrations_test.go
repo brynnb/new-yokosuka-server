@@ -16,7 +16,13 @@ func TestMigrationSetStartsFromSingleBaseline(t *testing.T) {
 			migrations = append(migrations, entry.Name())
 		}
 	}
-	if len(migrations) != 7 || migrations[0] != "001_baseline.sql" || migrations[1] != "002_chat_moderation.sql" || migrations[2] != "003_arcade_leaderboards.sql" || migrations[3] != "004_capsule_collection.sql" || migrations[4] != "005_capsule_native_pools.sql" || migrations[5] != "006_personal_play_modes.sql" || migrations[6] != "007_script_native_state.sql" {
-		t.Fatalf("migration set = %v, want baseline and six incremental migrations", migrations)
+	want := []string{"001_baseline.sql", "002_chat_moderation.sql", "003_arcade_leaderboards.sql", "004_capsule_collection.sql", "005_capsule_native_pools.sql", "006_personal_play_modes.sql", "007_script_native_state.sql", "008_story_items.sql"}
+	if len(migrations) != len(want) {
+		t.Fatalf("migration set = %v, want %v", migrations, want)
+	}
+	for index, name := range want {
+		if migrations[index] != name {
+			t.Fatalf("migration set = %v, want %v", migrations, want)
+		}
 	}
 }
