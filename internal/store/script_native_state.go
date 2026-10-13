@@ -40,8 +40,8 @@ func applyNativeScriptEffect(snapshot *dialoguestate.Snapshot, effect ScriptEffe
 	return address.Write(snapshot, value)
 }
 
-// The enclosing event transaction holds the character lock, has checked its
-// pinned native revision, and commits rewards and the effect log together.
+// The enclosing server settlement transaction holds the character lock and has
+// loaded or checked the native revision. Opening completion uses this same writer.
 // Persist once per settlement, not once per byte, so the receipt has one revision.
 func saveScriptDialogueState(ctx context.Context, tx *sql.Tx, characterID int64, snapshot dialoguestate.Snapshot) error {
 	if snapshot.Revision >= math.MaxInt64 {

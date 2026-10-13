@@ -90,6 +90,9 @@ func TestPostgresScriptEventTransactionLifecycle(t *testing.T) {
 	if _, err := database.RenewScriptEvent(ctx, event.RunID, event.LeaseToken); err != nil {
 		t.Fatal(err)
 	}
+	if _, err := database.CompleteOpening(ctx, account.ID, character.ID, 7); !errors.Is(err, ErrModeBusy) {
+		t.Fatalf("opening settled through active event: %v", err)
+	}
 	if err := database.RecordScriptEventStep(ctx, event.RunID, event.LeaseToken, ScriptEventTraceStep{
 		Ordinal: 1, RuntimeSequence: 1, Direction: "runtime", Kind: "nodeStart",
 		Payload: json.RawMessage(`{"type":"nodeStart","sequence":1,"node":"Start"}`),

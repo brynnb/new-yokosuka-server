@@ -8,6 +8,8 @@ import (
 	"os"
 	"testing"
 	"time"
+
+	"github.com/brynnb/new-yokosuka-server/internal/dialoguestate"
 )
 
 func TestPostgresPersonalModeRoundTrip(t *testing.T) {
@@ -84,7 +86,17 @@ func TestPostgresPersonalModeRoundTrip(t *testing.T) {
 	if storyState.State.Banks.Bank2[20] != 0 {
 		t.Fatal("free dialogue leaked into story")
 	}
-	assertFreshStoryBanks(t, storyState.State.Banks.Bank2, storyState.State.Banks.Bank3, storyState.State.Banks.Bank4)
+	openingFlag, _ := dialoguestate.ParseValueAddress("2:961")
+	if value, err := openingFlag.Read(storyState); err != nil || value != 1 {
+		t.Fatalf("opening native flag: %d, %v", value, err)
+	}
+	// Only the source-backed opening flag is added to a fresh Story context.
+	zeroed := storyState
+	zeroed.State.Banks.Bank2 = append([]byte(nil), storyState.State.Banks.Bank2...)
+	if err := openingFlag.Write(&zeroed, 0); err != nil {
+		t.Fatal(err)
+	}
+	assertFreshStoryBanks(t, zeroed.State.Banks.Bank2, zeroed.State.Banks.Bank3, zeroed.State.Banks.Bank4)
 	assertFreshStoryBanks(t, storyState.GameState.SceneParameters)
 	storyState.State.Banks.Bank2[21] = 8
 	storyState.GameState.SceneParameters[2] = 7
@@ -132,6 +144,103 @@ func TestPostgresPersonalModeRoundTrip(t *testing.T) {
 	}
 	if storyState.GameState.SceneParameters[2] != 7 {
 		t.Fatal("story room parameters were not restored")
+	}
+}
+
+func TestPostgresOpeningSettlement(t *testing.T) {
+	url := os.Getenv("NEW_YOKOSUKA_TEST_DATABASE_URL")
+	if url == "" {
+		t.Skip("NEW_YOKOSUKA_TEST_DATABASE_URL is not set")
+	}
+	ctx := context.Background()
+	db, err := Open(ctx, url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	account, err := db.GetOrCreateGuest(ctx, HashToken(fmt.Sprint(time.Now().UnixNano())))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.db.Exec("DELETE FROM accounts WHERE id=$1", account.ID)
+	character, err := db.CreateCharacter(ctx, account.ID, fmt.Sprintf("Opening%d", account.ID), "ryo", "interior", 1, 2, 3, 4, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	before, err := db.DialogueState(ctx, account.ID, character.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	before.State.Banks.Bank2[20] = 4
+	before, err = db.SaveDialogueState(ctx, account.ID, character.ID, before)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = db.CompleteOpening(ctx, account.ID+999, character.ID, 0); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("ownership: %v", err)
+	}
+	if _, err = db.CompleteOpening(ctx, account.ID, character.ID, 1); !errors.Is(err, ErrRevisionConflict) {
+		t.Fatalf("stale mode: %v", err)
+	}
+
+	// Force a failure after the native write but before character settlement.
+	// PostgreSQL rolls the entire transaction back, including the snapshot.
+	constraint := fmt.Sprintf("test_opening_%d", character.ID)
+	if _, err = db.db.Exec(fmt.Sprintf("ALTER TABLE characters ADD CONSTRAINT %s CHECK (id <> %d OR NOT opening_completed) NOT VALID", constraint, character.ID)); err != nil {
+		t.Fatal(err)
+	}
+	defer db.db.Exec("ALTER TABLE characters DROP CONSTRAINT IF EXISTS " + constraint)
+	if _, err = db.CompleteOpening(ctx, account.ID, character.ID, 0); err == nil {
+		t.Fatal("expected rejected character write")
+	}
+	afterFailure, err := db.CharacterForAccount(ctx, account.ID, character.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	native, err := db.DialogueState(ctx, account.ID, character.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if afterFailure.OpeningCompleted || afterFailure.StoryTimeMs != character.StoryTimeMs || native.Revision != before.Revision || !bytes.Equal(native.State.Banks.Bank2, before.State.Banks.Bank2) {
+		t.Fatal("failed settlement partially committed")
+	}
+	if _, err = db.db.Exec("ALTER TABLE characters DROP CONSTRAINT " + constraint); err != nil {
+		t.Fatal(err)
+	}
+	completed, err := db.CompleteOpening(ctx, account.ID, character.ID, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	start := InitialLocation(StoryMode)
+	if !completed.OpeningCompleted || completed.StoryTimeMs != StoryOpeningCompletedTime.UnixMilli() || completed.WorldID != start.WorldID || completed.X != start.X || completed.Y != start.Y || completed.Z != start.Z || completed.Yaw != start.Yaw || completed.Yen != character.Yen {
+		t.Fatalf("opening settlement: %+v", completed)
+	}
+	native, err = db.DialogueState(ctx, account.ID, character.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	flag, _ := dialoguestate.ParseValueAddress("2:961")
+	value, err := flag.Read(native)
+	if err != nil || value != 1 || native.Revision != before.Revision+1 || native.State.Banks.Bank2[20] != 4 {
+		t.Fatalf("native settlement: %+v, %v", native, err)
+	}
+	if _, err = db.SaveDialogueState(ctx, account.ID, character.ID, before); !errors.Is(err, ErrRevisionConflict) {
+		t.Fatalf("pre-opening snapshot was accepted: %v", err)
+	}
+	advanced := Location{WorldID: "dobuita", X: 12, Z: 18, StoryTimeMs: StoryOpeningCompletedTime.Add(time.Hour).UnixMilli()}
+	if err = db.SaveLocation(ctx, character.ID, advanced, time.Second); err != nil {
+		t.Fatal(err)
+	}
+	retry, err := db.CompleteOpening(ctx, account.ID, character.ID, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	afterRetry, err := db.DialogueState(ctx, account.ID, character.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if retry.WorldID != advanced.WorldID || retry.X != advanced.X || retry.StoryTimeMs != advanced.StoryTimeMs || afterRetry.Revision != native.Revision {
+		t.Fatal("lost-ack retry rewound gameplay")
 	}
 }
 

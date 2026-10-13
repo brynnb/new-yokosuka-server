@@ -11,8 +11,11 @@ Authenticated, character-owner-only endpoints:
   increments mode revision and disconnects only the superseded mode connection.
   Exact retries are idempotent; stale revisions and active story leases are 409.
 - `POST /api/characters/:id/opening-complete`: `{"revision":0}`.
-  Records presentation completion, without awarding items or accepting a
-  client-selected arrival/time. Idempotent; mismatched mode revision is 409.
+  Atomically records presentation completion and, in Story mode, OP00's
+  bank-2 flag 961, December 3 at 08:55, and JOMO entry-1 bedside arrival.
+  No reward or client-selected arrival/time is accepted. Retries return the
+  current save without rewinding it; mismatched mode revision or an active
+  story lease is 409. Unfinished openings cannot connect to gameplay WebSockets.
 - `GET /api/characters/:id/state` includes the active character and a personal
   `worldState` in Story mode. WebSocket welcome/updates supply the live clock.
 
@@ -36,10 +39,11 @@ share compiled programs, use native bank-2 flags and personal time, and keep
 their movement/revision state separate. Timed doors and script eligibility use
 that view. Server-configured weather remains the shared weather policy.
 
-Initial story time is December 3, 1986, 08:50, after OP00's awakening. Position is
-JOMO entry 1. This clock is provisional: the recovered OP00 program's final
-clock write is 08:55; committing its arrival and effects belongs to the pending
-authoritative opening transaction. Incomplete openings replay after interruption.
+Initial pre-opening time is December 3, 1986, 08:50 (the dream caption).
+Completion advances it to the recovered OP00 final clock write, 08:55, and
+arrives at JOMO entry 1. Native state and character changes share one transaction;
+failure rolls both back. Incomplete openings replay after interruption. This
+does not reconstruct the original JOMO room controller.
 
 New Story contexts start with the original zeroed native banks, before the
 opening and room scripts apply their effects. Free roam retains the existing

@@ -90,6 +90,12 @@ func (h *WebSocketHandler) ServeHTTP(response http.ResponseWriter, request *http
 			return
 		}
 		metadata.AccountID = account.ID
+		// Gameplay starts only after the atomic opening handoff. Otherwise an
+		// early connection could flush its pre-opening clock/position over it.
+		if !state.Character.OpeningCompleted {
+			http.Error(response, "finish the opening before connecting", http.StatusConflict)
+			return
+		}
 		metadata.AccountType = account.AccountType
 		metadata.Character = &state.Character
 		metadata.Inventory = state.Inventory

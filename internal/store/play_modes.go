@@ -16,9 +16,12 @@ const FreeRoamMode = "free_roam"
 
 var ErrModeBusy = errors.New("finish the current story interaction first")
 
-// The OP00 awakening takes place on Dec 3 at 08:50. Its JOMO entry 1
-// placement is documented in the client's NewCharacterOpening and cutscene guide.
+// The opening caption begins at 08:50; its final OP00 callback advances to 08:55.
 var StoryStartTime = time.Date(1986, time.December, 3, 8, 50, 0, 0, time.UTC)
+
+// OP00 MAPINFO callback 0x20350: clock write 0x2051e, bank-2 flag 961
+// at 0x20536, then JOMO entry 1 at 0x2054e. See op00-opening-owner-ir.json.
+var StoryOpeningCompletedTime = time.Date(1986, time.December, 3, 8, 55, 0, 0, time.UTC)
 
 func initialDialogueSnapshot(mode string) dialoguestate.Snapshot {
 	if mode == StoryMode {
@@ -151,12 +154,60 @@ func (s *Store) ChangePlayMode(ctx context.Context, accountID, characterID int64
 }
 
 func (s *Store) CompleteOpening(ctx context.Context, accountID, characterID, revision int64) (Character, error) {
-	character, err := scanCharacter(s.db.QueryRowContext(ctx, `
-		UPDATE characters SET opening_completed=true,updated_at=now()
-		WHERE id=$1 AND account_id=$2 AND mode_revision=$3 AND deleted_at IS NULL
-		RETURNING `+characterColumns, characterID, accountID, revision))
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return Character{}, err
+	}
+	defer tx.Rollback()
+	character, err := scanCharacter(tx.QueryRowContext(ctx, "SELECT "+characterColumns+
+		" FROM characters WHERE id=$1 AND account_id=$2 AND deleted_at IS NULL FOR UPDATE", characterID, accountID))
 	if errors.Is(err, sql.ErrNoRows) {
+		return Character{}, ErrNotFound
+	}
+	if err != nil {
+		return Character{}, err
+	}
+	if character.ModeRevision != revision {
 		return Character{}, ErrRevisionConflict
 	}
-	return character, err
+	// A lost acknowledgement must not replay the clock or arrival after gameplay.
+	if character.OpeningCompleted {
+		return character, tx.Commit()
+	}
+	var busy bool
+	if err = tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM script_event_runs WHERE character_id=$1 AND status='active' AND lease_expires_at>now())", characterID).Scan(&busy); err != nil {
+		return Character{}, err
+	}
+	if busy {
+		return Character{}, ErrModeBusy
+	}
+	if character.PlayMode == StoryMode {
+		snapshot, err := loadDialogueStateTx(ctx, tx, characterID, StoryMode)
+		if err != nil {
+			return Character{}, err
+		}
+		address, err := dialoguestate.ParseValueAddress("2:961")
+		if err != nil {
+			return Character{}, err
+		}
+		if err = address.Write(&snapshot, 1); err != nil {
+			return Character{}, err
+		}
+		if err = saveScriptDialogueState(ctx, tx, characterID, snapshot); err != nil {
+			return Character{}, err
+		}
+		start := InitialLocation(StoryMode)
+		if _, err = tx.ExecContext(ctx, `UPDATE characters SET story_time_ms=$2,
+			world_id=$3,x=$4,y=$5,z=$6,yaw=$7,location_updated_at=now() WHERE id=$1`,
+			characterID, StoryOpeningCompletedTime.UnixMilli(), start.WorldID, start.X, start.Y, start.Z, start.Yaw); err != nil {
+			return Character{}, err
+		}
+	}
+	character, err = scanCharacter(tx.QueryRowContext(ctx, `
+		UPDATE characters SET opening_completed=true,updated_at=now() WHERE id=$1
+		RETURNING `+characterColumns, characterID))
+	if err != nil {
+		return Character{}, err
+	}
+	return character, tx.Commit()
 }
