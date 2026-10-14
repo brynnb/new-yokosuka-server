@@ -53,7 +53,7 @@ func TestMasterChenPhoneChoicesAndSharedOnceOnlySettlement(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, def := range catalog {
-		if def.Slug != "story-s1-master-chen-phone-dobuita" && def.Slug != "story-s1-master-chen-phone-home" {
+		if def.Slug != "story-s1-master-chen-phone-dobuita" && def.Slug != "story-s1-master-chen-phone-home" && def.Slug != "story-s1-amihama-directory" {
 			continue
 		}
 		name := def.Slug
@@ -73,20 +73,24 @@ func TestMasterChenPhoneChoicesAndSharedOnceOnlySettlement(t *testing.T) {
 		// Every orientation of both reciprocal pairs is checked deterministically
 		// through real compiled Yarn. The database run below uses actual randomness.
 		version := detail.Versions[0]
-		for _, random := range [][]int64{{0, 0}, {0, 1}, {1, 0}, {1, 1}} {
+		variants, clue := [][]int64{{0, 0}, {0, 1}, {1, 0}, {1, 1}}, "notebook.s1.warehouse-eight-phone"
+		if name == "story-s1-amihama-directory" {
+			variants, clue = [][]int64{nil}, "notebook.s1.amihama"
+		}
+		for _, random := range variants {
 			var fixture PreviewFixture
 			if e = json.Unmarshal(def.TestFixtures[0].Fixture, &fixture); e != nil {
 				t.Fatal(e)
 			}
 			fixture.RandomIntegers = random
 			result, e := preview.Preview(ctx, PreviewRequest{Program: version.CompiledProgram, StartNode: "Start", Lines: version.CompilerLines, Fixture: fixture})
-			if e != nil || result.Outcome != "complete" || !result.State.Flags["notebook.s1.warehouse-eight-phone"] {
+			if e != nil || result.Outcome != "complete" || !result.State.Flags[clue] {
 				t.Fatal("password pair failed", random, e, result.Outcome)
 			}
 		}
 	}
-	if len(selectors) != 2 {
-		t.Fatal("missing telephone destinations")
+	if len(selectors) != 3 {
+		t.Fatal("missing telephone/directory destinations")
 	}
 	account, err := db.GetOrCreateGuest(ctx, store.HashToken(suffix))
 	if err != nil {
@@ -104,7 +108,7 @@ func TestMasterChenPhoneChoicesAndSharedOnceOnlySettlement(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	facts := WorldFacts{ActorBounds: map[string]map[string]bool{"AKIR": {"s1.d000.master-chen-phone": true, "s1.jomo.master-chen-phone": true}}}
+	facts := WorldFacts{ActorBounds: map[string]map[string]bool{"AKIR": {"s1.d000.master-chen-phone": true, "s1.jomo.master-chen-phone": true, "s1.d000.amihama-directory": true}}}
 	start := func(name string) Yield {
 		t.Helper()
 		y, e := engine.Start(ctx, account.ID, character.ID, selectors[name], facts)
@@ -149,6 +153,10 @@ func TestMasterChenPhoneChoicesAndSharedOnceOnlySettlement(t *testing.T) {
 		}
 	}
 	dobuita, home := "story-s1-master-chen-phone-dobuita", "story-s1-master-chen-phone-home"
+	directory := "story-s1-amihama-directory"
+	if start(directory).RuntimeEvent.Type != "declined" {
+		t.Fatal("directory before successful phone call")
+	}
 	if start(dobuita).RuntimeEvent.Type != "declined" {
 		t.Fatal("call before translation")
 	}
@@ -210,8 +218,39 @@ func TestMasterChenPhoneChoicesAndSharedOnceOnlySettlement(t *testing.T) {
 	if err != nil || !after.Character.StoryFlags["notebook.s1.warehouse-eight-phone"] || !after.Character.StoryFlags["story.s1.master-chen-phone.completed"] || after.Character.Yen != before.Character.Yen || after.Character.CurrentHP != before.Character.CurrentHP || len(after.Inventory) != 1 || after.Inventory[0].Quantity != 1 {
 		t.Fatal("call settlement changed economy/possession", err)
 	}
+	// The lookup uses the actual saved result of the calls above, rather than
+	// a fabricated warehouse lead. Its cinematic acknowledgement only authorizes
+	// the noninteractive notebook outcome, not a fight or QTE success.
+	facts.ActorBounds["AKIR"]["s1.d000.amihama-directory"] = false
+	if start(directory).RuntimeEvent.Type != "declined" {
+		t.Fatal("remote directory use")
+	}
+	facts.ActorBounds["AKIR"]["s1.d000.amihama-directory"] = true
+	lookup := start(directory)
+	if lookup.RuntimeEvent.Type != "command" || lookup.RuntimeEvent.Name != "start_activity" || *lookup.RuntimeEvent.Arguments[0].Value != "s1.d000.amihama-directory.scene" {
+		t.Fatal("wrong directory presentation")
+	}
+	advance(lookup, scriptruntime.Cancel())
+	cancelledLookup, e := db.CharacterState(ctx, account.ID, character.ID)
+	if e != nil || cancelledLookup.Character.StoryFlags["notebook.s1.amihama"] {
+		t.Fatal("cancelled directory settled", e)
+	}
+	lookupRetry := start(directory)
+	if _, e := engine.Advance(ctx, account.ID, character.ID, lookup.RunID, scriptruntime.Continue()); e == nil {
+		t.Fatal("stale directory acknowledgement accepted")
+	}
+	if advance(lookupRetry, scriptruntime.Continue()).RuntimeEvent.Type != "complete" {
+		t.Fatal("directory did not complete")
+	}
+	if start(directory).RuntimeEvent.Type != "declined" {
+		t.Fatal("directory replayed")
+	}
+	lookedUp, e := db.CharacterState(ctx, account.ID, character.ID)
+	if e != nil || !lookedUp.Character.StoryFlags["notebook.s1.amihama"] || !lookedUp.Character.StoryFlags["story.s1.amihama-directory.completed"] || lookedUp.Character.Yen != before.Character.Yen || lookedUp.Character.CurrentHP != before.Character.CurrentHP || len(lookedUp.Inventory) != 1 || lookedUp.Inventory[0].Quantity != 1 {
+		t.Fatal("directory settlement changed economy/possession", e)
+	}
 	untouched, err := db.CharacterState(ctx, account.ID, other.ID)
-	if err != nil || untouched.Character.StoryFlags["notebook.s1.warehouse-eight-phone"] {
+	if err != nil || untouched.Character.StoryFlags["notebook.s1.warehouse-eight-phone"] || untouched.Character.StoryFlags["notebook.s1.amihama"] {
 		t.Fatal("phone clue leaked", err)
 	}
 }

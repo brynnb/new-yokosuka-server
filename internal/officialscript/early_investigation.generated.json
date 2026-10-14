@@ -1,5 +1,54 @@
 [
   {
+    "Slug": "story-s1-amihama-directory",
+    "Title": "Telephone directory — Amihama",
+    "Description": "Original successful 01TEL AUTH body/motion/camera/voices/sounds and book textures. Guide printed p30 corroborates the 61-prefix lookup and Amihama result. Original local attachment transforms with an authored right-hand binding for this whole movie and authored open/closed transition cues; no room-controller reconstruction. One server-owned notebook settlement after presentation or explicit skip; cancellation settles nothing.",
+    "Summary": "Original noninteractive presentation; completion or explicit skip settles the personal milestone/notebook through Yarn. Cancellation or preparation failure settles nothing.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc1/data/SCENE/01/STREAM/01TEL.AFS#AKIR/amihama-directory",
+        "sha256": "211aab675b0b65ded671d7b5bda0d583fc5382061c4618ca0311522d3668b398"
+      },
+      {
+        "role": "presentation-archive",
+        "locator": "disc1/SCENE/01/D000/AUTH.PKS#01TEL/SEQDATA0.AUTH",
+        "sha256": "41a3323364259c806467b49be3cb7e1fdbf031517efb7b2e7c57527aed1e8b7c"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 D000 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.master-chen-phone.completed\") || flag_set(\"story.s1.amihama-directory.completed\") || !actor_in_bounds(\"AKIR\", \"s1.d000.amihama-directory\")>>\n    <<pass_trigger>>\n<<endif>>\n<<start_activity \"s1.d000.amihama-directory.scene\">>\n<<set_flag \"story.s1.amihama-directory.completed\">>\n<<set_flag \"notebook.s1.amihama\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "use",
+        "area": "D000",
+        "object": "TBK1",
+        "priority": 210
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "D000",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.master-chen-phone.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.d000.amihama-directory": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-master-chen-phone-dobuita",
     "Title": "Master Chen's telephone passwords — Dobuita",
     "Description": "Original E1032 telephone subtitles/voices; GameSpot guide printed p29 confirms both reciprocal password pairs and Warehouse No. 8. Authoritative random orientation, number selection and staging are authored. Remote SRF speaker is untagged: neutral phone-voice role, no guessed actor. No dial-pad controller reconstruction or coin charge; original receiver pickup/dial/hangup choreography is not yet reproduced.",

@@ -11,7 +11,7 @@ func d000TelephoneBook() store.OfficialYarnImport {
 		Slug:        "original-d000-telephone-book",
 		Title:       "Dobuita telephone book",
 		Description: "Reviewed Yarn entry for D000's persistent-owner TBK1 interaction. Yarn owns authoritative selection and event lifetime; the exact camera, motion, prop, SA1071 dialogue, sound, and postlude remain one registered native specialized activity rather than being approximated as generic commands.",
-		Summary:     "When the player uses TBK1, run the recovered D000 telephone-book activity under the database script event owner, then complete without granting durable story state from the client acknowledgment.",
+		Summary:     "In Free roam, using TBK1 runs the recovered D000 telephone-book activity without granting durable story state. Story mode owns the directory through its authored progression event instead.",
 		NativeSources: []store.NativeSourceReference{
 			{
 				Role:    "room-program",
@@ -53,6 +53,9 @@ func d000TelephoneBook() store.OfficialYarnImport {
 		SourceText: `title: Start
 tags: original disc1 D000 TBK1 specialized-activity
 ---
+<<if play_mode() != "free_roam">>
+<<pass_trigger>>
+<<endif>>
 <<start_activity "d000.telephone-book.native">>
 <<complete>>
 ===
@@ -63,7 +66,7 @@ tags: original disc1 D000 TBK1 specialized-activity
 		TestFixtures: []store.OfficialScriptTestFixture{{
 			Name: "Use Dobuita telephone book", Description: "The exact D000 TBK1 object exists; preview yields the bounded native telephone-book activity and no durable reward.", StartNode: "Start",
 			Fixture: mustPreviewFixture(scriptevent.PreviewFixture{
-				Scene: "D000", ObjectExistence: map[string]bool{"TBK1": true},
+				PlayMode: store.FreeRoamMode, Scene: "D000", ObjectExistence: map[string]bool{"TBK1": true},
 			}),
 		}},
 	}

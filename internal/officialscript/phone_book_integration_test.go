@@ -78,6 +78,10 @@ func TestD000TelephoneBookImportsAsSpecializedActivityAndExecutesFromPostgres(t 
 	if err != nil {
 		t.Fatal(err)
 	}
+	character, err = database.CompleteOpening(ctx, account.ID, character.ID, character.ModeRevision)
+	if err != nil {
+		t.Fatal(err)
+	}
 	bridge, err := scriptruntime.NewBridge(compilerPath)
 	if err != nil {
 		t.Fatal(err)
@@ -89,9 +93,48 @@ func TestD000TelephoneBookImportsAsSpecializedActivityAndExecutesFromPostgres(t 
 	if err != nil {
 		t.Fatal(err)
 	}
+	selector := scriptcontent.TriggerSelector{
+		Kind: "use", Area: "D000", Object: definition.Triggers[0].Object,
+	}
+	// Exercise the real priority chain, not just the new script by itself:
+	// passing a completed authored event must not activate its legacy sibling.
+	authored, found := Lookup("amihama-directory")
+	if !found {
+		t.Fatal("authored directory import is missing")
+	}
+	authored.Slug += "-" + suffix
+	authored.NativeSources[0].Locator += "?integration=" + suffix
+	authored.Triggers[0].Object = selector.Object
+	authoredDetail, err := database.ImportOfficialYarnScript(ctx, authored)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		_, _ = database.DB().Exec(`UPDATE scripts SET current_published_version_id=NULL WHERE id=$1`, authoredDetail.ID)
+		_, _ = database.DB().Exec(`DELETE FROM scripts WHERE id=$1`, authoredDetail.ID)
+	})
+	for _, completed := range []bool{false, true} {
+		if completed {
+			_, err = database.DB().ExecContext(ctx, `INSERT INTO character_story_flags(character_id,key,value) VALUES($1,'story.s1.master-chen-phone.completed',true),($1,'story.s1.amihama-directory.completed',true)`, character.ID)
+			if err != nil {
+				t.Fatal(err)
+			}
+		}
+		declined, err := engine.Start(ctx, account.ID, character.ID, selector, scriptevent.WorldFacts{
+			ActorBounds: map[string]map[string]bool{"AKIR": {"s1.d000.amihama-directory": true}},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		assertYield(t, declined, "declined", "pass_trigger")
+	}
+	character, err = database.ChangePlayMode(ctx, account.ID, character.ID, store.FreeRoamMode, character.ModeRevision)
+	if err != nil {
+		t.Fatal(err)
+	}
 	yield, err := engine.Start(ctx, account.ID, character.ID, scriptcontent.TriggerSelector{
 		Kind: "use", Area: "D000", Object: definition.Triggers[0].Object,
-	}, scriptevent.WorldFacts{})
+	}, scriptevent.WorldFacts{ActorBounds: map[string]map[string]bool{"AKIR": {"s1.d000.amihama-directory": true}}})
 	if err != nil {
 		t.Fatal(err)
 	}
