@@ -1,6 +1,47 @@
 package scriptcontent
 
-import "testing"
+import (
+	"encoding/json"
+	"testing"
+)
+
+func TestStoryDestinationAuthorityRejectsMalformedCatalogs(t *testing.T) {
+	valid := StoryDestination{ID: "s1.home.example", WorldID: "ydb1", Area: "YDB1", Scene: 2}
+	encode := func(schema string, rows []StoryDestination) []byte {
+		b, e := json.Marshal(map[string]any{"schema": schema, "destinations": rows})
+		if e != nil {
+			t.Fatal(e)
+		}
+		return b
+	}
+	if _, err := parseStoryDestinations(encode("new-yokosuka-story-travel-v1", []StoryDestination{valid})); err != nil {
+		t.Fatal(err)
+	}
+	cases := [][]StoryDestination{{}, {valid, valid}}
+	for _, change := range []func(*StoryDestination){
+		func(d *StoryDestination) { d.ID = "browser-selected" },
+		func(d *StoryDestination) { d.Area = "bad-area" },
+		func(d *StoryDestination) { d.WorldID = "" },
+		func(d *StoryDestination) { d.Scene = 0 },
+		func(d *StoryDestination) { d.Position[0] = 1_000_001 },
+	} {
+		d := valid
+		change(&d)
+		cases = append(cases, []StoryDestination{d})
+	}
+	other := valid
+	other.ID = "s1.home.other"
+	other.Area = "JOMO"
+	cases = append(cases, []StoryDestination{valid, other})
+	for _, rows := range cases {
+		if _, err := parseStoryDestinations(encode("new-yokosuka-story-travel-v1", rows)); err == nil {
+			t.Fatalf("malformed destination accepted: %#v", rows)
+		}
+	}
+	if _, err := parseStoryDestinations(encode("unknown", []StoryDestination{valid})); err == nil {
+		t.Fatal("unversioned authority accepted")
+	}
+}
 
 func TestCommandRegistryIsPinnedAndInternallyConsistent(t *testing.T) {
 	registry, err := Registry()

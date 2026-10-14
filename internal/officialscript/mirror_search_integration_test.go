@@ -566,6 +566,70 @@ func TestMirrorSearchSettlesOnlyAfterCompletedEvents(t *testing.T) {
 		}
 		assertYield(t, startFamily(sw.selector), "declined", "pass_trigger")
 	}
+	descentSelector, returnSelector := importFamily("basement-descent"), importFamily("basement-return")
+	// A declined enter route evaluates the other imported JHD0 candidate too.
+	// Real world facts supply every area bound, including completed encounters.
+	familyFacts.ActorBounds["AKIR"]["s1.jhd0.family-mirror-lead"] = false
+	for _, trip := range []struct {
+		selector                       scriptcontent.TriggerSelector
+		bounds, destination, milestone string
+	}{
+		{descentSelector, "s1.jhd0.basement-descent", "s1.home.basement-entry", "story.s1.basement-visited"},
+		{returnSelector, "s1.ydb1.basement-return", "s1.home.dojo-from-basement", "story.s1.basement-returned"},
+	} {
+		familyFacts.ActorBounds["AKIR"][trip.bounds] = false
+		assertYield(t, startFamily(trip.selector), "declined", "pass_trigger")
+		familyFacts.ActorBounds["AKIR"][trip.bounds] = true
+		before, e := db.CharacterState(ctx, account.ID, character.ID)
+		if e != nil {
+			t.Fatal(e)
+		}
+		unchanged := func() {
+			t.Helper()
+			after, e := db.CharacterState(ctx, account.ID, character.ID)
+			if e != nil || after.Character.StoryFlags[trip.milestone] || after.Character.WorldID != before.Character.WorldID || after.Character.X != before.Character.X || after.Character.Z != before.Character.Z {
+				t.Fatal("unfinished basement travel changed save", e, after)
+			}
+		}
+		cancelled := startFamily(trip.selector)
+		assertYield(t, cancelled, "command", "play_sequence")
+		cancelled = advance(cancelled, scriptruntime.Continue())
+		assertYield(t, cancelled, "line", "")
+		advance(cancelled, scriptruntime.Cancel())
+		unchanged()
+		if _, e := engine.Advance(ctx, account.ID, character.ID, cancelled.RunID, scriptruntime.Continue()); e == nil {
+			t.Fatal("stale basement travel acknowledged")
+		}
+		options := func() scriptevent.Yield {
+			t.Helper()
+			y := startFamily(trip.selector)
+			for i := 0; i < 5 && y.RuntimeEvent.Type != "options"; i++ {
+				y = advance(y, scriptruntime.Continue())
+			}
+			assertYield(t, y, "options", "")
+			return y
+		}
+		leave := options()
+		assertYield(t, advance(leave, scriptruntime.Select(leave.Options[1].ID)), "complete", "")
+		unchanged()
+		y := options()
+		y = advance(y, scriptruntime.Select(y.Options[0].ID))
+		for i := 0; i < 8 && y.RuntimeEvent.Type != "complete"; i++ {
+			y = advance(y, scriptruntime.Continue())
+		}
+		assertYield(t, y, "complete", "")
+		destination, e := scriptcontent.ResolveStoryDestination(trip.destination)
+		if e != nil {
+			t.Fatal(e)
+		}
+		after, e := db.CharacterState(ctx, account.ID, character.ID)
+		if e != nil || !after.Character.StoryFlags[trip.milestone] || after.Character.WorldID != destination.WorldID || after.Character.X != destination.Position[0] || after.Character.Y != destination.Position[1] || after.Character.Z != destination.Position[2] || after.Character.Yaw != destination.Yaw || fmt.Sprint(after.Inventory) != fmt.Sprint(before.Inventory) || after.Character.Yen != before.Character.Yen || after.Character.StoryTimeMs != before.Character.StoryTimeMs || after.Character.StoryFlags["story.s1.phoenix-mirror.completed"] {
+			t.Fatal("basement arrival was not atomic and independent", e, after)
+		}
+		// Its milestone is already saved, but a future visit must still work.
+		repeat := options()
+		assertYield(t, advance(repeat, scriptruntime.Select(repeat.Options[1].ID)), "complete", "")
+	}
 	otherSword, err := engine.Start(ctx, account.ID, unearned.ID, swordSelector, familyFacts)
 	if err != nil {
 		t.Fatal(err)

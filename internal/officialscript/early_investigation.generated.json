@@ -1,5 +1,97 @@
 [
   {
+    "Slug": "story-s1-basement-descent",
+    "Title": "Hazuki dojo — descend into the basement",
+    "Description": "GameSpot guide printed p39: approach the hole behind the opened dojo wall and descend. Authored approach/standing close-up and unvoiced confirmation condense walking past the source's script-owned perimeter and ladder animation. Server requires the solved switches, checks accepted proximity and atomically saves an authored floor-supported YDB1 arrival and notebook. Safe return and re-entry are repeatable, without item/economy/calendar rewards. Original YDB1 has no recovered typed/default player arrival; do not claim this is a native entry.",
+    "Summary": "Repeatable, reward-free room travel with authored unvoiced confirmation. The existing server transaction saves one reviewed destination and idempotent notebook/milestones; leave or cancellation does not travel.",
+    "NativeSources": [
+      {
+        "role": "original-room",
+        "locator": "disc2/SCENE/02/YDB1/MAPINFO.BIN",
+        "sha256": "3c954c79cf22327bc736c0ef07f95126468880074c55247cf04085c51ebbf0f1"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 JHD0 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.dojo-sword-switch.completed\") || !actor_in_bounds(\"AKIR\", \"s1.jhd0.basement-descent\")>>\n    <<pass_trigger>>\n<<endif>>\n<<play_sequence \"s1.jhd0.basement-descent.start\">>\nRyo Hazuki: The hidden passage leads down beneath the dojo. #speaker:AKIR\n<<play_sequence \"s1.jhd0.basement-descent.finish\">>\n-> Descend into the basement\n    <<jump Travel>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: Travel\n---\n<<travel_story \"s1.home.basement-entry\">>\n<<set_flag \"story.s1.basement-visited\">>\n<<set_flag \"notebook.s1.basement\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "JHD0",
+        "priority": 240
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JHD0",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.dojo-sword-switch.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.jhd0.basement-descent": true
+            }
+          },
+          "optionSelections": [
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-basement-return",
+    "Title": "Hazuki basement — return to the dojo",
+    "Description": "Repeatable explicit return, using original JHD0 entry 6 outside the descent volume. Authored basement exit approach/camera and omitted climbing choreography. Reuse the existing atomic Story destination/arrival fence. No mirror, money, calendar or extra possession grant.",
+    "Summary": "Repeatable, reward-free room travel with authored unvoiced confirmation. The existing server transaction saves one reviewed destination and idempotent notebook/milestones; leave or cancellation does not travel.",
+    "NativeSources": [
+      {
+        "role": "original-arrival",
+        "locator": "disc2/SCENE/02/JHD0/MAPINFO.BIN#Entry6@0x645d8",
+        "sha256": "09bc11af0ea9d9bb8496fc8da74e15f3dfc2e667a4b0572726f24873c4d9c466"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 YDB1 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.basement-visited\") || !actor_in_bounds(\"AKIR\", \"s1.ydb1.basement-return\")>>\n    <<pass_trigger>>\n<<endif>>\n<<play_sequence \"s1.ydb1.basement-return.start\">>\nRyo Hazuki: This passage leads back to the dojo. #speaker:AKIR\n<<play_sequence \"s1.ydb1.basement-return.finish\">>\n-> Return to the dojo\n    <<jump Travel>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: Travel\n---\n<<travel_story \"s1.home.dojo-from-basement\">>\n<<set_flag \"story.s1.basement-returned\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "YDB1",
+        "priority": 240
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "YDB1",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.basement-visited": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.ydb1.basement-return": true
+            }
+          },
+          "optionSelections": [
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-dojo-handguard-switch",
     "Title": "Hazuki dojo — the handguard recess",
     "Description": "GameSpot guide printed p38: remove the left scroll, place the family handguard in the recess. KAK2's original placement is left when facing the wall. Original scroll/wall geometry; hiding the scroll, unvoiced captions and camera/held Ryo are authored approximations. Server validates proximity and possession and saves only this switch/notebook. Handguard remains owned as access; no item, money, calendar or mirror grant.",

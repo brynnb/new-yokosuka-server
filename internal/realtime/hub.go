@@ -41,6 +41,7 @@ var (
 var validWorlds = map[string]struct{}{
 	"exterior":    {},
 	"interior":    {},
+	"ydb1":        {},
 	"yamanose":    {},
 	"sakuragaoka": {},
 	"dobuita":     {},

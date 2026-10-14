@@ -25,13 +25,29 @@ type ScriptEventEngine interface {
 
 func (h *Hub) SetScriptEngine(engine ScriptEventEngine, areaWorlds map[string]string) {
 	inverse := make(map[string]string, len(areaWorlds))
-	for area, worldID := range areaWorlds {
+	add := func(area, worldID string) {
 		if existing, found := inverse[worldID]; found && existing != area {
 			// An ambiguous browser world cannot safely select a native-area trigger.
 			inverse[worldID] = ""
-			continue
+			return
 		}
 		inverse[worldID] = area
+	}
+	for area, worldID := range areaWorlds {
+		add(area, worldID)
+	}
+	// Reviewed Story rooms may have no ambient NPCs. Derive their routing from
+	// the same destination catalog that authorizes settlement, not a second
+	// hardcoded room map or a browser-supplied native area.
+	destinations, err := scriptcontent.StoryDestinations()
+	if err != nil {
+		panic(err)
+	}
+	for _, destination := range destinations {
+		if _, ok := validWorlds[destination.WorldID]; !ok {
+			panic("Story destination refers to an unregistered world: " + destination.WorldID)
+		}
+		add(destination.Area, destination.WorldID)
 	}
 	h.mu.Lock()
 	h.scriptEvents = engine
