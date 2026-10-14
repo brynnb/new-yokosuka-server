@@ -347,4 +347,94 @@ func TestMirrorSearchSettlesOnlyAfterCompletedEvents(t *testing.T) {
 	if _, e := engine.Advance(ctx, account.ID, character.ID, hy.RunID, scriptruntime.Continue()); e == nil {
 		t.Fatal("completed handover accepted another acknowledgement")
 	}
+	// The separately rendered street encounter is supplied in this focused
+	// fixture; continue with real imports and the handguard just earned above.
+	var familyIDs []int64
+	defer func() {
+		for _, id := range familyIDs {
+			db.DB().Exec("UPDATE scripts SET current_published_version_id=NULL WHERE id=$1", id)
+			db.DB().Exec("DELETE FROM scripts WHERE id=$1", id)
+		}
+	}()
+	importFamily := func(name string) scriptcontent.TriggerSelector {
+		t.Helper()
+		def, found := Lookup(name)
+		if !found {
+			t.Fatal("missing family event", name)
+		}
+		def.Slug += "-" + suffix
+		def.Triggers[0].Area += "_TEST_" + suffix
+		def.NativeSources[0].Locator += "?test=" + suffix
+		detail, e := db.ImportOfficialYarnScript(ctx, def)
+		if e != nil {
+			t.Fatal(e)
+		}
+		familyIDs = append(familyIDs, detail.ID)
+		return scriptcontent.TriggerSelector{Kind: def.Triggers[0].Kind, Area: def.Triggers[0].Area}
+	}
+	fukuSelector, crestSelector := importFamily("fuku-handguard-home"), importFamily("ine-family-crest")
+	familyFacts := scriptevent.WorldFacts{ActorBounds: map[string]map[string]bool{"AKIR": {"s1.jomo.ine-family-crest": true}}}
+	startFamily := func(selector scriptcontent.TriggerSelector) scriptevent.Yield {
+		t.Helper()
+		y, e := engine.Start(ctx, account.ID, character.ID, selector, familyFacts)
+		if e != nil {
+			t.Fatal(e)
+		}
+		return y
+	}
+	assertYield(t, startFamily(fukuSelector), "declined", "pass_trigger")
+	assertYield(t, startFamily(crestSelector), "declined", "pass_trigger")
+	if _, err = db.DB().ExecContext(ctx, "INSERT INTO character_story_flags(character_id,key,value) VALUES($1,'story.s1.gui-zhang-street.completed',true)", character.ID); err != nil {
+		t.Fatal(err)
+	}
+	assertUnchanged := func(flag string) {
+		t.Helper()
+		n, e := db.CharacterState(ctx, account.ID, character.ID)
+		if e != nil || n.Character.StoryFlags[flag] || n.Character.Yen != finalState.Character.Yen || n.Character.CurrentHP != finalState.Character.CurrentHP || n.Character.StoryTimeMs != finalState.Character.StoryTimeMs || n.Character.WorldID != finalState.Character.WorldID || len(n.Inventory) != len(finalState.Inventory) {
+			t.Fatal("partial family event changed saved state", e, n)
+		}
+	}
+	for _, stop := range []int{0, 2} {
+		y := startFamily(fukuSelector)
+		assertYield(t, y, "command", "play_sequence")
+		for i := 0; i < stop; i++ {
+			y = advance(y, scriptruntime.Continue())
+		}
+		advance(y, scriptruntime.Cancel())
+		assertUnchanged("notebook.s1.ine-handguard")
+		if _, e := engine.Advance(ctx, account.ID, character.ID, y.RunID, scriptruntime.Continue()); e == nil {
+			t.Fatal("stale referral acknowledged")
+		}
+	}
+	fy = startFamily(fukuSelector)
+	for i := 0; i < 12 && fy.RuntimeEvent.Type != "complete"; i++ {
+		fy = advance(fy, scriptruntime.Continue())
+	}
+	assertYield(t, fy, "complete", "")
+	assertYield(t, startFamily(fukuSelector), "declined", "pass_trigger")
+	familyFacts.ActorBounds["AKIR"]["s1.jomo.ine-family-crest"] = false
+	assertYield(t, startFamily(crestSelector), "declined", "pass_trigger")
+	familyFacts.ActorBounds["AKIR"]["s1.jomo.ine-family-crest"] = true
+	cy := startFamily(crestSelector)
+	assertYield(t, cy, "command", "start_activity")
+	advance(cy, scriptruntime.Cancel())
+	assertUnchanged("notebook.s1.hazuki-family-crest")
+	if _, e := engine.Advance(ctx, account.ID, character.ID, cy.RunID, scriptruntime.Continue()); e == nil {
+		t.Fatal("stale crest scene acknowledged")
+	}
+	cy = startFamily(crestSelector)
+	if *cy.RuntimeEvent.Arguments[0].Value != "s1.jomo.ine-family-crest.scene" {
+		t.Fatal("wrong crest activity", cy)
+	}
+	assertYield(t, advance(cy, scriptruntime.Continue()), "complete", "")
+	assertYield(t, startFamily(crestSelector), "declined", "pass_trigger")
+	n, err := db.CharacterState(ctx, account.ID, character.ID)
+	if err != nil || !n.Character.StoryFlags["notebook.s1.ine-handguard"] || !n.Character.StoryFlags["notebook.s1.hazuki-family-crest"] || n.Character.StoryFlags["story.s1.phoenix-mirror.completed"] || n.Character.Yen != finalState.Character.Yen || n.Character.StoryTimeMs != finalState.Character.StoryTimeMs || len(n.Inventory) != len(finalState.Inventory) {
+		t.Fatal("family clues did not settle independently", err, n)
+	}
+	uy, err := engine.Start(ctx, account.ID, unearned.ID, crestSelector, familyFacts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertYield(t, uy, "declined", "pass_trigger")
 }
