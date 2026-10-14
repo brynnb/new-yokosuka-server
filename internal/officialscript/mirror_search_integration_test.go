@@ -13,7 +13,7 @@ import (
 	"github.com/brynnb/new-yokosuka-server/internal/store"
 )
 
-func TestChenMeetingAndFamilyLeadSettleOnlyAfterAllSegments(t *testing.T) {
+func TestMirrorSearchSettlesOnlyAfterCompletedEvents(t *testing.T) {
 	url, compilerPath := os.Getenv("NEW_YOKOSUKA_TEST_DATABASE_URL"), os.Getenv("NEW_YOKOSUKA_YARN_COMPILER")
 	if url == "" || compilerPath == "" {
 		t.Skip("isolated PostgreSQL and Yarn compiler required")
@@ -256,5 +256,95 @@ func TestChenMeetingAndFamilyLeadSettleOnlyAfterAllSegments(t *testing.T) {
 	otherState, err := db.CharacterState(ctx, account.ID, unearned.ID)
 	if err != nil || otherState.Character.StoryFlags["story.s1.family-mirror-lead.completed"] || otherState.Character.StoryFlags["notebook.s1.antique-shop-lead"] {
 		t.Fatal("family outcome leaked to another character", err, otherState)
+	}
+	handguard, ok := Lookup("bunkado-handguard")
+	if !ok {
+		t.Fatal("missing handguard import")
+	}
+	handguard.Slug += "-" + suffix
+	handguard.Triggers[0].Area += "_TEST_" + suffix
+	handguard.NativeSources[0].Locator += "?test=" + suffix
+	handguardDetail, err := db.ImportOfficialYarnScript(ctx, handguard)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		db.DB().Exec("UPDATE scripts SET current_published_version_id=NULL WHERE id=$1", handguardDetail.ID)
+		db.DB().Exec("DELETE FROM scripts WHERE id=$1", handguardDetail.ID)
+	}()
+	handguardSelector := scriptcontent.TriggerSelector{Kind: "automatic", Area: handguard.Triggers[0].Area}
+	unearnedYield, err = engine.Start(ctx, account.ID, unearned.ID, handguardSelector, scriptevent.WorldFacts{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertYield(t, unearnedYield, "declined", "pass_trigger")
+	handguardStart := func() scriptevent.Yield {
+		t.Helper()
+		y, e := engine.Start(ctx, account.ID, character.ID, handguardSelector, scriptevent.WorldFacts{})
+		if e != nil {
+			t.Fatal(e)
+		}
+		return y
+	}
+	noHandguard := func() {
+		t.Helper()
+		n, e := db.CharacterState(ctx, account.ID, character.ID)
+		if e != nil || n.Character.StoryFlags["story.s1.bunkado-handguard.completed"] || n.Character.StoryFlags["notebook.s1.sword-handguard"] {
+			t.Fatal("partial handover settled a clue", e, n)
+		}
+		for _, item := range n.Inventory {
+			if item.Key == "sword_handguard" {
+				t.Fatal("partial handover granted the item")
+			}
+		}
+	}
+	handguardSegments := []string{"s1.dkty.handguard.arrival", "s1.dkty.handguard.remembrance", "s1.dkty.handguard.phoenix-question"}
+	// The last presentation acknowledgement immediately commits the queued
+	// item and flags. There is no cancellable post-completion grant stage.
+	for stop := 0; stop < len(handguardSegments); stop++ {
+		y := handguardStart()
+		for i := 0; i < stop; i++ {
+			y = advance(y, scriptruntime.Continue())
+		}
+		noHandguard()
+		advance(y, scriptruntime.Cancel())
+		noHandguard()
+		if _, e := engine.Advance(ctx, account.ID, character.ID, y.RunID, scriptruntime.Continue()); e == nil {
+			t.Fatal("cancelled handover acknowledgement accepted")
+		}
+	}
+	hy := handguardStart()
+	for _, segment := range handguardSegments {
+		assertYield(t, hy, "command", "start_activity")
+		if len(hy.RuntimeEvent.Arguments) != 1 || hy.RuntimeEvent.Arguments[0].Value == nil || *hy.RuntimeEvent.Arguments[0].Value != segment {
+			t.Fatal("wrong handguard scene order", hy.RuntimeEvent)
+		}
+		noHandguard()
+		hy = advance(hy, scriptruntime.Continue())
+	}
+	for i := 0; i < 8 && hy.RuntimeEvent.Type != "complete"; i++ {
+		noHandguard()
+		hy = advance(hy, scriptruntime.Continue())
+	}
+	assertYield(t, hy, "complete", "")
+	finalState, err := db.CharacterState(ctx, account.ID, character.ID)
+	if err != nil || !finalState.Character.StoryFlags["story.s1.bunkado-handguard.completed"] || !finalState.Character.StoryFlags["notebook.s1.sword-handguard"] || finalState.Character.Yen != afterFamily.Character.Yen || finalState.Character.StoryTimeMs != afterFamily.Character.StoryTimeMs || finalState.Character.WorldID != afterFamily.Character.WorldID || finalState.Character.StoryFlags["story.s1.phoenix-mirror.completed"] {
+		t.Fatal("handguard outcome was not atomic or changed unrelated state", err, finalState)
+	}
+	count := 0
+	for _, item := range finalState.Inventory {
+		if item.Key == "sword_handguard" {
+			count++
+			if item.Quantity != 1 || item.Category != "key_item" || item.Usable {
+				t.Fatal("wrong handguard definition or quantity", item)
+			}
+		}
+	}
+	if count != 1 {
+		t.Fatal("missing handguard", finalState.Inventory)
+	}
+	assertYield(t, handguardStart(), "declined", "pass_trigger")
+	if _, e := engine.Advance(ctx, account.ID, character.ID, hy.RunID, scriptruntime.Continue()); e == nil {
+		t.Fatal("completed handover accepted another acknowledgement")
 	}
 }

@@ -1,5 +1,43 @@
 [
   {
+    "Slug": "story-s1-bunkado-handguard",
+    "Title": "Bunkado Antiques — the sword handguard",
+    "Description": "Contemporary GameSpot guide printed p37: enter Bunkado, meet Keizo Oishi and receive the family sword handguard. Original TUBA body/camera/voice/sound/prop assets; ordinal selection, model bindings and music-start timing are authored. Childhood flashback and box-lid callbacks are omitted. One server-owned item/notebook/milestone settlement after all three presentations; cancellation grants nothing, and presentation-only props are not inventory ownership.",
+    "Summary": "Original noninteractive presentation; completion or explicit skip settles the personal milestone/notebook through Yarn. Cancellation or preparation failure settles nothing.",
+    "NativeSources": [
+      {
+        "role": "original-cinematic",
+        "locator": "disc2/SCENE/02/DKTY/TUBA.PKS#SEQDATA1/2/4.AUTH",
+        "sha256": "37247850f0b39318caf534827f685166466933bb005ad2528238e04859293d1a"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 DKTY OISI\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.family-mirror-lead.completed\") || flag_set(\"story.s1.bunkado-handguard.completed\")>>\n    <<pass_trigger>>\n<<endif>>\n<<start_activity \"s1.dkty.handguard.arrival\">>\n<<start_activity \"s1.dkty.handguard.remembrance\">>\n<<start_activity \"s1.dkty.handguard.phoenix-question\">>\n<<give_item \"sword_handguard\" 1>>\n<<set_flag \"story.s1.bunkado-handguard.completed\">>\n<<set_flag \"notebook.s1.sword-handguard\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "automatic",
+        "area": "DKTY",
+        "priority": 210
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "DKTY",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.family-mirror-lead.completed": true
+          },
+          "actorPresence": {}
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-ine-fuku-looking",
     "Title": "Ine-san — Fuku-san is looking for you",
     "Description": "Original Ine-san HUMANS messages; contemporary GameSpot guide printed p36. Optional ordinary conversation in the house, not a prerequisite for the courtyard scene. Original dialogue is condensed to a coherent three-line hint.",
