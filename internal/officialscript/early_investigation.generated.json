@@ -1,5 +1,117 @@
 [
   {
+    "Slug": "story-s1-master-chen-phone-dobuita",
+    "Title": "Master Chen's telephone passwords — Dobuita",
+    "Description": "Original E1032 telephone subtitles/voices; GameSpot guide printed p29 confirms both reciprocal password pairs and Warehouse No. 8. Authoritative random orientation, number selection and staging are authored. Remote SRF speaker is untagged: neutral phone-voice role, no guessed actor. No dial-pad controller reconstruction or coin charge; original receiver pickup/dial/hangup choreography is not yet reproduced.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc1/data/SCENE/01/STREAM/E1032.AFS#AKIR/master-chen-phone-dobuita",
+        "sha256": "d896882c41c36aa48881e806cf3932badc87563a99a5007b7ef511cbc82e7180"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 D000 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.xia-letter-translation.completed\") || !has_item(\"chinese_letter\", 1) || flag_set(\"story.s1.master-chen-phone.completed\") || !actor_in_bounds(\"AKIR\", \"s1.d000.master-chen-phone\")>>\n    <<pass_trigger>>\n<<endif>>\n// Reviewed template: the producer resolves original SRF voice references,\n// shared scene identifiers and effects before the ordinary Yarn compiler runs.\n-> Call 0468-61-5647\n    <<jump Dial>>\n-> Leave the telephone\n    <<jump Done>>\n===\ntitle: Dial\n---\n<<play_sequence \"s1.d000.master-chen-phone.start\">>\nRyo Hazuki: Hello... #voice:E1032A034 #speaker:AKIR\nVoice on Telephone: Yes. #voice:E1032H001 #speaker:PHON\n<<set $heaven = random_integer(0, 1)>>\n<<if $heaven == 0>>\n    Voice on Telephone: Father's Heaven. #voice:E1032H009 #speaker:PHON\n    -> Nine Dragons\n        Ryo Hazuki: Nine Dragons. #voice:E1032A040 #speaker:AKIR\n        <<jump Earth>>\n    -> Comrades\n        Ryo Hazuki: Comrades. #voice:E1032A041 #speaker:AKIR\n        <<jump Wrong>>\n    -> Mother's Earth\n        Ryo Hazuki: Mother's Earth. #voice:E1032A042 #speaker:AKIR\n        <<jump Wrong>>\n    -> Father's Heaven\n        Ryo Hazuki: Father's Heaven. #voice:E1032A043 #speaker:AKIR\n        <<jump Wrong>>\n<<else>>\n    Voice on Telephone: Nine Dragons. #voice:E1032H004 #speaker:PHON\n    -> Father's Heaven\n        Ryo Hazuki: Father's Heaven. #voice:E1032A043 #speaker:AKIR\n        <<jump Earth>>\n    -> Comrades\n        Ryo Hazuki: Comrades. #voice:E1032A041 #speaker:AKIR\n        <<jump Wrong>>\n    -> Mother's Earth\n        Ryo Hazuki: Mother's Earth. #voice:E1032A042 #speaker:AKIR\n        <<jump Wrong>>\n    -> Nine Dragons\n        Ryo Hazuki: Nine Dragons. #voice:E1032A040 #speaker:AKIR\n        <<jump Wrong>>\n<<endif>>\n===\ntitle: Earth\n---\n<<set $earth = random_integer(0, 1)>>\n<<if $earth == 0>>\n    Voice on Telephone: Mother's Earth. #voice:E1032H005 #speaker:PHON\n    -> Comrades\n        Ryo Hazuki: Comrades. #voice:E1032A041 #speaker:AKIR\n        <<jump Success>>\n    -> Nine Dragons\n        Ryo Hazuki: Nine Dragons. #voice:E1032A040 #speaker:AKIR\n        <<jump Wrong>>\n    -> Father's Heaven\n        Ryo Hazuki: Father's Heaven. #voice:E1032A043 #speaker:AKIR\n        <<jump Wrong>>\n    -> Mother's Earth\n        Ryo Hazuki: Mother's Earth. #voice:E1032A042 #speaker:AKIR\n        <<jump Wrong>>\n<<else>>\n    Voice on Telephone: Comrades. #voice:E1032H006 #speaker:PHON\n    -> Mother's Earth\n        Ryo Hazuki: Mother's Earth. #voice:E1032A042 #speaker:AKIR\n        <<jump Success>>\n    -> Nine Dragons\n        Ryo Hazuki: Nine Dragons. #voice:E1032A040 #speaker:AKIR\n        <<jump Wrong>>\n    -> Father's Heaven\n        Ryo Hazuki: Father's Heaven. #voice:E1032A043 #speaker:AKIR\n        <<jump Wrong>>\n    -> Comrades\n        Ryo Hazuki: Comrades. #voice:E1032A041 #speaker:AKIR\n        <<jump Wrong>>\n<<endif>>\n===\ntitle: Wrong\n---\nVoice on Telephone: You. Who are you? #voice:E1032H008 #speaker:PHON\nRyo Hazuki: It's wrong... #voice:E1032A045 #speaker:AKIR\n<<play_sequence \"s1.d000.master-chen-phone.finish\">>\n-> Try again\n    <<jump Dial>>\n-> Leave the telephone\n    <<jump Done>>\n===\ntitle: Success\n---\nVoice on Telephone: Warehouse No. 8. #voice:E1032H007 #speaker:PHON\nRyo Hazuki: Warehouse No. 8? #voice:E1032A048 #speaker:AKIR\nRyo Hazuki: That's Warehouse No. 8. #voice:E1032A051 #speaker:AKIR\n<<play_sequence \"s1.d000.master-chen-phone.finish\">>\n<<set_flag \"story.s1.master-chen-phone.completed\">>\n<<set_flag \"notebook.s1.warehouse-eight-phone\">>\n<<complete>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "use",
+        "area": "D000",
+        "object": "TEL0",
+        "priority": 210
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "D000",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.xia-letter-translation.completed": true
+          },
+          "inventory": {
+            "chinese_letter": 1
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.d000.master-chen-phone": true
+            }
+          },
+          "optionSelections": [
+            0,
+            0,
+            0
+          ],
+          "randomIntegers": [
+            0,
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-master-chen-phone-home",
+    "Title": "Master Chen's telephone passwords — Hazuki home",
+    "Description": "Same original E1032 dialogue and shared authored Yarn call as Dobuita; guide printed p29 also permits the Hazuki foyer phone. Personal progression is shared across both phones, not duplicated. Source telephone remains in the world; complete original receiver/dial choreography is not claimed.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc1/data/SCENE/01/STREAM/E1032.AFS#AKIR/master-chen-phone-home",
+        "sha256": "d896882c41c36aa48881e806cf3932badc87563a99a5007b7ef511cbc82e7180"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 JOMO AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.xia-letter-translation.completed\") || !has_item(\"chinese_letter\", 1) || flag_set(\"story.s1.master-chen-phone.completed\") || !actor_in_bounds(\"AKIR\", \"s1.jomo.master-chen-phone\")>>\n    <<pass_trigger>>\n<<endif>>\n// Reviewed template: the producer resolves original SRF voice references,\n// shared scene identifiers and effects before the ordinary Yarn compiler runs.\n-> Call 0468-61-5647\n    <<jump Dial>>\n-> Leave the telephone\n    <<jump Done>>\n===\ntitle: Dial\n---\n<<play_sequence \"s1.jomo.master-chen-phone.start\">>\nRyo Hazuki: Hello... #voice:E1032A034 #speaker:AKIR\nVoice on Telephone: Yes. #voice:E1032H001 #speaker:PHON\n<<set $heaven = random_integer(0, 1)>>\n<<if $heaven == 0>>\n    Voice on Telephone: Father's Heaven. #voice:E1032H009 #speaker:PHON\n    -> Nine Dragons\n        Ryo Hazuki: Nine Dragons. #voice:E1032A040 #speaker:AKIR\n        <<jump Earth>>\n    -> Comrades\n        Ryo Hazuki: Comrades. #voice:E1032A041 #speaker:AKIR\n        <<jump Wrong>>\n    -> Mother's Earth\n        Ryo Hazuki: Mother's Earth. #voice:E1032A042 #speaker:AKIR\n        <<jump Wrong>>\n    -> Father's Heaven\n        Ryo Hazuki: Father's Heaven. #voice:E1032A043 #speaker:AKIR\n        <<jump Wrong>>\n<<else>>\n    Voice on Telephone: Nine Dragons. #voice:E1032H004 #speaker:PHON\n    -> Father's Heaven\n        Ryo Hazuki: Father's Heaven. #voice:E1032A043 #speaker:AKIR\n        <<jump Earth>>\n    -> Comrades\n        Ryo Hazuki: Comrades. #voice:E1032A041 #speaker:AKIR\n        <<jump Wrong>>\n    -> Mother's Earth\n        Ryo Hazuki: Mother's Earth. #voice:E1032A042 #speaker:AKIR\n        <<jump Wrong>>\n    -> Nine Dragons\n        Ryo Hazuki: Nine Dragons. #voice:E1032A040 #speaker:AKIR\n        <<jump Wrong>>\n<<endif>>\n===\ntitle: Earth\n---\n<<set $earth = random_integer(0, 1)>>\n<<if $earth == 0>>\n    Voice on Telephone: Mother's Earth. #voice:E1032H005 #speaker:PHON\n    -> Comrades\n        Ryo Hazuki: Comrades. #voice:E1032A041 #speaker:AKIR\n        <<jump Success>>\n    -> Nine Dragons\n        Ryo Hazuki: Nine Dragons. #voice:E1032A040 #speaker:AKIR\n        <<jump Wrong>>\n    -> Father's Heaven\n        Ryo Hazuki: Father's Heaven. #voice:E1032A043 #speaker:AKIR\n        <<jump Wrong>>\n    -> Mother's Earth\n        Ryo Hazuki: Mother's Earth. #voice:E1032A042 #speaker:AKIR\n        <<jump Wrong>>\n<<else>>\n    Voice on Telephone: Comrades. #voice:E1032H006 #speaker:PHON\n    -> Mother's Earth\n        Ryo Hazuki: Mother's Earth. #voice:E1032A042 #speaker:AKIR\n        <<jump Success>>\n    -> Nine Dragons\n        Ryo Hazuki: Nine Dragons. #voice:E1032A040 #speaker:AKIR\n        <<jump Wrong>>\n    -> Father's Heaven\n        Ryo Hazuki: Father's Heaven. #voice:E1032A043 #speaker:AKIR\n        <<jump Wrong>>\n    -> Comrades\n        Ryo Hazuki: Comrades. #voice:E1032A041 #speaker:AKIR\n        <<jump Wrong>>\n<<endif>>\n===\ntitle: Wrong\n---\nVoice on Telephone: You. Who are you? #voice:E1032H008 #speaker:PHON\nRyo Hazuki: It's wrong... #voice:E1032A045 #speaker:AKIR\n<<play_sequence \"s1.jomo.master-chen-phone.finish\">>\n-> Try again\n    <<jump Dial>>\n-> Leave the telephone\n    <<jump Done>>\n===\ntitle: Success\n---\nVoice on Telephone: Warehouse No. 8. #voice:E1032H007 #speaker:PHON\nRyo Hazuki: Warehouse No. 8? #voice:E1032A048 #speaker:AKIR\nRyo Hazuki: That's Warehouse No. 8. #voice:E1032A051 #speaker:AKIR\n<<play_sequence \"s1.jomo.master-chen-phone.finish\">>\n<<set_flag \"story.s1.master-chen-phone.completed\">>\n<<set_flag \"notebook.s1.warehouse-eight-phone\">>\n<<complete>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "use",
+        "area": "JOMO",
+        "object": "TEL_",
+        "priority": 210
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JOMO",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.xia-letter-translation.completed": true
+          },
+          "inventory": {
+            "chinese_letter": 1
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.jomo.master-chen-phone": true
+            }
+          },
+          "optionSelections": [
+            0,
+            0,
+            0
+          ],
+          "randomIntegers": [
+            0,
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-xia-letter-translation",
     "Title": "Xia Xiu Yu — translate the Chinese letter",
     "Description": "Walkthrough-backed automatic Russiya entry after rescuing Gao Wen and receiving the letter. Reuse the original TOKI translation presentation in the ordinary DRSA shop: 5,355-frame AUTH, A0142B voices, M_0142 motion/camera, original hand/letter callback cues and BGM050. Gao's optional referral is not mandatory; players can find the shop directly. Xia's extracted schedule is 08:30 to 21:00; require her actual personal presence. Restore the arrival pose/camera; original scene gestures remain subject to shared runtime fidelity. Successful presentation or explicit cinematic skip atomically adds the letter contents/password/phone notebook pages. No reward, inventory consumption, date jump or guessed native flag.",
