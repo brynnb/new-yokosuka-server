@@ -69,6 +69,8 @@ type Client struct {
 	flushMu                sync.Mutex
 	dirtyLocation          *store.Location
 	locationVersion        uint64
+	scriptLocationRevision int64
+	storyArrival           *store.Location
 	lastPlaytimeSave       time.Time
 }
 
@@ -109,6 +111,7 @@ func newClient(
 		client.modeRevision = connection.Character.ModeRevision
 		client.lastLocation = store.Location{WorldID: connection.Character.WorldID,
 			X: connection.Character.X, Y: connection.Character.Y, Z: connection.Character.Z, Yaw: connection.Character.Yaw}
+		client.scriptLocationRevision = connection.Character.ScriptStateRevision
 		if client.playMode == store.StoryMode {
 			client.storyClock = worldstate.NewPersonalClock(time.UnixMilli(connection.Character.StoryTimeMs))
 			if hub.npcs != nil {
@@ -132,6 +135,14 @@ func (c *Client) markLocation(location store.Location) {
 		return
 	}
 	c.locationMu.Lock()
+	if c.storyArrival != nil {
+		if location.WorldID != c.storyArrival.WorldID {
+			c.locationMu.Unlock()
+			return
+		}
+		location = *c.storyArrival
+		c.storyArrival = nil
+	}
 	worldChanged := c.currentWorldID != location.WorldID
 	c.currentWorldID = location.WorldID
 	c.dirtyLocation = &location
@@ -208,6 +219,8 @@ func (c *Client) flushLocation(ctx context.Context, saver LocationSaver) error {
 		location = *c.dirtyLocation
 	}
 	location.ModeRevision = c.modeRevision
+	revision := c.scriptLocationRevision
+	location.ScriptStateRevision = &revision
 	if c.storyClock != nil {
 		location.StoryTimeMs = c.storyClock.Snapshot().GameTimeMs
 	}

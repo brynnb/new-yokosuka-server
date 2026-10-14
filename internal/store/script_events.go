@@ -37,16 +37,17 @@ type PublishedScriptEvent struct {
 }
 
 type CharacterScriptState struct {
-	PlayMode         string                  `json:"playMode"`
-	OpeningCompleted bool                    `json:"openingCompleted"`
-	Revision         int64                   `json:"revision"`
-	Scene            string                  `json:"scene"`
-	Yen              int64                   `json:"yen"`
-	Flags            map[string]bool         `json:"flags"`
-	Progress         map[string]float64      `json:"progress"`
-	Inventory        map[string]int          `json:"inventory"`
-	NativeDialogue   *dialoguestate.Snapshot `json:"nativeDialogue,omitempty"`
-	StoryTimeMs      *int64                  `json:"storyTimeMs,omitempty"`
+	Destination      *scriptcontent.StoryDestination `json:"destination,omitempty"`
+	PlayMode         string                          `json:"playMode"`
+	OpeningCompleted bool                            `json:"openingCompleted"`
+	Revision         int64                           `json:"revision"`
+	Scene            string                          `json:"scene"`
+	Yen              int64                           `json:"yen"`
+	Flags            map[string]bool                 `json:"flags"`
+	Progress         map[string]float64              `json:"progress"`
+	Inventory        map[string]int                  `json:"inventory"`
+	NativeDialogue   *dialoguestate.Snapshot         `json:"nativeDialogue,omitempty"`
+	StoryTimeMs      *int64                          `json:"storyTimeMs,omitempty"`
 }
 
 type ScriptEffect struct {
@@ -514,6 +515,24 @@ func applyScriptEffect(ctx context.Context, tx *sql.Tx, characterID, runID int64
 		return *effect.Arguments[index].Value, nil
 	}
 	switch effect.Name {
+	case "travel_story":
+		id, err := argument(0, "string")
+		if err != nil || len(effect.Arguments) != 1 {
+			return errors.New("expected one reviewed Story destination")
+		}
+		destination, err := scriptcontent.ResolveStoryDestination(id)
+		if err != nil {
+			return err
+		}
+		result, err := tx.ExecContext(ctx, `UPDATE characters SET world_id=$2,x=$3,y=$4,z=$5,yaw=$6,location_updated_at=now(),updated_at=now()
+			WHERE id=$1 AND play_mode='story' AND opening_completed`, characterID, destination.WorldID, destination.Position[0], destination.Position[1], destination.Position[2], destination.Yaw)
+		if err != nil {
+			return err
+		}
+		if count, _ := result.RowsAffected(); count != 1 {
+			return ErrRevisionConflict
+		}
+		return nil
 	case "set_story_clock":
 		if len(effect.Arguments) != 1 {
 			return errors.New("expected one resolved Story timestamp")

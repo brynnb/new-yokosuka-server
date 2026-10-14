@@ -12,6 +12,84 @@ import (
 	"github.com/brynnb/new-yokosuka-server/internal/dialoguestate"
 )
 
+func TestPostgresLocationFlushRechecksRevisionAfterRowLock(t *testing.T) {
+	url := os.Getenv("NEW_YOKOSUKA_TEST_DATABASE_URL")
+	if url == "" {
+		t.Skip("isolated PostgreSQL required")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	db, err := Open(ctx, url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	account, err := db.GetOrCreateGuest(ctx, HashToken(fmt.Sprint(time.Now().UnixNano())))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.db.Exec("DELETE FROM accounts WHERE id=$1", account.ID)
+	character, err := db.CreateCharacter(ctx, account.ID, "Flush"+fmt.Sprint(time.Now().UnixNano()), "ryo", "dobuita", 0, 0, 0, 0, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tx, err := db.db.BeginTx(ctx, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tx.Rollback()
+	var id, pid int64
+	if err = tx.QueryRowContext(ctx, "SELECT id FROM characters WHERE id=$1 FOR UPDATE", character.ID).Scan(&id); err != nil {
+		t.Fatal(err)
+	}
+	if err = tx.QueryRowContext(ctx, "SELECT pg_backend_pid()").Scan(&pid); err != nil {
+		t.Fatal(err)
+	}
+	old := int64(0)
+	done := make(chan error, 1)
+	go func() {
+		done <- db.SaveLocation(ctx, character.ID, Location{WorldID: "dobuita", ModeRevision: 0, ScriptStateRevision: &old}, 0)
+	}()
+	// Verify the specific writer is really waiting on our row lock, rather than
+	// relying on sleeps or assuming which concurrent statement ran first.
+	blocked := false
+	for deadline := time.Now().Add(3 * time.Second); time.Now().Before(deadline) && !blocked; {
+		if err = db.db.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM pg_stat_activity WHERE $1=ANY(pg_blocking_pids(pid)))", pid).Scan(&blocked); err != nil {
+			t.Fatal(err)
+		}
+		if !blocked {
+			time.Sleep(10 * time.Millisecond)
+		}
+	}
+	if !blocked {
+		t.Fatal("location writer never reached the held character lock")
+	}
+	if _, err = tx.ExecContext(ctx, "UPDATE characters SET world_id='mfsy',x=130.5,y=0,z=140.6 WHERE id=$1", character.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = tx.ExecContext(ctx, "INSERT INTO character_script_state(character_id,revision) VALUES($1,1) ON CONFLICT(character_id) DO UPDATE SET revision=1", character.ID); err != nil {
+		t.Fatal(err)
+	}
+	if err = tx.Commit(); err != nil {
+		t.Fatal(err)
+	}
+	if err = <-done; err != nil {
+		t.Fatal(err)
+	}
+	saved, err := db.CharacterForAccount(ctx, account.ID, character.ID)
+	if err != nil || saved.WorldID != "mfsy" || saved.X != 130.5 {
+		t.Fatal("pre-wait snapshot rewound the committed arrival", err, saved)
+	}
+	current := int64(1)
+	if err = db.SaveLocation(ctx, character.ID, Location{WorldID: "mfsy", X: 131, ModeRevision: 0, ScriptStateRevision: &current}, 0); err != nil {
+		t.Fatal(err)
+	}
+	saved, err = db.CharacterForAccount(ctx, account.ID, character.ID)
+	if err != nil || saved.X != 131 {
+		t.Fatal("current revision could not save ordinary movement", err, saved)
+	}
+}
+
 func TestPostgresPersonalModeRoundTrip(t *testing.T) {
 	url := os.Getenv("NEW_YOKOSUKA_TEST_DATABASE_URL")
 	if url == "" {

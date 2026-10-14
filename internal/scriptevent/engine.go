@@ -553,6 +553,7 @@ var queryNames = map[string]bool{
 }
 
 var durableCommands = map[string]bool{
+	"travel_story":       true,
 	"advance_story_time": true,
 	"record_game_day":    true,
 	"set_native_value":   true,

@@ -463,25 +463,26 @@ func (h *Hub) Register(
 	if connection.Character != nil {
 		level := game.LevelForExperience(connection.Character.Experience)
 		welcome.Character = &protocol.CharacterProfile{
-			StoryFlags:        connection.Character.StoryFlags,
-			PlayMode:          connection.Character.PlayMode,
-			ModeRevision:      connection.Character.ModeRevision,
-			OpeningCompleted:  connection.Character.OpeningCompleted,
-			StoryTimeMs:       connection.Character.StoryTimeMs,
-			ID:                connection.Character.ID,
-			Name:              client.selfName,
-			AvatarID:          connection.Character.AvatarKey,
-			WorldID:           connection.Character.WorldID,
-			X:                 connection.Character.X,
-			Y:                 connection.Character.Y,
-			Z:                 connection.Character.Z,
-			Yaw:               connection.Character.Yaw,
-			Experience:        connection.Character.Experience,
-			Level:             level,
-			CurrentHP:         connection.Character.CurrentHP,
-			MaxHP:             connection.Character.MaxHP,
-			Yen:               connection.Character.Yen,
-			TimePlayedSeconds: connection.Character.TimePlayedSeconds,
+			ScriptStateRevision: connection.Character.ScriptStateRevision,
+			StoryFlags:          connection.Character.StoryFlags,
+			PlayMode:            connection.Character.PlayMode,
+			ModeRevision:        connection.Character.ModeRevision,
+			OpeningCompleted:    connection.Character.OpeningCompleted,
+			StoryTimeMs:         connection.Character.StoryTimeMs,
+			ID:                  connection.Character.ID,
+			Name:                client.selfName,
+			AvatarID:            connection.Character.AvatarKey,
+			WorldID:             connection.Character.WorldID,
+			X:                   connection.Character.X,
+			Y:                   connection.Character.Y,
+			Z:                   connection.Character.Z,
+			Yaw:                 connection.Character.Yaw,
+			Experience:          connection.Character.Experience,
+			Level:               level,
+			CurrentHP:           connection.Character.CurrentHP,
+			MaxHP:               connection.Character.MaxHP,
+			Yen:                 connection.Character.Yen,
+			TimePlayedSeconds:   connection.Character.TimePlayedSeconds,
 		}
 		welcome.Inventory = make([]protocol.InventoryItem, 0, len(connection.Inventory))
 		for _, item := range connection.Inventory {
@@ -778,6 +779,12 @@ func (h *Hub) HandlePresence(client *Client, message protocol.Presence) bool {
 	}
 	if vehicleID == nil {
 		vehicleOrientation = [4]float64{0, 0, 0, 1}
+	}
+	if arrival := h.authorizedArrivals[client.id]; arrival.storyLocation != nil && message.WorldID == arrival.destinationWorldID {
+		// A committed Story arrival owns the first destination pose. Loading
+		// clients cannot replace it with their previous room's coordinates.
+		location := arrival.storyLocation
+		message.X, message.Y, message.Z, message.Yaw = location.X, location.Y, location.Z, location.Yaw
 	}
 	if !h.allowPresenceDestinationLocked(
 		client,

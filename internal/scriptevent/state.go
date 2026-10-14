@@ -216,6 +216,24 @@ func (state *eventState) stage(event scriptruntime.Event) error {
 		return *event.Arguments[index].Value, nil
 	}
 	switch event.Name {
+	case "travel_story":
+		if state.PlayMode != store.StoryMode || !state.OpeningCompleted {
+			return errors.New("travel requires an active personal Story context")
+		}
+		id, err := stringArgument(0)
+		if err != nil {
+			return err
+		}
+		destination, err := scriptcontent.ResolveStoryDestination(id)
+		if err != nil {
+			return err
+		}
+		if state.Destination != nil {
+			return errors.New("one event cannot settle multiple destinations")
+		}
+		state.Destination = &destination
+		state.effects = append(state.effects, effect)
+		return nil
 	case "advance_story_time":
 		if state.PlayMode != store.StoryMode || !state.OpeningCompleted || state.facts.GameDate == nil || state.facts.GameHour == nil {
 			return errors.New("waiting requires a completed opening and an authoritative personal clock")

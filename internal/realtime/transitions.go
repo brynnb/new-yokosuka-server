@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/brynnb/new-yokosuka-server/internal/protocol"
+	"github.com/brynnb/new-yokosuka-server/internal/store"
 	"github.com/brynnb/new-yokosuka-server/internal/travelaccess"
 )
 
@@ -35,6 +36,7 @@ type transitionGrant struct {
 type authorizedArrival struct {
 	sourceWorldID      string
 	destinationWorldID string
+	storyLocation      *store.Location
 }
 
 func transitionRequestIDValid(requestID string) bool {
@@ -232,6 +234,12 @@ func (h *Hub) allowPresenceDestinationLocked(
 	previous storedPresence,
 	hadPrevious bool,
 ) bool {
+	// Reconnecting before a destination receipt was seen must start in the
+	// persisted room, not let the old browser's first presence rewind the save.
+	if !hadPrevious && h.departedWorlds[client.id] == "" && client.playMode == store.StoryMode &&
+		client.worldID() == client.initialWorldID && message.WorldID != client.initialWorldID {
+		return false
+	}
 	if arrival, exists := h.authorizedArrivals[client.id]; exists {
 		if message.WorldID == arrival.destinationWorldID {
 			delete(h.authorizedArrivals, client.id)
@@ -242,6 +250,9 @@ func (h *Hub) allowPresenceDestinationLocked(
 		// already in flight when commit was processed must not consume the
 		// one reserved arrival or re-add the player to the source room.
 		if message.WorldID == arrival.sourceWorldID {
+			return false
+		}
+		if arrival.storyLocation != nil {
 			return false
 		}
 		delete(h.authorizedArrivals, client.id)

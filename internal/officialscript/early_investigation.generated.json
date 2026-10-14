@@ -1,5 +1,52 @@
 [
   {
+    "Slug": "story-s1-harbor-bus",
+    "Title": "Bus to New Yokosuka Harbor",
+    "Description": "Guide printed pages 30-31: catch the bus near the tobacco shop after identifying Amihama. Original BUSS boarding variant A, bus/driver/door/body/camera/audio assets; no reconstructed bus timetable. Explicit confirmation and existing browser harbor spawn are exploration adaptations. Destination and personal arrival milestone settle atomically; cancellation saves neither.",
+    "Summary": "Original noninteractive presentation; completion or explicit skip settles the personal milestone/notebook through Yarn. Cancellation or preparation failure settles nothing.",
+    "NativeSources": [
+      {
+        "role": "presentation-archive",
+        "locator": "disc1/SCENE/01/D000/BUSS.PKS#SEQDATA1.AUTH",
+        "sha256": "9a2dfb19a2f7d134ee0b046cfaa6802861590e3918e30fa918eff6809a5be323"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 D000 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.amihama-directory.completed\") || flag_set(\"story.s1.harbor-arrival.completed\") || !actor_in_bounds(\"AKIR\", \"s1.d000.harbor-bus\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Board the bus to Amihama\n    <<jump Present>>\n-> Stay in Dobuita\n    <<complete>>\n===\ntitle: Present\n---\n<<start_activity \"s1.d000.harbor-bus.boarding\">>\n<<travel_story \"s1.harbor.bus-arrival\">>\n<<set_flag \"story.s1.harbor-arrival.completed\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "use",
+        "area": "D000",
+        "object": "BUS_",
+        "priority": 210
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "D000",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.amihama-directory.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.d000.harbor-bus": true
+            }
+          },
+          "optionSelections": [
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-amihama-directory",
     "Title": "Telephone directory — Amihama",
     "Description": "Original successful 01TEL AUTH body/motion/camera/voices/sounds and book textures. Guide printed p30 corroborates the 61-prefix lookup and Amihama result. Original local attachment transforms with an authored right-hand binding for this whole movie and authored open/closed transition cues; no room-controller reconstruction. One server-owned notebook settlement after presentation or explicit skip; cancellation settles nothing.",

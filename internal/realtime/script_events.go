@@ -73,6 +73,32 @@ func (h *Hub) PublishScriptSettlement(settlement scriptevent.Settlement) {
 	if client == nil || client.accountID != settlement.AccountID || client.modeRevision != settlement.ModeRevision {
 		return
 	}
+	client.locationMu.Lock()
+	if settlement.State.Destination != nil && settlement.State.Revision <= client.scriptLocationRevision {
+		client.locationMu.Unlock()
+		return
+	}
+	if settlement.State.Revision > client.scriptLocationRevision {
+		client.scriptLocationRevision = settlement.State.Revision
+	}
+	client.locationVersion++
+	sourceWorld := client.currentWorldID
+	var arrival *store.Location
+	if destination := settlement.State.Destination; destination != nil {
+		location := store.Location{WorldID: destination.WorldID, X: destination.Position[0], Y: destination.Position[1], Z: destination.Position[2], Yaw: destination.Yaw}
+		client.lastLocation = location
+		client.dirtyLocation = nil
+		client.currentWorldID = destination.WorldID
+		client.storyArrival = &location
+		arrival = &location
+	}
+	client.locationMu.Unlock()
+	if arrival != nil {
+		h.mu.Lock()
+		h.authorizedArrivals[client.id] = authorizedArrival{sourceWorldID: sourceWorld, destinationWorldID: arrival.WorldID, storyLocation: arrival}
+		h.mu.Unlock()
+		h.leaveWorld(client, true)
+	}
 	if snapshot := settlement.State.NativeDialogue; snapshot != nil {
 		client.applyPersonalDialogue(*snapshot)
 	}

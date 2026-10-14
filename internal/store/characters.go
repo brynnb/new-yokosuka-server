@@ -13,7 +13,8 @@ import (
 const characterColumns = `
 	id, account_id, name, avatar_key, world_id, x, y, z, yaw,
 	experience, current_hp, max_hp, yen, last_login_at, time_played_seconds,
-	location_updated_at, created_at, play_mode, mode_revision, opening_completed, story_time_ms
+	location_updated_at, created_at, play_mode, mode_revision, opening_completed, story_time_ms,
+	COALESCE((SELECT revision FROM character_script_state WHERE character_id=characters.id),0)
 `
 
 func scanCharacter(scanner interface{ Scan(...any) error }) (Character, error) {
@@ -41,6 +42,7 @@ func scanCharacter(scanner interface{ Scan(...any) error }) (Character, error) {
 		&character.ModeRevision,
 		&character.OpeningCompleted,
 		&character.StoryTimeMs,
+		&character.ScriptStateRevision,
 	)
 	if lastLogin.Valid {
 		character.LastLoginAt = &lastLogin.Time
@@ -209,7 +211,34 @@ func (s *Store) SaveLocation(
 	location Location,
 	playTime time.Duration,
 ) error {
-	_, err := s.db.ExecContext(ctx, `
+	// Lock before reading the script revision in a separate statement. An UPDATE
+	// subquery could keep a pre-wait MVCC snapshot and overwrite a settled trip.
+	var tx *sql.Tx
+	var err error
+	executor := interface {
+		ExecContext(context.Context, string, ...any) (sql.Result, error)
+	}(s.db)
+	if location.ScriptStateRevision != nil {
+		tx, err = s.db.BeginTx(ctx, nil)
+		if err != nil {
+			return err
+		}
+		defer tx.Rollback()
+		var id, revision int64
+		if err = tx.QueryRowContext(ctx, `SELECT id FROM characters WHERE id=$1 AND mode_revision=$2 AND deleted_at IS NULL FOR UPDATE`, characterID, location.ModeRevision).Scan(&id); errors.Is(err, sql.ErrNoRows) {
+			return nil
+		} else if err != nil {
+			return err
+		}
+		if err = tx.QueryRowContext(ctx, `SELECT COALESCE((SELECT revision FROM character_script_state WHERE character_id=$1),0)`, characterID).Scan(&revision); err != nil {
+			return err
+		}
+		if revision != *location.ScriptStateRevision {
+			return nil
+		}
+		executor = tx
+	}
+	_, err = executor.ExecContext(ctx, `
 		UPDATE characters
 		SET world_id = $2, x = $3, y = $4, z = $5, yaw = $6,
 		    time_played_seconds = time_played_seconds + $7,
@@ -228,6 +257,9 @@ func (s *Store) SaveLocation(
 	)
 	if err != nil {
 		return fmt.Errorf("save location: %w", err)
+	}
+	if tx != nil {
+		return tx.Commit()
 	}
 	// A disconnected, superseded mode may finish flushing after a switch.
 	// Its epoch must never overwrite the restored context.
