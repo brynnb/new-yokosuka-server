@@ -1,5 +1,137 @@
 [
   {
+    "Slug": "story-s1-warehouse-eight-refusal",
+    "Title": "Warehouse No. 8 — front entrance refused",
+    "Description": "Original SA1035 KEBG guard refusal and Ryo's alternative-entry thought, corroborated by guide printed p31. Authored approach/staging beside original OTC8 [-7.3,0,135.14]. No native guard controller or guessed flag. The front door remains unavailable; seek the rear window.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc2/data/SCENE/02/STREAM/SA1035.AFS#KEBG/warehouse-eight-refusal",
+        "sha256": "dee7142cb2edd33a4b0e46c653c25aa1f8ac855b10e5f28c039f664448f79b2c"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 MFSY KEBG\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.goro-harbor.completed\") || flag_set(\"story.s1.warehouse-eight-refusal.completed\") || !actor_in_bounds(\"AKIR\", \"s1.mfsy.warehouse-eight-front\")>>\n    <<pass_trigger>>\n<<endif>>\n<<play_sequence \"s1.mfsy.warehouse-eight-refusal.start\">>\nShozo Kuga: Hey you! #voice:SA1035B001 #speaker:KEBG\nShozo Kuga: Hey! You're not authorized! #voice:SA1035B003 #speaker:KEBG\nShozo Kuga: This is a prohibited area. #voice:SA1035B004 #speaker:KEBG\nShozo Kuga: Get out now! #voice:SA1035B005 #speaker:KEBG\nRyo Hazuki: I wonder if there's another way in? #voice:SA1035A001 #speaker:AKIR\n<<play_sequence \"s1.mfsy.warehouse-eight-refusal.finish\">>\n<<set_flag \"story.s1.warehouse-eight-refusal.completed\">>\n<<set_flag \"notebook.s1.warehouse-eight-rear\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 211
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.goro-harbor.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.warehouse-eight-front": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-warehouse-eight-window",
+    "Title": "Warehouse No. 8 — rear window",
+    "Description": "Guide printed p31-32: rear crates/open window lead to upstairs offices. Original 8MAD window and MBUI entering-window motion; explicit simplified climb confirmation instead of pushable-crate physics. Reviewed MS8S entry 0 is its original CHRS default player placement, not a made-up entrance. No clue is granted by merely inspecting or declining.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc2/data/SCENE/02/STREAM/E1009B.AFS#AKIR/warehouse-eight-window",
+        "sha256": "8ea1d64e2c5ee20f563d2203cb7ca506480c0de845674f7a23771ffff47b9e6a"
+      },
+      {
+        "role": "motion-archive",
+        "locator": "disc2/SCENE/02/MFSY/MBUI.PKS#M_0153A.MOTN",
+        "sha256": "2bca65f726a8b939a7a0bb8c8b0fbb4b2bd49faab64000150ee42f8ecf9193b3"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.warehouse-eight-refusal.completed\") || flag_set(\"story.s1.warehouse-eight-window.completed\") || !actor_in_bounds(\"AKIR\", \"s1.mfsy.warehouse-eight-window\")>>\n    <<pass_trigger>>\n<<endif>>\n<<play_sequence \"s1.mfsy.warehouse-eight-window-inspect.start\">>\nRyo Hazuki: How can I get inside here? #voice:E1009BA001 #speaker:AKIR\n<<play_sequence \"s1.mfsy.warehouse-eight-window-inspect.finish\">>\n-> Climb through the rear window\n    <<jump Climb>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: Climb\n---\n<<play_sequence \"s1.mfsy.warehouse-eight-climb.start\">>\n<<play_sequence \"s1.mfsy.warehouse-eight-climb.finish\">>\n<<travel_story \"s1.harbor.warehouse-eight-office\">>\n<<set_flag \"story.s1.warehouse-eight-window.completed\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 212
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.warehouse-eight-refusal.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.warehouse-eight-window": true
+            }
+          },
+          "optionSelections": [
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-warehouse-eight-overheard",
+    "Title": "Warehouse No. 8 — overheard invoice",
+    "Description": "Original E1009B voices identify TMHN/TKSA discussing a misaddressed invoice and Old Warehouse No.8; guide printed p32-33 confirms this clue. Authored listening shot near original MS8S entrance; staff voices are offscreen. Automatic arrival presentation condenses the original upper-walkway approach. No reward or guessed native flag.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc2/data/SCENE/02/STREAM/E1009B.AFS#AKIR/warehouse-eight-overheard",
+        "sha256": "8ea1d64e2c5ee20f563d2203cb7ca506480c0de845674f7a23771ffff47b9e6a"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 MS8S AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.warehouse-eight-window.completed\") || flag_set(\"story.s1.warehouse-eight-overheard.completed\")>>\n    <<pass_trigger>>\n<<endif>>\n<<play_sequence \"s1.ms8s.warehouse-eight-overheard.start\">>\nRyo Hazuki: I hear voices. Is someone there? #voice:E1009BA013 #speaker:AKIR\nTomohito Niizato: Would ya' look at this invoice...[br/]The address is wrong. #voice:E1009BB001 #speaker:TMHN\nTsukasa Takagi: So it is. #voice:E1009BC001 #speaker:TKSA\nTsukasa Takagi: Yeah, it says right here...[br/]Old Warehouse District. #voice:E1009BC002 #speaker:TKSA\nTomohito Niizato: I've asked them a million times[br/]to get it right. #voice:E1009BB002 #speaker:TMHN\nTomohito Niizato: Can you call over to the[br/]Old Warehouse No. 8? #voice:E1009BB003 #speaker:TMHN\nTsukasa Takagi: OK, got it. #voice:E1009BC004 #speaker:TKSA\nRyo Hazuki: So there's another Warehouse No. 8? #voice:E1009BA014 #speaker:AKIR\nRyo Hazuki: OK, on to the Old Warehouse District. #voice:E1009BA015 #speaker:AKIR\n<<play_sequence \"s1.ms8s.warehouse-eight-overheard.finish\">>\n<<set_flag \"story.s1.warehouse-eight-overheard.completed\">>\n<<set_flag \"notebook.s1.old-warehouse-eight\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "automatic",
+        "area": "MS8S",
+        "priority": 210
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MS8S",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.warehouse-eight-window.completed": true
+          },
+          "actorPresence": {}
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-goro-harbor-encounter",
     "Title": "Goro's first harbor encounter",
     "Description": "Original E1046 identifies Goro and Nagashima as blackmailers and Murai as victim. Original MGQB clips and current character inventory models; authored phone-booth placement/cameras and condensed dialogue. Walkthrough printed p31 corroborates Left/A/B and warehouse directions. Three server-validated inputs gate the winning paired motion and notebook; original DYNAMICS branching is not reconstructed.",
