@@ -1,5 +1,104 @@
 [
   {
+    "Slug": "story-s1-dojo-handguard-switch",
+    "Title": "Hazuki dojo — the handguard recess",
+    "Description": "GameSpot guide printed p38: remove the left scroll, place the family handguard in the recess. KAK2's original placement is left when facing the wall. Original scroll/wall geometry; hiding the scroll, unvoiced captions and camera/held Ryo are authored approximations. Server validates proximity and possession and saves only this switch/notebook. Handguard remains owned as access; no item, money, calendar or mirror grant.",
+    "Summary": "Original object use with authored unvoiced captions and inspection staging. Explicit choice and final acknowledgement settle personal inventory/notebook through Yarn; cancellation grants nothing.",
+    "NativeSources": [
+      {
+        "role": "original-object-placement",
+        "locator": "disc1/SCENE/01/JHD0/MAPINFO.BIN#KAK2/SKAB",
+        "sha256": "e3987fabdb4f66562d8274c26ee4e219a3d12046e1d3e3200cacdcf289cea0ca"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 JHD0 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !has_item(\"sword_handguard\", 1) || flag_set(\"story.s1.dojo-handguard-switch.completed\") || !actor_in_bounds(\"AKIR\", \"s1.jhd0.handguard-switch\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: The left scroll covers part of the wall. The family handguard might fit behind it. #speaker:AKIR\n-> Lift the scroll and fit the handguard\n    <<jump TakeItem>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: TakeItem\n---\n<<play_sequence \"s1.jhd0.handguard-switch.start\">>\nRyo Hazuki: The handguard fits the recess. The other scroll may hide the next part of the mechanism. #speaker:AKIR\n<<play_sequence \"s1.jhd0.handguard-switch.finish\">>\n<<set_flag \"story.s1.dojo-handguard-switch.completed\">>\n<<set_flag \"notebook.s1.dojo-handguard-switch\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "use",
+        "area": "JHD0",
+        "object": "KAK2",
+        "priority": 220
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JHD0",
+          "gameHour": 10,
+          "flags": {},
+          "inventory": {
+            "sword_handguard": 1
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.jhd0.handguard-switch": true
+            }
+          },
+          "optionSelections": [
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-dojo-sword-switch",
+    "Title": "Hazuki dojo — the sword switch",
+    "Description": "GameSpot guide printed p38-39: remove the right scroll, insert the sword after the handguard to release the basement entrance. Original KAK1/SKAB geometry; visibility and sideways wall movement, unvoiced captions and held pose/camera are authored, not recovered mechanical animation. Two genuine possessions and the first completed switch gate settlement. Only the switch/notebook saves; basement descent and mirror discovery are independent later events. Sword remains owned as personal access.",
+    "Summary": "Original object use with authored unvoiced captions and inspection staging. Explicit choice and final acknowledgement settle personal inventory/notebook through Yarn; cancellation grants nothing.",
+    "NativeSources": [
+      {
+        "role": "original-object-placement",
+        "locator": "disc1/SCENE/01/JHD0/MAPINFO.BIN#KAK1/SKAB/PONK",
+        "sha256": "e3987fabdb4f66562d8274c26ee4e219a3d12046e1d3e3200cacdcf289cea0ca"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 JHD0 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.dojo-handguard-switch.completed\") || !has_item(\"dojo_sword\", 1) || !has_item(\"sword_handguard\", 1) || flag_set(\"story.s1.dojo-sword-switch.completed\") || !actor_in_bounds(\"AKIR\", \"s1.jhd0.sword-switch\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: The right scroll hides a slot. The dojo sword might operate it. #speaker:AKIR\n-> Lift the scroll and insert the sword\n    <<jump TakeItem>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: TakeItem\n---\n<<play_sequence \"s1.jhd0.sword-switch.start\">>\nRyo Hazuki: The mechanism releases the hidden wall. There is a passage behind it. #speaker:AKIR\n<<play_sequence \"s1.jhd0.sword-switch.finish\">>\n<<set_flag \"story.s1.dojo-sword-switch.completed\">>\n<<set_flag \"notebook.s1.dojo-hidden-door\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "use",
+        "area": "JHD0",
+        "object": "KAK1",
+        "priority": 220
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JHD0",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.dojo-handguard-switch.completed": true
+          },
+          "inventory": {
+            "dojo_sword": 1,
+            "sword_handguard": 1
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.jhd0.sword-switch": true
+            }
+          },
+          "optionSelections": [
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-iwao-mysterious-key",
     "Title": "Iwao's room — the mysterious key",
     "Description": "GameSpot guide printed p12 and p37-38: open Iwao's top drawer, open the gray case and obtain the mysterious key; this can be done early. Original IWWH, ihko and KAGI models/placement; existing drawer animation and containment/picking. Explicit unvoiced text, Ryo pose/camera and omitted detailed case/hand choreography are authored. Server validates proximity and explicit choice, then settles one possession/notebook; no calendar, HP or currency change.",

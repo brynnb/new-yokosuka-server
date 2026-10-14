@@ -509,6 +509,63 @@ func TestMirrorSearchSettlesOnlyAfterCompletedEvents(t *testing.T) {
 			t.Fatal("pickup settled unrelated gameplay", state)
 		}
 	}
+	leftSelector, rightSelector := importFamily("dojo-handguard-switch"), importFamily("dojo-sword-switch")
+	familyFacts.ActorBounds["AKIR"]["s1.jhd0.handguard-switch"] = false
+	familyFacts.ActorBounds["AKIR"]["s1.jhd0.sword-switch"] = true
+	assertYield(t, startFamily(rightSelector), "declined", "pass_trigger")
+	assertYield(t, startFamily(leftSelector), "declined", "pass_trigger")
+	for _, sw := range []struct {
+		selector          scriptcontent.TriggerSelector
+		bounds, milestone string
+	}{
+		{leftSelector, "s1.jhd0.handguard-switch", "story.s1.dojo-handguard-switch.completed"},
+		{rightSelector, "s1.jhd0.sword-switch", "story.s1.dojo-sword-switch.completed"},
+	} {
+		familyFacts.ActorBounds["AKIR"][sw.bounds] = true
+		before, e := db.CharacterState(ctx, account.ID, character.ID)
+		if e != nil {
+			t.Fatal(e)
+		}
+		choose := func() scriptevent.Yield {
+			t.Helper()
+			y := startFamily(sw.selector)
+			assertYield(t, y, "line", "")
+			y = advance(y, scriptruntime.Continue())
+			assertYield(t, y, "options", "")
+			return y
+		}
+		assertUnchanged := func() {
+			t.Helper()
+			after, e := db.CharacterState(ctx, account.ID, character.ID)
+			if e != nil || after.Character.StoryFlags[sw.milestone] || fmt.Sprint(after.Inventory) != fmt.Sprint(before.Inventory) || after.Character.Yen != before.Character.Yen || after.Character.StoryTimeMs != before.Character.StoryTimeMs {
+				t.Fatal("unfinished switch changed personal state", e, after)
+			}
+		}
+		leave := choose()
+		assertYield(t, advance(leave, scriptruntime.Select(leave.Options[1].ID)), "complete", "")
+		assertUnchanged()
+		cancelled := choose()
+		cancelled = advance(cancelled, scriptruntime.Select(cancelled.Options[0].ID))
+		cancelled = advance(cancelled, scriptruntime.Continue())
+		assertYield(t, cancelled, "line", "")
+		advance(cancelled, scriptruntime.Cancel())
+		assertUnchanged()
+		if _, e := engine.Advance(ctx, account.ID, character.ID, cancelled.RunID, scriptruntime.Continue()); e == nil {
+			t.Fatal("stale switch acknowledgement accepted")
+		}
+		y := choose()
+		y = advance(y, scriptruntime.Select(y.Options[0].ID))
+		for i := 0; i < 8 && y.RuntimeEvent.Type != "complete"; i++ {
+			assertUnchanged()
+			y = advance(y, scriptruntime.Continue())
+		}
+		assertYield(t, y, "complete", "")
+		after, e := db.CharacterState(ctx, account.ID, character.ID)
+		if e != nil || !after.Character.StoryFlags[sw.milestone] || fmt.Sprint(after.Inventory) != fmt.Sprint(before.Inventory) || after.Character.Yen != before.Character.Yen || after.Character.CurrentHP != before.Character.CurrentHP || after.Character.StoryTimeMs != before.Character.StoryTimeMs || after.Character.StoryFlags["story.s1.phoenix-mirror.completed"] {
+			t.Fatal("switch did not settle independently", e, after)
+		}
+		assertYield(t, startFamily(sw.selector), "declined", "pass_trigger")
+	}
 	otherSword, err := engine.Start(ctx, account.ID, unearned.ID, swordSelector, familyFacts)
 	if err != nil {
 		t.Fatal(err)
