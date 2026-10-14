@@ -1,5 +1,94 @@
 [
   {
+    "Slug": "story-s1-ine-fuku-looking",
+    "Title": "Ine-san — Fuku-san is looking for you",
+    "Description": "Original Ine-san HUMANS messages; contemporary GameSpot guide printed p36. Optional ordinary conversation in the house, not a prerequisite for the courtyard scene. Original dialogue is condensed to a coherent three-line hint.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "HUMANS.AFS#INE_/ine-fuku-looking",
+        "sha256": "c61b53f0784442505e491a2bba7dc8f608495922f69acfb253be8c10492570a7"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 JOMO INE_\n---\n<<if play_mode() != \"story\" || !opening_completed() || !actor_present(\"INE_\") || !flag_set(\"story.s1.master-chen.completed\") || flag_set(\"story.s1.family-mirror-lead.completed\") || flag_set(\"story.s1.ine-fuku-looking.completed\")>>\n    <<pass_trigger>>\n<<endif>>\n<<look_at_actor \"INE_\" \"AKIR\">>\nIne Hayata: By the way, Fukuhara-san[br/]was looking for you. #voice:F1005B062 #speaker:INE_\nRyo Hazuki: Huh? Fuku-san is? #voice:F1005A054 #speaker:AKIR\nIne Hayata: Well, whatever it is, it seemed important.[br/]He's probably in the Dojo or in his room. #voice:F1005B067 #speaker:INE_\n<<clear_actor_look \"INE_\">>\n<<set_flag \"story.s1.ine-fuku-looking.completed\">>\n<<set_flag \"notebook.s1.fuku-looking\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "talk",
+        "area": "JOMO",
+        "actor": "INE_",
+        "priority": 200
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JOMO",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.master-chen.completed": true
+          },
+          "actorPresence": {
+            "INE_": true
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-family-mirror-lead",
+    "Title": "Fuku-san and Ine-san — the antique-shop lead",
+    "Description": "GameSpot guide printed p36: approach Fuku-san near the courtyard tree, hear his confession, then automatically ask Ine-san about the mirror and learn about an antique shop. Original SORA/INEK bodies, cameras, voices and sounds; source INEK poses place her on the exterior porch. Approach volume and immediate original music start are adaptations. No room-controller reconstruction, native-flag guess, item grant or calendar change. One missing source voice retains its cue without substitute speech.",
+    "Summary": "Original noninteractive presentation; completion or explicit skip settles the personal milestone/notebook through Yarn. Cancellation or preparation failure settles nothing.",
+    "NativeSources": [
+      {
+        "role": "original-cinematic",
+        "locator": "disc2/SCENE/02/JHD0/SORA.PKS#SEQDATS0/1.AUTH",
+        "sha256": "4612acfca36f4b303fcc928d710f42cee713cac15d80e087166d1feaf66cbb2b"
+      },
+      {
+        "role": "original-cinematic",
+        "locator": "disc2/SCENE/02/JHD0/INEK.PKS#SEQDATA1.AUTH",
+        "sha256": "2b94364ecf97a89eae19615f9efb701bb4f970ceee07244bb861a0c721d4f479"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 JHD0 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.master-chen.completed\") || flag_set(\"story.s1.family-mirror-lead.completed\") || !actor_in_bounds(\"AKIR\", \"s1.jhd0.family-mirror-lead\")>>\n    <<pass_trigger>>\n<<endif>>\n<<start_activity \"s1.jhd0.family-fuku.approach\">>\n<<start_activity \"s1.jhd0.family-fuku.conversation\">>\n<<start_activity \"s1.jhd0.family-ine.conversation\">>\n<<set_flag \"story.s1.family-mirror-lead.completed\">>\n<<set_flag \"notebook.s1.antique-shop-lead\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "JHD0",
+        "priority": 230
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JHD0",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.master-chen.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.jhd0.family-mirror-lead": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-master-chen-first-meeting",
     "Title": "Master Chen — the second mirror",
     "Description": "Original A0154 dialogue/voices, MS08 AUTH camera/body movement and M_0154 motion bank. GameSpot guide printed p35: inspect a plate, meet Chen and Gui Zhang, learn about Chi You Men and the Phoenix Mirror, return home next morning at 08:30. Proximity confirmation, original small-dish binding, letter handover cues and bedside return are declared adaptations; no native room-controller requirement, guessed native flag, mirror/item grant, or currency reward. Cancellation/decline settle nothing.",

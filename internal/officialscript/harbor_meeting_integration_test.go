@@ -13,7 +13,7 @@ import (
 	"github.com/brynnb/new-yokosuka-server/internal/store"
 )
 
-func TestFirstChenMeetingSettlesOnlyAfterAllSegments(t *testing.T) {
+func TestChenMeetingAndFamilyLeadSettleOnlyAfterAllSegments(t *testing.T) {
 	url, compilerPath := os.Getenv("NEW_YOKOSUKA_TEST_DATABASE_URL"), os.Getenv("NEW_YOKOSUKA_YARN_COMPILER")
 	if url == "" || compilerPath == "" {
 		t.Skip("isolated PostgreSQL and Yarn compiler required")
@@ -167,4 +167,94 @@ func TestFirstChenMeetingSettlesOnlyAfterAllSegments(t *testing.T) {
 		t.Fatal("completed scene accepted another settlement")
 	}
 	assertYield(t, start(), "declined", "pass_trigger")
+	// Continue through the next authored event using the same earned character,
+	// compiler, engine and transaction boundary instead of a parallel harness.
+	family, ok := Lookup("family-mirror-lead")
+	if !ok {
+		t.Fatal("missing family import")
+	}
+	family.Slug += "-" + suffix
+	family.Triggers[0].Area += "_TEST_" + suffix
+	family.NativeSources[0].Locator += "?test=" + suffix
+	familyDetail, err := db.ImportOfficialYarnScript(ctx, family)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		db.DB().Exec("UPDATE scripts SET current_published_version_id=NULL WHERE id=$1", familyDetail.ID)
+		db.DB().Exec("DELETE FROM scripts WHERE id=$1", familyDetail.ID)
+	}()
+	familySelector := scriptcontent.TriggerSelector{Kind: "enter", Area: family.Triggers[0].Area}
+	familyBounds := map[string]map[string]bool{"AKIR": {"s1.jhd0.family-mirror-lead": false}}
+	familyStart := func() scriptevent.Yield {
+		t.Helper()
+		y, e := engine.Start(ctx, account.ID, character.ID, familySelector, scriptevent.WorldFacts{ActorBounds: familyBounds})
+		if e != nil {
+			t.Fatal(e)
+		}
+		return y
+	}
+	assertYield(t, familyStart(), "declined", "pass_trigger")
+	familyBounds["AKIR"]["s1.jhd0.family-mirror-lead"] = true
+	unearned, err := db.CreateCharacter(ctx, account.ID, "Family"+suffix, "ryo", "exterior", -3, 0, -23, 0, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = db.CompleteOpening(ctx, account.ID, unearned.ID, 0); err != nil {
+		t.Fatal(err)
+	}
+	unearnedYield, err := engine.Start(ctx, account.ID, unearned.ID, familySelector, scriptevent.WorldFacts{ActorBounds: familyBounds})
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertYield(t, unearnedYield, "declined", "pass_trigger")
+	// No optional Ine-san hint flag is required.
+	beforeFamily, err := db.CharacterState(ctx, account.ID, character.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	familyUnchanged := func() {
+		t.Helper()
+		n, e := db.CharacterState(ctx, account.ID, character.ID)
+		if e != nil || n.Character.StoryFlags["story.s1.family-mirror-lead.completed"] || n.Character.StoryFlags["notebook.s1.antique-shop-lead"] || n.Character.StoryTimeMs != beforeFamily.Character.StoryTimeMs || n.Character.WorldID != beforeFamily.Character.WorldID || n.Character.Yen != beforeFamily.Character.Yen {
+			t.Fatal("partial family presentation settled an outcome", e, n)
+		}
+	}
+	familySegments := []string{"s1.jhd0.family-fuku.approach", "s1.jhd0.family-fuku.conversation", "s1.jhd0.family-ine.conversation"}
+	for stop := range familySegments {
+		fy := familyStart()
+		for i := 0; i < stop; i++ {
+			fy = advance(fy, scriptruntime.Continue())
+		}
+		assertYield(t, fy, "command", "start_activity")
+		familyUnchanged()
+		advance(fy, scriptruntime.Cancel())
+		familyUnchanged()
+		if _, e := engine.Advance(ctx, account.ID, character.ID, fy.RunID, scriptruntime.Continue()); e == nil {
+			t.Fatal("cancelled family acknowledgement accepted")
+		}
+	}
+	fy := familyStart()
+	for _, segment := range familySegments {
+		assertYield(t, fy, "command", "start_activity")
+		if len(fy.RuntimeEvent.Arguments) != 1 || fy.RuntimeEvent.Arguments[0].Value == nil || *fy.RuntimeEvent.Arguments[0].Value != segment {
+			t.Fatal("wrong family scene order", fy.RuntimeEvent)
+		}
+		familyUnchanged()
+		fy = advance(fy, scriptruntime.Continue())
+	}
+	for i := 0; i < 6 && fy.RuntimeEvent.Type != "complete"; i++ {
+		familyUnchanged()
+		fy = advance(fy, scriptruntime.Continue())
+	}
+	assertYield(t, fy, "complete", "")
+	afterFamily, err := db.CharacterState(ctx, account.ID, character.ID)
+	if err != nil || !afterFamily.Character.StoryFlags["story.s1.family-mirror-lead.completed"] || !afterFamily.Character.StoryFlags["notebook.s1.antique-shop-lead"] || afterFamily.Character.StoryFlags["story.s1.phoenix-mirror.completed"] || afterFamily.Character.StoryTimeMs != beforeFamily.Character.StoryTimeMs || afterFamily.Character.WorldID != beforeFamily.Character.WorldID || afterFamily.Character.X != beforeFamily.Character.X || afterFamily.Character.Z != beforeFamily.Character.Z || afterFamily.Character.Yen != beforeFamily.Character.Yen || afterFamily.Character.CurrentHP != beforeFamily.Character.CurrentHP || len(afterFamily.Inventory) != len(beforeFamily.Inventory) {
+		t.Fatal("family clue was not atomic or granted unrelated gameplay", err, afterFamily)
+	}
+	assertYield(t, familyStart(), "declined", "pass_trigger")
+	otherState, err := db.CharacterState(ctx, account.ID, unearned.ID)
+	if err != nil || otherState.Character.StoryFlags["story.s1.family-mirror-lead.completed"] || otherState.Character.StoryFlags["notebook.s1.antique-shop-lead"] {
+		t.Fatal("family outcome leaked to another character", err, otherState)
+	}
 }
