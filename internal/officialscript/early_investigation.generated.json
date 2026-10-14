@@ -1,5 +1,246 @@
 [
   {
+    "Slug": "story-s1-basement-floor",
+    "Title": "Hazuki basement — floor marks",
+    "Description": "GameSpot guide p40: scratches reveal that the shelf can move. Original floor, authored inspection surface/captions/camera; exact scratch artwork/gesture is not recovered. Optional photo, leaf and move scroll do not gate this mandatory investigation.",
+    "Summary": "Original object use with authored unvoiced captions and inspection staging. Explicit choice and final acknowledgement settle personal inventory/notebook through Yarn; cancellation grants nothing.",
+    "NativeSources": [
+      {
+        "role": "original-room",
+        "locator": "disc2/SCENE/02/YDB1/MAPINFO.BIN",
+        "sha256": "3c954c79cf22327bc736c0ef07f95126468880074c55247cf04085c51ebbf0f1"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 YDB1 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.basement-visited\") || flag_set(\"story.s1.basement-floor.completed\") || !actor_in_bounds(\"AKIR\", \"s1.ydb1.shelf-search\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: The floor beside this shelf looks scuffed. #speaker:AKIR\n-> Examine the floor\n    <<jump TakeItem>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: TakeItem\n---\n<<play_sequence \"s1.ydb1.floor.start\">>\nRyo Hazuki: These marks suggest that the shelf has been moved before. #speaker:AKIR\n<<play_sequence \"s1.ydb1.floor.finish\">>\n<<set_flag \"story.s1.basement-floor.completed\">>\n<<set_flag \"notebook.s1.basement-floor\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "use",
+        "area": "YDB1",
+        "object": "FLOR",
+        "priority": 250
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "YDB1",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.basement-visited": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.ydb1.shelf-search": true
+            }
+          },
+          "optionSelections": [
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-basement-shelf",
+    "Title": "Hazuki basement — move the shelf",
+    "Description": "GameSpot guide p40 shelf/wall sequence. Original shelf-pull motion with authored cabinet identity, pose/camera and instant sideways translation. Cancellation restores the shelf; completed Yarn saves its personal moved state.",
+    "Summary": "Original object use with authored unvoiced captions and inspection staging. Explicit choice and final acknowledgement settle personal inventory/notebook through Yarn; cancellation grants nothing.",
+    "NativeSources": [
+      {
+        "role": "original-motion",
+        "locator": "disc2/SCENE/02/YDB1/MPK00.PKS#M_0138.MOTN/AKI_HIKU_TANA_0138",
+        "sha256": "b87b57426d1d3e7dafb340b3086c381e85862d401008f14902bbd822d3ed327e"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 YDB1 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.basement-floor.completed\") || flag_set(\"story.s1.basement-shelf.completed\") || !actor_in_bounds(\"AKIR\", \"s1.ydb1.shelf-search\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: This shelf seems to have been moved along the wall. #speaker:AKIR\n-> Pull the shelf aside\n    <<jump TakeItem>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: TakeItem\n---\n<<play_sequence \"s1.ydb1.shelf.start\">>\nRyo Hazuki: There is a discolored patch of wall behind the shelf. I need something to break it open. #speaker:AKIR\n<<play_sequence \"s1.ydb1.shelf.finish\">>\n<<set_flag \"story.s1.basement-shelf.completed\">>\n<<set_flag \"notebook.s1.basement-wall\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "use",
+        "area": "YDB1",
+        "object": "SHEF",
+        "priority": 250
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "YDB1",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.basement-floor.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.ydb1.shelf-search": true
+            }
+          },
+          "optionSelections": [
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-basement-axe",
+    "Title": "Hazuki basement — collect the axe",
+    "Description": "GameSpot guide p40: axe near the entrance. Original axe/pickup motion, authored placement/camera/grip. Genuine once-only inventory possession is required for the wall.",
+    "Summary": "Original object use with authored unvoiced captions and inspection staging. Explicit choice and final acknowledgement settle personal inventory/notebook through Yarn; cancellation grants nothing.",
+    "NativeSources": [
+      {
+        "role": "original-prop",
+        "locator": "disc2/SCENE/02/YDB1/MPK00.PKS#ONOS500G.CHRM",
+        "sha256": "c4cc7dca0e7194d3734bda8f34bd0b771f84fd342a32c82d611c3d3feddac147"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 YDB1 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.basement-visited\") || flag_set(\"story.s1.basement-axe.completed\") || !actor_in_bounds(\"AKIR\", \"s1.ydb1.axe-search\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: An axe has been left near the entrance. #speaker:AKIR\n-> Take the axe\n    <<jump TakeItem>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: TakeItem\n---\n<<play_sequence \"s1.ydb1.axe.start\">>\nRyo Hazuki: I can use this axe to investigate the wall. #speaker:AKIR\n<<play_sequence \"s1.ydb1.axe.finish\">>\n<<give_item \"basement_axe\" 1>>\n<<set_flag \"story.s1.basement-axe.completed\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "use",
+        "area": "YDB1",
+        "object": "AXE_",
+        "priority": 250
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "YDB1",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.basement-visited": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.ydb1.axe-search": true
+            }
+          },
+          "optionSelections": [
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-basement-wall",
+    "Title": "Hazuki basement — break the hidden wall",
+    "Description": "GameSpot guide p40: axe opens the discolored wall. Original strike/KABE hole geometry, authored pose/grip/shot and condensed wall reveal. Repeated-strike minigame, debris and safe/lid choreography omitted. This event does not grant the mirror.",
+    "Summary": "Original object use with authored unvoiced captions and inspection staging. Explicit choice and final acknowledgement settle personal inventory/notebook through Yarn; cancellation grants nothing.",
+    "NativeSources": [
+      {
+        "role": "original-motion",
+        "locator": "disc2/SCENE/02/YDB1/MPK00.PKS#M_0138.MOTN/AKI_KABEKOWA_ONO_TIKA_FE",
+        "sha256": "b87b57426d1d3e7dafb340b3086c381e85862d401008f14902bbd822d3ed327e"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 YDB1 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.basement-shelf.completed\") || !has_item(\"basement_axe\", 1) || flag_set(\"story.s1.basement-wall.completed\") || !actor_in_bounds(\"AKIR\", \"s1.ydb1.shelf-search\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: The wall behind the shelf is a different color. #speaker:AKIR\n-> Break it open with the axe\n    <<jump TakeItem>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: TakeItem\n---\n<<play_sequence \"s1.ydb1.wall.start\">>\nRyo Hazuki: Something has been hidden in the wall. It looks like a mirror. #speaker:AKIR\n<<play_sequence \"s1.ydb1.wall.finish\">>\n<<set_flag \"story.s1.basement-wall.completed\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "use",
+        "area": "YDB1",
+        "object": "WALL",
+        "priority": 250
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "YDB1",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.basement-shelf.completed": true
+          },
+          "inventory": {
+            "basement_axe": 1
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.ydb1.shelf-search": true
+            }
+          },
+          "optionSelections": [
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-phoenix-mirror",
+    "Title": "Hazuki basement — recover the Phoenix Mirror",
+    "Description": "GameSpot guide p40: recover mirror, then speak to Fuku-san in dojo. Original mirror/taking-mirror motion, authored discovery/inspection pose/camera/grip and unvoiced captions. Final acknowledgement atomically grants item/notebook. Safe handling and automatic return condensed to playable explicit return; Fuku follow-up is separate.",
+    "Summary": "Original object use with authored unvoiced captions and inspection staging. Explicit choice and final acknowledgement settle personal inventory/notebook through Yarn; cancellation grants nothing.",
+    "NativeSources": [
+      {
+        "role": "original-prop",
+        "locator": "disc2/SCENE/02/YDB1/MPK00.PKS#PNX02M1G.CHRM",
+        "sha256": "b8abb8ddad33c16097a60085f91f40fb82f5a175132cabc0101104ae54c81bb0"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 YDB1 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.basement-wall.completed\") || !has_item(\"basement_axe\", 1) || flag_set(\"story.s1.phoenix-mirror.completed\") || !actor_in_bounds(\"AKIR\", \"s1.ydb1.shelf-search\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: This must be the other mirror Master Chen described. #speaker:AKIR\n-> Take the Phoenix Mirror\n    <<jump TakeItem>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: TakeItem\n---\n<<play_sequence \"s1.ydb1.mirror.start\">>\nRyo Hazuki: I found the Phoenix Mirror. I should return to the dojo and speak to Fuku-san. #speaker:AKIR\n<<play_sequence \"s1.ydb1.mirror.finish\">>\n<<give_item \"phoenix_mirror\" 1>>\n<<set_flag \"story.s1.phoenix-mirror.completed\">>\n<<set_flag \"notebook.s1.phoenix-mirror\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "use",
+        "area": "YDB1",
+        "object": "HOKY",
+        "priority": 250
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "YDB1",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.basement-wall.completed": true
+          },
+          "inventory": {
+            "basement_axe": 1
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.ydb1.shelf-search": true
+            }
+          },
+          "optionSelections": [
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-basement-descent",
     "Title": "Hazuki dojo — descend into the basement",
     "Description": "GameSpot guide printed p39: approach the hole behind the opened dojo wall and descend. Authored approach/standing close-up and unvoiced confirmation condense walking past the source's script-owned perimeter and ladder animation. Server requires the solved switches, checks accepted proximity and atomically saves an authored floor-supported YDB1 arrival and notebook. Safe return and re-entry are repeatable, without item/economy/calendar rewards. Original YDB1 has no recovered typed/default player arrival; do not claim this is a native entry.",

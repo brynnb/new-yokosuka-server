@@ -635,4 +635,92 @@ func TestMirrorSearchSettlesOnlyAfterCompletedEvents(t *testing.T) {
 		t.Fatal(err)
 	}
 	assertYield(t, otherSword, "declined", "pass_trigger")
+
+	// Continue the genuinely earned mirror chain through ordinary object-use
+	// routes. No client animation result is a substitute for an owned axe or
+	// committed shelf/wall prerequisite.
+	floor, shelf, axe := importFamily("basement-floor"), importFamily("basement-shelf"), importFamily("basement-axe")
+	wall, mirror := importFamily("basement-wall"), importFamily("phoenix-mirror")
+	familyFacts.ActorBounds["AKIR"]["s1.ydb1.shelf-search"] = true
+	familyFacts.ActorBounds["AKIR"]["s1.ydb1.axe-search"] = true
+	assertYield(t, startFamily(shelf), "declined", "pass_trigger")
+	assertYield(t, startFamily(wall), "declined", "pass_trigger")
+	assertYield(t, startFamily(mirror), "declined", "pass_trigger")
+	for _, step := range []struct {
+		selector   scriptcontent.TriggerSelector
+		flag, item string
+	}{
+		{floor, "story.s1.basement-floor.completed", ""},
+		{shelf, "story.s1.basement-shelf.completed", ""},
+		{axe, "story.s1.basement-axe.completed", "basement_axe"},
+		{wall, "story.s1.basement-wall.completed", ""},
+		{mirror, "story.s1.phoenix-mirror.completed", "phoenix_mirror"},
+	} {
+		before, e := db.CharacterState(ctx, account.ID, character.ID)
+		if e != nil {
+			t.Fatal(e)
+		}
+		unchanged := func() {
+			t.Helper()
+			after, e := db.CharacterState(ctx, account.ID, character.ID)
+			if e != nil || after.Character.StoryFlags[step.flag] || fmt.Sprint(after.Inventory) != fmt.Sprint(before.Inventory) || after.Character.Yen != before.Character.Yen {
+				t.Fatal("unfinished basement use settled", e, after)
+			}
+		}
+		options := func() scriptevent.Yield {
+			t.Helper()
+			y := startFamily(step.selector)
+			assertYield(t, y, "line", "")
+			y = advance(y, scriptruntime.Continue())
+			assertYield(t, y, "options", "")
+			return y
+		}
+		leave := options()
+		assertYield(t, advance(leave, scriptruntime.Select(leave.Options[1].ID)), "complete", "")
+		unchanged()
+		cancelled := options()
+		cancelled = advance(cancelled, scriptruntime.Select(cancelled.Options[0].ID))
+		assertYield(t, cancelled, "command", "play_sequence")
+		cancelled = advance(cancelled, scriptruntime.Continue())
+		assertYield(t, cancelled, "line", "")
+		advance(cancelled, scriptruntime.Cancel())
+		unchanged()
+		if _, e := engine.Advance(ctx, account.ID, character.ID, cancelled.RunID, scriptruntime.Continue()); e == nil {
+			t.Fatal("stale basement acknowledgement accepted")
+		}
+		y := options()
+		y = advance(y, scriptruntime.Select(y.Options[0].ID))
+		for i := 0; i < 8 && y.RuntimeEvent.Type != "complete"; i++ {
+			unchanged()
+			y = advance(y, scriptruntime.Continue())
+		}
+		assertYield(t, y, "complete", "")
+		after, e := db.CharacterState(ctx, account.ID, character.ID)
+		if e != nil || !after.Character.StoryFlags[step.flag] || after.Character.Yen != before.Character.Yen || after.Character.CurrentHP != before.Character.CurrentHP || after.Character.StoryTimeMs != before.Character.StoryTimeMs {
+			t.Fatal("basement outcome not atomic", e, after)
+		}
+		if step.item != "" {
+			found := false
+			for _, item := range after.Inventory {
+				if item.Key == step.item {
+					found = true
+					if item.Quantity != 1 || item.Usable {
+						t.Fatal("wrong basement item", item)
+					}
+				}
+			}
+			if !found {
+				t.Fatal("missing basement possession", step.item)
+			}
+		}
+		assertYield(t, startFamily(step.selector), "declined", "pass_trigger")
+		if step.selector.Object == "SHEF" {
+			assertYield(t, startFamily(wall), "declined", "pass_trigger")
+		}
+		unearnedUse, e := engine.Start(ctx, account.ID, unearned.ID, step.selector, familyFacts)
+		if e != nil {
+			t.Fatal(e)
+		}
+		assertYield(t, unearnedUse, "declined", "pass_trigger")
+	}
 }
