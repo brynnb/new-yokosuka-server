@@ -35,18 +35,20 @@ type challengeDefinition struct {
 	Label    string   `json:"label"`
 	Buttons  []string `json:"buttons"`
 	WindowMs int64    `json:"windowMs"`
+	Kind     string   `json:"kind,omitempty"`
 }
 
 type ChallengePrompt struct {
-	ID           string `json:"id"`
-	Label        string `json:"label"`
-	Token        string `json:"token"`
-	Button       string `json:"button,omitempty"`
-	Index        int    `json:"index"`
-	Count        int    `json:"count"`
-	Ready        bool   `json:"ready"`
-	DeadlineMs   int64  `json:"deadlineMs,omitempty"`
-	ServerTimeMs int64  `json:"serverTimeMs"`
+	ID           string          `json:"id"`
+	Label        string          `json:"label"`
+	Token        string          `json:"token"`
+	Button       string          `json:"button,omitempty"`
+	Index        int             `json:"index"`
+	Count        int             `json:"count"`
+	Ready        bool            `json:"ready"`
+	DeadlineMs   int64           `json:"deadlineMs,omitempty"`
+	ServerTimeMs int64           `json:"serverTimeMs"`
+	Navigation   *NavigationView `json:"navigation,omitempty"`
 }
 
 type challengeAttempt struct {
@@ -55,6 +57,7 @@ type challengeAttempt struct {
 	ready      bool
 	token      string
 	deadline   time.Time
+	navigation *navigationAttempt
 }
 
 func newChallenge(id string) (*challengeAttempt, error) {
@@ -68,7 +71,7 @@ func newChallenge(id string) (*challengeAttempt, error) {
 		if definition.ID != id {
 			continue
 		}
-		if len(definition.Buttons) == 0 || definition.WindowMs <= 0 {
+		if definition.Kind != "navigation" && (len(definition.Buttons) == 0 || definition.WindowMs <= 0) {
 			return nil, fmt.Errorf("invalid challenge %s", id)
 		}
 		for _, button := range definition.Buttons {
@@ -77,6 +80,13 @@ func newChallenge(id string) (*challengeAttempt, error) {
 			}
 		}
 		attempt := &challengeAttempt{definition: definition}
+		if definition.Kind == "navigation" {
+			navigation, err := newNavigation(id)
+			if err != nil {
+				return nil, err
+			}
+			attempt.navigation = navigation
+		}
 		if err := attempt.nextToken(); err != nil {
 			return nil, err
 		}
@@ -96,11 +106,30 @@ func (a *challengeAttempt) nextToken() error {
 
 func (a *challengeAttempt) prompt(now time.Time) *ChallengePrompt {
 	view := &ChallengePrompt{ID: a.definition.ID, Label: a.definition.Label, Token: a.token, Index: a.index, Count: len(a.definition.Buttons), Ready: a.ready, ServerTimeMs: now.UnixMilli()}
+	if a.navigation != nil {
+		view.Ready = a.navigation.ready
+		view.Count = 1
+		view.Navigation = a.navigation.view(now)
+		return view
+	}
 	if a.ready {
 		view.Button = a.definition.Buttons[a.index]
 		view.DeadlineMs = a.deadline.UnixMilli()
 	}
 	return view
+}
+
+func (a *challengeAttempt) respondInput(input scriptruntime.Input, now time.Time) (string, error) {
+	if input.ChallengeToken != a.token {
+		return "", nil
+	}
+	if a.navigation != nil {
+		return a.navigation.respond(input, now)
+	}
+	if input.Type == "challengeMove" {
+		return "", ErrInvalidNavigationInput
+	}
+	return a.respond(input.Type, input.ChallengeToken, input.Button, now)
 }
 
 // Only server receipt time decides a response window. An old prompt token is

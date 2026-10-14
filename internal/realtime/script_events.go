@@ -190,7 +190,15 @@ func (h *Hub) HandleScriptEventAdvance(client *Client, request protocol.ScriptEv
 		return h.rejectScriptEvent(client, request.RequestID, request.RunID, "invalid_request", "Invalid script event response.")
 	}
 	var input scriptruntime.Input
+	if request.Navigation != nil && request.Action != "challenge_move" {
+		return h.rejectScriptEvent(client, request.RequestID, request.RunID, "invalid_request", "Unexpected navigation intent.")
+	}
 	switch request.Action {
+	case "challenge_move":
+		if len(request.ChallengeToken) != 32 || request.OptionID != nil || request.Button != "" || request.CombatToken != "" || request.Combat != nil || !scriptevent.ValidateNavigationIntent(request.Navigation) {
+			return h.rejectScriptEvent(client, request.RequestID, request.RunID, "invalid_request", "Invalid navigation intent.")
+		}
+		input = scriptruntime.Input{Type: "challengeMove", ChallengeToken: request.ChallengeToken, Navigation: request.Navigation}
 	case "combat_ready", "combat_input":
 		if len(request.CombatToken) != 32 || request.OptionID != nil || request.ChallengeToken != "" || request.Button != "" || request.Action == "combat_input" && !scriptevent.ValidateCombatIntent(request.Combat) || request.Action == "combat_ready" && request.Combat != nil {
 			return h.rejectScriptEvent(client, request.RequestID, request.RunID, "invalid_request", "Invalid combat intent.")

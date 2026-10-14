@@ -199,13 +199,8 @@ func (engine *Engine) Advance(
 	if active.combat != nil && input.Type != "cancel" {
 		// Input snapshots are frequent, but durable lease renewal is bounded.
 		// Settlement still validates the exact lease/mode/revision transactionally.
-		if now.Sub(active.combat.lastRenew) > time.Second {
-			if _, err := engine.repository.RenewScriptEvent(ctx, runID, active.record.LeaseToken); err != nil {
-				engine.remove(active)
-				_ = active.session.Close()
-				return Yield{}, err
-			}
-			active.combat.lastRenew = now
+		if err := engine.renewEventLease(ctx, active, &active.combat.lastRenew, now); err != nil {
+			return Yield{}, err
 		}
 		result, err := active.combat.respond(input, now)
 		if err != nil {
@@ -228,28 +223,36 @@ func (engine *Engine) Advance(
 	if active.combat == nil && (input.Type == "combatReady" || input.Type == "combatInput") {
 		return Yield{}, ErrStaleCombatInput
 	}
-	if _, err := engine.repository.RenewScriptEvent(ctx, runID, active.record.LeaseToken); err != nil {
-		engine.remove(active)
-		_ = active.session.Close()
+	navigation := active.challenge != nil && active.challenge.navigation != nil && input.Type != "cancel"
+	var renewal *time.Time
+	if navigation {
+		renewal = &active.challenge.navigation.lastRenew
+	}
+	if err := engine.renewEventLease(ctx, active, renewal, now); err != nil {
 		return Yield{}, err
 	}
-	if active.challenge == nil && (input.Type == "challengeReady" || input.Type == "challengeInput" || input.Type == "challengePoll") {
+	if active.challenge == nil && (input.Type == "challengeReady" || input.Type == "challengeInput" || input.Type == "challengePoll" || input.Type == "challengeMove") {
 		return Yield{}, ErrStaleChallengeInput
 	}
 	if active.challenge != nil && input.Type != "cancel" {
-		if err := engine.recordTrace(ctx, active, active.lastRuntimeSequence, "controller", input.Type, input); err != nil {
-			return Yield{}, engine.fail(ctx, active, "trace", err)
+		// Continuous navigation follows combat's bounded lease/terminal trace
+		// policy, rather than writing every 10 Hz movement snapshot to PostgreSQL.
+		if !navigation {
+			if err := engine.recordTrace(ctx, active, active.lastRuntimeSequence, "controller", input.Type, input); err != nil {
+				return Yield{}, engine.fail(ctx, active, "trace", err)
+			}
 		}
-		now := time.Now()
-		if engine.now != nil {
-			now = engine.now()
-		}
-		result, err := active.challenge.respond(input.Type, input.ChallengeToken, input.Button, now)
+		result, err := active.challenge.respondInput(input, now)
 		if err != nil {
 			return Yield{}, engine.fail(ctx, active, "challenge", err)
 		}
 		if result == "" {
 			return active.challengeYield(now), nil
+		}
+		if navigation {
+			if err := engine.recordTrace(ctx, active, active.lastRuntimeSequence, "runtime", "navigation_"+result, active.challenge.navigation.view(now)); err != nil {
+				return Yield{}, engine.fail(ctx, active, "trace", err)
+			}
 		}
 		if active.state.facts.ActivityResults == nil {
 			active.state.facts.ActivityResults = map[string]string{}
@@ -259,6 +262,23 @@ func (engine *Engine) Advance(
 		input = scriptruntime.Continue()
 	}
 	return engine.pump(ctx, active, &input)
+}
+
+// A nil clock requests ordinary renewal; continuous mechanics renew at most
+// once per second. Final settlement still validates the exact durable lease.
+func (engine *Engine) renewEventLease(ctx context.Context, active *activeEvent, lastRenew *time.Time, now time.Time) error {
+	if lastRenew != nil && now.Sub(*lastRenew) <= time.Second {
+		return nil
+	}
+	if _, err := engine.repository.RenewScriptEvent(ctx, active.record.RunID, active.record.LeaseToken); err != nil {
+		engine.remove(active)
+		_ = active.session.Close()
+		return err
+	}
+	if lastRenew != nil {
+		*lastRenew = now
+	}
+	return nil
 }
 
 func (engine *Engine) pump(ctx context.Context, active *activeEvent, input *scriptruntime.Input) (Yield, error) {

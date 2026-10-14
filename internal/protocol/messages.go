@@ -156,14 +156,15 @@ type ScriptEventStartRequest struct {
 
 type ScriptEventAdvanceRequest struct {
 	Header
-	RequestID      string                      `json:"requestId"`
-	RunID          int64                       `json:"runId"`
-	Action         string                      `json:"action"`
-	OptionID       *int                        `json:"optionId,omitempty"`
-	ChallengeToken string                      `json:"challengeToken,omitempty"`
-	Button         string                      `json:"button,omitempty"`
-	CombatToken    string                      `json:"combatToken,omitempty"`
-	Combat         *scriptruntime.CombatIntent `json:"combat,omitempty"`
+	RequestID      string                          `json:"requestId"`
+	RunID          int64                           `json:"runId"`
+	Action         string                          `json:"action"`
+	OptionID       *int                            `json:"optionId,omitempty"`
+	ChallengeToken string                          `json:"challengeToken,omitempty"`
+	Button         string                          `json:"button,omitempty"`
+	CombatToken    string                          `json:"combatToken,omitempty"`
+	Combat         *scriptruntime.CombatIntent     `json:"combat,omitempty"`
+	Navigation     *scriptruntime.NavigationIntent `json:"navigation,omitempty"`
 }
 
 type ScriptEventYield struct {

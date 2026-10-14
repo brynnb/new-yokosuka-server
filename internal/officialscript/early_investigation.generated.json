@@ -1,5 +1,51 @@
 [
   {
+    "Slug": "story-s1-old-district-stealth",
+    "Title": "Old Warehouse District — evade patrols",
+    "Description": "Guide printed p34-35: avoid patrolling guards, use Warehouse No.8's door; being caught returns Ryo the next day. Original collision geometry, character models and voices; three patrol routes, 2D vision, detection/cover balance and presentation are authored. Server movement/door-use result gates MS08 arrival. Cancellation/connection interruption do not penalize the calendar or grant success; actual capture settles next morning and gate recovery atomically. Master Chen is a separate subsequent event.",
+    "Summary": "Original district geometry, actors and voices; authored server-controlled patrol avoidance. Real door use settles arrival; capture advances the personal calendar and returns to the gate.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc2/data/SCENE/02/STREAM/E1006.AFS#AKIR/old-district-stealth",
+        "sha256": "71e02e2ac02798d403ac73ae8d8a123bf3b0b3923de574c181b0d09ec262ff3e"
+      },
+      {
+        "role": "movement-geometry",
+        "locator": "disc2/SCENE/02/MKSG/MAPINFO.BIN#COLI/0000",
+        "sha256": "8c26c6de22132f8b42a450b31fb3ad4f0a954948e794419319528ac63ce790ae"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 MKSG AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.old-district-entry.completed\") || flag_set(\"story.s1.old-district-stealth.completed\") || (game_hour() < 19 || game_hour() >= 24)>>\n    <<pass_trigger>>\n<<endif>>\n<<play_sequence \"s1.mksg.patrol-introduction.start\">>\nRyo Hazuki: Security guards...[br/]I can't let them catch me. #voice:E1006A014 #speaker:AKIR\n<<play_sequence \"s1.mksg.patrol-introduction.finish\">>\n<<jump Sneak>>\n===\ntitle: Sneak\n---\n<<start_challenge \"s1.mksg.patrols\">>\n<<if challenge_result(\"s1.mksg.patrols\") == \"interrupted\">>\n-> Try again\n    <<jump Sneak>>\n-> Leave it for now\n    <<complete>>\n<<elseif challenge_result(\"s1.mksg.patrols\") != \"success\">>\n<<play_sequence \"s1.mksg.caught.start\">>\nYasutomo Miyagi: Only authorized personnel are allowed here![br/]and you aren't allowed. #voice:E1006E009 #speaker:KEBB\n<<play_sequence \"s1.mksg.caught.finish\">>\n<<increment_progress \"story.s1.old-district.caught-count\" 1>>\n<<advance_story_time \"s1.wait.morning\">>\n<<travel_story \"s1.harbor.old-district-gate\">>\n<<clear_flag \"story.s1.old-district-entry.completed\">>\n<<clear_flag \"story.s1.old-district-day-gate.completed\">>\n<<complete>>\n<<else>>\n<<travel_story \"s1.harbor.old-eight-interior\">>\n<<set_flag \"story.s1.old-district-stealth.completed\">>\n<<complete>>\n<<endif>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "automatic",
+        "area": "MKSG",
+        "priority": 210
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MKSG",
+          "gameHour": 19,
+          "flags": {
+            "story.s1.old-district-entry.completed": true
+          },
+          "actorPresence": {},
+          "activityResults": {
+            "s1.mksg.patrols": "success"
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-old-district-day-gate",
     "Title": "Old Warehouse District — daytime gate",
     "Description": "Original SA1039 KEBB guard voices. Guide printed p33-34 says the daytime gate is restricted and entry is possible after 19:00. Authored gate approach/staging near original MFSY entry 1; optional advice, not a prerequisite for players arriving at night.",
@@ -59,7 +105,7 @@
         "sha256": "278572918f746220750e700c65b42a57c9872c3bc68baec95e41d61938d617a3"
       }
     ],
-    "SourceText": "title: Start\ntags: adaptation story disc2 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.warehouse-eight-overheard.completed\") || flag_set(\"story.s1.old-district-entry.completed\") || (game_hour() < 19 || game_hour() >= 24) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.old-district-night-entry\")>>\n    <<pass_trigger>>\n<<endif>>\n<<play_sequence \"s1.mfsy.old-district-night-approach.start\">>\nRyo Hazuki: No one's here...Go! #voice:E1008A010 #speaker:AKIR\n<<play_sequence \"s1.mfsy.old-district-night-approach.finish\">>\n<<play_sequence \"s1.mfsy.old-district-head-bump.start\">>\n<<play_sequence \"s1.mfsy.old-district-head-bump.finish\">>\n<<jump Catch>>\n===\ntitle: Catch\n---\n<<play_sequence \"s1.mfsy.old-district-prompt.start\">>\n<<start_challenge \"s1.mfsy.old-district-flashlight\">>\n<<play_sequence \"s1.mfsy.old-district-prompt.finish\">>\n<<if challenge_result(\"s1.mfsy.old-district-flashlight\") != \"success\">>\n-> Try again\n    <<jump Catch>>\n-> Leave it for now\n    <<complete>>\n<<else>>\n<<play_sequence \"s1.mfsy.old-district-catch.start\">>\n<<play_sequence \"s1.mfsy.old-district-catch.finish\">>\n<<travel_story \"s1.harbor.old-district-entry\">>\n<<set_flag \"story.s1.old-district-entry.completed\">>\n<<set_flag \"notebook.s1.old-district-patrols\">>\n<<complete>>\n<<endif>>\n\n===\n",
+    "SourceText": "title: Start\ntags: adaptation story disc2 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.warehouse-eight-overheard.completed\") || flag_set(\"story.s1.old-district-entry.completed\") || (game_hour() < 19 || game_hour() >= 24) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.old-district-night-entry\")>>\n    <<pass_trigger>>\n<<endif>>\n<<play_sequence \"s1.mfsy.old-district-night-approach.start\">>\nRyo Hazuki: No one's here...Go! #voice:E1008A010 #speaker:AKIR\n<<play_sequence \"s1.mfsy.old-district-night-approach.finish\">>\n<<if flag_set(\"story.s1.old-district-flashlight.caught\")>>\n<<jump Enter>>\n<<endif>>\n<<play_sequence \"s1.mfsy.old-district-head-bump.start\">>\n<<play_sequence \"s1.mfsy.old-district-head-bump.finish\">>\n<<jump Catch>>\n===\ntitle: Catch\n---\n<<play_sequence \"s1.mfsy.old-district-prompt.start\">>\n<<start_challenge \"s1.mfsy.old-district-flashlight\">>\n<<play_sequence \"s1.mfsy.old-district-prompt.finish\">>\n<<if challenge_result(\"s1.mfsy.old-district-flashlight\") != \"success\">>\n-> Try again\n    <<jump Catch>>\n-> Leave it for now\n    <<complete>>\n<<else>>\n<<play_sequence \"s1.mfsy.old-district-catch.start\">>\n<<play_sequence \"s1.mfsy.old-district-catch.finish\">>\n<<jump Enter>>\n<<endif>>\n===\ntitle: Enter\n---\n<<travel_story \"s1.harbor.old-district-entry\">>\n<<set_flag \"story.s1.old-district-entry.completed\">>\n<<set_flag \"notebook.s1.old-district-patrols\">>\n<<set_flag \"story.s1.old-district-flashlight.caught\">>\n<<complete>>\n\n===\n",
     "Triggers": [
       {
         "nodeId": "Start",
