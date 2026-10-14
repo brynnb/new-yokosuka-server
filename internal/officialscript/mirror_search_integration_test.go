@@ -370,7 +370,7 @@ func TestMirrorSearchSettlesOnlyAfterCompletedEvents(t *testing.T) {
 			t.Fatal(e)
 		}
 		familyIDs = append(familyIDs, detail.ID)
-		return scriptcontent.TriggerSelector{Kind: def.Triggers[0].Kind, Area: def.Triggers[0].Area}
+		return scriptcontent.TriggerSelector{Kind: def.Triggers[0].Kind, Area: def.Triggers[0].Area, Object: def.Triggers[0].Object}
 	}
 	fukuSelector, crestSelector := importFamily("fuku-handguard-home"), importFamily("ine-family-crest")
 	familyFacts := scriptevent.WorldFacts{ActorBounds: map[string]map[string]bool{"AKIR": {"s1.jomo.ine-family-crest": true}}}
@@ -437,4 +437,81 @@ func TestMirrorSearchSettlesOnlyAfterCompletedEvents(t *testing.T) {
 		t.Fatal(err)
 	}
 	assertYield(t, uy, "declined", "pass_trigger")
+	keySelector, swordSelector := importFamily("iwao-mysterious-key"), importFamily("dojo-sword-case")
+	familyFacts.ActorBounds["AKIR"]["s1.jomo.iwao-key"] = false
+	familyFacts.ActorBounds["AKIR"]["s1.jhd0.sword-case"] = true
+	assertYield(t, startFamily(keySelector), "declined", "pass_trigger")
+	assertYield(t, startFamily(swordSelector), "declined", "pass_trigger")
+	for _, pickup := range []struct {
+		selector           scriptcontent.TriggerSelector
+		bounds, item, flag string
+	}{
+		{keySelector, "s1.jomo.iwao-key", "mysterious_key", "notebook.s1.mysterious-key"},
+		{swordSelector, "s1.jhd0.sword-case", "dojo_sword", "notebook.s1.dojo-sword"},
+	} {
+		familyFacts.ActorBounds["AKIR"][pickup.bounds] = true
+		noPickup := func() {
+			t.Helper()
+			state, e := db.CharacterState(ctx, account.ID, character.ID)
+			if e != nil || state.Character.StoryFlags[pickup.flag] || state.Character.Yen != n.Character.Yen || state.Character.StoryTimeMs != n.Character.StoryTimeMs || state.Character.CurrentHP != n.Character.CurrentHP {
+				t.Fatal("unfinished pickup changed saved state", e, state)
+			}
+			for _, item := range state.Inventory {
+				if item.Key == pickup.item {
+					t.Fatal("unfinished pickup granted item", item)
+				}
+			}
+		}
+		// A normal line acknowledgement cannot answer the explicit choice.
+		choose := func() scriptevent.Yield {
+			t.Helper()
+			y := startFamily(pickup.selector)
+			assertYield(t, y, "line", "")
+			y = advance(y, scriptruntime.Continue())
+			assertYield(t, y, "options", "")
+			return y
+		}
+		leave := choose()
+		assertYield(t, advance(leave, scriptruntime.Select(leave.Options[1].ID)), "complete", "")
+		noPickup()
+		cancelled := choose()
+		cancelled = advance(cancelled, scriptruntime.Select(cancelled.Options[0].ID))
+		assertYield(t, cancelled, "command", "play_sequence")
+		cancelled = advance(cancelled, scriptruntime.Continue())
+		assertYield(t, cancelled, "line", "")
+		advance(cancelled, scriptruntime.Cancel())
+		noPickup()
+		if _, e := engine.Advance(ctx, account.ID, character.ID, cancelled.RunID, scriptruntime.Continue()); e == nil {
+			t.Fatal("stale pickup acknowledged")
+		}
+		y := choose()
+		y = advance(y, scriptruntime.Select(y.Options[0].ID))
+		for i := 0; i < 8 && y.RuntimeEvent.Type != "complete"; i++ {
+			noPickup()
+			y = advance(y, scriptruntime.Continue())
+		}
+		assertYield(t, y, "complete", "")
+		assertYield(t, startFamily(pickup.selector), "declined", "pass_trigger")
+		state, e := db.CharacterState(ctx, account.ID, character.ID)
+		if e != nil || !state.Character.StoryFlags[pickup.flag] {
+			t.Fatal("missing saved pickup clue", e, state)
+		}
+		found := false
+		for _, item := range state.Inventory {
+			if item.Key == pickup.item {
+				found = true
+				if item.Quantity != 1 || item.Usable || item.Category != "key_item" {
+					t.Fatal("wrong quest item", item)
+				}
+			}
+		}
+		if !found || state.Character.Yen != n.Character.Yen || state.Character.CurrentHP != n.Character.CurrentHP || state.Character.StoryTimeMs != n.Character.StoryTimeMs || state.Character.StoryFlags["story.s1.phoenix-mirror.completed"] {
+			t.Fatal("pickup settled unrelated gameplay", state)
+		}
+	}
+	otherSword, err := engine.Start(ctx, account.ID, unearned.ID, swordSelector, familyFacts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertYield(t, otherSword, "declined", "pass_trigger")
 }

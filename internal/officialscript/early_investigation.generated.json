@@ -1,5 +1,98 @@
 [
   {
+    "Slug": "story-s1-iwao-mysterious-key",
+    "Title": "Iwao's room — the mysterious key",
+    "Description": "GameSpot guide printed p12 and p37-38: open Iwao's top drawer, open the gray case and obtain the mysterious key; this can be done early. Original IWWH, ihko and KAGI models/placement; existing drawer animation and containment/picking. Explicit unvoiced text, Ryo pose/camera and omitted detailed case/hand choreography are authored. Server validates proximity and explicit choice, then settles one possession/notebook; no calendar, HP or currency change.",
+    "Summary": "Original object use with authored unvoiced captions and inspection staging. Explicit choice and final acknowledgement settle personal inventory/notebook through Yarn; cancellation grants nothing.",
+    "NativeSources": [
+      {
+        "role": "original-object-placement",
+        "locator": "disc1/SCENE/01/JOMO/MAPINFO.BIN#IWWH/ihko/KAGI",
+        "sha256": "4af865fbb62a06e917d6625149f4bcf77fa6a6bba19b08b8433440f96712a2b9"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 JOMO AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || flag_set(\"story.s1.iwao-key.completed\") || !actor_in_bounds(\"AKIR\", \"s1.jomo.iwao-key\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: There is a small gray case in this drawer. #speaker:AKIR\n-> Open the gray case\n    <<jump TakeItem>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: TakeItem\n---\n<<play_sequence \"s1.jomo.iwao-key.start\">>\nRyo Hazuki: A small key. I wonder what it opens. #speaker:AKIR\n<<play_sequence \"s1.jomo.iwao-key.finish\">>\n<<give_item \"mysterious_key\" 1>>\n<<set_flag \"story.s1.iwao-key.completed\">>\n<<set_flag \"notebook.s1.mysterious-key\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "use",
+        "area": "JOMO",
+        "object": "ihko",
+        "priority": 220
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JOMO",
+          "gameHour": 10,
+          "flags": {},
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.jomo.iwao-key": true
+            }
+          },
+          "optionSelections": [
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-dojo-sword-case",
+    "Title": "Hazuki dojo — the sword case",
+    "Description": "GameSpot guide printed p13 and p38: use the mysterious key on the long case in the dojo, obtain the sword; this can be done before the mirror clue. Original KHKS/PONK/PONS placement and models. Explicit unvoiced choice/text and held Ryo pose/camera are adaptations; no recovered lid/hand choreography. Inventory represents personal access to the dojo sword rather than physically carrying it everywhere. One server-owned sword/notebook settlement, retaining the key; no currency, HP or calendar change.",
+    "Summary": "Original object use with authored unvoiced captions and inspection staging. Explicit choice and final acknowledgement settle personal inventory/notebook through Yarn; cancellation grants nothing.",
+    "NativeSources": [
+      {
+        "role": "original-object-placement",
+        "locator": "disc1/SCENE/01/JHD0/MAPINFO.BIN#KHKS/PONK/PONS",
+        "sha256": "e3987fabdb4f66562d8274c26ee4e219a3d12046e1d3e3200cacdcf289cea0ca"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 JHD0 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !has_item(\"mysterious_key\", 1) || flag_set(\"story.s1.dojo-sword-case.completed\") || !actor_in_bounds(\"AKIR\", \"s1.jhd0.sword-case\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: A locked sword case. The key I found might fit. #speaker:AKIR\n-> Unlock the sword case\n    <<jump TakeItem>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: TakeItem\n---\n<<play_sequence \"s1.jhd0.sword-case.start\">>\nRyo Hazuki: A sword. It may be another part of Dad's clue. #speaker:AKIR\n<<play_sequence \"s1.jhd0.sword-case.finish\">>\n<<give_item \"dojo_sword\" 1>>\n<<set_flag \"story.s1.dojo-sword-case.completed\">>\n<<set_flag \"notebook.s1.dojo-sword\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "use",
+        "area": "JHD0",
+        "object": "KHKS",
+        "priority": 220
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JHD0",
+          "gameHour": 10,
+          "flags": {},
+          "inventory": {
+            "mysterious_key": 1
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.jhd0.sword-case": true
+            }
+          },
+          "optionSelections": [
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-fuku-handguard-home",
     "Title": "Fuku-san — ask Ine-san about the handguard",
     "Description": "Original FUKU HUMANS dialogue identifies the handguard and directs Ryo to Ine-san in the altar room. GameSpot guide printed p37: automatic Fuku conversation after returning home with the handguard. Original A0169 foyer poses at 35 seconds are borrowed; held standing gestures, a Fuku close-up avoiding the closed bedroom door and omitted prop gesture are adaptations. One personal clue, no item or calendar change.",
