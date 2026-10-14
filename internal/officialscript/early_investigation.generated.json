@@ -1,5 +1,99 @@
 [
   {
+    "Slug": "story-s1-old-district-day-gate",
+    "Title": "Old Warehouse District — daytime gate",
+    "Description": "Original SA1039 KEBB guard voices. Guide printed p33-34 says the daytime gate is restricted and entry is possible after 19:00. Authored gate approach/staging near original MFSY entry 1; optional advice, not a prerequisite for players arriving at night.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc2/data/SCENE/02/STREAM/SA1039.AFS#KEBB/old-district-day-gate",
+        "sha256": "ab3fb3c36214c2395b26cebe198adec17cbdf81bf4d9e6a01587049a1c369c4a"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 MFSY KEBB\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.warehouse-eight-overheard.completed\") || flag_set(\"story.s1.old-district-day-gate.completed\") || (game_hour() < 8.5 || game_hour() >= 19) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.old-district-day-gate\")>>\n    <<pass_trigger>>\n<<endif>>\n<<play_sequence \"s1.mfsy.old-district-day-gate.start\">>\nRyo Hazuki: Excuse me. #voice:SA1039A001 #speaker:AKIR\nYasutomo Miyagi: Hey, wait. #voice:SA1039B001 #speaker:KEBB\nRyo Hazuki: Uh... I need to meet Master Chen. #voice:SA1039A002 #speaker:AKIR\nYasutomo Miyagi: What's your name? #voice:SA1039B008 #speaker:KEBB\nRyo Hazuki: Ryo Hazuki. #voice:SA1039A003 #speaker:AKIR\nYasutomo Miyagi: As far as I know, Master Chen[br/]is not expecting you. #voice:SA1039B009 #speaker:KEBB\nYasutomo Miyagi: I'm afraid I can't[br/]let you in. #voice:SA1039B010 #speaker:KEBB\nRyo Hazuki: Gotta wait till' tonight. #voice:SA1039A004 #speaker:AKIR\n<<play_sequence \"s1.mfsy.old-district-day-gate.finish\">>\n<<set_flag \"story.s1.old-district-day-gate.completed\">>\n<<set_flag \"notebook.s1.old-district-night\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 214
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.warehouse-eight-overheard.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.old-district-day-gate": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-old-district-night-entry",
+    "Title": "Old Warehouse District — catch the flashlight",
+    "Description": "Guide printed p34 establishes nighttime Right QTE before patrolling guards. Original head-bump/catch motions and flashlight model; close-up gate placement, held prompt and right-hand cue are authored. Success settles entry at original MKSG CHRS default entry 0 inside the district, not entry 2 beside the closed compound exit. Stealth/Master Chen remain separate outcomes. Daytime advice is optional.",
+    "Summary": "Personal voiced encounter; explicit server-validated QTE before clue settlement. Authored staging; no item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc2/data/SCENE/02/STREAM/E1008.AFS#AKIR/old-district-night-entry",
+        "sha256": "db217c0f13a12038b6f48bc0a7b0271f47ff7305072c84a0ca627639ed95a007"
+      },
+      {
+        "role": "motion-and-props",
+        "locator": "disc2/SCENE/02/MKSG/EVENT.PKS#M_0153.MOTN/KAIS500G.CHRM",
+        "sha256": "278572918f746220750e700c65b42a57c9872c3bc68baec95e41d61938d617a3"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.warehouse-eight-overheard.completed\") || flag_set(\"story.s1.old-district-entry.completed\") || (game_hour() < 19 || game_hour() >= 24) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.old-district-night-entry\")>>\n    <<pass_trigger>>\n<<endif>>\n<<play_sequence \"s1.mfsy.old-district-night-approach.start\">>\nRyo Hazuki: No one's here...Go! #voice:E1008A010 #speaker:AKIR\n<<play_sequence \"s1.mfsy.old-district-night-approach.finish\">>\n<<play_sequence \"s1.mfsy.old-district-head-bump.start\">>\n<<play_sequence \"s1.mfsy.old-district-head-bump.finish\">>\n<<jump Catch>>\n===\ntitle: Catch\n---\n<<play_sequence \"s1.mfsy.old-district-prompt.start\">>\n<<start_challenge \"s1.mfsy.old-district-flashlight\">>\n<<play_sequence \"s1.mfsy.old-district-prompt.finish\">>\n<<if challenge_result(\"s1.mfsy.old-district-flashlight\") != \"success\">>\n-> Try again\n    <<jump Catch>>\n-> Leave it for now\n    <<complete>>\n<<else>>\n<<play_sequence \"s1.mfsy.old-district-catch.start\">>\n<<play_sequence \"s1.mfsy.old-district-catch.finish\">>\n<<travel_story \"s1.harbor.old-district-entry\">>\n<<set_flag \"story.s1.old-district-entry.completed\">>\n<<set_flag \"notebook.s1.old-district-patrols\">>\n<<complete>>\n<<endif>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 215
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 19,
+          "flags": {
+            "story.s1.warehouse-eight-overheard.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.old-district-night-entry": true
+            }
+          },
+          "activityResults": {
+            "s1.mfsy.old-district-flashlight": "success"
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-warehouse-eight-refusal",
     "Title": "Warehouse No. 8 — front entrance refused",
     "Description": "Original SA1035 KEBG guard refusal and Ryo's alternative-entry thought, corroborated by guide printed p31. Authored approach/staging beside original OTC8 [-7.3,0,135.14]. No native guard controller or guessed flag. The front door remains unavailable; seek the rear window.",

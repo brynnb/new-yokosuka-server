@@ -16,7 +16,7 @@ import (
 // This is one connected content boundary, not a mock of the generated Yarn.
 // Only its earlier Goro prerequisite is seeded; all three new outcomes must
 // be earned through the actual compiler, engine and settlement transaction.
-func TestWarehouseEightRefusalWindowAndOverheardClue(t *testing.T) {
+func TestHarborWarehouseInvestigationAndNighttimeEntry(t *testing.T) {
 	url, path := os.Getenv("NEW_YOKOSUKA_TEST_DATABASE_URL"), os.Getenv("NEW_YOKOSUKA_YARN_COMPILER")
 	if url == "" || path == "" {
 		t.Skip("isolated PostgreSQL and Yarn compiler required")
@@ -69,12 +69,20 @@ func TestWarehouseEightRefusalWindowAndOverheardClue(t *testing.T) {
 	}
 	for _, step := range []struct {
 		slug, bounds, flag string
-		choice             bool
+		choice, challenge  bool
 	}{
-		{"warehouse-eight-refusal", "s1.mfsy.warehouse-eight-front", "story.s1.warehouse-eight-refusal.completed", false},
-		{"warehouse-eight-window", "s1.mfsy.warehouse-eight-window", "story.s1.warehouse-eight-window.completed", true},
-		{"warehouse-eight-overheard", "", "story.s1.warehouse-eight-overheard.completed", false},
+		{"warehouse-eight-refusal", "s1.mfsy.warehouse-eight-front", "story.s1.warehouse-eight-refusal.completed", false, false},
+		{"warehouse-eight-window", "s1.mfsy.warehouse-eight-window", "story.s1.warehouse-eight-window.completed", true, false},
+		{"warehouse-eight-overheard", "", "story.s1.warehouse-eight-overheard.completed", false, false},
+		{"old-district-day-gate", "s1.mfsy.old-district-day-gate", "story.s1.old-district-day-gate.completed", false, false},
+		{"old-district-night-entry", "s1.mfsy.old-district-night-entry", "story.s1.old-district-entry.completed", false, true},
 	} {
+		if step.slug == "old-district-day-gate" {
+			// Normal exploration returns to the harbor after the invoice.
+			if err = db.SaveLocation(ctx, character.ID, store.Location{WorldID: "mfsy", X: 118, Y: 0, Z: -12, ModeRevision: character.ModeRevision}, 0); err != nil {
+				t.Fatal(err)
+			}
+		}
 		def, found := Lookup(step.slug)
 		if !found {
 			t.Fatal("missing authored import", step.slug)
@@ -94,9 +102,15 @@ func TestWarehouseEightRefusalWindowAndOverheardClue(t *testing.T) {
 		selector := scriptcontent.TriggerSelector{Kind: def.Triggers[0].Kind, Area: def.Triggers[0].Area}
 		// The real presence evaluator supplies every region in the area,
 		// including false candidates; omitting one is deliberately an error.
-		facts := scriptevent.WorldFacts{ActorBounds: map[string]map[string]bool{"AKIR": {
-			"s1.mfsy.warehouse-eight-front":  false,
-			"s1.mfsy.warehouse-eight-window": false,
+		hour := 13.0
+		if step.challenge {
+			hour = 19
+		}
+		facts := scriptevent.WorldFacts{GameHour: &hour, ActorBounds: map[string]map[string]bool{"AKIR": {
+			"s1.mfsy.warehouse-eight-front":    false,
+			"s1.mfsy.warehouse-eight-window":   false,
+			"s1.mfsy.old-district-day-gate":    false,
+			"s1.mfsy.old-district-night-entry": false,
 		}}}
 		if step.bounds != "" {
 			facts.ActorBounds["AKIR"][step.bounds] = true
@@ -136,14 +150,23 @@ func TestWarehouseEightRefusalWindowAndOverheardClue(t *testing.T) {
 			if e != nil || s.Character.StoryFlags[step.flag] {
 				t.Fatal("unfinished event settled", step.slug, e, s)
 			}
-			if step.choice && s.Character.WorldID != "mfsy" {
-				t.Fatal("unfinished window moved player", s)
+			if (step.choice || step.challenge) && s.Character.WorldID != "mfsy" {
+				t.Fatal("unfinished travel moved player", s)
 			}
 		}
 		if step.bounds != "" {
 			facts.ActorBounds["AKIR"][step.bounds] = false
 			assertYield(t, start(), "declined", "pass_trigger")
 			facts.ActorBounds["AKIR"][step.bounds] = true
+		}
+		if step.challenge {
+			hour = 18.99
+			assertYield(t, start(), "declined", "pass_trigger")
+			hour = 19
+		} else if step.slug == "old-district-day-gate" {
+			hour = 19
+			assertYield(t, start(), "declined", "pass_trigger")
+			hour = 13
 		}
 		first := start()
 		advance(first, scriptruntime.Cancel())
@@ -163,6 +186,28 @@ func TestWarehouseEightRefusalWindowAndOverheardClue(t *testing.T) {
 			options = drain(start(), "options")
 			retry = advance(options, scriptruntime.Select(options.Options[0].ID))
 		}
+		if step.challenge {
+			prompt := drain(retry, "challenge")
+			prompt = advance(prompt, scriptruntime.Input{Type: "challengeReady", ChallengeToken: prompt.Challenge.Token})
+			if prompt.Challenge.Button != "Right" {
+				t.Fatal("wrong original flashlight button", prompt.Challenge)
+			}
+			wrong := advance(prompt, scriptruntime.Input{Type: "challengeInput", ChallengeToken: prompt.Challenge.Token, Button: "Left"})
+			options := drain(wrong, "options")
+			assertYield(t, advance(options, scriptruntime.Select(options.Options[1].ID)), "complete", "")
+			unchanged()
+			// Winning the QTE is still not arrival: the catch presentation
+			// must finish; cancellation at this point remains retryable.
+			prompt = drain(start(), "challenge")
+			prompt = advance(prompt, scriptruntime.Input{Type: "challengeReady", ChallengeToken: prompt.Challenge.Token})
+			caught := advance(prompt, scriptruntime.Input{Type: "challengeInput", ChallengeToken: prompt.Challenge.Token, Button: "Right"})
+			unchanged()
+			advance(caught, scriptruntime.Cancel())
+			unchanged()
+			prompt = drain(start(), "challenge")
+			prompt = advance(prompt, scriptruntime.Input{Type: "challengeReady", ChallengeToken: prompt.Challenge.Token})
+			retry = advance(prompt, scriptruntime.Input{Type: "challengeInput", ChallengeToken: prompt.Challenge.Token, Button: "Right"})
+		}
 		settled := drain(retry, "complete")
 		if !settled.State.Flags[step.flag] {
 			t.Fatal("missing completed milestone", step.slug, settled)
@@ -174,11 +219,17 @@ func TestWarehouseEightRefusalWindowAndOverheardClue(t *testing.T) {
 		if step.choice && (state.Character.WorldID != "ms8s" || state.Character.X != -17 || state.Character.Y != 4.275000095367432 || state.Character.Z != 152.24000549316406) {
 			t.Fatal("window arrival not atomic/exact", state)
 		}
+		if step.challenge && (state.Character.WorldID != "mksg" || state.Character.X != 17 || state.Character.Y != 0 || state.Character.Z != -15) {
+			t.Fatal("compound arrival not atomic/exact", state)
+		}
 		assertYield(t, start(), "declined", "pass_trigger")
 	}
 	state, err := db.CharacterState(ctx, account.ID, character.ID)
 	if err != nil || !state.Character.StoryFlags["notebook.s1.old-warehouse-eight"] {
 		t.Fatal("missing saved warehouse clue", err, state)
+	}
+	if state.Character.StoryFlags["story.s1.old-district-stealth.completed"] || state.Character.StoryFlags["story.s1.master-chen.completed"] {
+		t.Fatal("gate challenge invented stealth or Master Chen success")
 	}
 	isolated, err := db.CharacterState(ctx, account.ID, other.ID)
 	if err != nil || isolated.Character.StoryFlags["notebook.s1.old-warehouse-eight"] {
