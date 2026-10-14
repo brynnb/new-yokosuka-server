@@ -1,5 +1,56 @@
 [
   {
+    "Slug": "story-s1-goro-harbor-encounter",
+    "Title": "Goro's first harbor encounter",
+    "Description": "Original E1046 identifies Goro and Nagashima as blackmailers and Murai as victim. Original MGQB clips and current character inventory models; authored phone-booth placement/cameras and condensed dialogue. Walkthrough printed p31 corroborates Left/A/B and warehouse directions. Three server-validated inputs gate the winning paired motion and notebook; original DYNAMICS branching is not reconstructed.",
+    "Summary": "Personal voiced encounter; explicit server-validated QTE before clue settlement. Authored staging; no item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc2/data/SCENE/02/STREAM/E1046.AFS#GORO/goro-harbor-encounter",
+        "sha256": "05d7bd7c928241a923a1f2b4be64a7c2c756b6568cf0b963354d3c0d3e93c013"
+      },
+      {
+        "role": "motion-archive",
+        "locator": "disc2/SCENE/02/MFSY/MGQB.PKS#M_MGQB.MOTN",
+        "sha256": "01b474e199a9c029bdb547ea5de32b94aba67739455248d8c9bb463ffceebd5c"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 MFSY GORO\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.harbor-arrival.completed\") || flag_set(\"story.s1.goro-harbor.completed\") || !actor_in_bounds(\"AKIR\", \"s1.mfsy.goro-encounter\")>>\n    <<pass_trigger>>\n<<endif>>\n<<jump Attempt>>\n===\ntitle: Attempt\n---\n<<play_sequence \"s1.mfsy.goro-introduction.start\">>\nTetsuya Nagashima: Hey you! #voice:E1046B001 #speaker:NGSM\nTetsuya Nagashima: I said hand over all your money! #voice:E1046B002 #speaker:NGSM\nHiroshi Murai: I don't have no more...[br/]Please leave me be. #voice:E1046C001 #speaker:MURI\nRyo Hazuki: Stop it! #voice:E1046A002 #speaker:AKIR\nRyo Hazuki: Don't you know that blackmail[br/]is way uncool? #voice:E1046A003 #speaker:AKIR\nGoro Mihashi: And jus' who are you? #voice:E1046D001 #speaker:GORO\nTetsuya Nagashima: Ha...Ha...Hazuki... #voice:E1046B004 #speaker:NGSM\nGoro Mihashi: Thinks yous tough eh?![br/]Eh? Ryo Hazuki from Suka High? #voice:E1046D002 #speaker:GORO\nRyo Hazuki: Yeah, so what? #voice:E1046A004 #speaker:AKIR\nGoro Mihashi: I ain't afraid of him...[br/]I can take this geek! #voice:E1046D003 #speaker:GORO\n<<start_challenge \"s1.mfsy.goro\">>\n<<if challenge_result(\"s1.mfsy.goro\") != \"success\">>\n<<play_sequence \"s1.mfsy.goro-introduction.finish\">>\n-> Try again\n    <<jump Attempt>>\n-> Leave it for now\n    <<complete>>\n<<else>>\n<<play_sequence \"s1.mfsy.goro-introduction.finish\">>\n<<play_sequence \"s1.mfsy.goro-success.start\">>\n<<play_sequence \"s1.mfsy.goro-success.finish\">>\n<<play_sequence \"s1.mfsy.goro-aftermath.start\">>\nGoro Mihashi: Argh! ...pretty tough after all. #voice:E1046D009 #speaker:GORO\nRyo Hazuki: I have a question. #voice:E1046A005 #speaker:AKIR\nGoro Mihashi: Sure, what is it? #voice:E1046D011 #speaker:GORO\nRyo Hazuki: Warehouse No. 8...[br/]Where is it? #voice:E1046A006 #speaker:AKIR\nGoro Mihashi: Down this street,[br/]there's the New Warehouse District. #voice:E1046D013 #speaker:GORO\nGoro Mihashi: Turn right, and No. 8 should be there. #voice:E1046D014 #speaker:GORO\nRyo Hazuki: So it's straight and to the right? #voice:E1046A007 #speaker:AKIR\nGoro Mihashi: Yeah. #voice:E1046D012 #speaker:GORO\nGoro Mihashi: That's it, well,[br/]uh, time for us to go... #voice:E1046D015 #speaker:GORO\n<<play_sequence \"s1.mfsy.goro-aftermath.finish\">>\n<<set_flag \"story.s1.goro-harbor.completed\">>\n<<set_flag \"notebook.s1.goro-directions\">>\n<<complete>>\n<<endif>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 210
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.harbor-arrival.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.goro-encounter": true
+            }
+          },
+          "activityResults": {
+            "s1.mfsy.goro": "success"
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-harbor-bus",
     "Title": "Bus to New Yokosuka Harbor",
     "Description": "Guide printed pages 30-31: catch the bus near the tobacco shop after identifying Amihama. Original BUSS boarding variant A, bus/driver/door/body/camera/audio assets; no reconstructed bus timetable. Explicit confirmation and existing browser harbor spawn are exploration adaptations. Destination and personal arrival milestone settle atomically; cancellation saves neither.",
