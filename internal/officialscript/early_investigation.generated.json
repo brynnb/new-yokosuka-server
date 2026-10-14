@@ -1,5 +1,53 @@
 [
   {
+    "Slug": "story-s1-xia-letter-translation",
+    "Title": "Xia Xiu Yu — translate the Chinese letter",
+    "Description": "Walkthrough-backed automatic Russiya entry after rescuing Gao Wen and receiving the letter. Reuse the original TOKI translation presentation in the ordinary DRSA shop: 5,355-frame AUTH, A0142B voices, M_0142 motion/camera, original hand/letter callback cues and BGM050. Gao's optional referral is not mandatory; players can find the shop directly. Xia's extracted schedule is 08:30 to 21:00; require her actual personal presence. Restore the arrival pose/camera; original scene gestures remain subject to shared runtime fidelity. Successful presentation or explicit cinematic skip atomically adds the letter contents/password/phone notebook pages. No reward, inventory consumption, date jump or guessed native flag.",
+    "Summary": "Original noninteractive presentation; completion or explicit skip settles the personal milestone/notebook through Yarn. Cancellation or preparation failure settles nothing.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc1/data/SCENE/01/STREAM/A0142B.AFS#ASDA/xia-letter-translation",
+        "sha256": "34c9e3d2cda7f4cad2b7348dd4c1c5adb65421707b5d574595a25703d0097104"
+      },
+      {
+        "role": "presentation",
+        "locator": "disc1/data/SCENE/01/TOKI/SEQDATA2.BIN",
+        "sha256": "507a20816d8a73a2a41700e90b4bc8e62e9a2b4dc4ad865cdfd9e555f459a38e"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 DRSA ASDA\n---\n<<if play_mode() != \"story\" || !opening_completed() || !actor_present(\"ASDA\") || !flag_set(\"story.s1.gao-rescue.completed\") || !has_item(\"chinese_letter\", 1) || flag_set(\"story.s1.xia-letter-translation.completed\") || (game_hour() < 8.5 || game_hour() >= 21)>>\n    <<pass_trigger>>\n<<endif>>\n<<start_activity \"s1.drsa.xia-letter-translation.scene\">>\n<<set_flag \"story.s1.xia-letter-translation.completed\">>\n<<set_flag \"notebook.s1.translated-letter\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "automatic",
+        "area": "DRSA",
+        "priority": 210
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "DRSA",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.gao-rescue.completed": true
+          },
+          "inventory": {
+            "chinese_letter": 1
+          },
+          "actorPresence": {
+            "ASDA": true
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-gao-rescue",
     "Title": "Gao Wen — Charlie's broken promise",
     "Description": "Walkthrough-guided encounter after the Chinese-letter/gate sequence: original E1049 voices, KOJI cast/ball/motions, real three-opponent fight then server-validated A QTE. Daytime availability on later dates, roadside staging around the existing Sakuragaoka entry, held introduction and simplified kick/ball choreography are explicit adaptations. Lost fight retries the fight; lost QTE retries only the hostage attempt. Cancelled aftermath saves no clue. No reward, native-flag guess or public NPC mutation.",

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"reflect"
 	"testing"
 	"time"
 
@@ -50,7 +51,7 @@ func TestDojoPracticeAndChineseLetterConnectedSettlement(t *testing.T) {
 	}
 	suffix := fmt.Sprint(time.Now().UnixNano())
 	selectors := map[string]scriptcontent.TriggerSelector{}
-	for _, name := range []string{"cartel-dojo", "chinese-letter", "fuku-letter-gate"} {
+	for _, name := range []string{"cartel-dojo", "chinese-letter", "fuku-letter-gate", "xia-letter-translation"} {
 		var def store.OfficialYarnImport
 		for _, candidate := range catalog {
 			if candidate.Slug == "story-s1-"+name {
@@ -91,7 +92,7 @@ func TestDojoPracticeAndChineseLetterConnectedSettlement(t *testing.T) {
 	}
 	hour := 8.5
 	date := CalendarDate{Year: 1986, Month: 12, Day: 4}
-	facts := WorldFacts{GameHour: &hour, GameDate: &date, ActorBounds: map[string]map[string]bool{"AKIR": {"s1.jhd0.cartel-dojo.entrance": true, "s1.jhd0.fuku-letter-gate": false}}}
+	facts := WorldFacts{GameHour: &hour, GameDate: &date, ActorPresence: map[string]bool{"ASDA": true}, ActorBounds: map[string]map[string]bool{"AKIR": {"s1.jhd0.cartel-dojo.entrance": true, "s1.jhd0.fuku-letter-gate": false}}}
 	start := func(name string) Yield {
 		t.Helper()
 		y, e := engine.Start(ctx, account.ID, character.ID, selectors[name], facts)
@@ -116,6 +117,7 @@ func TestDojoPracticeAndChineseLetterConnectedSettlement(t *testing.T) {
 	}
 	assertType(start("chinese-letter"), "declined")
 	assertType(start("fuku-letter-gate"), "declined")
+	assertType(start("xia-letter-translation"), "declined")
 	// Earlier Charlie progression is supplied in this focused boundary test;
 	// the rendered continuation starts from the genuinely earned checkpoint.
 	if _, err = db.DB().ExecContext(ctx, "INSERT INTO character_story_flags(character_id,key,value) VALUES($1,'story.s1.charlie-tattoo-confrontation.completed',true)", character.ID); err != nil {
@@ -227,8 +229,56 @@ func TestDojoPracticeAndChineseLetterConnectedSettlement(t *testing.T) {
 	if grants != 1 {
 		t.Fatal("duplicate letter grant", grants)
 	}
+	// This boundary fixture supplies the preceding Gao milestone; the rendered
+	// continuation uses the real save earned through his fight and QTE.
+	facts.ActorPresence = map[string]bool{"ASDA": true}
+	assertType(start("xia-letter-translation"), "declined")
+	if _, err = db.DB().ExecContext(ctx, "INSERT INTO character_story_flags(character_id,key,value) VALUES($1,'story.s1.gao-rescue.completed',true)", character.ID); err != nil {
+		t.Fatal(err)
+	}
+	facts.ActorPresence["ASDA"] = false
+	assertType(start("xia-letter-translation"), "declined")
+	facts.ActorPresence["ASDA"] = true
+	hour = 21
+	assertType(start("xia-letter-translation"), "declined")
+	hour = 9
+	if _, err = db.DB().ExecContext(ctx, "DELETE FROM character_inventory WHERE character_id=$1 AND item_key='chinese_letter'", character.ID); err != nil {
+		t.Fatal(err)
+	}
+	assertType(start("xia-letter-translation"), "declined")
+	if _, err = db.DB().ExecContext(ctx, "INSERT INTO character_inventory(character_id,item_key,quantity) VALUES($1,'chinese_letter',1)", character.ID); err != nil {
+		t.Fatal(err)
+	}
+	beforeNative, e := db.DialogueState(ctx, account.ID, character.ID)
+	if e != nil {
+		t.Fatal(e)
+	}
+	translation := start("xia-letter-translation")
+	assertType(translation, "command")
+	if translation.RuntimeEvent.Name != "start_activity" || *translation.RuntimeEvent.Arguments[0].Value != "s1.drsa.xia-letter-translation.scene" {
+		t.Fatal("translation did not select its reviewed original presentation")
+	}
+	advance(translation, scriptruntime.Cancel())
+	state, e = db.CharacterState(ctx, account.ID, character.ID)
+	if e != nil || state.Character.StoryFlags["notebook.s1.translated-letter"] || state.Character.StoryFlags["story.s1.xia-letter-translation.completed"] {
+		t.Fatal("cancelled translation settled", e)
+	}
+	translationRetry := start("xia-letter-translation")
+	if _, err = engine.Advance(ctx, account.ID, character.ID, translation.RunID, scriptruntime.Continue()); err == nil {
+		t.Fatal("stale translation acknowledgement advanced the retry")
+	}
+	assertType(advance(translationRetry, scriptruntime.Continue()), "complete")
+	assertType(start("xia-letter-translation"), "declined")
+	state, e = db.CharacterState(ctx, account.ID, character.ID)
+	if e != nil || !state.Character.StoryFlags["notebook.s1.translated-letter"] || !state.Character.StoryFlags["story.s1.xia-letter-translation.completed"] || state.Character.Yen != character.Yen || state.Character.CurrentHP != character.CurrentHP || len(state.Inventory) != 1 || state.Inventory[0].Quantity != 1 {
+		t.Fatal("translation did not settle its clue without changing possession/economy", e)
+	}
+	afterNative, e := db.DialogueState(ctx, account.ID, character.ID)
+	if e != nil || !reflect.DeepEqual(beforeNative, afterNative) {
+		t.Fatal("translation guessed a native bank mutation", e)
+	}
 	untouched, e := db.CharacterState(ctx, account.ID, other.ID)
-	if e != nil || len(untouched.Inventory) != 0 || untouched.Character.StoryFlags["notebook.s1.chinese-letter"] || untouched.Character.StoryFlags["story.s1.fuku-letter-gate.completed"] {
+	if e != nil || len(untouched.Inventory) != 0 || untouched.Character.StoryFlags["notebook.s1.chinese-letter"] || untouched.Character.StoryFlags["story.s1.fuku-letter-gate.completed"] || untouched.Character.StoryFlags["notebook.s1.translated-letter"] {
 		t.Fatal("letter leaked to another character", e)
 	}
 }
