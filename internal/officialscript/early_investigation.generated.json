@@ -1,5 +1,57 @@
 [
   {
+    "Slug": "story-s1-gui-zhang-street",
+    "Title": "Gui Zhang — the bodyguard",
+    "Description": "GameSpot guide printed p37: after Bunkado, encounter Gui Zhang on the way home, fight briefly without losing, then hear his bodyguard explanation and see an eavesdropper. Original KSBT cast/body/camera/voices; actual server-timed nonlethal combat between movies. Approach volume, basic AI and music-start timing are authored. No room-controller prerequisite, item/yen/HP reward or calendar jump. Cancellation saves no bodyguard milestone.",
+    "Summary": "Original introduction, server-controlled fight, original clue dialogue. No movie-completion victory or currency/item reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc2/data/SCENE/02/STREAM/A0167.AFS#AKIR/gui-zhang-street",
+        "sha256": "9866e5b011c0db4602f6fb92cebb22c3a19623a704152088e7cd4b7cac3ad079"
+      },
+      {
+        "role": "original-cinematic",
+        "locator": "disc2/SCENE/02/JD00/KSBT.PKS#SEQDATA0/1.AUTH",
+        "sha256": "11182ddb5fa24e4342a548ffee18646cafc20dd37dd7f5f13ba05c6a62a6a33a"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 JD00 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.bunkado-handguard.completed\") || !has_item(\"sword_handguard\", 1) || flag_set(\"story.s1.gui-zhang-street.completed\") || !actor_in_bounds(\"AKIR\", \"s1.jd00.gui-zhang-street\")>>\n    <<pass_trigger>>\n<<endif>>\n<<start_activity \"s1.jd00.gui-zhang.introduction\">>\n\n<<jump Fight>>\n===\ntitle: Fight\n---\n<<start_combat \"s1.jd00.gui-zhang-first\">>\n<<if combat_result(\"s1.jd00.gui-zhang-first\") != \"practiced\">>\n-> Try again\n    <<jump Fight>>\n-> Leave it for now\n    <<complete>>\n<<else>>\n<<start_activity \"s1.jd00.gui-zhang.bodyguard\">>\n<<set_flag \"story.s1.gui-zhang-street.completed\">>\n<<set_flag \"notebook.s1.gui-zhang-bodyguard\">>\n<<complete>>\n<<endif>>\n===\ntitle: Done\n---\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "JD00",
+        "priority": 230
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JD00",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.bunkado-handguard.completed": true
+          },
+          "inventory": {
+            "sword_handguard": 1
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "actorBounds": {
+            "AKIR": {
+              "s1.jd00.gui-zhang-street": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-bunkado-handguard",
     "Title": "Bunkado Antiques — the sword handguard",
     "Description": "Contemporary GameSpot guide printed p37: enter Bunkado, meet Keizo Oishi and receive the family sword handguard. Original TUBA body/camera/voice/sound/prop assets; ordinal selection, model bindings and music-start timing are authored. Childhood flashback and box-lid callbacks are omitted. One server-owned item/notebook/milestone settlement after all three presentations; cancellation grants nothing, and presentation-only props are not inventory ownership.",

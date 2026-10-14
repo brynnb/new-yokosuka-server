@@ -51,7 +51,7 @@ func TestDojoPracticeAndChineseLetterConnectedSettlement(t *testing.T) {
 	}
 	suffix := fmt.Sprint(time.Now().UnixNano())
 	selectors := map[string]scriptcontent.TriggerSelector{}
-	for _, name := range []string{"cartel-dojo", "chinese-letter", "fuku-letter-gate", "xia-letter-translation"} {
+	for _, name := range []string{"cartel-dojo", "chinese-letter", "fuku-letter-gate", "xia-letter-translation", "gui-zhang-street"} {
 		var def store.OfficialYarnImport
 		for _, candidate := range catalog {
 			if candidate.Slug == "story-s1-"+name {
@@ -280,5 +280,110 @@ func TestDojoPracticeAndChineseLetterConnectedSettlement(t *testing.T) {
 	untouched, e := db.CharacterState(ctx, account.ID, other.ID)
 	if e != nil || len(untouched.Inventory) != 0 || untouched.Character.StoryFlags["notebook.s1.chinese-letter"] || untouched.Character.StoryFlags["story.s1.fuku-letter-gate.completed"] || untouched.Character.StoryFlags["notebook.s1.translated-letter"] {
 		t.Fatal("letter leaked to another character", e)
+	}
+	// Reuse the nonlethal combat/transaction harness for the later encounter.
+	// This focused fixture supplies prior Bunkado progress; the browser test
+	// continues the actually earned handguard save.
+	facts.ActorBounds["AKIR"]["s1.jd00.gui-zhang-street"] = true
+	assertType(start("gui-zhang-street"), "declined")
+	if _, err = db.DB().ExecContext(ctx, "INSERT INTO character_story_flags(character_id,key,value) VALUES($1,'story.s1.bunkado-handguard.completed',true)", character.ID); err != nil {
+		t.Fatal(err)
+	}
+	assertType(start("gui-zhang-street"), "declined")
+	if _, err = db.DB().ExecContext(ctx, "INSERT INTO character_inventory(character_id,item_key,quantity) VALUES($1,'sword_handguard',1)", character.ID); err != nil {
+		t.Fatal(err)
+	}
+	facts.ActorBounds["AKIR"]["s1.jd00.gui-zhang-street"] = false
+	assertType(start("gui-zhang-street"), "declined")
+	facts.ActorBounds["AKIR"]["s1.jd00.gui-zhang-street"] = true
+	beforeGui, err := db.CharacterState(ctx, account.ID, character.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	guiUnchanged := func() {
+		t.Helper()
+		n, e := db.CharacterState(ctx, account.ID, character.ID)
+		if e != nil || n.Character.StoryFlags["story.s1.gui-zhang-street.completed"] || n.Character.StoryFlags["notebook.s1.gui-zhang-bodyguard"] || n.Character.Yen != beforeGui.Character.Yen || n.Character.CurrentHP != beforeGui.Character.CurrentHP || n.Character.WorldID != beforeGui.Character.WorldID || n.Character.StoryTimeMs != beforeGui.Character.StoryTimeMs || !reflect.DeepEqual(n.Inventory, beforeGui.Inventory) {
+			t.Fatal("unfinished Gui Zhang encounter changed saved gameplay", e, n)
+		}
+	}
+	for _, ending := range []string{"cancel-introduction", "cancel-ready", "interrupted", "cancel-after-practice", "complete"} {
+		y := start("gui-zhang-street")
+		assertType(y, "command")
+		if y.RuntimeEvent.Name != "start_activity" || *y.RuntimeEvent.Arguments[0].Value != "s1.jd00.gui-zhang.introduction" {
+			t.Fatal("wrong Gui Zhang introduction", y.RuntimeEvent)
+		}
+		guiUnchanged()
+		if ending == "cancel-introduction" {
+			advance(y, scriptruntime.Cancel())
+			continue
+		}
+		y = advance(y, scriptruntime.Continue())
+		assertType(y, "combat")
+		if y.Combat.ID != "s1.jd00.gui-zhang-first" || !y.Combat.Practice {
+			t.Fatal("wrong nonlethal encounter", y.Combat)
+		}
+		// Unrelated movie acknowledgements are ignored, returning the pending
+		// combat view rather than rejecting the run or advancing its outcome.
+		pendingToken := y.Combat.Token
+		y = advance(y, scriptruntime.Continue())
+		assertType(y, "combat")
+		if y.Combat.Token != pendingToken || y.Combat.Ready {
+			t.Fatal("movie acknowledgement changed combat readiness")
+		}
+		guiUnchanged()
+		if _, e := engine.Advance(ctx, account.ID, other.ID, y.RunID, scriptruntime.Input{Type: "combatReady", CombatToken: y.Combat.Token}); e == nil {
+			t.Fatal("cross-character combat readiness accepted")
+		}
+		y = advance(y, scriptruntime.Input{Type: "combatReady", CombatToken: y.Combat.Token})
+		if ending == "cancel-ready" {
+			advance(y, scriptruntime.Cancel())
+			guiUnchanged()
+			continue
+		}
+		if ending == "interrupted" {
+			oldToken := y.Combat.Token
+			now = now.Add(4 * time.Second)
+			y = advance(y, scriptruntime.Input{Type: "combatInput", CombatToken: y.Combat.Token, Combat: &scriptruntime.CombatIntent{Sequence: 1}})
+			assertType(y, "options")
+			if len(y.Options) != 2 {
+				t.Fatal("missing interrupted retry/leave choice", y)
+			}
+			y = advance(y, scriptruntime.Select(y.Options[0].ID))
+			assertType(y, "combat")
+			if y.Combat.Token == oldToken || y.Combat.Ready {
+				t.Fatal("retry did not create a fresh pending attempt")
+			}
+			y = advance(y, scriptruntime.Input{Type: "combatReady", CombatToken: oldToken})
+			if y.Combat == nil || y.Combat.Ready {
+				t.Fatal("stale readiness started the retry")
+			}
+			advance(y, scriptruntime.Cancel())
+			guiUnchanged()
+			continue
+		}
+		for seq := int64(1); seq <= 305 && y.Combat != nil; seq++ {
+			now = now.Add(100 * time.Millisecond)
+			y = advance(y, scriptruntime.Input{Type: "combatInput", CombatToken: y.Combat.Token, Combat: &scriptruntime.CombatIntent{Sequence: seq, Action: "leg"}})
+		}
+		assertType(y, "command")
+		if y.RuntimeEvent.Name != "start_activity" || *y.RuntimeEvent.Arguments[0].Value != "s1.jd00.gui-zhang.bodyguard" {
+			t.Fatal("missing original post-combat scene", y.RuntimeEvent)
+		}
+		guiUnchanged()
+		if ending == "cancel-after-practice" {
+			advance(y, scriptruntime.Cancel())
+			guiUnchanged()
+			if _, e := engine.Advance(ctx, account.ID, character.ID, y.RunID, scriptruntime.Continue()); e == nil {
+				t.Fatal("late cancelled scene acknowledged")
+			}
+		} else {
+			assertType(advance(y, scriptruntime.Continue()), "complete")
+		}
+	}
+	assertType(start("gui-zhang-street"), "declined")
+	afterGui, err := db.CharacterState(ctx, account.ID, character.ID)
+	if err != nil || !afterGui.Character.StoryFlags["story.s1.gui-zhang-street.completed"] || !afterGui.Character.StoryFlags["notebook.s1.gui-zhang-bodyguard"] || afterGui.Character.Yen != beforeGui.Character.Yen || afterGui.Character.CurrentHP != beforeGui.Character.CurrentHP || afterGui.Character.WorldID != beforeGui.Character.WorldID || afterGui.Character.StoryTimeMs != beforeGui.Character.StoryTimeMs || !reflect.DeepEqual(afterGui.Inventory, beforeGui.Inventory) {
+		t.Fatal("Gui Zhang milestone did not settle independently", err, afterGui)
 	}
 }
