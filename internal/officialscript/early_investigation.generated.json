@@ -1,5 +1,60 @@
 [
   {
+    "Slug": "story-s1-master-chen-first-meeting",
+    "Title": "Master Chen — the second mirror",
+    "Description": "Original A0154 dialogue/voices, MS08 AUTH camera/body movement and M_0154 motion bank. GameSpot guide printed p35: inspect a plate, meet Chen and Gui Zhang, learn about Chi You Men and the Phoenix Mirror, return home next morning at 08:30. Proximity confirmation, original small-dish binding, letter handover cues and bedside return are declared adaptations; no native room-controller requirement, guessed native flag, mirror/item grant, or currency reward. Cancellation/decline settle nothing.",
+    "Summary": "Original noninteractive presentation; completion or explicit skip settles the personal milestone/notebook through Yarn. Cancellation or preparation failure settles nothing.",
+    "NativeSources": [
+      {
+        "role": "original-cinematic",
+        "locator": "disc2/SCENE/02/MS08/MS08.PKS#SEQDATA0/6/1/3.AUTH",
+        "sha256": "248536436354c9cd22221140886f5583282f5879fc2a5ca240bc1c3b4f8da64f"
+      },
+      {
+        "role": "original-dialogue",
+        "locator": "disc2/SCENE/02/STREAM/A0154.AFS",
+        "sha256": "d45fb726e2c90f5bd0c4c64e97de1f326bd26e8920606f58317a2da1efdc91b6"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 MS08 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.old-district-stealth.completed\") || !has_item(\"chinese_letter\", 1) || flag_set(\"story.s1.master-chen.completed\") || !actor_in_bounds(\"AKIR\", \"s1.ms08.master-chen-plate\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Inspect the plate\n    <<jump Present>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: Present\n---\n<<start_activity \"s1.ms08.master-chen.plate\">>\n<<start_activity \"s1.ms08.master-chen.arrival\">>\n<<start_activity \"s1.ms08.master-chen.lan-di\">>\n<<start_activity \"s1.ms08.master-chen.phoenix\">>\n<<advance_story_time \"s1.wait.morning\">>\n<<travel_story \"s1.home.bedroom-morning\">>\n<<set_flag \"story.s1.master-chen.completed\">>\n<<set_flag \"notebook.s1.master-chen\">>\n<<set_flag \"notebook.s1.phoenix-mirror-search\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MS08",
+        "priority": 210
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MS08",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.old-district-stealth.completed": true
+          },
+          "inventory": {
+            "chinese_letter": 1
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "actorBounds": {
+            "AKIR": {
+              "s1.ms08.master-chen-plate": true
+            }
+          },
+          "optionSelections": [
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-old-district-stealth",
     "Title": "Old Warehouse District — evade patrols",
     "Description": "Guide printed p34-35: avoid patrolling guards, use Warehouse No.8's door; being caught returns Ryo the next day. Original collision geometry, character models and voices; three patrol routes, 2D vision, detection/cover balance and presentation are authored. Server movement/door-use result gates MS08 arrival. Cancellation/connection interruption do not penalize the calendar or grant success; actual capture settles next morning and gate recovery atomically. Master Chen is a separate subsequent event.",
