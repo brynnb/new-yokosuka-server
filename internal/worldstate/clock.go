@@ -60,15 +60,25 @@ func timeOfDayForTime(gameTime time.Time) int {
 }
 
 type Clock struct {
-	mu             sync.RWMutex
-	epoch          time.Time
-	dayLength      time.Duration
-	season         string
-	weather        string
-	revision       uint64
-	now            func() time.Time
-	pausedAt       *time.Time
-	calendarSeason bool
+	mu               sync.RWMutex
+	epoch            time.Time
+	dayLength        time.Duration
+	season           string
+	weather          string
+	revision         uint64
+	now              func() time.Time
+	pausedAt         *time.Time
+	personalCalendar bool
+}
+
+// Public exploration retains its waking-day skip. A saved Story calendar must
+// represent every hour: late-night calls, travel and rescues cross midnight.
+// The same bounds drive snapshot interpolation and clock adjustments.
+func calendarBounds(personal bool) (time.Time, float64, float64) {
+	if personal {
+		return gameCalendarStart.Truncate(24 * time.Hour), 0, 24
+	}
+	return gameCalendarStart, gameDayStartHour, gameDayEndHour
 }
 
 func NewClock(epoch time.Time, season string) (*Clock, error) {
@@ -103,16 +113,15 @@ func (c *Clock) Snapshot() protocol.WorldState {
 	season := c.season
 	weather := c.weather
 	revision := c.revision
-	calendarSeason := c.calendarSeason
+	personalCalendar := c.personalCalendar
 	c.mu.RUnlock()
 
 	elapsed := gameNow.Sub(epoch)
 	if elapsed < 0 {
 		elapsed = 0
 	}
-	activeHours := time.Duration(
-		(gameDayEndHour - gameDayStartHour) * float64(time.Hour),
-	)
+	calendarStart, dayStartHour, dayEndHour := calendarBounds(personalCalendar)
+	activeHours := time.Duration((dayEndHour - dayStartHour) * float64(time.Hour))
 	activeDayLength := time.Duration(
 		float64(dayLength) * float64(activeHours) / float64(24*time.Hour),
 	)
@@ -130,10 +139,10 @@ func (c *Clock) Snapshot() protocol.WorldState {
 			break
 		}
 	}
-	gameTime := gameCalendarStart.AddDate(0, 0, int(dayNumber)).Add(
+	gameTime := calendarStart.AddDate(0, 0, int(dayNumber)).Add(
 		time.Duration(progress * float64(activeHours)),
 	)
-	if calendarSeason {
+	if personalCalendar {
 		// Match the existing browser WorldClock.seasonIndexForDate policy.
 		// This is the project's two-season rule, not a recovered weather table.
 		season, seasonIndex = "summer", 0
@@ -149,8 +158,8 @@ func (c *Clock) Snapshot() protocol.WorldState {
 		EpochMs:        epoch.UnixMilli(),
 		DayLengthMs:    dayLength.Milliseconds(),
 		Paused:         paused,
-		DayStartHour:   gameDayStartHour,
-		DayEndHour:     gameDayEndHour,
+		DayStartHour:   dayStartHour,
+		DayEndHour:     dayEndHour,
 		DayNumber:      dayNumber,
 		DayProgress:    progress,
 		TimeOfDay:      timeOfDayNames[timeIndex],
@@ -194,23 +203,21 @@ func (c *Clock) SetSeason(season string) error {
 }
 
 func (c *Clock) SetGameSecond(gameSecond int) (protocol.WorldState, error) {
-	dayStartSecond := int(gameDayStartHour * 60 * 60)
-	dayEndSecond := int(gameDayEndHour * 60 * 60)
+	c.mu.Lock()
+	_, dayStartHour, dayEndHour := calendarBounds(c.personalCalendar)
+	dayStartSecond := int(dayStartHour * 60 * 60)
+	dayEndSecond := int(dayEndHour * 60 * 60)
 	if gameSecond < dayStartSecond || gameSecond >= dayEndSecond {
-		return protocol.WorldState{}, fmt.Errorf(
-			"game time must be between 08:30 and 23:29",
-		)
+		c.mu.Unlock()
+		return protocol.WorldState{}, fmt.Errorf("game time must be within the clock's %g–%g hour range", dayStartHour, dayEndHour)
 	}
 
-	c.mu.Lock()
 	now := c.gameNowLocked(c.now())
 	elapsed := now.Sub(c.epoch)
 	if elapsed < 0 {
 		elapsed = 0
 	}
-	activeHours := time.Duration(
-		(gameDayEndHour - gameDayStartHour) * float64(time.Hour),
-	)
+	activeHours := time.Duration((dayEndHour - dayStartHour) * float64(time.Hour))
 	activeDayLength := time.Duration(
 		float64(c.dayLength) * float64(activeHours) / float64(24*time.Hour),
 	)

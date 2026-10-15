@@ -5,18 +5,16 @@ import (
 	"time"
 )
 
-// NewPersonalClock uses the same accelerated waking-day calculation as the
-// public clock. Only the saved game instant is restored, never elapsed offline
-// wall time. Compiled schedules can therefore consume either clock unchanged.
+// NewPersonalClock retains the public clock's four-real-minutes-per-game-hour
+// pace, but not its automatic bedtime skip. Original late-night story events
+// require a continuous calendar. Restore the saved instant, never offline time.
 func NewPersonalClock(gameTime time.Time) *Clock {
 	gameTime = gameTime.UTC()
-	date := time.Date(gameTime.Year(), gameTime.Month(), gameTime.Day(), 8, 30, 0, 0, time.UTC)
-	days := date.Sub(gameCalendarStart) / (24 * time.Hour)
-	active := 15 * time.Hour
-	elapsedGame := time.Duration(days)*active + gameTime.Sub(date)
+	calendarStart, _, _ := calendarBounds(true)
+	elapsedGame := gameTime.Sub(calendarStart)
 	elapsedReal := time.Duration(float64(elapsedGame) * float64(ShenmueDayLength) / float64(24*time.Hour))
 	clock, _ := NewClock(time.Now().Add(-elapsedReal), "summer")
-	clock.calendarSeason = true
+	clock.personalCalendar = true
 	return clock
 }
 
@@ -47,16 +45,15 @@ func (c *Clock) Resume() {
 func (c *Clock) AdvancePersonalTime(target time.Time) error {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if !c.calendarSeason {
+	if !c.personalCalendar {
 		return errors.New("time transition requires a personal clock")
 	}
 	target = target.UTC()
-	date := time.Date(target.Year(), target.Month(), target.Day(), 8, 30, 0, 0, time.UTC)
-	if target.Before(date) || !target.Before(date.Add(15*time.Hour)) {
-		return errors.New("target is outside the waking day")
+	calendarStart, _, _ := calendarBounds(true)
+	if target.Before(calendarStart) {
+		return errors.New("target precedes the personal calendar")
 	}
-	days := date.Sub(gameCalendarStart) / (24 * time.Hour)
-	elapsedGame := time.Duration(days)*15*time.Hour + target.Sub(date)
+	elapsedGame := target.Sub(calendarStart)
 	elapsedReal := time.Duration(float64(elapsedGame) * float64(c.dayLength) / float64(24*time.Hour))
 	c.epoch = c.gameNowLocked(c.now()).Add(-elapsedReal)
 	return nil

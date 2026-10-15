@@ -1,5 +1,103 @@
 [
   {
+    "Slug": "story-s1-nozomi-night-rest",
+    "Title": "After Chen — rest at home",
+    "Description": "GameSpot p60-61: home rest after20:00, wake23:45 before Ine-san's warning/Chai's call. Explicit bedside rest/leave saves23:45 on the same personal date and the existing tested bedside arrival. No invented sleeping film, next-day leap, call outcome or rescue reward. Ordinary waiting can bypass rest; walk into the foyer after23:45 for the separate original call.",
+    "Summary": "Optional authored rest/leave choice. Save same-date23:45, the tested bedside arrival and only a rest receipt; no sleeping film or call/rescue outcome.",
+    "NativeSources": [
+      {
+        "role": "original-night-call",
+        "locator": "disc3/SCENE/03/JOMO/MAPINFO.BIN#AUTH/0xae990/01GET",
+        "sha256": "43c613a944cc021e26793193826cf6e7dde57cd5f55ce1bfa9c1e41ce33c9c89"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 JOMO AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-five.completed\") || !flag_set(\"story.s1.chen-warning.completed\") || flag_set(\"story.s1.nozomi-night-call.completed\") || flag_set(\"story.s1.nozomi-night-rest.completed\") || (game_hour() < 20 || game_hour() >= 23.75) || !actor_in_bounds(\"AKIR\", \"s1.jomo.nozomi-night-rest\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Rest for a while\n    <<jump Present>>\n-> Stay awake\n    <<complete>>\n===\ntitle: Present\n---\n\n<<advance_story_time \"s1.wait.late-night\">>\n<<travel_story \"s1.home.bedroom-morning\">>\n<<set_flag \"story.s1.nozomi-night-rest.completed\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "JOMO",
+        "priority": 890
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JOMO",
+          "gameHour": 20,
+          "flags": {
+            "story.s1.workday-five.completed": true,
+            "story.s1.chen-warning.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "actorBounds": {
+            "AKIR": {
+              "s1.jomo.nozomi-night-rest": true
+            }
+          },
+          "optionSelections": [
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-nozomi-night-call",
+    "Title": "Late-night call — Nozomi is missing",
+    "Description": "GameSpot p61 and original01GET: Ine-san reports Nozomi missing; Chai demands Ryo behind Warehouse17, Nozomi calls it a trap. Original alternate2265frame AUTH matches all19 English voices; the longer2420frame variant requests absentA001/B001, not aliased or fabricated. Bank25 sourceindices32/33, body/cameras/effects and existing telephone. Authored foyer activation23:45-06:00, independent of optional rest. Film/explicit skip saves only call, notebook and personal minute; cancellation/reload can retry. Preserve personal time/location rather than reproduce automatic00:03 departure. No rescue, bike, fight, item, money or subsequent deadline success.",
+    "Summary": "Original noninteractive presentation; completion or explicit skip settles the personal milestone/notebook through Yarn. Cancellation or preparation failure settles nothing.",
+    "NativeSources": [
+      {
+        "role": "original-night-call",
+        "locator": "disc3/SCENE/03/JOMO/MAPINFO.BIN#AUTH/0xae990/01GET",
+        "sha256": "43c613a944cc021e26793193826cf6e7dde57cd5f55ce1bfa9c1e41ce33c9c89"
+      },
+      {
+        "role": "original-call-motion",
+        "locator": "disc3/SCENE/03/JOMO/COMMON03.PKS#M_01GT.MOTN",
+        "sha256": "4df506b3994e111f1bc105a4485a22b19abcdf9cb6a1a02b2e0fab3f049cf136"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 JOMO INE_\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-five.completed\") || !flag_set(\"story.s1.chen-warning.completed\") || flag_set(\"story.s1.nozomi-night-call.completed\") || (game_hour() < 23.75 && game_hour() >= 6) || !actor_in_bounds(\"AKIR\", \"s1.jomo.nozomi-night-call\")>>\n    <<pass_trigger>>\n<<endif>>\n<<start_activity \"s1.jomo.nozomi-night-call.scene\">>\n<<record_game_minute \"story.s1.nozomi-night-call.minute\">>\n<<set_flag \"story.s1.nozomi-night-call.completed\">>\n<<set_flag \"notebook.s1.nozomi-kidnapped\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "JOMO",
+        "priority": 900
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JOMO",
+          "gameHour": 23.75,
+          "flags": {
+            "story.s1.workday-five.completed": true,
+            "story.s1.chen-warning.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "actorBounds": {
+            "AKIR": {
+              "s1.jomo.nozomi-night-call": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-chen-warning-visit",
     "Title": "Gui Zhang's letter — visit Master Chen",
     "Description": "GameSpot p60: Ryo visits Chen after receiving GuiZhang's warning. Existing tested original MS08 entry0 is reused. Explicit visit/leave choice at Alpha and direct travel condense the original automatic commute; no second password/stealth challenge. Arrival receipt cannot complete the meeting, grant wages/items or advance the calendar. Repeatable if player leaves before completing Chen.",

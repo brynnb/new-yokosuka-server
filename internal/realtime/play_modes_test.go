@@ -86,6 +86,20 @@ func TestPersonalTimeReceiptIsPrivateAndRejectsStaleRewind(t *testing.T) {
 	if one.applyStoryTime(target, 1) || one.applyStoryTime(store.StoryStartTime.UnixMilli(), 2) {
 		t.Fatal("duplicate/stale time receipt was accepted")
 	}
+	// A reviewed 23:45 rest must reach this viewer's live clock as well as the
+	// database. The old waking-day clock rejected it and restored +9 hours on
+	// reconnect, despite the rest milestone already being committed.
+	nightTarget := time.Date(1986, 12, 3, 23, 45, 0, 0, time.UTC).UnixMilli()
+	receipt.State.StoryTimeMs = &nightTarget
+	receipt.State.Revision = 3
+	rig.hub.PublishScriptSettlement(receipt)
+	if delta := one.worldState().GameTimeMs - nightTarget; delta < -25 || delta > 100 {
+		t.Fatalf("overnight receipt was rejected or normalized delta=%d", delta)
+	}
+	if other.worldState().GameTimeMs >= nightTarget || len(drainModeEvents(other)) != 0 {
+		t.Fatal("overnight personal time leaked to another viewer")
+	}
+	before = one.worldState().GameTimeMs
 	receipt.ModeRevision = 6
 	wrongTarget := time.Date(1986, 12, 4, 8, 30, 0, 0, time.UTC).UnixMilli()
 	receipt.State.StoryTimeMs = &wrongTarget
