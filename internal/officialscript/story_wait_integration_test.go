@@ -68,6 +68,7 @@ func TestStoryWaitingRealSettlementAndStaleCheckpoint(t *testing.T) {
 		{"s1.wait.afternoon", 10, time.Date(1986, 12, 3, 13, 0, 0, 0, time.UTC)},
 		{"s1.wait.two-pm", 13, time.Date(1986, 12, 3, 14, 0, 0, 0, time.UTC)},
 		{"s1.wait.evening", 14, time.Date(1986, 12, 3, 19, 0, 0, 0, time.UTC)},
+		{"s1.wait.night", 19, time.Date(1986, 12, 3, 20, 0, 0, 0, time.UTC)},
 		{"s1.wait.morning", 19, time.Date(1986, 12, 4, 8, 30, 0, 0, time.UTC)},
 	} {
 		id := target.id

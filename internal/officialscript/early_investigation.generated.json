@@ -1,5 +1,102 @@
 [
   {
+    "Slug": "story-s1-jimmy-night-dream",
+    "Title": "Sleep — the girl in the snow",
+    "Description": "GameSpot guide pp45-46: after Jimmy's promise, Ryo dreams of a girl praying in snow and receives the call the next morning. Reuse original KKYC. Optional explicit bedside sleep after 20:00 on the promise day; next-day 08:30 and established bedside arrival settle together after presentation. Ordinary waiting may bypass the dream without blocking the call; no weather or public clock mutation.",
+    "Summary": "Original noninteractive presentation; completion or explicit skip settles the personal milestone/notebook through Yarn. Cancellation or preparation failure settles nothing.",
+    "NativeSources": [
+      {
+        "role": "original-snow-dream",
+        "locator": "disc2/SCENE/02/JOMO/KKYC.PKS#SEQDATA2.AUTH",
+        "sha256": "cbe0d96e6530d185ecaee204d74bad93511bbd4584bbec05effed7eb213b93c3"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 JOMO AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.boat-ticket-collection.completed\") || flag_set(\"story.s1.jimmy-morning-call.completed\") || flag_set(\"story.s1.snow-dream.completed\") || (game_hour() < 20 || game_hour() >= 24) || !actor_in_bounds(\"AKIR\", \"s1.jomo.jimmy-night-dream\") || game_day() != progress_value(\"story.s1.jimmy-promise.day\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Sleep until tomorrow\n    <<jump Present>>\n-> Stay awake\n    <<complete>>\n===\ntitle: Present\n---\n<<start_activity \"s1.jomo.snow-dream.scene\">>\n<<advance_story_time \"s1.wait.morning\">>\n<<travel_story \"s1.home.bedroom-morning\">>\n<<set_flag \"story.s1.snow-dream.completed\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "JOMO",
+        "priority": 330
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JOMO",
+          "gameHour": 20,
+          "flags": {
+            "story.s1.boat-ticket-collection.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "progress": {
+            "story.s1.jimmy-promise.day": 6181
+          },
+          "actorBounds": {
+            "AKIR": {
+              "s1.jomo.jimmy-night-dream": true
+            }
+          },
+          "optionSelections": [
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-jimmy-morning-call",
+    "Title": "Jimmy calls — meet at You Arcade",
+    "Description": "Original A0169 voices explicitly identify Jimmy and the noon You Arcade appointment. GameSpot pp45-46 supplies next-morning order. Original Ryo/Fuku body motions, cameras and twelve voice lines; Jimmy remains a remote voice. Authored foyer approach triggers on any later personal day, so missing the exact morning cannot strand progress. No ticket, charge, forced date jump or arcade victory. Original phone is borrowed; receiver/finger callbacks remain a presentation limitation.",
+    "Summary": "Original noninteractive presentation; completion or explicit skip settles the personal milestone/notebook through Yarn. Cancellation or preparation failure settles nothing.",
+    "NativeSources": [
+      {
+        "role": "original-cinematic",
+        "locator": "disc2/SCENE/02/JOMO/MAPINFO.BIN#AUTH/0x9d7dc/A0169",
+        "sha256": "6a4e6e8d8e71aa450fef6922ebe0036776a94cb498710a562e4418a9338037fe"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 JOMO AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.boat-ticket-collection.completed\") || flag_set(\"story.s1.jimmy-morning-call.completed\") || !actor_in_bounds(\"AKIR\", \"s1.jomo.jimmy-morning-call\") || progress_value(\"story.s1.jimmy-promise.day\") == 0 || game_day() <= progress_value(\"story.s1.jimmy-promise.day\")>>\n    <<pass_trigger>>\n<<endif>>\n<<start_activity \"s1.jomo.jimmy-morning-call.scene\">>\n<<set_flag \"story.s1.jimmy-morning-call.completed\">>\n<<set_flag \"notebook.s1.jimmy-arcade-appointment\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "JOMO",
+        "priority": 340
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JOMO",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.boat-ticket-collection.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "progress": {
+            "story.s1.jimmy-promise.day": 6180
+          },
+          "actorBounds": {
+            "AKIR": {
+              "s1.jomo.jimmy-morning-call": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-nozomi-boat-lead",
     "Title": "Nozomi — a cheaper way to Hong Kong",
     "Description": "GameSpot guide p44 identifies Nozomi as the direct cheaper-boat lead. Exact contiguous HRSK HUMANS exchange F1239A062 through A070, with original voices. Conversation gestures/facing use the existing ordinary dialogue primitive; its roughly 70,000 yen line is original dialogue, not a live balance or reward.",
