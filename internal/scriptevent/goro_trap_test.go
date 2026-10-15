@@ -176,12 +176,20 @@ func TestGoroMaiAnnouncementNeedsFifthMorningAndAcknowledgedFilm(t *testing.T) {
 	testHarborMilestoneFilm(t, "goro-mai-marriage", "story.s1.workday-five-morning.completed", 12, 2)
 }
 
+func TestWarningLetterRequiresEarnedPaydayAndCannotPayOrCompleteChen(t *testing.T) {
+	testHarborMilestoneFilm(t, "warning-letter", "story.s1.workday-five-payday.completed", 17, 2)
+}
+
 func testHarborMilestoneFilm(t *testing.T, slug, required string, hourStart float64, effectCount int) {
 	t.Helper()
 	ctx, compiled, compiler := compileHarborStory(t, slug)
-	for _, scenario := range []string{"missing-prerequisite", "before-hours", "already-complete", "cancel", "success"} {
+	for _, scenario := range []string{"missing-prerequisite", "before-hours", "already-complete", "free-roam", "opening-incomplete", "wrong-bounds", "cancel", "success"} {
 		t.Run(scenario, func(t *testing.T) {
 			repo := &memoryRepository{record: store.PublishedScriptEvent{RunID: 91, LeaseToken: "lease", VersionID: 34, EntryNode: "Start", Program: compiled.Program, Lines: compiled.Lines, State: store.CharacterScriptState{PlayMode: store.StoryMode, OpeningCompleted: true, Yen: 19836, Flags: map[string]bool{required: scenario != "missing-prerequisite", "story.s1." + slug + ".completed": scenario == "already-complete"}}}}
+			if scenario == "free-roam" {
+				repo.record.State.PlayMode = store.FreeRoamMode
+			}
+			repo.record.State.OpeningCompleted = scenario != "opening-incomplete"
 			bridge, err := scriptruntime.NewBridge(compiler)
 			if err != nil {
 				t.Fatal(err)
@@ -194,11 +202,11 @@ func testHarborMilestoneFilm(t *testing.T, slug, required string, hourStart floa
 			if scenario == "before-hours" {
 				hour -= .01
 			}
-			y, err := engine.Start(ctx, 1, 2, scriptcontent.TriggerSelector{Kind: "enter", Area: "MFSY"}, WorldFacts{GameHour: &hour, GameDate: &CalendarDate{Year: 1986, Month: 12, Day: 30}, ActorBounds: map[string]map[string]bool{"AKIR": {"s1.mfsy." + slug: true}}})
+			y, err := engine.Start(ctx, 1, 2, scriptcontent.TriggerSelector{Kind: "enter", Area: "MFSY"}, WorldFacts{GameHour: &hour, GameDate: &CalendarDate{Year: 1986, Month: 12, Day: 30}, ActorBounds: map[string]map[string]bool{"AKIR": {"s1.mfsy." + slug: scenario != "wrong-bounds"}}})
 			if err != nil {
 				t.Fatal(err)
 			}
-			if scenario == "missing-prerequisite" || scenario == "before-hours" || scenario == "already-complete" {
+			if scenario == "missing-prerequisite" || scenario == "before-hours" || scenario == "already-complete" || scenario == "free-roam" || scenario == "opening-incomplete" || scenario == "wrong-bounds" {
 				if y.RuntimeEvent.Type != "declined" {
 					t.Fatal("unearned explanation", y)
 				}

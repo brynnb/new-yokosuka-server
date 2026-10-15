@@ -167,6 +167,7 @@ func TestWorkdayBatchesRequireQuotaAndEndingAcknowledgement(t *testing.T) {
 	t.Run("four/morning", func(t *testing.T) { testPaidWorkdayBatch(t, "morning", "four") })
 	t.Run("four/afternoon", func(t *testing.T) { testPaidWorkdayBatch(t, "afternoon", "four") })
 	t.Run("five/morning", func(t *testing.T) { testPaidWorkdayBatch(t, "morning", "five") })
+	t.Run("five/afternoon", func(t *testing.T) { testPaidWorkdayBatch(t, "afternoon", "five") })
 }
 
 func testPaidWorkdayBatch(t *testing.T, batch, day string) {
@@ -193,10 +194,14 @@ func testPaidWorkdayBatch(t *testing.T, batch, day string) {
 	if day == "four" && batch == "afternoon" {
 		endings = append(endings, "missing-trap")
 	}
+	if day == "five" && batch == "afternoon" {
+		endings = append(endings, "missing-sailors")
+	}
 	for _, ending := range endings {
 		t.Run(ending, func(t *testing.T) {
 			repo := &memoryRepository{record: store.PublishedScriptEvent{RunID: 91, LeaseToken: "lease", VersionID: 34, EntryNode: "Start", Program: compiled.Program, Lines: compiled.Lines,
 				State: store.CharacterScriptState{PlayMode: store.StoryMode, OpeningCompleted: true, Yen: 9636, Flags: map[string]bool{"story.s1." + chapter + "-race.completed": ending != "missing-prerequisite", "story.s1." + chapter + "-morning.completed": batch == "afternoon" && ending != "missing-prerequisite", "story.s1.mark-lunch-rescue.completed": ending != "missing-prerequisite", "story.s1.nozomi-photos.completed": day == "three" && batch == "afternoon" && ending != "missing-photo", "story.s1.goro-trap.completed": day == "four" && batch == "afternoon" && ending != "missing-trap"}, Progress: map[string]float64{}}}}
+			repo.record.State.Flags["story.s1.sailor-chase.completed"] = day == "five" && batch == "afternoon" && ending != "missing-sailors"
 			bridge, err := scriptruntime.NewBridge(compilerPath)
 			if err != nil {
 				t.Fatal(err)
@@ -228,7 +233,7 @@ func testPaidWorkdayBatch(t *testing.T, batch, day string) {
 					t.Fatal(err)
 				}
 			}
-			if ending == "missing-prerequisite" || ending == "missing-photo" || ending == "missing-trap" || ending == "late-hour" {
+			if ending == "missing-prerequisite" || ending == "missing-photo" || ending == "missing-trap" || ending == "missing-sailors" || ending == "late-hour" {
 				if y.RuntimeEvent.Type != "declined" || service.began {
 					t.Fatal("unearned or late batch began", y)
 				}
@@ -294,7 +299,7 @@ func testPaidWorkdayBatch(t *testing.T, batch, day string) {
 				switch effect.Name {
 				case "set_story_clock":
 					hour := 12
-					if (day == "three" || day == "four") && batch == "afternoon" {
+					if (day == "three" || day == "four" || day == "five") && batch == "afternoon" {
 						hour = 17
 					}
 					if *effect.Arguments[0].Value != time.Date(1986, 12, dateDay, hour, 0, 0, 0, time.UTC).Format(time.RFC3339) {

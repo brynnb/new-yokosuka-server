@@ -320,7 +320,7 @@ func compileHarborStory(t *testing.T, slug string) (context.Context, scriptconte
 }
 
 func TestPaydaysRequireEarnedShiftAndFinalAcknowledgement(t *testing.T) {
-	for _, day := range []string{"one", "two", "three", "four"} {
+	for _, day := range []string{"one", "two", "three", "four", "five"} {
 		t.Run(day, func(t *testing.T) { testWorkdayPayday(t, day) })
 	}
 }
@@ -414,11 +414,15 @@ func testWorkdayPayday(t *testing.T, day string) {
 	if day != "one" {
 		amount, caption = "2400", "Collected today's wages: 2,400 yen."
 	}
+	if day == "five" {
+		amount, caption = "3000", "Collected today's wages: 3,000 yen."
+	}
 	ctx, compiled, compilerPath := compileHarborStory(t, chapter+"-payday")
 	for _, ending := range []string{"success", "cancel-motion", "cancel-ending", "missing-afternoon", "missing-story-beat", "already-paid"} {
 		t.Run(ending, func(t *testing.T) {
 			repo := &memoryRepository{record: store.PublishedScriptEvent{RunID: 91, LeaseToken: "lease", VersionID: 34, EntryNode: "Start", Program: compiled.Program, Lines: compiled.Lines, State: store.CharacterScriptState{PlayMode: store.StoryMode, OpeningCompleted: true, Yen: 9636,
 				Flags: map[string]bool{"story.s1." + chapter + "-morning.completed": true, "story.s1." + chapter + "-afternoon.completed": ending != "missing-afternoon", "story.s1." + chapter + "-attack.completed": (day == "one" || day == "two") && ending != "missing-story-beat", "story.s1.nozomi-photos.completed": day == "three" && ending != "missing-story-beat", "story.s1.goro-trap.completed": day == "four" && ending != "missing-story-beat", "story.s1." + chapter + "-payday.completed": ending == "already-paid"}, Progress: map[string]float64{}}}}
+			repo.record.State.Flags["story.s1.sailor-chase.completed"] = day == "five" && ending != "missing-story-beat"
 			bridge, err := scriptruntime.NewBridge(compilerPath)
 			if err != nil {
 				t.Fatal(err)
