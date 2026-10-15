@@ -21,7 +21,10 @@ type vehicleSpawnManifestFile struct {
 }
 
 type vehicleSpawnWorld struct {
-	Forklifts    []vehicleForkliftSpawn `json:"forklifts"`
+	Forklifts []vehicleForkliftSpawn `json:"forklifts"`
+	// Starting positions are templates for occupied racers, not permanent
+	// parked bodies blocking the finish straight on the following lap.
+	RaceGrid     []vehicleForkliftSpawn `json:"raceGrid,omitempty"`
 	Cargo        []vehicleCargoSpawn    `json:"cargo"`
 	CargoEnabled bool                   `json:"cargoEnabled"`
 }
@@ -109,6 +112,17 @@ func mustLoadVehicleSpawnManifest() vehicleSpawnManifestFile {
 				))
 			}
 			ids[spawn.ID] = worldID
+		}
+		for _, slot := range world.RaceGrid {
+			validateSpawnPosition(worldID, slot.ID, slot.Position)
+			validateSpawnNumber(worldID, slot.ID, "yaw", slot.Yaw)
+			if !strings.HasPrefix(slot.ID, "race-grid-") || slot.Model == "" {
+				panic("invalid race grid template: " + slot.ID)
+			}
+			if _, exists := ids[slot.ID]; exists {
+				panic("duplicate race grid template: " + slot.ID)
+			}
+			ids[slot.ID] = worldID
 		}
 	}
 	return manifest

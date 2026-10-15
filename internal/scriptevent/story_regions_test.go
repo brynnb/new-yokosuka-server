@@ -14,15 +14,24 @@ func TestAuthoredHallUsesAcceptedBrowserCoordinatesAndDoesNotReplaceNativeBounds
 		x, y, z float64
 		inside  bool
 	}{{-16.75, 0, 1, true}, {-17.6, 0, 4.1, false}, {16.75, 0, 1, false}, {-16.75, 5, 1, false}} {
-		if got := AuthoritativeActorBounds("JOMO", "AKIR", p.x, p.y, p.z, 0)["AKIR"]["s1.jomo.first-allowance.hall"]; got != p.inside {
+		if got := AuthoritativeActorBounds("interior", "JOMO", "AKIR", p.x, p.y, p.z, 0)["AKIR"]["s1.jomo.first-allowance.hall"]; got != p.inside {
 			t.Fatalf("bounds=%v for %+v", got, p)
 		}
 	}
-	if len(AuthoritativeActorBounds("JOMO", "AKIR", math.NaN(), 0, 1, 0)) != 0 {
+	if len(AuthoritativeActorBounds("interior", "JOMO", "AKIR", math.NaN(), 0, 1, 0)) != 0 {
 		t.Fatal("nonfinite position accepted")
 	}
 	if len(ReviewedActorBounds("JOMO", "AKIR", -16.75, 0, 1, 0)) != 0 {
 		t.Fatal("authored volume became claimed native evidence")
+	}
+}
+
+func TestRaceRegionDoesNotLeakIntoThePracticeWorldWithTheSameNativeArea(t *testing.T) {
+	for _, world := range []string{"ma00", "ma00race"} {
+		got := AuthoritativeActorBounds(world, "MA00", "AKIR", 63, 0, 99, 0)["AKIR"]["s1.ma00.workday-one-race"]
+		if got != (world == "ma00race") {
+			t.Fatalf("wrong race region for world %s: %v", world, got)
+		}
 	}
 }
 
@@ -35,7 +44,7 @@ func TestNozomiApproachIncludesStreetButNotUpstairsArrival(t *testing.T) {
 		{100.4, 2.7724, 99.9, false},
 		{101.3, 0, 100.8, false},
 	} {
-		if got := AuthoritativeActorBounds("D000", "AKIR", p.x, p.y, p.z, 0)["AKIR"]["s1.d000.nozomi-after-parlor"]; got != p.inside {
+		if got := AuthoritativeActorBounds("dobuita", "D000", "AKIR", p.x, p.y, p.z, 0)["AKIR"]["s1.d000.nozomi-after-parlor"]; got != p.inside {
 			t.Fatalf("Nozomi bounds=%v for %+v", got, p)
 		}
 	}
@@ -48,7 +57,7 @@ func TestFukuTravelAdviceExcludesDoorOpeningAlignment(t *testing.T) {
 	}{
 		{-21.89, 0, 0.31, false}, {-22.09458, 0, -1.100586, true},
 	} {
-		if got := AuthoritativeActorBounds("JOMO", "AKIR", p.x, p.y, p.z, 0)["AKIR"]["s1.jomo.fuku-travel-advice"]; got != p.inside {
+		if got := AuthoritativeActorBounds("interior", "JOMO", "AKIR", p.x, p.y, p.z, 0)["AKIR"]["s1.jomo.fuku-travel-advice"]; got != p.inside {
 			t.Fatalf("Fuku room bound=%v for %+v", got, p)
 		}
 	}

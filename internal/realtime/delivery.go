@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"regexp"
 	"time"
 
 	"github.com/brynnb/new-yokosuka-server/internal/protocol"
@@ -12,22 +11,17 @@ import (
 	"github.com/brynnb/new-yokosuka-server/internal/store"
 )
 
-var deliveryTokenPattern = regexp.MustCompile(`^[0-9a-f]{32}$`)
-
 type deliverySession struct {
-	accountID, characterID, runID, modeRevision                     int64
-	playerID, token, vehicleID, cargoID                             string
-	definition                                                      scriptevent.DeliveryDefinition
-	deadline, expires, lastVehicle, lastCargo, carriedAt, settledAt time.Time
-	vehicleBudget, cargoBudget                                      float64
-	delivered                                                       int
-	lifted                                                          bool
-	result                                                          string
+	*storyVehicleLease
+	cargoID                         string
+	definition                      scriptevent.DeliveryDefinition
+	lastCargo, carriedAt, settledAt time.Time
+	cargoBudget                     float64
+	delivered                       int
+	lifted                          bool
+	result                          string
 }
 
-func (s *deliverySession) matches(account, character, run int64) bool {
-	return s.accountID == account && s.characterID == character && s.runID == run
-}
 func (s *deliverySession) view(now time.Time) scriptevent.DeliveryView {
 	return scriptevent.DeliveryView{VehicleID: s.vehicleID, CargoID: s.cargoID, WorldID: s.definition.WorldID, Delivered: s.delivered, Required: s.definition.Count, DropMin: s.definition.DropMin, DropMax: s.definition.DropMax, RemainingMs: max(0, s.deadline.Sub(now).Milliseconds()), Result: s.result}
 }
@@ -36,48 +30,27 @@ func (h *Hub) BeginDelivery(account, character, run int64, token string, d scrip
 	if err := d.Validate(); err != nil {
 		return scriptevent.DeliveryView{}, err
 	}
-	if !deliveryTokenPattern.MatchString(token) || run <= 0 {
+	if !vehicleChallengeTokenPattern.MatchString(token) || run <= 0 {
 		return scriptevent.DeliveryView{}, errors.New("invalid delivery lease")
 	}
 	h.mu.Lock()
-	client := h.clients[h.activeCharacters[character]]
-	if client == nil || client.accountID != account || client.playMode != store.StoryMode || client.worldID() != d.WorldID {
-		h.mu.Unlock()
-		return scriptevent.DeliveryView{}, errors.New("delivery requires the connected Story character in its world")
-	}
 	if h.deliveries == nil {
 		h.deliveries = map[string]*deliverySession{}
 	}
-	if existing := h.deliveries[token]; existing != nil {
+	lease, v, err := h.createStoryVehicleLocked(account, character, run, token, d.WorldID, d.Vehicle, time.Duration(d.DurationSeconds)*time.Second, now)
+	if err != nil {
 		h.mu.Unlock()
-		return scriptevent.DeliveryView{}, errors.New("delivery token already in use")
+		return scriptevent.DeliveryView{}, err
 	}
-	for _, existing := range h.deliveries {
-		if existing.characterID == character {
-			h.mu.Unlock()
-			return scriptevent.DeliveryView{}, errors.New("delivery already active")
-		}
-	}
-	s := &deliverySession{accountID: account, characterID: character, runID: run, modeRevision: client.modeRevision, playerID: client.id, token: token, definition: d,
-		vehicleID: "forklift-" + token[:12], deadline: now.Add(time.Duration(d.DurationSeconds) * time.Second), expires: now.Add(time.Minute), lastVehicle: now, vehicleBudget: 1}
-	if _, exists := h.forklifts[s.vehicleID]; exists {
-		h.mu.Unlock()
-		return scriptevent.DeliveryView{}, errors.New("delivery vehicle collision")
-	}
+	s := &deliverySession{storyVehicleLease: lease, definition: d}
 	h.deliveries[token] = s
-	v := initialForkliftState(s.vehicleID, d.WorldID, d.Vehicle[0], d.Vehicle[2], d.Vehicle[3], now.UnixMilli())
-	v.Y = d.Vehicle[1]
-	v.OwnerID = client.id
-	v.UpdatedAtMs = now.UnixMilli()
-	h.forklifts[v.ID] = v
-	h.forkliftOwners[v.ID] = client.id
 	c := h.spawnDeliveryCargoLocked(s, now)
 	recipients := h.roomRecipientsLocked(d.WorldID, "")
 	view := s.view(now)
 	h.mu.Unlock()
 	h.sendMany(recipients, protocol.ForkliftStateEvent{Header: protocol.NewHeader(protocol.TypeForkliftState), Forklift: v})
 	h.sendMany(recipients, protocol.CargoStateEvent{Header: protocol.NewHeader(protocol.TypeCargoState), Cargo: c})
-	h.scheduleDeliveryExpiry(token)
+	h.scheduleStoryVehicleExpiry(token)
 	return view, nil
 }
 
@@ -103,32 +76,6 @@ func (h *Hub) deliveryForEntityLocked(id string) *deliverySession {
 	return nil
 }
 
-// Token-bucket movement allowance has a fixed jitter ceiling. Repeated tiny
-// packets cannot manufacture a fresh teleport tolerance on every update.
-func deliveryMovementAllowed(previous, next [3]float64, last *time.Time, budget *float64, now time.Time, speed float64) bool {
-	dt := max(0, now.Sub(*last).Seconds())
-	*last = now
-	*budget = math.Min(2, *budget+dt*speed)
-	distance := math.Sqrt(math.Pow(next[0]-previous[0], 2) + math.Pow(next[1]-previous[1], 2) + math.Pow(next[2]-previous[2], 2))
-	if math.IsNaN(distance) || math.IsInf(distance, 0) || distance > *budget {
-		return false
-	}
-	*budget -= distance
-	return true
-}
-
-func (h *Hub) allowDeliveryVehicleLocked(client *Client, id string, x, y, z float64, now time.Time) bool {
-	s := h.deliveryForEntityLocked(id)
-	if s == nil {
-		return true
-	}
-	if s.vehicleID != id || s.playerID != client.id || client.playMode != store.StoryMode || client.modeRevision != s.modeRevision || now.After(s.expires) || now.After(s.deadline) {
-		return false
-	}
-	p := h.forklifts[id]
-	return deliveryMovementAllowed([3]float64{p.X, p.Y, p.Z}, [3]float64{x, y, z}, &s.lastVehicle, &s.vehicleBudget, now, 12)
-}
-
 func (h *Hub) allowDeliveryCargoLocked(client *Client, previous protocol.CargoState, message protocol.CargoUpdate, now time.Time) bool {
 	s := h.deliveryForEntityLocked(previous.ID)
 	if s == nil {
@@ -142,7 +89,7 @@ func (h *Hub) allowDeliveryCargoLocked(client *Client, previous protocol.CargoSt
 	if !ok || presence.state.VehicleID == nil || *presence.state.VehicleID != s.vehicleID || h.forkliftOwners[s.vehicleID] != client.id {
 		return false
 	}
-	if !deliveryMovementAllowed([3]float64{previous.X, previous.Y, previous.Z}, [3]float64{message.X, message.Y, message.Z}, &s.lastCargo, &s.cargoBudget, now, 14) {
+	if !storyMovementAllowed([3]float64{previous.X, previous.Y, previous.Z}, [3]float64{message.X, message.Y, message.Z}, &s.lastCargo, &s.cargoBudget, now, 14) {
 		return false
 	}
 	near := math.Hypot(message.X-v.X, message.Z-v.Z) < 6 && math.Abs(message.Y-v.Y) < 5
@@ -249,23 +196,4 @@ func (h *Hub) EndDelivery(account, character, run int64, token string) {
 	if s.cargoID != "" {
 		h.sendMany(recipients, protocol.CargoRemoved{Header: protocol.NewHeader(protocol.TypeCargoRemoved), CargoID: s.cargoID})
 	}
-}
-
-func (h *Hub) scheduleDeliveryExpiry(token string) {
-	time.AfterFunc(time.Minute, func() {
-		h.mu.RLock()
-		s := h.deliveries[token]
-		if s == nil {
-			h.mu.RUnlock()
-			return
-		}
-		expired := !time.Now().Before(s.expires)
-		account, character, run := s.accountID, s.characterID, s.runID
-		h.mu.RUnlock()
-		if expired {
-			h.EndDelivery(account, character, run, token)
-		} else {
-			h.scheduleDeliveryExpiry(token)
-		}
-	})
 }

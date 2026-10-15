@@ -269,6 +269,7 @@ type Hub struct {
 	forklifts          map[string]protocol.ForkliftState
 	cargo              map[string]protocol.CargoState
 	deliveries         map[string]*deliverySession
+	races              map[string]*raceSession
 	cargoSpawns        map[string]cargoSpawnPosition
 	cargoAwaySince     map[string]time.Time
 	cargoUntouched     map[string]time.Time
@@ -782,7 +783,7 @@ func (h *Hub) HandlePresence(client *Client, message protocol.Presence) bool {
 	if vehicleID == nil {
 		vehicleOrientation = [4]float64{0, 0, 0, 1}
 	}
-	if vehicleID != nil && !h.allowDeliveryVehicleLocked(client, *vehicleID, message.X, message.Y, message.Z, now) {
+	if vehicleID != nil && !h.allowStoryVehicleLocked(client, *vehicleID, message.X, message.Y, message.Z, now) {
 		h.mu.Unlock()
 		return false
 	}

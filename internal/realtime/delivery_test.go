@@ -51,7 +51,7 @@ func TestDeliveryRequiresCarryingAndStableDropAndDeduplicatesCrates(t *testing.T
 			z := float64(step) * .35
 			if step > 0 {
 				previous := h.forklifts[v.VehicleID]
-				if !h.allowDeliveryVehicleLocked(c, v.VehicleID, 0, 0, z-2, now) {
+				if !h.allowStoryVehicleLocked(c, v.VehicleID, 0, 0, z-2, now) {
 					t.Fatalf("rejected continuous vehicle move %d", step)
 				}
 				previous.Z = z - 2
@@ -98,7 +98,7 @@ func TestDeliveryRequiresCarryingAndStableDropAndDeduplicatesCrates(t *testing.T
 				now = now.Add(250 * time.Millisecond)
 				p := h.forklifts[v.VehicleID]
 				p.Z -= .35
-				if !h.allowDeliveryVehicleLocked(c, v.VehicleID, p.X, p.Y, p.Z, now) {
+				if !h.allowStoryVehicleLocked(c, v.VehicleID, p.X, p.Y, p.Z, now) {
 					t.Fatal("return rejected")
 				}
 				h.forklifts[v.VehicleID] = p
@@ -134,7 +134,7 @@ func TestDeliveryRejectsOtherCharactersModeChangesTimeoutAndUnliftedDrops(t *tes
 	token := "0123456789abcdef0123456789abcdef"
 	other := &Client{id: "other", accountID: 9, characterID: 8, playMode: store.StoryMode}
 	h.presences[other.id] = storedPresence{state: protocol.PlayerState{WorldID: "mfsy", VehicleID: &v.VehicleID}}
-	if h.HandleCargoClaim(other, protocol.CargoClaim{CargoID: v.CargoID}) || h.allowDeliveryVehicleLocked(other, v.VehicleID, 0, 0, -2, now) {
+	if h.HandleCargoClaim(other, protocol.CargoClaim{CargoID: v.CargoID}) || h.allowStoryVehicleLocked(other, v.VehicleID, 0, 0, -2, now) {
 		t.Fatal("another character controlled job entities")
 	}
 	if _, err := h.PollDelivery(1, 8, 91, token, now); err == nil {
@@ -173,11 +173,11 @@ func TestDeliveryMovementBudgetCannotBeFarmedByPacketFlood(t *testing.T) {
 	last := now
 	budget := 1.0
 	for i := 0; i < 1000; i++ {
-		if deliveryMovementAllowed([3]float64{0, 0, 0}, [3]float64{2, 0, 0}, &last, &budget, now, 12) {
+		if storyMovementAllowed([3]float64{0, 0, 0}, [3]float64{2, 0, 0}, &last, &budget, now, 12) {
 			t.Fatal("rejected packets created movement budget")
 		}
 	}
-	if !deliveryMovementAllowed([3]float64{0, 0, 0}, [3]float64{1.5, 0, 0}, &last, &budget, now.Add(time.Second), 12) {
+	if !storyMovementAllowed([3]float64{0, 0, 0}, [3]float64{1.5, 0, 0}, &last, &budget, now.Add(time.Second), 12) {
 		t.Fatal("normal elapsed time did not replenish capped budget")
 	}
 }

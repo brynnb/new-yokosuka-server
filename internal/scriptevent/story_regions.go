@@ -10,11 +10,12 @@ import (
 var storyRegionsJSON []byte
 
 type storyRegion struct {
-	ID    string     `json:"id"`
-	Area  string     `json:"area"`
-	Actor string     `json:"actor"`
-	Min   [3]float64 `json:"min"`
-	Max   [3]float64 `json:"max"`
+	ID      string     `json:"id"`
+	WorldID string     `json:"worldId"`
+	Area    string     `json:"area"`
+	Actor   string     `json:"actor"`
+	Min     [3]float64 `json:"min"`
+	Max     [3]float64 `json:"max"`
 }
 
 var storyRegions = func() []storyRegion {
@@ -46,9 +47,9 @@ var storyRegions = func() []storyRegion {
 // Authored regions use browser world coordinates, unlike the mirrored native
 // interaction records. The client only requests evaluation; this position is
 // the presence already accepted by the server, not coordinates in the request.
-func addStoryActorBounds(result map[string]map[string]bool, area, actor string, x, y, z float64) {
+func addStoryActorBounds(result map[string]map[string]bool, worldID, area, actor string, x, y, z float64) {
 	for _, region := range storyRegions {
-		if region.Area != area || region.Actor != actor {
+		if region.Area != area || region.Actor != actor || (region.WorldID != "" && region.WorldID != worldID) {
 			continue
 		}
 		inside := true

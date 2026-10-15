@@ -73,6 +73,7 @@ type Engine struct {
 	active          map[int64]*activeEvent
 	onCommitted     func(Settlement)
 	deliveryService DeliveryService
+	raceService     RaceService
 	now             func() time.Time
 }
 
@@ -80,6 +81,12 @@ func (engine *Engine) SetDeliveryService(service DeliveryService) {
 	engine.mu.Lock()
 	defer engine.mu.Unlock()
 	engine.deliveryService = service
+}
+
+func (engine *Engine) SetRaceService(service RaceService) {
+	engine.mu.Lock()
+	defer engine.mu.Unlock()
+	engine.raceService = service
 }
 
 func (engine *Engine) SetCommitObserver(observer func(Settlement)) {
@@ -232,12 +239,16 @@ func (engine *Engine) Advance(
 	}
 	navigation := active.challenge != nil && active.challenge.navigation != nil && input.Type != "cancel"
 	delivery := active.challenge != nil && active.challenge.delivery != nil && input.Type != "cancel"
+	race := active.challenge != nil && active.challenge.race != nil && input.Type != "cancel"
 	var renewal *time.Time
 	if navigation {
 		renewal = &active.challenge.navigation.lastRenew
 	}
 	if delivery {
 		renewal = &active.challenge.delivery.lastRenew
+	}
+	if race {
+		renewal = &active.challenge.race.lastRenew
 	}
 	if err := engine.renewEventLease(ctx, active, renewal, now); err != nil {
 		return Yield{}, err
@@ -248,7 +259,7 @@ func (engine *Engine) Advance(
 	if active.challenge != nil && input.Type != "cancel" {
 		// Continuous navigation follows combat's bounded lease/terminal trace
 		// policy, rather than writing every 10 Hz movement snapshot to PostgreSQL.
-		if !navigation && !delivery {
+		if !navigation && !delivery && !race {
 			if err := engine.recordTrace(ctx, active, active.lastRuntimeSequence, "controller", input.Type, input); err != nil {
 				return Yield{}, engine.fail(ctx, active, "trace", err)
 			}
@@ -269,9 +280,7 @@ func (engine *Engine) Advance(
 			active.state.facts.ActivityResults = map[string]string{}
 		}
 		active.state.facts.ActivityResults[active.challenge.definition.ID] = result
-		if delivery {
-			active.challenge.delivery.close()
-		}
+		active.challenge.close()
 		active.challenge = nil
 		input = scriptruntime.Continue()
 	}
@@ -348,6 +357,16 @@ func (engine *Engine) pump(ctx context.Context, active *activeEvent, input *scri
 					return Yield{}, engine.fail(ctx, active, "challenge", err)
 				}
 				active.challenge = attempt
+				if attempt.race != nil {
+					engine.mu.Lock()
+					service := engine.raceService
+					engine.mu.Unlock()
+					if service == nil {
+						return Yield{}, engine.fail(ctx, active, "race", errors.New("race service unavailable"))
+					}
+					attempt.race.service, attempt.race.token = service, attempt.token
+					attempt.race.accountID, attempt.race.characterID, attempt.race.runID = active.record.AccountID, active.record.CharacterID, active.record.RunID
+				}
 				if attempt.delivery != nil {
 					engine.mu.Lock()
 					service := engine.deliveryService
@@ -538,9 +557,7 @@ func (engine *Engine) remove(active *activeEvent) {
 	engine.mu.Lock()
 	delete(engine.active, active.record.RunID)
 	engine.mu.Unlock()
-	if active.challenge != nil && active.challenge.delivery != nil {
-		active.challenge.delivery.close()
-	}
+	active.challenge.close()
 }
 
 func cloneState(input store.CharacterScriptState) store.CharacterScriptState {

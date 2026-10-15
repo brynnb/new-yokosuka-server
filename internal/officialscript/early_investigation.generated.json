@@ -1,5 +1,98 @@
 [
   {
+    "Slug": "story-s1-workday-one-race-entry",
+    "Title": "First workday — morning race",
+    "Description": "GameSpot guide printed p53: morning forklift race before the first paid shift. Original course and ordinary forklift systems are reused. Unvoiced briefing, approach volume, forgiving morning window and repeatable race-grid transfer are authored. No wage, race result, prize or shift completion is awarded by boarding.",
+    "Summary": "Repeatable, reward-free room travel with authored unvoiced confirmation. The existing server transaction saves one reviewed destination and idempotent notebook/milestones; leave or cancellation does not travel.",
+    "NativeSources": [
+      {
+        "role": "original-gameplay-course-observation",
+        "locator": "tools/evidence/ma00-forklift-race-course.json",
+        "sha256": "fe02e239b35f180c29621a8440b6ed80afb6c25ce4300e42b048c5ecfbaf8e4a"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.forklift-training.completed\") || !flag_set(\"story.s1.chicken-race.completed\") || flag_set(\"story.s1.workday-one-race.completed\") || (game_hour() < 8.5 || game_hour() >= 12) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.workday-one-race-entry\") || progress_value(\"story.s1.chicken-race.day\") == 0 || game_day() <= progress_value(\"story.s1.chicken-race.day\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: Mark starts the day with a forklift race. The course is ready. Then it is time to move the day's cargo. #speaker:AKIR\n-> Join the morning race\n    <<jump Travel>>\n-> Leave it for now\n    <<jump Done>>\n===\ntitle: Travel\n---\n<<travel_story \"s1.work.morning-race-grid\">>\n<<set_flag \"story.s1.workday-one-race-entry.completed\">>\n<<jump Done>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 440
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.forklift-training.completed": true,
+            "story.s1.chicken-race.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "progress": {
+            "story.s1.chicken-race.day": 6180
+          },
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.workday-one-race-entry": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-workday-one-race",
+    "Title": "First workday — forklift race",
+    "Description": "Original MA00 three-lap course recovered from AI TASK positions; same checkpoint data drives exploration and server observation. Shared original forklift/physics/rendered race HUD. Server accepts only ordered gates reached while driving the assigned leased vehicle, after a three-second countdown. Completion is a course finish, not an asserted finishing rank. No collectible prize or wage is granted without rank evidence. Authored caption, forgiving time limit, 9am minimum work start and harbor return.",
+    "Summary": "Original three-lap course and shared forklift driving. Server-observed ordered gates, not a browser best time, authorize the acknowledged notebook/calendar/harbor return. No rank prize or wages.",
+    "NativeSources": [
+      {
+        "role": "original-gameplay-course-observation",
+        "locator": "tools/evidence/ma00-forklift-race-course.json",
+        "sha256": "fe02e239b35f180c29621a8440b6ed80afb6c25ce4300e42b048c5ecfbaf8e4a"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MA00 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-one-race-entry.completed\") || !flag_set(\"story.s1.chicken-race.completed\") || flag_set(\"story.s1.workday-one-race.completed\") || !actor_in_bounds(\"AKIR\", \"s1.ma00.workday-one-race\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Start the morning race\n    <<jump Race>>\n-> Leave it for now\n    <<jump Done>>\n===\ntitle: Race\n---\n<<start_challenge \"s1.ma00.morning-race\">>\n<<if challenge_result(\"s1.ma00.morning-race\") == \"success\">>\nRyo Hazuki: Finished the morning race. Time to start the day's deliveries. #speaker:AKIR\n<<if game_hour() < 9>>\n<<advance_story_time \"s1.work.race-end\">>\n<<endif>>\n<<travel_story \"s1.work.harbor-loading-start\">>\n<<record_game_day \"story.s1.workday-one.day\">>\n<<set_flag \"story.s1.workday-one-race.completed\">>\n<<set_flag \"notebook.s1.workday-one-race\">>\n<<jump Done>>\n<<else>>\nRyo Hazuki: I did not finish the course. Try the morning race again? #speaker:AKIR\n-> Try again\n    <<jump Race>>\n-> Leave it for now\n    <<jump Done>>\n<<endif>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MA00",
+        "priority": 450
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MA00",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.workday-one-race-entry.completed": true,
+            "story.s1.chicken-race.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "actorBounds": {
+            "AKIR": {
+              "s1.ma00.workday-one-race": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-chicken-race",
     "Title": "Shozo — the chicken race",
     "Description": "GameSpot pp51-52: evening encounter after training by Hokuhoku Lunches; winning A Down Left Right. Original introduction cast/voices/motion/camera and riding/motorcycle assets. Held side-by-side QTE staging, two-second windows, outcome captions and forgiving later-evening retry are adaptations; no native moving course, sea-fall choreography, move reward, pay or time jump.",

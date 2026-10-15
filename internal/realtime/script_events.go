@@ -193,7 +193,7 @@ func (h *Hub) HandleScriptEventStart(client *Client, request protocol.ScriptEven
 	facts := scriptevent.WorldFacts{GameHour: &gameHour, GameDate: &gameDate}
 	if hasPresence && presence.state.WorldID == client.worldID() {
 		facts.ActorBounds = scriptevent.AuthoritativeActorBounds(
-			area, "AKIR", presence.state.X, presence.state.Y,
+			client.worldID(), area, "AKIR", presence.state.X, presence.state.Y,
 			presence.state.Z, presence.state.Yaw,
 		)
 	}

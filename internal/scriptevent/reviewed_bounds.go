@@ -89,10 +89,10 @@ func ReviewedActorBounds(area, actor string, x, y, z, yaw float64) map[string]ma
 
 // Keep the source-faithful lookup separate from authored story volumes. Both
 // feed the existing actor_in_bounds query, but neither changes the other's ABI.
-func AuthoritativeActorBounds(area, actor string, x, y, z, yaw float64) map[string]map[string]bool {
+func AuthoritativeActorBounds(worldID, area, actor string, x, y, z, yaw float64) map[string]map[string]bool {
 	result := ReviewedActorBounds(area, actor, x, y, z, yaw)
 	if finite(x) && finite(y) && finite(z) && finite(yaw) {
-		addStoryActorBounds(result, area, actor, x, y, z)
+		addStoryActorBounds(result, worldID, area, actor, x, y, z)
 	}
 	return result
 }
