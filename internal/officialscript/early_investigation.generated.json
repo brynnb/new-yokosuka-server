@@ -1,5 +1,194 @@
 [
   {
+    "Slug": "story-s1-goro-trap",
+    "Title": "Warehouse No. 13 — Goro's trap",
+    "Description": "GameSpot p59: afternoon near Warehouse13, injured Goro, Mad Angels trap, B A B A A B Left Down A; failure retries, then resume work. Original 019RN voices and paired motions; last three inputs share GH pair, followed by original29-second ending. Outdoor formation, model-to-fighter pairing including RBRT body, idle Goro instead of injury choreography, two-second prompts and cameras are authored adaptations, not DYNAMICS. Only acknowledged ending after all nine inputs saves trap/notebook; no time, money, inventory or completed day.",
+    "Summary": "Original Goro/Tony lead-in, nine actual timed inputs with original paired success/failure motions, then original threats film. Only acknowledged victory ending saves this milestone; no wages or completed shift.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc3/data/SCENE/03/STREAM/019RN.AFS#GORO/goro-trap",
+        "sha256": "a7b214337ce9c402f5bda977813e1cd8bd6a284a1ffbdc90c5f307cce1ea72d2"
+      },
+      {
+        "role": "original-nine-input-presentation",
+        "locator": "disc3/SCENE/03/MB9Q/MPK00.PKS#M_MB9Q2.MOTN,M_019RN.MOTN,SEQDATA1.AUTH",
+        "sha256": "70a419eb5544dade0c62f3b2ca0a8d747eaf79e11e9df5c467b728d753b22f7c"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY GORO\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-four-morning.completed\") || !flag_set(\"story.s1.workday-four-spying.completed\") || flag_set(\"story.s1.goro-trap.completed\") || (game_hour() < 14 || game_hour() >= 17) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.goro-trap\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Help Goro\n    <<jump Intro>>\n-> Leave it for now\n    <<jump Done>>\n===\ntitle: Intro\n---\n<<play_sequence \"s1.mfsy.goro-trap.intro.start\">>\nRyo Hazuki: Goro! What happened?! #voice:019RNA001 #speaker:AKIR\nGoro Mihashi: I was jus' walking,[br/]when that sailor guy...he...  #voice:019RNB002 #speaker:GORO\nGoro Mihashi: Oh, Bro...! #voice:019RNB003 #speaker:GORO\nTony Abrams: Hey! Schoolboy![br/]Come on! #voice:019RNC001 #speaker:TONY\nRyo Hazuki: You! #voice:019RNA002 #speaker:AKIR\nRyo Hazuki: Wait! #voice:019RNA004 #speaker:AKIR\n<<jump Beat1>>\n===\ntitle: Beat1\n---\n<<play_sequence \"s1.mfsy.goro-trap.a.prompt.start\">>\n<<start_challenge \"s1.mfsy.goro-trap.b\">>\n<<if challenge_result(\"s1.mfsy.goro-trap.b\") != \"success\">>\n<<play_sequence \"s1.mfsy.goro-trap.a.failure.start\">>\n<<play_sequence \"s1.mfsy.goro-trap.a.failure.finish\">>\nRyo Hazuki: I could not get through their trap. Try again? #speaker:AKIR\n-> Try again\n    <<jump Intro>>\n-> Leave it for now\n    <<jump Done>>\n<<else>>\n<<play_sequence \"s1.mfsy.goro-trap.a.success.start\">>\n<<jump Beat2>>\n<<endif>>\n===\ntitle: Beat2\n---\n<<play_sequence \"s1.mfsy.goro-trap.b.prompt.start\">>\n<<start_challenge \"s1.mfsy.goro-trap.a\">>\n<<if challenge_result(\"s1.mfsy.goro-trap.a\") != \"success\">>\n<<play_sequence \"s1.mfsy.goro-trap.b.failure.start\">>\n<<play_sequence \"s1.mfsy.goro-trap.b.failure.finish\">>\nRyo Hazuki: I could not get through their trap. Try again? #speaker:AKIR\n-> Try again\n    <<jump Intro>>\n-> Leave it for now\n    <<jump Done>>\n<<else>>\n<<play_sequence \"s1.mfsy.goro-trap.b.success.start\">>\n<<jump Beat3>>\n<<endif>>\n===\ntitle: Beat3\n---\n<<play_sequence \"s1.mfsy.goro-trap.c.prompt.start\">>\n<<start_challenge \"s1.mfsy.goro-trap.b\">>\n<<if challenge_result(\"s1.mfsy.goro-trap.b\") != \"success\">>\n<<play_sequence \"s1.mfsy.goro-trap.c.failure.start\">>\n<<play_sequence \"s1.mfsy.goro-trap.c.failure.finish\">>\nRyo Hazuki: I could not get through their trap. Try again? #speaker:AKIR\n-> Try again\n    <<jump Intro>>\n-> Leave it for now\n    <<jump Done>>\n<<else>>\n<<play_sequence \"s1.mfsy.goro-trap.c.success.start\">>\n<<jump Beat4>>\n<<endif>>\n===\ntitle: Beat4\n---\n<<play_sequence \"s1.mfsy.goro-trap.d.prompt.start\">>\n<<start_challenge \"s1.mfsy.goro-trap.a\">>\n<<if challenge_result(\"s1.mfsy.goro-trap.a\") != \"success\">>\n<<play_sequence \"s1.mfsy.goro-trap.d.failure.start\">>\n<<play_sequence \"s1.mfsy.goro-trap.d.failure.finish\">>\nRyo Hazuki: I could not get through their trap. Try again? #speaker:AKIR\n-> Try again\n    <<jump Intro>>\n-> Leave it for now\n    <<jump Done>>\n<<else>>\n<<play_sequence \"s1.mfsy.goro-trap.d.success.start\">>\n<<jump Beat5>>\n<<endif>>\n===\ntitle: Beat5\n---\n<<play_sequence \"s1.mfsy.goro-trap.e.prompt.start\">>\n<<start_challenge \"s1.mfsy.goro-trap.a\">>\n<<if challenge_result(\"s1.mfsy.goro-trap.a\") != \"success\">>\n<<play_sequence \"s1.mfsy.goro-trap.e.failure.start\">>\n<<play_sequence \"s1.mfsy.goro-trap.e.failure.finish\">>\nRyo Hazuki: I could not get through their trap. Try again? #speaker:AKIR\n-> Try again\n    <<jump Intro>>\n-> Leave it for now\n    <<jump Done>>\n<<else>>\n<<play_sequence \"s1.mfsy.goro-trap.e.success.start\">>\n<<jump Beat6>>\n<<endif>>\n===\ntitle: Beat6\n---\n<<play_sequence \"s1.mfsy.goro-trap.f.prompt.start\">>\n<<start_challenge \"s1.mfsy.goro-trap.b\">>\n<<if challenge_result(\"s1.mfsy.goro-trap.b\") != \"success\">>\n<<play_sequence \"s1.mfsy.goro-trap.f.failure.start\">>\n<<play_sequence \"s1.mfsy.goro-trap.f.failure.finish\">>\nRyo Hazuki: I could not get through their trap. Try again? #speaker:AKIR\n-> Try again\n    <<jump Intro>>\n-> Leave it for now\n    <<jump Done>>\n<<else>>\n<<play_sequence \"s1.mfsy.goro-trap.f.success.start\">>\n<<jump Beat7>>\n<<endif>>\n===\ntitle: Beat7\n---\n<<play_sequence \"s1.mfsy.goro-trap.gh.prompt.start\">>\n<<start_challenge \"s1.mfsy.goro-trap.finisher\">>\n<<if challenge_result(\"s1.mfsy.goro-trap.finisher\") != \"success\">>\n<<play_sequence \"s1.mfsy.goro-trap.gh.failure.start\">>\n<<play_sequence \"s1.mfsy.goro-trap.gh.failure.finish\">>\nRyo Hazuki: I could not get through their trap. Try again? #speaker:AKIR\n-> Try again\n    <<jump Intro>>\n-> Leave it for now\n    <<jump Done>>\n<<else>>\n<<play_sequence \"s1.mfsy.goro-trap.gh.success.start\">>\n<<play_sequence \"s1.mfsy.goro-trap.gh.success.finish\">>\n<<start_activity \"s1.mfsy.goro-trap-aftermath.scene\">>\n<<set_flag \"story.s1.goro-trap.completed\">>\n<<set_flag \"notebook.s1.goro-trap\">>\n<<jump Done>>\n<<endif>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 740
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 14,
+          "flags": {
+            "story.s1.workday-four-morning.completed": true,
+            "story.s1.workday-four-spying.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.goro-trap": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-workday-four-afternoon",
+    "Title": "Fourth workday — finish afternoon cargo",
+    "Description": "Guide p59: resume deliveries after Goro trap, shift ends17:00. Existing observed four-crate dispatch challenge completes four/four split of Warehouse15-to18 job. Acknowledged result saves quota/notebook/minimum17:00, not wages or whole day. No cargo outcome from QTE.",
+    "Summary": "Original object use with authored unvoiced captions and inspection staging. Explicit choice and final acknowledgement settle personal inventory/notebook through Yarn; cancellation grants nothing.",
+    "NativeSources": [
+      {
+        "role": "original-job-instruction-assets",
+        "locator": "disc3/SCENE/03/MFSY/MARU.PKS#SEQDATA1.AUTH",
+        "sha256": "a49e67dfd7f7655755396f33690e0840d94177cf181c46f16052e2cd866e975b"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-four-morning.completed\") || !flag_set(\"story.s1.goro-trap.completed\") || flag_set(\"story.s1.workday-four-afternoon.completed\") || (game_hour() < 14 || game_hour() >= 17) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.workday-four-afternoon\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: Goro is safe, but the Mad Angels threatened my family and friends. Finish the remaining four crates before collecting my wages. #speaker:AKIR\n-> Start the deliveries\n    <<jump Attempt>>\n-> Leave it for now\n    <<jump Done>>\n===\ntitle: Attempt\n---\n<<start_challenge \"s1.mfsy.workday-four-afternoon\">>\n<<if challenge_result(\"s1.mfsy.workday-four-afternoon\") == \"success\">>\nRyo Hazuki: All eight crates are delivered. The shift is over; collect today's wages from Yada-san. #speaker:AKIR\n\n<<advance_story_time \"s1.work.shift-end\">>\n<<set_flag \"story.s1.workday-four-afternoon.completed\">>\n<<set_flag \"notebook.s1.workday-four-quota\">>\n<<jump Done>>\n<<else>>\n-> Try again\n    <<jump Attempt>>\n-> Leave it for now\n    <<jump Done>>\n<<endif>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 750
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 14,
+          "flags": {
+            "story.s1.workday-four-morning.completed": true,
+            "story.s1.goro-trap.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.workday-four-afternoon": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-workday-four-payday",
+    "Title": "Fourth workday — collect wages",
+    "Description": "Guide p59 separate payday after completed shift; reuse original salary motions. Same base300-per-crate adaptation as earlier days, no optional overtime/raises. Final acknowledgement atomically saves exactly2400yen/day/notebook/receipt once; cancellation pays nothing. Mark's explanation remains separate.",
+    "Summary": "Original presentation followed by once-only personal funds, calendar, location and notebook settlement through the existing server transaction. Cancelled/failed presentation settles nothing; reload cannot repeat the grant.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "HUMANS.AFS#TMRA/workday-four-payday",
+        "sha256": "c61b53f0784442505e491a2bba7dc8f608495922f69acfb253be8c10492570a7"
+      },
+      {
+        "role": "original-salary-handover-motion-bank",
+        "locator": "disc3/SCENE/03/MFSY/ALP_PAY.PKS#M_MO01.MOTN",
+        "sha256": "e5a5096542be5c9cd50e4a0d1ab3042efcaee09667b5b68f558702a48ff6f709"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY TMRA\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-four-morning.completed\") || !flag_set(\"story.s1.goro-trap.completed\") || !flag_set(\"story.s1.workday-four-afternoon.completed\") || flag_set(\"story.s1.workday-four-payday.completed\") || (game_hour() < 17 || game_hour() >= 24) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.workday-four-payday\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: Eight crates at 300 yen each: 2,400 yen. Yada-san has today's wages ready. #speaker:AKIR\n-> Collect today's wages\n    <<jump Collect>>\n-> Leave it for now\n    <<jump Done>>\n===\ntitle: Collect\n---\n<<play_sequence \"s1.mfsy.payday.start\">>\nRyozo Yada: OK. Keep up the good work. #voice:F1163B009 #speaker:TMRA\nRyo Hazuki: Yes, sir. I'll do my best. #voice:F1163A008 #speaker:AKIR\n<<play_sequence \"s1.mfsy.payday.finish\">>\nRyo Hazuki: Collected today's wages: 2,400 yen. Speak with Mark beside the harbor about the Mad Angels' trade. #speaker:AKIR\n<<grant_yen 2400 \"story.s1.workday-four-wages\">>\n<<record_game_day \"story.s1.workday-four.payday\">>\n<<set_flag \"story.s1.workday-four-payday.completed\">>\n<<set_flag \"notebook.s1.fourth-payday\">>\n<<jump Done>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 760
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 17,
+          "flags": {
+            "story.s1.workday-four-morning.completed": true,
+            "story.s1.goro-trap.completed": true,
+            "story.s1.workday-four-afternoon.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.workday-four-payday": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-mark-long-zha",
+    "Title": "Mark — Long Zha",
+    "Description": "Guide p59 after fourth payday, Mark explains LongZha. Original RYUSATSU/01MKJ actors, camera,33-second motion/voice/effects. Authored floor-level approach around original Ryo; preserve original Mark height. Acknowledged explanation saves notebook/completed-fourth-day/date only. Optional Tony/Smith and guards/cafeteria inquiries not included.",
+    "Summary": "Original noninteractive presentation; completion or explicit skip settles the personal milestone/notebook through Yarn. Cancellation or preparation failure settles nothing.",
+    "NativeSources": [
+      {
+        "role": "original-mark-long-zha-explanation",
+        "locator": "disc3/SCENE/03/MFSY/RYUSATSU.PKS#SEQDATA1.AUTH,M_01MKJ.MOTN",
+        "sha256": "385fd95a064964da1723afade848a3673e5632d56c1536460df9be7acd03686c"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY MARK\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-four-payday.completed\") || flag_set(\"story.s1.mark-long-zha.completed\") || (game_hour() < 17 || game_hour() >= 24) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.mark-long-zha\")>>\n    <<pass_trigger>>\n<<endif>>\n<<start_activity \"s1.mfsy.mark-long-zha.scene\">>\n<<record_game_day \"story.s1.workday-four.finished\">>\n<<set_flag \"story.s1.mark-long-zha.completed\">>\n<<set_flag \"notebook.s1.long-zha\">>\n<<set_flag \"story.s1.workday-four.completed\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 770
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 17,
+          "flags": {
+            "story.s1.workday-four-payday.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.mark-long-zha": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-workday-four-spying",
     "Title": "Lunch break — Tsuyoshi's warning",
     "Description": "GameSpot printed p59: speak to the coworker who leaves lunch around12:45 and learn the Mad Angels are spying on the workers/Ryo. Original TYMK F1109 English SRF/voices confirm Tsuyoshi's warning. Six-line ordering, nearby standing encounter instead of repeated patrol conversations, held motions and camera are authored. Use one watched-workers line and one watched-Ryo line, not all alternate phrasings. Lunch-hour eligibility can recur on a later personal day if missed. Acknowledged dialogue saves only warning/notebook; no calendar jump, wage, Goro result or whole-day completion.",
