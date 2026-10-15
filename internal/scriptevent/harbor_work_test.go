@@ -498,7 +498,7 @@ func testWorkdayPayday(t *testing.T, day string) {
 }
 
 func TestWorkingNightsSaveMorningAndCommuteOnlyAfterAcknowledgement(t *testing.T) {
-	for _, day := range []string{"one", "two", "three"} {
+	for _, day := range []string{"one", "two", "three", "four"} {
 		t.Run(day, func(t *testing.T) { testWorkingNight(t, day) })
 	}
 }
@@ -510,11 +510,17 @@ func testWorkingNight(t *testing.T, day string) {
 		next, dateDay = "workday-three", 27
 	} else if day == "three" {
 		next, dateDay = "workday-four", 28
+	} else if day == "four" {
+		next, dateDay = "workday-five", 29
 	}
+	ordinary := day == "two" || day == "four"
 	ctx, compiled, compilerPath := compileHarborStory(t, chapter+"-night")
 	endings := []string{"success", "cancel-presentation", "stay-awake", "missing-workday", "before-evening", "already-complete", "already-raced"}
 	if day == "one" {
 		endings = append(endings, "missing-mirror")
+	}
+	if day == "four" {
+		endings = append(endings, "missing-long-zha")
 	}
 	for _, ending := range endings {
 		t.Run(ending, func(t *testing.T) {
@@ -527,6 +533,9 @@ func testWorkingNight(t *testing.T, day string) {
 			repo.record.State.Flags["story.s1."+next+"-race.completed"] = ending == "already-raced"
 			if day == "three" {
 				repo.record.State.Flags["story.s1.charlie-harbor.completed"] = true
+			}
+			if day == "four" {
+				repo.record.State.Flags["story.s1.mark-long-zha.completed"] = ending != "missing-long-zha"
 			}
 			bridge, err := scriptruntime.NewBridge(compilerPath)
 			if err != nil {
@@ -551,13 +560,13 @@ func testWorkingNight(t *testing.T, day string) {
 					t.Fatal(err)
 				}
 			}
-			if ending == "missing-workday" || ending == "missing-mirror" || ending == "before-evening" || ending == "already-complete" || ending == "already-raced" {
+			if ending == "missing-workday" || ending == "missing-mirror" || ending == "missing-long-zha" || ending == "before-evening" || ending == "already-complete" || ending == "already-raced" {
 				if y.RuntimeEvent.Type != "declined" {
 					t.Fatal("ineligible dream started", y)
 				}
 				return
 			}
-			if day == "two" {
+			if ordinary {
 				advance(scriptruntime.Continue())
 			}
 			if ending == "stay-awake" {
@@ -572,10 +581,10 @@ func testWorkingNight(t *testing.T, day string) {
 			if day == "three" {
 				dream = "s1.jomo.lan-di-dream.scene"
 			}
-			if day != "two" && (y.RuntimeEvent.Name != "start_activity" || *y.RuntimeEvent.Arguments[0].Value != dream || len(repo.completed) > 0) {
+			if !ordinary && (y.RuntimeEvent.Name != "start_activity" || *y.RuntimeEvent.Arguments[0].Value != dream || len(repo.completed) > 0) {
 				t.Fatal("missing original dream", y)
 			}
-			if day == "two" && (y.RuntimeEvent.Type != "line" || len(repo.completed) > 0) {
+			if ordinary && (y.RuntimeEvent.Type != "line" || len(repo.completed) > 0) {
 				t.Fatal("ordinary sleep bypassed final acknowledgement", y)
 			}
 			if ending == "cancel-presentation" {
@@ -615,7 +624,7 @@ func testWorkingNight(t *testing.T, day string) {
 }
 
 func TestLaterMorningBoardingRequiresCompletedPreviousDayNotPriorRaceWin(t *testing.T) {
-	for _, day := range []string{"two", "three", "four"} {
+	for _, day := range []string{"two", "three", "four", "five"} {
 		t.Run(day, func(t *testing.T) { testLaterMorningBoarding(t, day) })
 	}
 }
@@ -627,6 +636,8 @@ func testLaterMorningBoarding(t *testing.T, day string) {
 		previous, dateKey, sourceDay = "workday-two", "story.s1.workday-two.finished", 27
 	} else if day == "four" {
 		previous, dateKey, sourceDay = "workday-three", "story.s1.workday-three.finished", 28
+	} else if day == "five" {
+		previous, dateKey, sourceDay = "workday-four", "story.s1.workday-four.finished", 29
 	}
 	ctx, compiled, compilerPath := compileHarborStory(t, chapter+"-race-entry")
 	for _, scenario := range []string{"same-day", "next-day", "missing-payday-date"} {

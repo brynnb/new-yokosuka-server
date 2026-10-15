@@ -24,7 +24,7 @@ func (r *observedRace) PollRace(_, _, _ int64, _ string, _ time.Time) (RaceView,
 func (r *observedRace) EndRace(_, _, _ int64, _ string) { r.ended = true }
 
 func TestMorningRaceUsesObservedCourseAndAtomicYarnSettlement(t *testing.T) {
-	for _, day := range []string{"one", "two", "three", "four"} {
+	for _, day := range []string{"one", "two", "three", "four", "five"} {
 		t.Run(day, func(t *testing.T) { testMorningRaceDay(t, day) })
 	}
 }
@@ -40,6 +40,8 @@ func testMorningRaceDay(t *testing.T, day string) {
 		required = "story.s1.workday-two.completed"
 	} else if day == "four" {
 		required = "story.s1.workday-three.completed"
+	} else if day == "five" {
+		required = "story.s1.workday-four.completed"
 	}
 	for _, ending := range []string{"success", "cancel-loading", "cancel-driving", "failure-retry", "cancel-ending", "missing-entry"} {
 		t.Run(ending, func(t *testing.T) {

@@ -169,10 +169,19 @@ func TestGoroTrapRequiresNineRealInputsAndAcknowledgedEnding(t *testing.T) {
 }
 
 func TestMarkLongZhaCannotPayOrFinishBeforeAcknowledgedExplanation(t *testing.T) {
-	ctx, compiled, compiler := compileHarborStory(t, "mark-long-zha")
-	for _, scenario := range []string{"missing-payday", "cancel", "success"} {
+	testHarborMilestoneFilm(t, "mark-long-zha", "story.s1.workday-four-payday.completed", 17, 4)
+}
+
+func TestGoroMaiAnnouncementNeedsFifthMorningAndAcknowledgedFilm(t *testing.T) {
+	testHarborMilestoneFilm(t, "goro-mai-marriage", "story.s1.workday-five-morning.completed", 12, 2)
+}
+
+func testHarborMilestoneFilm(t *testing.T, slug, required string, hourStart float64, effectCount int) {
+	t.Helper()
+	ctx, compiled, compiler := compileHarborStory(t, slug)
+	for _, scenario := range []string{"missing-prerequisite", "before-hours", "already-complete", "cancel", "success"} {
 		t.Run(scenario, func(t *testing.T) {
-			repo := &memoryRepository{record: store.PublishedScriptEvent{RunID: 91, LeaseToken: "lease", VersionID: 34, EntryNode: "Start", Program: compiled.Program, Lines: compiled.Lines, State: store.CharacterScriptState{PlayMode: store.StoryMode, OpeningCompleted: true, Yen: 19836, Flags: map[string]bool{"story.s1.workday-four-payday.completed": scenario != "missing-payday"}}}}
+			repo := &memoryRepository{record: store.PublishedScriptEvent{RunID: 91, LeaseToken: "lease", VersionID: 34, EntryNode: "Start", Program: compiled.Program, Lines: compiled.Lines, State: store.CharacterScriptState{PlayMode: store.StoryMode, OpeningCompleted: true, Yen: 19836, Flags: map[string]bool{required: scenario != "missing-prerequisite", "story.s1." + slug + ".completed": scenario == "already-complete"}}}}
 			bridge, err := scriptruntime.NewBridge(compiler)
 			if err != nil {
 				t.Fatal(err)
@@ -181,12 +190,15 @@ func TestMarkLongZhaCannotPayOrFinishBeforeAcknowledgedExplanation(t *testing.T)
 			if err != nil {
 				t.Fatal(err)
 			}
-			hour := 17.0
-			y, err := engine.Start(ctx, 1, 2, scriptcontent.TriggerSelector{Kind: "enter", Area: "MFSY"}, WorldFacts{GameHour: &hour, GameDate: &CalendarDate{Year: 1986, Month: 12, Day: 29}, ActorBounds: map[string]map[string]bool{"AKIR": {"s1.mfsy.mark-long-zha": true}}})
+			hour := hourStart
+			if scenario == "before-hours" {
+				hour -= .01
+			}
+			y, err := engine.Start(ctx, 1, 2, scriptcontent.TriggerSelector{Kind: "enter", Area: "MFSY"}, WorldFacts{GameHour: &hour, GameDate: &CalendarDate{Year: 1986, Month: 12, Day: 30}, ActorBounds: map[string]map[string]bool{"AKIR": {"s1.mfsy." + slug: true}}})
 			if err != nil {
 				t.Fatal(err)
 			}
-			if scenario == "missing-payday" {
+			if scenario == "missing-prerequisite" || scenario == "before-hours" || scenario == "already-complete" {
 				if y.RuntimeEvent.Type != "declined" {
 					t.Fatal("unearned explanation", y)
 				}
@@ -209,7 +221,7 @@ func TestMarkLongZhaCannotPayOrFinishBeforeAcknowledgedExplanation(t *testing.T)
 				}
 				return
 			}
-			if y.RuntimeEvent.Type != "complete" || len(repo.completed) != 4 {
+			if y.RuntimeEvent.Type != "complete" || len(repo.completed) != effectCount {
 				t.Fatal("wrong chapter ending", y, repo.completed)
 			}
 			for _, e := range repo.completed {

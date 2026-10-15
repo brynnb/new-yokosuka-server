@@ -1,5 +1,229 @@
 [
   {
+    "Slug": "story-s1-workday-four-night",
+    "Title": "After Long Zha — rest for the final working day",
+    "Description": "GameSpot pp59-60: return home after20:00 following LongZha explanation; fifth working morning. Ordinary unvoiced sleep/commute uses existing personal-clock and destination transaction, not an invented dream or original room controller. Final acknowledgement saves next day08:30, notebook and tested harbor arrival together. Decline/cancel leaves date/location unchanged. Optional sleep can be bypassed by ordinary calendar waiting.",
+    "Summary": "Original object use with authored unvoiced captions and inspection staging. Explicit choice and final acknowledgement settle personal inventory/notebook through Yarn; cancellation grants nothing.",
+    "NativeSources": [
+      {
+        "role": "authored-harbor-arrival-contract",
+        "locator": "internal/scriptcontent/story_travel.v1.json#s1.work.harbor-loading-start",
+        "sha256": "3205a130bc1f2680f0499c13c37c270fd2d92557186600d498629042819de02b"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 JOMO AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-four.completed\") || !flag_set(\"story.s1.mark-long-zha.completed\") || flag_set(\"story.s1.workday-five-race.completed\") || flag_set(\"story.s1.workday-four-night.completed\") || (game_hour() < 20 || game_hour() >= 24) || !actor_in_bounds(\"AKIR\", \"s1.jomo.workday-four-night\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: Mark says the Long Zha deal is soon. Rest tonight, then keep investigating during the final working day. #speaker:AKIR\n-> Sleep until tomorrow\n    <<jump Sleep>>\n-> Stay awake\n    <<jump Done>>\n===\ntitle: Sleep\n---\nRyo Hazuki: Time to sleep. Tomorrow starts with the final morning forklift race. #speaker:AKIR\n<<advance_story_time \"s1.wait.morning\">>\n<<travel_story \"s1.work.harbor-loading-start\">>\n<<set_flag \"story.s1.workday-four-night.completed\">>\n<<set_flag \"notebook.s1.workday-five-morning\">>\n<<jump Done>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "JOMO",
+        "priority": 780
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JOMO",
+          "gameHour": 20,
+          "flags": {
+            "story.s1.workday-four.completed": true,
+            "story.s1.mark-long-zha.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "actorBounds": {
+            "AKIR": {
+              "s1.jomo.workday-four-night": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-workday-five-race-entry",
+    "Title": "Fifth workday — final morning race",
+    "Description": "GameSpot p60 fifth morning, same race and two-leg work assignment. Reuse tested boarding approach and reward-free travel, requiring a later personal date than the acknowledged fourth-day finish. Optional home sleep is not a prerequisite. No race win, prize or wage from boarding.",
+    "Summary": "Repeatable, reward-free room travel with authored unvoiced confirmation. The existing server transaction saves one reviewed destination and idempotent notebook/milestones; leave or cancellation does not travel.",
+    "NativeSources": [
+      {
+        "role": "original-shared-gameplay-course",
+        "locator": "tools/evidence/ma00-forklift-race-course.json",
+        "sha256": "fe02e239b35f180c29621a8440b6ed80afb6c25ce4300e42b048c5ecfbaf8e4a"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-four.completed\") || flag_set(\"story.s1.workday-five-race.completed\") || (game_hour() < 8.5 || game_hour() >= 12) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.workday-five-race-entry\") || progress_value(\"story.s1.workday-four.finished\") == 0 || game_day() <= progress_value(\"story.s1.workday-four.finished\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: The fifth workday starts with Mark's forklift race. Today's quota is ten deliveries: take crates to Warehouse No. 8 and bring red-marked crates back to Warehouse No. 18. #speaker:AKIR\n-> Join the morning race\n    <<jump Travel>>\n-> Leave it for now\n    <<jump Done>>\n===\ntitle: Travel\n---\n<<travel_story \"s1.work.morning-race-grid\">>\n<<set_flag \"story.s1.workday-five-race-entry.completed\">>\n<<jump Done>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 790
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.workday-four.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "progress": {
+            "story.s1.workday-four.finished": 6180
+          },
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.workday-five-race-entry": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-workday-five-race",
+    "Title": "Fifth workday — forklift race",
+    "Description": "Independently earn three actual laps/39 ordered observed gates on the existing original course, as earlier mornings. Final acknowledgement saves fifth-day result/date/notebook, minimum09:00 and harbor arrival. Earlier race receipts and movie completion cannot count. No wage, placement prize or whole-day flag.",
+    "Summary": "Original object use with authored unvoiced captions and inspection staging. Explicit choice and final acknowledgement settle personal inventory/notebook through Yarn; cancellation grants nothing.",
+    "NativeSources": [
+      {
+        "role": "original-shared-gameplay-course",
+        "locator": "tools/evidence/ma00-forklift-race-course.json",
+        "sha256": "fe02e239b35f180c29621a8440b6ed80afb6c25ce4300e42b048c5ecfbaf8e4a"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MA00 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-five-race-entry.completed\") || !flag_set(\"story.s1.workday-four.completed\") || flag_set(\"story.s1.workday-five-race.completed\") || !actor_in_bounds(\"AKIR\", \"s1.ma00.workday-five-race\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Start the morning race\n    <<jump Race>>\n-> Leave it for now\n    <<jump Done>>\n===\ntitle: Race\n---\n<<start_challenge \"s1.ma00.morning-race\">>\n<<if challenge_result(\"s1.ma00.morning-race\") == \"success\">>\nRyo Hazuki: Finished the final morning race. Time to start the day's deliveries. #speaker:AKIR\n<<if game_hour() < 9>>\n<<advance_story_time \"s1.work.race-end\">>\n<<endif>>\n<<travel_story \"s1.work.harbor-loading-start\">>\n<<record_game_day \"story.s1.workday-five.day\">>\n<<set_flag \"story.s1.workday-five-race.completed\">>\n<<set_flag \"notebook.s1.workday-five-race\">>\n<<jump Done>>\n<<else>>\nRyo Hazuki: I did not finish the course. Try the morning race again? #speaker:AKIR\n-> Try again\n    <<jump Race>>\n-> Leave it for now\n    <<jump Done>>\n<<endif>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MA00",
+        "priority": 800
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MA00",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.workday-five-race-entry.completed": true,
+            "story.s1.workday-four.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "actorBounds": {
+            "AKIR": {
+              "s1.ma00.workday-five-race": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-workday-five-morning",
+    "Title": "Fifth workday — morning cargo and lunch",
+    "Description": "Guide p60: ten-delivery two-leg job, noon coworker lunch, then Goro/Mai. Five/five split and tested outdoor dispatch pad condense original routing; morning uses ordinary unmarked cargo, no implemented return leg or red-crate claim here. Five newly observed deliveries and acknowledged shared original HIRUAUTH lunch save morning/notebook/noon together. Marriage meeting, afternoon, sailor chase, wages and finished day remain separate.",
+    "Summary": "Original object use with authored unvoiced captions and inspection staging. Explicit choice and final acknowledgement settle personal inventory/notebook through Yarn; cancellation grants nothing.",
+    "NativeSources": [
+      {
+        "role": "original-coworker-lunch",
+        "locator": "disc3/SCENE/03/MFSY/HIRUAUTH.PKS#SEQDATA1.AUTH,M_01BEN.MOTN",
+        "sha256": "e740397e02958441010345d34d1369b20bbad9bc2ebdf397b413251b20a9a97e"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-five-race.completed\") || flag_set(\"story.s1.workday-five-morning.completed\") || (game_hour() < 9 || game_hour() >= 12) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.workday-five-morning\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: Today's work has two legs: crates to Warehouse No. 8, then red-marked crates back to No. 18. Move five crates through this dispatch area before lunch, then five more in the afternoon. #speaker:AKIR\n-> Start the deliveries\n    <<jump Attempt>>\n-> Leave it for now\n    <<jump Done>>\n===\ntitle: Attempt\n---\n<<start_challenge \"s1.mfsy.workday-five-morning\">>\n<<if challenge_result(\"s1.mfsy.workday-five-morning\") == \"success\">>\nRyo Hazuki: Five crates are delivered. Time for lunch with the other workers. #speaker:AKIR\n<<start_activity \"s1.mfsy.workday-lunch.scene\">>\n<<advance_story_time \"s1.work.lunch\">>\n<<set_flag \"story.s1.workday-five-morning.completed\">>\n<<set_flag \"notebook.s1.workday-five-lunch\">>\n<<jump Done>>\n<<else>>\n-> Try again\n    <<jump Attempt>>\n-> Leave it for now\n    <<jump Done>>\n<<endif>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 810
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.workday-five-race.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.workday-five-morning": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-goro-mai-marriage",
+    "Title": "Lunch break — Goro and Mai's announcement",
+    "Description": "GameSpot p60 fifth-day lunch encounter. Original GOROKEKN/01GHO film confirms Goro plans to work honestly and marry Mai, with original1234-frame motion/camera/voices/effects. Approach bounds and lunch-hour eligibility are authored around original grounded Ryo [36.425,0,58.455], not a recovered controller gate. Only acknowledged ending saves meeting/notebook; no time jump, wage, sailor clue or fifth-day completion. Cancellation leaves retryable, completed entry/reload does not replay.",
+    "Summary": "Original noninteractive presentation; completion or explicit skip settles the personal milestone/notebook through Yarn. Cancellation or preparation failure settles nothing.",
+    "NativeSources": [
+      {
+        "role": "original-goro-mai-announcement",
+        "locator": "disc3/SCENE/03/MFSY/GOROKEKN.PKS#SEQDATA0.AUTH,M_01GHO.MOTN",
+        "sha256": "b46218e928a21665463da0a39bc956eb9799d89b81554fdd39f722c84cf89c71"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY GORO\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-five-morning.completed\") || flag_set(\"story.s1.goro-mai-marriage.completed\") || (game_hour() < 12 || game_hour() >= 14) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.goro-mai-marriage\")>>\n    <<pass_trigger>>\n<<endif>>\n<<start_activity \"s1.mfsy.goro-mai-marriage.scene\">>\n<<set_flag \"story.s1.goro-mai-marriage.completed\">>\n<<set_flag \"notebook.s1.goro-mai-marriage\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 820
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 12,
+          "flags": {
+            "story.s1.workday-five-morning.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.goro-mai-marriage": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-goro-trap",
     "Title": "Warehouse No. 13 — Goro's trap",
     "Description": "GameSpot p59: afternoon near Warehouse13, injured Goro, Mad Angels trap, B A B A A B Left Down A; failure retries, then resume work. Original 019RN voices and paired motions; last three inputs share GH pair, followed by original29-second ending. Outdoor formation, model-to-fighter pairing including RBRT body, idle Goro instead of injury choreography, two-second prompts and cameras are authored adaptations, not DYNAMICS. Only acknowledged ending after all nine inputs saves trap/notebook; no time, money, inventory or completed day.",
