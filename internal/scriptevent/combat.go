@@ -235,7 +235,9 @@ func (a *combatAttempt) step(dt float64) {
 	}
 	p := a.fighters[0]
 	if p.Health <= 0 {
-		a.result = "failure"
+		// A real knockout may have a story consequence. A missed heartbeat or
+		// timeout is only failure and must never impersonate an earned defeat.
+		a.result = "defeated"
 		return
 	}
 	target := a.nearest(p)
@@ -367,7 +369,7 @@ func (a *combatAttempt) step(dt float64) {
 	}
 	a.startQueuedAction()
 	if p.Health <= 0 {
-		a.result = "failure"
+		a.result = "defeated"
 	} else if a.nearest(p) == nil {
 		a.result = "success"
 	}
