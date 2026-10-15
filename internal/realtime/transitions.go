@@ -37,6 +37,7 @@ type authorizedArrival struct {
 	sourceWorldID      string
 	destinationWorldID string
 	storyLocation      *store.Location
+	storyRevision      int64
 }
 
 func transitionRequestIDValid(requestID string) bool {

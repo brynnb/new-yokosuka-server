@@ -13,6 +13,7 @@ func TestStoryDestinationFencesSourcePacketsAndFirstArrival(t *testing.T) {
 		{"dobuita", "s1.harbor.bus-arrival"},
 		{"exterior", "s1.home.basement-entry"},
 		{"ydb1", "s1.home.dojo-from-basement"},
+		{"mfsy", "s1.work.biker-alley"},
 	} {
 		t.Run(trip.destination, func(t *testing.T) {
 			rig := newTestRig(t, 10)
@@ -41,7 +42,15 @@ func TestStoryDestinationFencesSourcePacketsAndFirstArrival(t *testing.T) {
 			if rig.hub.HandlePresence(client, protocol.Presence{WorldID: "cinema", AvatarID: "ryo", Sequence: 3, Movement: "idle"}) {
 				t.Fatal("foreign world consumed reserved arrival")
 			}
-			if !rig.hub.HandlePresence(client, protocol.Presence{WorldID: destination.WorldID, AvatarID: "ryo", Sequence: 4, X: 999, Y: 999, Z: 999, Movement: "idle"}) {
+			for _, revision := range []int64{0, 2, 0} {
+				if rig.hub.HandlePresence(client, protocol.Presence{WorldID: destination.WorldID, AvatarID: "ryo", Sequence: 4, StoryArrivalRevision: revision, X: 999, Y: 999, Z: 999, Movement: "idle"}) {
+					t.Fatal("unapplied/wrong receipt consumed arrival", revision)
+				}
+				if client.lastLocation.X != destination.Position[0] || client.lastLocation.Z != destination.Position[2] {
+					t.Fatal("queued presence rewound committed arrival")
+				}
+			}
+			if !rig.hub.HandlePresence(client, protocol.Presence{WorldID: destination.WorldID, AvatarID: "ryo", Sequence: 5, StoryArrivalRevision: 1, X: 999, Y: 999, Z: 999, Movement: "idle"}) {
 				t.Fatal("reserved arrival rejected")
 			}
 			if client.lastLocation.X != destination.Position[0] || client.lastLocation.Y != destination.Position[1] || client.lastLocation.Z != destination.Position[2] {
@@ -56,6 +65,9 @@ func TestStoryDestinationFencesSourcePacketsAndFirstArrival(t *testing.T) {
 			rig.hub.PublishScriptSettlement(receipt)
 			if client.storyArrival != nil {
 				t.Fatal("duplicate receipt restarted travel")
+			}
+			if !rig.hub.HandlePresence(client, protocol.Presence{WorldID: destination.WorldID, AvatarID: "ryo", Sequence: 6, StoryArrivalRevision: 1, X: destination.Position[0] + .2, Y: destination.Position[1], Z: destination.Position[2], Movement: "walk"}) {
+				t.Fatal("applied arrival blocked ordinary movement")
 			}
 		})
 	}

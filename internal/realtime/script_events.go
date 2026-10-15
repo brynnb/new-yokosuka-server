@@ -122,7 +122,7 @@ func (h *Hub) PublishScriptSettlement(settlement scriptevent.Settlement) {
 	client.locationMu.Unlock()
 	if arrival != nil {
 		h.mu.Lock()
-		h.authorizedArrivals[client.id] = authorizedArrival{sourceWorldID: sourceWorld, destinationWorldID: arrival.WorldID, storyLocation: arrival}
+		h.authorizedArrivals[client.id] = authorizedArrival{sourceWorldID: sourceWorld, destinationWorldID: arrival.WorldID, storyLocation: arrival, storyRevision: settlement.State.Revision}
 		h.mu.Unlock()
 		h.leaveWorld(client, true)
 	}

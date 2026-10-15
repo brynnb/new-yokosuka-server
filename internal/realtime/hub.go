@@ -787,9 +787,14 @@ func (h *Hub) HandlePresence(client *Client, message protocol.Presence) bool {
 		h.mu.Unlock()
 		return false
 	}
-	if arrival := h.authorizedArrivals[client.id]; arrival.storyLocation != nil && message.WorldID == arrival.destinationWorldID {
-		// A committed Story arrival owns the first destination pose. Loading
-		// clients cannot replace it with their previous room's coordinates.
+	if arrival := h.authorizedArrivals[client.id]; arrival.storyLocation != nil {
+		// A same-room Story warp cannot distinguish old/new poses by world ID.
+		// Keep the reservation until the client has applied this exact receipt;
+		// any number of queued pre-arrival packets must leave the save intact.
+		if message.WorldID != arrival.destinationWorldID || message.StoryArrivalRevision != arrival.storyRevision {
+			h.mu.Unlock()
+			return false
+		}
 		location := arrival.storyLocation
 		message.X, message.Y, message.Z, message.Yaw = location.X, location.Y, location.Z, location.Yaw
 	}
@@ -1042,6 +1047,9 @@ func (h *Hub) HandlePresence(client *Client, message protocol.Presence) bool {
 }
 
 func validatePresence(message protocol.Presence) (*string, bool) {
+	if message.StoryArrivalRevision < 0 {
+		return nil, false
+	}
 	if _, ok := validWorlds[message.WorldID]; !ok {
 		return nil, false
 	}

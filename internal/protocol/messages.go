@@ -300,25 +300,26 @@ type PlayerDirectory struct {
 
 type Presence struct {
 	Header
-	WorldID           string  `json:"worldId"`
-	CharacterID       string  `json:"characterId,omitempty"`
-	AvatarID          string  `json:"avatarId,omitempty"`
-	X                 float64 `json:"x"`
-	Y                 float64 `json:"y"`
-	Z                 float64 `json:"z"`
-	Yaw               float64 `json:"yaw"`
-	Movement          string  `json:"movement"`
-	AnimationID       *string `json:"animationId"`
-	AnimationRevision uint64  `json:"animationRevision"`
-	Sequence          uint64  `json:"sequence"`
-	VehicleID         *string `json:"vehicleId"`
-	VehicleLift       float64 `json:"vehicleLift"`
-	VehicleSteering   float64 `json:"vehicleSteering"`
-	VehicleWheelRoll  float64 `json:"vehicleWheelRoll"`
-	VehicleQX         float64 `json:"vehicleQx"`
-	VehicleQY         float64 `json:"vehicleQy"`
-	VehicleQZ         float64 `json:"vehicleQz"`
-	VehicleQW         float64 `json:"vehicleQw"`
+	WorldID              string  `json:"worldId"`
+	CharacterID          string  `json:"characterId,omitempty"`
+	AvatarID             string  `json:"avatarId,omitempty"`
+	X                    float64 `json:"x"`
+	Y                    float64 `json:"y"`
+	Z                    float64 `json:"z"`
+	Yaw                  float64 `json:"yaw"`
+	Movement             string  `json:"movement"`
+	AnimationID          *string `json:"animationId"`
+	AnimationRevision    uint64  `json:"animationRevision"`
+	Sequence             uint64  `json:"sequence"`
+	StoryArrivalRevision int64   `json:"storyArrivalRevision,omitempty"`
+	VehicleID            *string `json:"vehicleId"`
+	VehicleLift          float64 `json:"vehicleLift"`
+	VehicleSteering      float64 `json:"vehicleSteering"`
+	VehicleWheelRoll     float64 `json:"vehicleWheelRoll"`
+	VehicleQX            float64 `json:"vehicleQx"`
+	VehicleQY            float64 `json:"vehicleQy"`
+	VehicleQZ            float64 `json:"vehicleQz"`
+	VehicleQW            float64 `json:"vehicleQw"`
 }
 
 type PlayerState struct {
