@@ -24,7 +24,7 @@ func (r *observedRace) PollRace(_, _, _ int64, _ string, _ time.Time) (RaceView,
 func (r *observedRace) EndRace(_, _, _ int64, _ string) { r.ended = true }
 
 func TestMorningRaceUsesObservedCourseAndAtomicYarnSettlement(t *testing.T) {
-	for _, day := range []string{"one", "two"} {
+	for _, day := range []string{"one", "two", "three"} {
 		t.Run(day, func(t *testing.T) { testMorningRaceDay(t, day) })
 	}
 }
@@ -36,6 +36,8 @@ func testMorningRaceDay(t *testing.T, day string) {
 	required := "story.s1.chicken-race.completed"
 	if day == "two" {
 		required = "story.s1.workday-one.completed"
+	} else if day == "three" {
+		required = "story.s1.workday-two.completed"
 	}
 	for _, ending := range []string{"success", "cancel-loading", "cancel-driving", "failure-retry", "cancel-ending", "missing-entry"} {
 		t.Run(ending, func(t *testing.T) {
@@ -55,6 +57,8 @@ func testMorningRaceDay(t *testing.T, day string) {
 			date := &CalendarDate{Year: 1986, Month: 12, Day: 26}
 			if day == "two" {
 				date.Day = 27
+			} else if day == "three" {
+				date.Day = 28
 			}
 			y, err := engine.Start(ctx, 1, 2, scriptcontent.TriggerSelector{Kind: "enter", Area: "MA00"}, WorldFacts{GameHour: &hour, GameDate: date, ActorBounds: map[string]map[string]bool{"AKIR": {"s1.ma00." + chapter + "-race": true}}})
 			if err != nil {

@@ -193,6 +193,96 @@ func testMarkRescue(t *testing.T, part string) {
 	}
 }
 
+func TestNozomiPhotographsSaveChoiceOnlyAfterTheOriginalContinuation(t *testing.T) {
+	ctx, compiled, compilerPath := compileHarborStory(t, "nozomi-photos")
+	for _, scenario := range []string{"apart", "together", "cancel-intro", "cancel-ending", "missing-morning", "before-lunch", "free-roam", "already-complete"} {
+		t.Run(scenario, func(t *testing.T) {
+			mode := store.StoryMode
+			if scenario == "free-roam" {
+				mode = store.FreeRoamMode
+			}
+			repo := &memoryRepository{record: store.PublishedScriptEvent{RunID: 91, LeaseToken: "lease", VersionID: 34, EntryNode: "Start", Program: compiled.Program, Lines: compiled.Lines,
+				State: store.CharacterScriptState{PlayMode: mode, OpeningCompleted: true, Yen: 15036, Flags: map[string]bool{"story.s1.workday-three-morning.completed": scenario != "missing-morning", "story.s1.nozomi-photos.completed": scenario == "already-complete"}, Progress: map[string]float64{}}}}
+			bridge, err := scriptruntime.NewBridge(compilerPath)
+			if err != nil {
+				t.Fatal(err)
+			}
+			engine, err := New(repo, bridge)
+			if err != nil {
+				t.Fatal(err)
+			}
+			hour := 12.0
+			if scenario == "before-lunch" {
+				hour = 11.99
+			}
+			y, err := engine.Start(ctx, 1, 2, scriptcontent.TriggerSelector{Kind: "enter", Area: "MFSY"}, WorldFacts{GameHour: &hour, GameDate: &CalendarDate{Year: 1986, Month: 12, Day: 28}, ActorBounds: map[string]map[string]bool{"AKIR": {"s1.mfsy.nozomi-photos": true}}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			advance := func(input scriptruntime.Input) {
+				t.Helper()
+				y, err = engine.Advance(ctx, 1, 2, 91, input)
+				if err != nil {
+					t.Fatal(err)
+				}
+			}
+			if scenario == "missing-morning" || scenario == "before-lunch" || scenario == "free-roam" || scenario == "already-complete" {
+				if y.RuntimeEvent.Type != "declined" || len(repo.completed) > 0 {
+					t.Fatal("ineligible photo meeting started", y)
+				}
+				return
+			}
+			if y.RuntimeEvent.Name != "start_activity" || *y.RuntimeEvent.Arguments[0].Value != "s1.mfsy.nozomi-photo-intro.scene" {
+				t.Fatal("missing picture-taking film", y)
+			}
+			if scenario == "cancel-intro" {
+				advance(scriptruntime.Cancel())
+				if len(repo.completed) > 0 {
+					t.Fatal("cancelled introduction saved a photo")
+				}
+				return
+			}
+			advance(scriptruntime.Continue())
+			if y.RuntimeEvent.Type != "options" || len(y.Options) != 2 || len(repo.completed) > 0 {
+				t.Fatal("missing real photo choice", y)
+			}
+			choice := 0
+			if scenario == "together" {
+				choice = 1
+			}
+			advance(scriptruntime.Select(y.Options[choice].ID))
+			if y.RuntimeEvent.Name != "start_activity" || *y.RuntimeEvent.Arguments[0].Value != "s1.mfsy.nozomi-photo-ending.scene" || len(repo.completed) > 0 {
+				t.Fatal("choice bypassed original continuation", y)
+			}
+			if scenario == "cancel-ending" {
+				advance(scriptruntime.Cancel())
+				if len(repo.completed) > 0 {
+					t.Fatal("cancelled continuation saved a choice")
+				}
+				return
+			}
+			advance(scriptruntime.Continue())
+			if y.RuntimeEvent.Type != "complete" || len(repo.completed) != 3 {
+				t.Fatal("wrong photo settlement", y, repo.completed)
+			}
+			flags := map[string]bool{}
+			for _, effect := range repo.completed {
+				if effect.Name != "set_flag" {
+					t.Fatal("photo meeting changed economy, inventory or calendar", effect)
+				}
+				flags[*effect.Arguments[0].Value] = true
+			}
+			selected, other := "apart", "together"
+			if choice == 1 {
+				selected, other = other, selected
+			}
+			if !flags["story.s1.nozomi-photos.completed"] || !flags["notebook.s1.nozomi-photos"] || !flags["story.s1.nozomi-photo."+selected] || flags["story.s1.nozomi-photo."+other] {
+				t.Fatal("wrong saved photo choice", flags)
+			}
+		})
+	}
+}
+
 func compileHarborStory(t *testing.T, slug string) (context.Context, scriptcontent.Compilation, string) {
 	t.Helper()
 	compilerPath := os.Getenv("NEW_YOKOSUKA_YARN_COMPILER")
@@ -229,22 +319,22 @@ func compileHarborStory(t *testing.T, slug string) (context.Context, scriptconte
 	return ctx, compiled, compilerPath
 }
 
-func TestFirstPaydayRequiresEarnedShiftAndFinalAcknowledgement(t *testing.T) {
-	for _, day := range []string{"one", "two"} {
+func TestPaydaysRequireEarnedShiftAndFinalAcknowledgement(t *testing.T) {
+	for _, day := range []string{"one", "two", "three"} {
 		t.Run(day, func(t *testing.T) { testWorkdayPayday(t, day) })
 	}
 }
 
 func testWorkdayPayday(t *testing.T, day string) {
 	chapter, amount, caption := "workday-"+day, "3000", "My first wages: 3,000 yen."
-	if day == "two" {
+	if day != "one" {
 		amount, caption = "2400", "Collected today's wages: 2,400 yen."
 	}
 	ctx, compiled, compilerPath := compileHarborStory(t, chapter+"-payday")
-	for _, ending := range []string{"success", "cancel-motion", "cancel-ending", "missing-afternoon", "missing-attack", "already-paid"} {
+	for _, ending := range []string{"success", "cancel-motion", "cancel-ending", "missing-afternoon", "missing-story-beat", "already-paid"} {
 		t.Run(ending, func(t *testing.T) {
 			repo := &memoryRepository{record: store.PublishedScriptEvent{RunID: 91, LeaseToken: "lease", VersionID: 34, EntryNode: "Start", Program: compiled.Program, Lines: compiled.Lines, State: store.CharacterScriptState{PlayMode: store.StoryMode, OpeningCompleted: true, Yen: 9636,
-				Flags: map[string]bool{"story.s1." + chapter + "-morning.completed": true, "story.s1." + chapter + "-afternoon.completed": ending != "missing-afternoon", "story.s1." + chapter + "-attack.completed": ending != "missing-attack", "story.s1." + chapter + "-payday.completed": ending == "already-paid"}, Progress: map[string]float64{}}}}
+				Flags: map[string]bool{"story.s1." + chapter + "-morning.completed": true, "story.s1." + chapter + "-afternoon.completed": ending != "missing-afternoon", "story.s1." + chapter + "-attack.completed": day != "three" && ending != "missing-story-beat", "story.s1.nozomi-photos.completed": day == "three" && ending != "missing-story-beat", "story.s1." + chapter + "-payday.completed": ending == "already-paid"}, Progress: map[string]float64{}}}}
 			bridge, err := scriptruntime.NewBridge(compilerPath)
 			if err != nil {
 				t.Fatal(err)
@@ -323,16 +413,31 @@ func testWorkdayPayday(t *testing.T, day string) {
 	}
 }
 
-func TestWorkdayPhoenixVisionSavesMorningAndCommuteOnlyAfterAcknowledgement(t *testing.T) {
-	ctx, compiled, compilerPath := compileHarborStory(t, "workday-one-night")
-	for _, ending := range []string{"success", "cancel-dream", "stay-awake", "missing-workday", "missing-mirror", "before-evening", "already-complete"} {
+func TestWorkingNightsSaveMorningAndCommuteOnlyAfterAcknowledgement(t *testing.T) {
+	for _, day := range []string{"one", "two"} {
+		t.Run(day, func(t *testing.T) { testWorkingNight(t, day) })
+	}
+}
+
+func testWorkingNight(t *testing.T, day string) {
+	t.Helper()
+	chapter, next, dateDay := "workday-"+day, "workday-two", 26
+	if day == "two" {
+		next, dateDay = "workday-three", 27
+	}
+	ctx, compiled, compilerPath := compileHarborStory(t, chapter+"-night")
+	endings := []string{"success", "cancel-presentation", "stay-awake", "missing-workday", "before-evening", "already-complete"}
+	if day == "one" {
+		endings = append(endings, "missing-mirror")
+	}
+	for _, ending := range endings {
 		t.Run(ending, func(t *testing.T) {
 			inventory := map[string]int{"phoenix_mirror": 1}
 			if ending == "missing-mirror" {
 				inventory = map[string]int{}
 			}
 			repo := &memoryRepository{record: store.PublishedScriptEvent{RunID: 91, LeaseToken: "lease", VersionID: 34, EntryNode: "Start", Program: compiled.Program, Lines: compiled.Lines, State: store.CharacterScriptState{PlayMode: store.StoryMode, OpeningCompleted: true, Yen: 12636, Inventory: inventory,
-				Flags: map[string]bool{"story.s1.workday-one.completed": ending != "missing-workday", "story.s1.workday-one-night.completed": ending == "already-complete"}, Progress: map[string]float64{}}}}
+				Flags: map[string]bool{"story.s1." + chapter + ".completed": ending != "missing-workday", "story.s1." + chapter + "-night.completed": ending == "already-complete"}, Progress: map[string]float64{}}}}
 			bridge, err := scriptruntime.NewBridge(compilerPath)
 			if err != nil {
 				t.Fatal(err)
@@ -345,7 +450,7 @@ func TestWorkdayPhoenixVisionSavesMorningAndCommuteOnlyAfterAcknowledgement(t *t
 			if ending == "before-evening" {
 				hour = 19.99
 			}
-			y, err := engine.Start(ctx, 1, 2, scriptcontent.TriggerSelector{Kind: "enter", Area: "JOMO"}, WorldFacts{GameHour: &hour, GameDate: &CalendarDate{Year: 1986, Month: 12, Day: 26}, ActorBounds: map[string]map[string]bool{"AKIR": {"s1.jomo.workday-one-night": true}}})
+			y, err := engine.Start(ctx, 1, 2, scriptcontent.TriggerSelector{Kind: "enter", Area: "JOMO"}, WorldFacts{GameHour: &hour, GameDate: &CalendarDate{Year: 1986, Month: 12, Day: dateDay}, ActorBounds: map[string]map[string]bool{"AKIR": {"s1.jomo." + chapter + "-night": true}}})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -362,6 +467,9 @@ func TestWorkdayPhoenixVisionSavesMorningAndCommuteOnlyAfterAcknowledgement(t *t
 				}
 				return
 			}
+			if day == "two" {
+				advance(scriptruntime.Continue())
+			}
 			if ending == "stay-awake" {
 				advance(scriptruntime.Select(y.Options[1].ID))
 				if len(repo.completed) > 0 {
@@ -370,10 +478,13 @@ func TestWorkdayPhoenixVisionSavesMorningAndCommuteOnlyAfterAcknowledgement(t *t
 				return
 			}
 			advance(scriptruntime.Select(y.Options[0].ID))
-			if y.RuntimeEvent.Name != "start_activity" || *y.RuntimeEvent.Arguments[0].Value != "s1.jomo.phoenix-vision.scene" || len(repo.completed) > 0 {
+			if day == "one" && (y.RuntimeEvent.Name != "start_activity" || *y.RuntimeEvent.Arguments[0].Value != "s1.jomo.phoenix-vision.scene" || len(repo.completed) > 0) {
 				t.Fatal("missing original Phoenix vision", y)
 			}
-			if ending == "cancel-dream" {
+			if day == "two" && (y.RuntimeEvent.Type != "line" || len(repo.completed) > 0) {
+				t.Fatal("ordinary sleep bypassed final acknowledgement", y)
+			}
+			if ending == "cancel-presentation" {
 				advance(scriptruntime.Cancel())
 				if len(repo.completed) > 0 {
 					t.Fatal("cancelled dream advanced time or traveled")
@@ -389,7 +500,7 @@ func TestWorkdayPhoenixVisionSavesMorningAndCommuteOnlyAfterAcknowledgement(t *t
 				counts[effect.Name]++
 				switch effect.Name {
 				case "set_story_clock":
-					if *effect.Arguments[0].Value != "1986-12-27T08:30:00Z" {
+					if *effect.Arguments[0].Value != time.Date(1986, 12, dateDay+1, 8, 30, 0, 0, time.UTC).Format(time.RFC3339) {
 						t.Fatal("wrong next morning", effect)
 					}
 				case "travel_story":
@@ -402,27 +513,38 @@ func TestWorkdayPhoenixVisionSavesMorningAndCommuteOnlyAfterAcknowledgement(t *t
 					t.Fatal("dream awarded money, items or unrelated effects", effect)
 				}
 			}
-			if counts["set_story_clock"] != 1 || counts["travel_story"] != 1 || counts["set_flag"] != 2 || !flags["story.s1.workday-one-night.completed"] || !flags["notebook.s1.workday-two-morning"] {
+			if counts["set_story_clock"] != 1 || counts["travel_story"] != 1 || counts["set_flag"] != 2 || !flags["story.s1."+chapter+"-night.completed"] || !flags["notebook.s1."+next+"-morning"] {
 				t.Fatal("dream omitted a saved calendar, arrival or milestone", repo.completed)
 			}
 		})
 	}
 }
 
-func TestSecondMorningBoardingRequiresLaterPersonalDateNotPriorRaceWin(t *testing.T) {
-	ctx, compiled, compilerPath := compileHarborStory(t, "workday-two-race-entry")
+func TestLaterMorningBoardingRequiresCompletedPreviousDayNotPriorRaceWin(t *testing.T) {
+	for _, day := range []string{"two", "three"} {
+		t.Run(day, func(t *testing.T) { testLaterMorningBoarding(t, day) })
+	}
+}
+
+func testLaterMorningBoarding(t *testing.T, day string) {
+	t.Helper()
+	chapter, previous, dateKey, sourceDay := "workday-"+day, "workday-one", "story.s1.workday-one.payday", 26
+	if day == "three" {
+		previous, dateKey, sourceDay = "workday-two", "story.s1.workday-two.finished", 27
+	}
+	ctx, compiled, compilerPath := compileHarborStory(t, chapter+"-race-entry")
 	for _, scenario := range []string{"same-day", "next-day", "missing-payday-date"} {
 		t.Run(scenario, func(t *testing.T) {
-			date := &CalendarDate{Year: 1986, Month: 12, Day: 27}
+			date := &CalendarDate{Year: 1986, Month: 12, Day: sourceDay + 1}
 			if scenario == "same-day" {
-				date.Day = 26
+				date.Day = sourceDay
 			}
-			progress := map[string]float64{"story.s1.workday-one.payday": float64(time.Date(1986, 12, 26, 0, 0, 0, 0, time.UTC).Unix() / 86400)}
+			progress := map[string]float64{dateKey: float64(time.Date(1986, 12, sourceDay, 0, 0, 0, 0, time.UTC).Unix() / 86400)}
 			if scenario == "missing-payday-date" {
 				progress = map[string]float64{}
 			}
 			repo := &memoryRepository{record: store.PublishedScriptEvent{RunID: 91, LeaseToken: "lease", VersionID: 34, EntryNode: "Start", Program: compiled.Program, Lines: compiled.Lines, State: store.CharacterScriptState{PlayMode: store.StoryMode, OpeningCompleted: true, Yen: 12636,
-				Flags: map[string]bool{"story.s1.workday-one.completed": true, "story.s1.workday-one-race.completed": true}, Progress: progress}}}
+				Flags: map[string]bool{"story.s1." + previous + ".completed": true, "story.s1." + previous + "-race.completed": true}, Progress: progress}}}
 			bridge, err := scriptruntime.NewBridge(compilerPath)
 			if err != nil {
 				t.Fatal(err)
@@ -432,7 +554,7 @@ func TestSecondMorningBoardingRequiresLaterPersonalDateNotPriorRaceWin(t *testin
 				t.Fatal(err)
 			}
 			hour := 8.75
-			y, err := engine.Start(ctx, 1, 2, scriptcontent.TriggerSelector{Kind: "enter", Area: "MFSY"}, WorldFacts{GameHour: &hour, GameDate: date, ActorBounds: map[string]map[string]bool{"AKIR": {"s1.mfsy.workday-two-race-entry": true}}})
+			y, err := engine.Start(ctx, 1, 2, scriptcontent.TriggerSelector{Kind: "enter", Area: "MFSY"}, WorldFacts{GameHour: &hour, GameDate: date, ActorBounds: map[string]map[string]bool{"AKIR": {"s1.mfsy." + chapter + "-race-entry": true}}})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -462,7 +584,7 @@ func TestSecondMorningBoardingRequiresLaterPersonalDateNotPriorRaceWin(t *testin
 				if effect.Name != "travel_story" && effect.Name != "set_flag" {
 					t.Fatal("boarding awarded pay or result", effect)
 				}
-				if effect.Name == "travel_story" && *effect.Arguments[0].Value != "s1.work.morning-race-grid" || effect.Name == "set_flag" && *effect.Arguments[0].Value != "story.s1.workday-two-race-entry.completed" {
+				if effect.Name == "travel_story" && *effect.Arguments[0].Value != "s1.work.morning-race-grid" || effect.Name == "set_flag" && *effect.Arguments[0].Value != "story.s1."+chapter+"-race-entry.completed" {
 					t.Fatal("boarding saved the wrong destination or milestone", effect)
 				}
 			}

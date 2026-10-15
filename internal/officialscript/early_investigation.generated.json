@@ -1,5 +1,324 @@
 [
   {
+    "Slug": "story-s1-workday-two-night",
+    "Title": "After the second workday — rest for tomorrow",
+    "Description": "GameSpot pp56-57: sleep after Mark's brother explanation, then third morning race. Uneventful sleep/commute is condensed into authored unvoiced confirmation and final acknowledgement, using the existing personal clock and tested harbor arrival; no invented native dream film. Decline/cancel leaves date/location unchanged. Ordinary next-day waiting may bypass this optional sleep.",
+    "Summary": "Explicit authored ordinary sleep, final acknowledgement and atomic next-morning clock/harbor arrival. No original dream film or reward; ordinary calendar waiting can bypass this optional rest.",
+    "NativeSources": [
+      {
+        "role": "authored-harbor-arrival-contract",
+        "locator": "internal/scriptcontent/story_travel.v1.json#s1.work.harbor-loading-start",
+        "sha256": "a4108ac1f6936161bf5b5dbb64a87131bc132aa90fadf69fef913ade88605759"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 JOMO AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-two.completed\") || flag_set(\"story.s1.workday-three-race.completed\") || flag_set(\"story.s1.workday-two-night.completed\") || (game_hour() < 20 || game_hour() >= 24) || !actor_in_bounds(\"AKIR\", \"s1.jomo.workday-two-night\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: Mark's brother may have been killed. I should get some rest and keep investigating during tomorrow's shift. #speaker:AKIR\n-> Sleep until tomorrow\n    <<jump Sleep>>\n-> Stay awake\n    <<jump Done>>\n===\ntitle: Sleep\n---\nRyo Hazuki: Time to sleep. Tomorrow starts with the morning forklift race. #speaker:AKIR\n<<advance_story_time \"s1.wait.morning\">>\n<<travel_story \"s1.work.harbor-loading-start\">>\n<<set_flag \"story.s1.workday-two-night.completed\">>\n<<set_flag \"notebook.s1.workday-three-morning\">>\n<<jump Done>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "JOMO",
+        "priority": 600
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JOMO",
+          "gameHour": 20,
+          "flags": {
+            "story.s1.workday-two.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "actorBounds": {
+            "AKIR": {
+              "s1.jomo.workday-two-night": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-workday-three-race-entry",
+    "Title": "Third workday — morning race",
+    "Description": "GameSpot p57: third day begins with the same race, followed by eight crates from Warehouse11 to18. Same tested boarding approach/choice and real course; a later personal date than completed day two is required. No prior race result, salary or rank prize from boarding.",
+    "Summary": "Repeatable, reward-free room travel with authored unvoiced confirmation. The existing server transaction saves one reviewed destination and idempotent notebook/milestones; leave or cancellation does not travel.",
+    "NativeSources": [
+      {
+        "role": "original-shared-gameplay-course",
+        "locator": "tools/evidence/ma00-forklift-race-course.json",
+        "sha256": "fe02e239b35f180c29621a8440b6ed80afb6c25ce4300e42b048c5ecfbaf8e4a"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-two.completed\") || flag_set(\"story.s1.workday-three-race.completed\") || (game_hour() < 8.5 || game_hour() >= 12) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.workday-three-race-entry\") || progress_value(\"story.s1.workday-two.finished\") == 0 || game_day() <= progress_value(\"story.s1.workday-two.finished\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: The third workday starts with Mark's forklift race. Today's quota is eight crates from Warehouse No. 11 to Warehouse No. 18. #speaker:AKIR\n-> Join the morning race\n    <<jump Travel>>\n-> Leave it for now\n    <<jump Done>>\n===\ntitle: Travel\n---\n<<travel_story \"s1.work.morning-race-grid\">>\n<<set_flag \"story.s1.workday-three-race-entry.completed\">>\n<<jump Done>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 610
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.workday-two.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "progress": {
+            "story.s1.workday-two.finished": 6180
+          },
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.workday-three-race-entry": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-workday-three-race",
+    "Title": "Third workday — forklift race",
+    "Description": "Same observed three-lap/39-gate challenge and ordinary vehicle physics. Independent third-day settlement records its date, notebook, minimum09:00 and harbor arrival; earlier race wins do not count. No wages or complete-workday result.",
+    "Summary": "Original object use with authored unvoiced captions and inspection staging. Explicit choice and final acknowledgement settle personal inventory/notebook through Yarn; cancellation grants nothing.",
+    "NativeSources": [
+      {
+        "role": "original-shared-gameplay-course",
+        "locator": "tools/evidence/ma00-forklift-race-course.json",
+        "sha256": "fe02e239b35f180c29621a8440b6ed80afb6c25ce4300e42b048c5ecfbaf8e4a"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MA00 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-three-race-entry.completed\") || !flag_set(\"story.s1.workday-two.completed\") || flag_set(\"story.s1.workday-three-race.completed\") || !actor_in_bounds(\"AKIR\", \"s1.ma00.workday-three-race\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Start the morning race\n    <<jump Race>>\n-> Leave it for now\n    <<jump Done>>\n===\ntitle: Race\n---\n<<start_challenge \"s1.ma00.morning-race\">>\n<<if challenge_result(\"s1.ma00.morning-race\") == \"success\">>\nRyo Hazuki: Finished the morning race. Time to start the day's deliveries. #speaker:AKIR\n<<if game_hour() < 9>>\n<<advance_story_time \"s1.work.race-end\">>\n<<endif>>\n<<travel_story \"s1.work.harbor-loading-start\">>\n<<record_game_day \"story.s1.workday-three.day\">>\n<<set_flag \"story.s1.workday-three-race.completed\">>\n<<set_flag \"notebook.s1.workday-three-race\">>\n<<jump Done>>\n<<else>>\nRyo Hazuki: I did not finish the course. Try the morning race again? #speaker:AKIR\n-> Try again\n    <<jump Race>>\n-> Leave it for now\n    <<jump Done>>\n<<endif>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MA00",
+        "priority": 620
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MA00",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.workday-three-race-entry.completed": true,
+            "story.s1.workday-two.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "actorBounds": {
+            "AKIR": {
+              "s1.ma00.workday-three-race": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-workday-three-morning",
+    "Title": "Third workday — morning cargo and lunch",
+    "Description": "GameSpot p57: eight-crate Warehouse11-to18 job, coworker lunch then Nozomi/Eri photographs. Four/four split and the tested outdoor dispatch pad condense the warehouse route. Four physical deliveries and acknowledged shared HIRUAUTH lunch save batch/noon/notebook together. Photo meeting is a separate lunch-break approach; no wages or photo choice from cargo.",
+    "Summary": "Original object use with authored unvoiced captions and inspection staging. Explicit choice and final acknowledgement settle personal inventory/notebook through Yarn; cancellation grants nothing.",
+    "NativeSources": [
+      {
+        "role": "original-coworker-lunch",
+        "locator": "disc3/SCENE/03/MFSY/HIRUAUTH.PKS#SEQDATA1.AUTH,M_01BEN.MOTN",
+        "sha256": "e740397e02958441010345d34d1369b20bbad9bc2ebdf397b413251b20a9a97e"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-three-race.completed\") || flag_set(\"story.s1.workday-three-morning.completed\") || (game_hour() < 9 || game_hour() >= 12) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.workday-three-morning\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: Today's job is eight crates from Warehouse No. 11 to Warehouse No. 18. Move four through this dispatch area before lunch, then four more in the afternoon. #speaker:AKIR\n-> Start the deliveries\n    <<jump Attempt>>\n-> Leave it for now\n    <<jump Done>>\n===\ntitle: Attempt\n---\n<<start_challenge \"s1.mfsy.workday-three-morning\">>\n<<if challenge_result(\"s1.mfsy.workday-three-morning\") == \"success\">>\nRyo Hazuki: Four crates are delivered. Time for lunch with the other workers. #speaker:AKIR\n<<start_activity \"s1.mfsy.workday-lunch.scene\">>\n<<advance_story_time \"s1.work.lunch\">>\n<<set_flag \"story.s1.workday-three-morning.completed\">>\n<<set_flag \"notebook.s1.workday-three-lunch\">>\n<<jump Done>>\n<<else>>\n-> Try again\n    <<jump Attempt>>\n-> Leave it for now\n    <<jump Done>>\n<<endif>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 630
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.workday-three-race.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.workday-three-morning": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-nozomi-photos",
+    "Title": "Lunch break — Nozomi and Eri's photographs",
+    "Description": "GameSpot p57: Eri takes two photos during third-day lunch; player chooses one, then learns Nozomi is going to Canada. Original 01PHO films end/start at the choice. Both authored choice branches reuse the same original continuation; native prop/model branching is not recovered. Chosen identity saves as a private flag after acknowledgement, not an invented alternate voice. Inventory photo art is unimplemented. Approach/hours, prop-role pairing and omitted flash planes are declared adaptations. No money, items or time jump.",
+    "Summary": "Original picture-taking and Canada/keepsake films with a real apart/together choice between them. Final acknowledgement saves only this character's choice/notebook/meeting. No inventory-photo art, money or calendar change.",
+    "NativeSources": [
+      {
+        "role": "original-nozomi-eri-photo-films",
+        "locator": "disc3/SCENE/03/MFSY/NZMPHOTO.PKS#SEQDATA1.AUTH,SEQDATA2.AUTH,M_01PHO.MOTN",
+        "sha256": "c1b2ba44ca7111fb9e85237a775b253c0bcef99e7a4bbb3ed3c64e00bc46be1e"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-three-morning.completed\") || flag_set(\"story.s1.nozomi-photos.completed\") || (game_hour() < 12 || game_hour() >= 14) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.nozomi-photos\")>>\n    <<pass_trigger>>\n<<endif>>\n<<start_activity \"s1.mfsy.nozomi-photo-intro.scene\">>\n-> Keep the photo standing apart\n    <<set $kept_apart = true>>\n    <<jump Ending>>\n-> Keep the photo standing together\n    <<set $kept_apart = false>>\n    <<jump Ending>>\n===\ntitle: Ending\n---\n<<start_activity \"s1.mfsy.nozomi-photo-ending.scene\">>\n<<if $kept_apart>>\n<<set_flag \"story.s1.nozomi-photo.apart\">>\n<<else>>\n<<set_flag \"story.s1.nozomi-photo.together\">>\n<<endif>>\n<<set_flag \"story.s1.nozomi-photos.completed\">>\n<<set_flag \"notebook.s1.nozomi-photos\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 640
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 12,
+          "flags": {
+            "story.s1.workday-three-morning.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.nozomi-photos": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-workday-three-afternoon",
+    "Title": "Third workday — afternoon cargo",
+    "Description": "GameSpot p57: work resumes14:00, ends17:00, no afternoon attack before payroll. Existing four physical deliveries and acknowledged quota save batch/notebook/minimum17:00. Tested outdoor pad condenses the original Warehouse11-to18 route; no salary or whole-day completion.",
+    "Summary": "Original object use with authored unvoiced captions and inspection staging. Explicit choice and final acknowledgement settle personal inventory/notebook through Yarn; cancellation grants nothing.",
+    "NativeSources": [
+      {
+        "role": "original-job-instruction-assets",
+        "locator": "disc3/SCENE/03/MFSY/MARU.PKS#SEQDATA1.AUTH",
+        "sha256": "a49e67dfd7f7655755396f33690e0840d94177cf181c46f16052e2cd866e975b"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-three-morning.completed\") || !flag_set(\"story.s1.nozomi-photos.completed\") || flag_set(\"story.s1.workday-three-afternoon.completed\") || (game_hour() < 14 || game_hour() >= 17) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.workday-three-afternoon\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: Four more crates complete today's eight-crate job. Finish the deliveries before collecting my wages at Alpha Trading. #speaker:AKIR\n-> Start the deliveries\n    <<jump Attempt>>\n-> Leave it for now\n    <<jump Done>>\n===\ntitle: Attempt\n---\n<<start_challenge \"s1.mfsy.workday-three-afternoon\">>\n<<if challenge_result(\"s1.mfsy.workday-three-afternoon\") == \"success\">>\nRyo Hazuki: All eight crates are delivered. The shift is over; collect today's wages from Yada-san. #speaker:AKIR\n\n<<advance_story_time \"s1.work.shift-end\">>\n<<set_flag \"story.s1.workday-three-afternoon.completed\">>\n<<set_flag \"notebook.s1.workday-three-quota\">>\n<<jump Done>>\n<<else>>\n-> Try again\n    <<jump Attempt>>\n-> Leave it for now\n    <<jump Done>>\n<<endif>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 650
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 14,
+          "flags": {
+            "story.s1.workday-three-morning.completed": true,
+            "story.s1.nozomi-photos.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.workday-three-afternoon": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-workday-three-payday",
+    "Title": "Third workday — collect wages",
+    "Description": "GameSpot p57: separate payday, then19:00 bikers/Charlie story. Reuse original salary motions and transactional exactly2400 base300-per-crate payout; no over-quota raises in this prototype. Real batches and acknowledged photograph event required. No evening chase, LanDi clue or whole-third-day result from wages.",
+    "Summary": "Original presentation followed by once-only personal funds, calendar, location and notebook settlement through the existing server transaction. Cancelled/failed presentation settles nothing; reload cannot repeat the grant.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "HUMANS.AFS#TMRA/workday-three-payday",
+        "sha256": "c61b53f0784442505e491a2bba7dc8f608495922f69acfb253be8c10492570a7"
+      },
+      {
+        "role": "original-salary-handover-motion-bank",
+        "locator": "disc3/SCENE/03/MFSY/ALP_PAY.PKS#M_MO01.MOTN",
+        "sha256": "e5a5096542be5c9cd50e4a0d1ab3042efcaee09667b5b68f558702a48ff6f709"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY TMRA\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-three-morning.completed\") || !flag_set(\"story.s1.nozomi-photos.completed\") || !flag_set(\"story.s1.workday-three-afternoon.completed\") || flag_set(\"story.s1.workday-three-payday.completed\") || (game_hour() < 17 || game_hour() >= 24) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.workday-three-payday\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: Eight crates at 300 yen each: 2,400 yen. Yada-san has today's wages ready. #speaker:AKIR\n-> Collect today's wages\n    <<jump Collect>>\n-> Leave it for now\n    <<jump Done>>\n===\ntitle: Collect\n---\n<<play_sequence \"s1.mfsy.payday.start\">>\nRyozo Yada: OK. Keep up the good work. #voice:F1163B009 #speaker:TMRA\nRyo Hazuki: Yes, sir. I'll do my best. #voice:F1163A008 #speaker:AKIR\n<<play_sequence \"s1.mfsy.payday.finish\">>\nRyo Hazuki: Collected today's wages: 2,400 yen. Look for the Mad Angels near Tomato Convenience Store after 7 p.m. #speaker:AKIR\n<<grant_yen 2400 \"story.s1.workday-three-wages\">>\n<<record_game_day \"story.s1.workday-three.payday\">>\n<<set_flag \"story.s1.workday-three-payday.completed\">>\n<<set_flag \"notebook.s1.third-payday\">>\n<<jump Done>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 660
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 17,
+          "flags": {
+            "story.s1.workday-three-morning.completed": true,
+            "story.s1.nozomi-photos.completed": true,
+            "story.s1.workday-three-afternoon.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.workday-three-payday": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-mark-after-work-rescue",
     "Title": "Warehouse No. 17 — Mark's brother",
     "Description": "GameSpot p56: after payday, find Mark attacked at Warehouse17, win the fight, learn about his missing brother and the MadAngels/ChiYouMen deal. Original BOKOMARK introduction, aftermath and explanation with 01MKB audio. Approach/hours and five-fighter roster from the visible cast are authored, not native controller gates/roster. Shared basic combat and explicit source-qualified model associations; original film completion cannot win. Acknowledged victory plus both endings atomically save the brother/deal notes, chapter completion and its day. Cancellation remains retryable, no second salary/item/time jump.",
