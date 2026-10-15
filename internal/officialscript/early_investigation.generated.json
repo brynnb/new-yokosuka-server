@@ -1,5 +1,181 @@
 [
   {
+    "Slug": "story-s1-nozomi-outside-guards",
+    "Title": "Reach Nozomi — warehouse guards",
+    "Description": "GameSpot pp62-63: fight the harbor guards before entering the warehouse. Explicit choice, six original distinct TERYB1 bodies and tested alley formation are authored adaptations. Only actual combat success saves this independent victory; no warehouse, rescue, money, items or calendar effects. Failure/cancel remains retryable.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "original-outside-fighter-bodies",
+        "locator": "disc3/SCENE/03/TERY/TERYB1.PKS",
+        "sha256": "7f33a31c293b76270c2752981bc356f18461387cd523243460ae812473476ec6"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.nozomi-ride.completed\") || flag_set(\"story.s1.nozomi-outside-guards.completed\") || !actor_in_bounds(\"AKIR\", \"s1.mfsy.nozomi-outside-guards\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Face the attackers\n    <<jump Fight>>\n-> Leave it for now\n    <<jump Done>>\n===\ntitle: Fight\n---\n<<start_combat \"s1.mfsy.nozomi-guards\">>\n<<if combat_result(\"s1.mfsy.nozomi-guards\") == \"success\">>\n<<set_flag \"story.s1.nozomi-outside-guards.completed\">>\n<<jump Done>>\n<<else>>\n-> Try again\n    <<jump Fight>>\n-> Leave it for now\n    <<jump Done>>\n<<endif>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 970
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.nozomi-ride.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.nozomi-outside-guards": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-nozomi-warehouse-entry",
+    "Title": "Enter the Mad Angels warehouse",
+    "Description": "Reward-free, repeatable confirmed transfer from the tested harbor alley to the original TERY warehouse. Arrival and formation are authored, not an extracted Entry record or door animation. Admission requires the independently saved outside victory; transfer cannot award the inside battle or hostage deal.",
+    "Summary": "Repeatable, reward-free room travel with authored unvoiced confirmation. The existing server transaction saves one reviewed destination and idempotent notebook/milestones; leave or cancellation does not travel.",
+    "NativeSources": [
+      {
+        "role": "original-warehouse-rescue",
+        "locator": "disc3/SCENE/03/TERY/TER2.PKS",
+        "sha256": "41ef8c4b096e251ad046e558d455d0972a986dc867bfcd44a4c40c3f6cbda256"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.nozomi-outside-guards.completed\") || flag_set(\"story.s1.nozomi-rescue.completed\") || !actor_in_bounds(\"AKIR\", \"s1.mfsy.nozomi-warehouse-entry\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Enter the warehouse\n    <<jump Present>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: Present\n---\n\n<<travel_story \"s1.nozomi.warehouse-entry\">>\n<<set_flag \"story.s1.nozomi-warehouse-entry.completed\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 960
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.nozomi-outside-guards.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.nozomi-warehouse-entry": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-nozomi-inside-guards",
+    "Title": "Reach Nozomi — inside the warehouse",
+    "Description": "GameSpot pp62-63 second battle. Seven original distinct TERYB2 bodies, authored warehouse formation, shared combat/balance and fresh full-health attempt. Actual victory independently persists so a cancelled later film never requires repeating a won fight. No rescue, money, inventory or time change.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "original-inside-fighter-bodies",
+        "locator": "disc3/SCENE/03/TERY/TERYB2.PKS",
+        "sha256": "17937a5d4ca08568b06c19a02dbe055aad3db4b90c395b1010cfb49447576a54"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 TERY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.nozomi-ride.completed\") || !flag_set(\"story.s1.nozomi-outside-guards.completed\") || flag_set(\"story.s1.nozomi-inside-guards.completed\") || !actor_in_bounds(\"AKIR\", \"s1.tery.nozomi-inside-guards\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Face the attackers\n    <<jump Fight>>\n-> Leave it for now\n    <<jump Done>>\n===\ntitle: Fight\n---\n<<start_combat \"s1.tery.nozomi-guards\">>\n<<if combat_result(\"s1.tery.nozomi-guards\") == \"success\">>\n<<set_flag \"story.s1.nozomi-inside-guards.completed\">>\n<<jump Done>>\n<<else>>\n-> Try again\n    <<jump Fight>>\n-> Leave it for now\n    <<jump Done>>\n<<endif>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "TERY",
+        "priority": 970
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "TERY",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.nozomi-ride.completed": true,
+            "story.s1.nozomi-outside-guards.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.tery.nozomi-inside-guards": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-nozomi-rescue",
+    "Title": "Terry's deal — free Nozomi",
+    "Description": "Original C/D/E motion, camera and available English voices. Model associations and BGM084 start are declared adaptations. Two missing original voices are explicitly unavailable, never substituted. Only acknowledged completion/explicit skip saves release/deal notebook and personal minute after both independently earned fights. No home ride, next-day, final battle, money or inventory result.",
+    "Summary": "Original noninteractive presentation; completion or explicit skip settles the personal milestone/notebook through Yarn. Cancellation or preparation failure settles nothing.",
+    "NativeSources": [
+      {
+        "role": "original-hostage-deal-films",
+        "locator": "disc3/SCENE/03/TERY/TER2.PKS#SEQDATAC.AUTH,SEQDATAD.AUTH,SEQDATAE.AUTH,M_01TAP.MOTN",
+        "sha256": "41ef8c4b096e251ad046e558d455d0972a986dc867bfcd44a4c40c3f6cbda256"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 TERY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.nozomi-ride.completed\") || !flag_set(\"story.s1.nozomi-outside-guards.completed\") || !flag_set(\"story.s1.nozomi-inside-guards.completed\") || flag_set(\"story.s1.nozomi-rescue.completed\") || !actor_in_bounds(\"AKIR\", \"s1.tery.nozomi-rescue\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Confront Terry\n    <<jump Present>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: Present\n---\n<<start_activity \"s1.tery.nozomi-rescue-intro.scene\">>\n<<start_activity \"s1.tery.nozomi-rescue-deal.scene\">>\n<<start_activity \"s1.tery.nozomi-rescue-coda.scene\">>\n<<record_game_minute \"story.s1.nozomi-rescue.minute\">>\n<<set_flag \"story.s1.nozomi-rescue.completed\">>\n<<set_flag \"notebook.s1.terry-hostage-deal\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "TERY",
+        "priority": 960
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "TERY",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.nozomi-ride.completed": true,
+            "story.s1.nozomi-outside-guards.completed": true,
+            "story.s1.nozomi-inside-guards.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "actorBounds": {
+            "AKIR": {
+              "s1.tery.nozomi-rescue": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-nozomi-ride-entry",
     "Title": "Ride to the harbor",
     "Description": "GameSpot pp61-62: borrowed motorcycle begins a real two-minute ride. Explicit choice and authored original-road start replace automatic departure. Repeatable transfer grants only an entry receipt, no ride, rescue, item or money. Personal calendar stays unchanged; hard03:00 lockout omitted so interruption never makes the storyline unwinnable.",
