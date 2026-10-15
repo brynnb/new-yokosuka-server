@@ -164,6 +164,7 @@ func TestWorkdayBatchesRequireQuotaAndEndingAcknowledgement(t *testing.T) {
 			t.Run(day+"/"+batch, func(t *testing.T) { testPaidWorkdayBatch(t, batch, day) })
 		}
 	}
+	t.Run("four/morning", func(t *testing.T) { testPaidWorkdayBatch(t, "morning", "four") })
 }
 
 func testPaidWorkdayBatch(t *testing.T, batch, day string) {
@@ -175,6 +176,8 @@ func testPaidWorkdayBatch(t *testing.T, batch, day string) {
 		quota, dateDay = 4, 27
 	} else if day == "three" {
 		quota, dateDay = 4, 28
+	} else if day == "four" {
+		quota, dateDay = 4, 29
 	}
 	endings := []string{"success", "cancel-ending", "cancel-driving", "missing-prerequisite", "late-hour"}
 	if day != "one" && batch == "morning" {

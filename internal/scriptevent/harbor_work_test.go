@@ -414,7 +414,7 @@ func testWorkdayPayday(t *testing.T, day string) {
 }
 
 func TestWorkingNightsSaveMorningAndCommuteOnlyAfterAcknowledgement(t *testing.T) {
-	for _, day := range []string{"one", "two"} {
+	for _, day := range []string{"one", "two", "three"} {
 		t.Run(day, func(t *testing.T) { testWorkingNight(t, day) })
 	}
 }
@@ -424,9 +424,11 @@ func testWorkingNight(t *testing.T, day string) {
 	chapter, next, dateDay := "workday-"+day, "workday-two", 26
 	if day == "two" {
 		next, dateDay = "workday-three", 27
+	} else if day == "three" {
+		next, dateDay = "workday-four", 28
 	}
 	ctx, compiled, compilerPath := compileHarborStory(t, chapter+"-night")
-	endings := []string{"success", "cancel-presentation", "stay-awake", "missing-workday", "before-evening", "already-complete"}
+	endings := []string{"success", "cancel-presentation", "stay-awake", "missing-workday", "before-evening", "already-complete", "already-raced"}
 	if day == "one" {
 		endings = append(endings, "missing-mirror")
 	}
@@ -438,6 +440,10 @@ func testWorkingNight(t *testing.T, day string) {
 			}
 			repo := &memoryRepository{record: store.PublishedScriptEvent{RunID: 91, LeaseToken: "lease", VersionID: 34, EntryNode: "Start", Program: compiled.Program, Lines: compiled.Lines, State: store.CharacterScriptState{PlayMode: store.StoryMode, OpeningCompleted: true, Yen: 12636, Inventory: inventory,
 				Flags: map[string]bool{"story.s1." + chapter + ".completed": ending != "missing-workday", "story.s1." + chapter + "-night.completed": ending == "already-complete"}, Progress: map[string]float64{}}}}
+			repo.record.State.Flags["story.s1."+next+"-race.completed"] = ending == "already-raced"
+			if day == "three" {
+				repo.record.State.Flags["story.s1.charlie-harbor.completed"] = true
+			}
 			bridge, err := scriptruntime.NewBridge(compilerPath)
 			if err != nil {
 				t.Fatal(err)
@@ -461,7 +467,7 @@ func testWorkingNight(t *testing.T, day string) {
 					t.Fatal(err)
 				}
 			}
-			if ending == "missing-workday" || ending == "missing-mirror" || ending == "before-evening" || ending == "already-complete" {
+			if ending == "missing-workday" || ending == "missing-mirror" || ending == "before-evening" || ending == "already-complete" || ending == "already-raced" {
 				if y.RuntimeEvent.Type != "declined" {
 					t.Fatal("ineligible dream started", y)
 				}
@@ -478,8 +484,12 @@ func testWorkingNight(t *testing.T, day string) {
 				return
 			}
 			advance(scriptruntime.Select(y.Options[0].ID))
-			if day == "one" && (y.RuntimeEvent.Name != "start_activity" || *y.RuntimeEvent.Arguments[0].Value != "s1.jomo.phoenix-vision.scene" || len(repo.completed) > 0) {
-				t.Fatal("missing original Phoenix vision", y)
+			dream := "s1.jomo.phoenix-vision.scene"
+			if day == "three" {
+				dream = "s1.jomo.lan-di-dream.scene"
+			}
+			if day != "two" && (y.RuntimeEvent.Name != "start_activity" || *y.RuntimeEvent.Arguments[0].Value != dream || len(repo.completed) > 0) {
+				t.Fatal("missing original dream", y)
 			}
 			if day == "two" && (y.RuntimeEvent.Type != "line" || len(repo.completed) > 0) {
 				t.Fatal("ordinary sleep bypassed final acknowledgement", y)
@@ -521,7 +531,7 @@ func testWorkingNight(t *testing.T, day string) {
 }
 
 func TestLaterMorningBoardingRequiresCompletedPreviousDayNotPriorRaceWin(t *testing.T) {
-	for _, day := range []string{"two", "three"} {
+	for _, day := range []string{"two", "three", "four"} {
 		t.Run(day, func(t *testing.T) { testLaterMorningBoarding(t, day) })
 	}
 }
@@ -531,6 +541,8 @@ func testLaterMorningBoarding(t *testing.T, day string) {
 	chapter, previous, dateKey, sourceDay := "workday-"+day, "workday-one", "story.s1.workday-one.payday", 26
 	if day == "three" {
 		previous, dateKey, sourceDay = "workday-two", "story.s1.workday-two.finished", 27
+	} else if day == "four" {
+		previous, dateKey, sourceDay = "workday-three", "story.s1.workday-three.finished", 28
 	}
 	ctx, compiled, compilerPath := compileHarborStory(t, chapter+"-race-entry")
 	for _, scenario := range []string{"same-day", "next-day", "missing-payday-date"} {
