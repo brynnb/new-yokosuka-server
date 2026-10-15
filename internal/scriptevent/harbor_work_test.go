@@ -1,0 +1,181 @@
+package scriptevent
+
+import (
+	"context"
+	"encoding/json"
+	"math"
+	"os"
+	"testing"
+	"time"
+
+	"github.com/brynnb/new-yokosuka-server/internal/scriptcontent"
+	"github.com/brynnb/new-yokosuka-server/internal/scriptruntime"
+	"github.com/brynnb/new-yokosuka-server/internal/store"
+)
+
+func TestMarkLunchRequiresActualVictoryAndAcknowledgedAftermath(t *testing.T) {
+	compilerPath := os.Getenv("NEW_YOKOSUKA_YARN_COMPILER")
+	if compilerPath == "" {
+		t.Skip("Yarn compiler required")
+	}
+	data, err := os.ReadFile("../officialscript/early_investigation.generated.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var records []store.OfficialYarnImport
+	if err = json.Unmarshal(data, &records); err != nil {
+		t.Fatal(err)
+	}
+	var source string
+	for _, record := range records {
+		if record.Slug == "story-s1-mark-lunch-rescue" {
+			source = record.SourceText
+		}
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	compiler, err := scriptcontent.NewProcessCompiler(compilerPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	compiled, err := compiler.Compile(ctx, "mark-lunch.yarn", source)
+	if err != nil || !compiled.Valid {
+		t.Fatal(err, compiled.Diagnostics)
+	}
+	for _, ending := range []string{"success", "cancel-intro", "cancel-ending", "timeout-retry", "defeat-retry", "missing-morning", "before-noon"} {
+		t.Run(ending, func(t *testing.T) {
+			repo := &memoryRepository{record: store.PublishedScriptEvent{RunID: 91, LeaseToken: "lease", VersionID: 34, EntryNode: "Start", Program: compiled.Program, Lines: compiled.Lines,
+				State: store.CharacterScriptState{PlayMode: store.StoryMode, OpeningCompleted: true, Yen: 9636, Flags: map[string]bool{"story.s1.workday-one-morning.completed": ending != "missing-morning"}, Progress: map[string]float64{}}}}
+			bridge, err := scriptruntime.NewBridge(compilerPath)
+			if err != nil {
+				t.Fatal(err)
+			}
+			engine, err := New(repo, bridge)
+			if err != nil {
+				t.Fatal(err)
+			}
+			now := time.Unix(1000, 0)
+			engine.now = func() time.Time { return now }
+			hour := 12.0
+			if ending == "before-noon" {
+				hour = 11.99
+			}
+			y, err := engine.Start(ctx, 1, 2, scriptcontent.TriggerSelector{Kind: "enter", Area: "MFSY"}, WorldFacts{GameHour: &hour, GameDate: &CalendarDate{Year: 1986, Month: 12, Day: 26}, ActorBounds: map[string]map[string]bool{"AKIR": {"s1.mfsy.mark-lunch": true}}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			advance := func(input scriptruntime.Input) {
+				t.Helper()
+				y, err = engine.Advance(ctx, 1, 2, 91, input)
+				if err != nil {
+					t.Fatal(err)
+				}
+			}
+			if ending == "missing-morning" || ending == "before-noon" {
+				if y.RuntimeEvent.Type != "declined" {
+					t.Fatal("unearned rescue started", y)
+				}
+				return
+			}
+			if y.RuntimeEvent.Name != "start_activity" {
+				t.Fatal("missing original introduction", y)
+			}
+			if ending == "cancel-intro" {
+				advance(scriptruntime.Cancel())
+				if len(repo.completed) > 0 {
+					t.Fatal("cancelled introduction settled")
+				}
+				return
+			}
+			advance(scriptruntime.Continue())
+			if y.Combat == nil || len(y.Combat.Actors) != 4 || y.Combat.Ready {
+				t.Fatal("film replaced three-opponent fight", y)
+			}
+			token := y.Combat.Token
+			advance(scriptruntime.Input{Type: "combatReady", CombatToken: token})
+			lastFight := y.Combat
+			if ending == "timeout-retry" {
+				now = now.Add(4 * time.Second)
+				advance(scriptruntime.Continue())
+			} else {
+				for seq := int64(1); seq < 1700 && y.Combat != nil; seq++ {
+					lastFight = y.Combat
+					now = now.Add(100 * time.Millisecond)
+					intent := &scriptruntime.CombatIntent{Sequence: seq}
+					if ending != "defeat-retry" {
+						intent.Guard = true
+						intent.Action = "leg"
+						// Back toward the clear edge before attacking, so the three
+						// opponents approach from one side rather than surrounding Ryo.
+						if seq < 11 {
+							intent.Action = ""
+							intent.MoveZ = -1
+							intent.Sprint = true
+						}
+						p := y.Combat.Actors[0]
+						var target *CombatActorView
+						for i := 1; i < len(y.Combat.Actors); i++ {
+							e := &y.Combat.Actors[i]
+							if e.Health > 0 && (target == nil || math.Hypot(e.X-p.X, e.Z-p.Z) < math.Hypot(target.X-p.X, target.Z-p.Z)) {
+								target = e
+							}
+						}
+						if target != nil && seq >= 11 {
+							d := math.Hypot(target.X-p.X, target.Z-p.Z)
+							if d < .9 {
+								intent.MoveX = (p.X - target.X) / math.Max(.01, d)
+								intent.MoveZ = (p.Z - target.Z) / math.Max(.01, d)
+							}
+							if d > 1.4 {
+								intent.MoveX = (target.X - p.X) / d
+								intent.MoveZ = (target.Z - p.Z) / d
+							}
+						}
+					}
+					advance(scriptruntime.Input{Type: "combatInput", CombatToken: token, Combat: intent})
+				}
+			}
+			if len(repo.completed) > 0 {
+				t.Fatal("fight bypassed acknowledged ending")
+			}
+			if ending == "timeout-retry" || ending == "defeat-retry" {
+				if y.RuntimeEvent.Type != "options" {
+					t.Fatal("failed fight awarded rescue", y)
+				}
+				advance(scriptruntime.Select(y.Options[0].ID))
+				if y.Combat == nil || y.Combat.Token == token || y.Combat.Ready {
+					t.Fatal("retry did not acquire a fresh fight", y)
+				}
+				advance(scriptruntime.Cancel())
+				if len(repo.completed) > 0 {
+					t.Fatal("retry cancellation settled")
+				}
+				return
+			}
+			if y.RuntimeEvent.Name != "start_activity" || *y.RuntimeEvent.Arguments[0].Value != "s1.mfsy.mark-lunch-aftermath.scene" {
+				t.Fatalf("victory did not reach original aftermath: last fight %+v; yield %+v", lastFight, y)
+			}
+			if ending == "cancel-ending" {
+				advance(scriptruntime.Cancel())
+				if len(repo.completed) > 0 {
+					t.Fatal("cancelled aftermath settled")
+				}
+				return
+			}
+			advance(scriptruntime.Continue())
+			if y.RuntimeEvent.Type != "complete" || len(repo.completed) != 2 {
+				t.Fatal("wrong rescue settlement", y, repo.completed)
+			}
+			flags := map[string]bool{}
+			for _, effect := range repo.completed {
+				if effect.Name != "set_flag" {
+					t.Fatal("rescue awarded wages, items or a calendar change", effect)
+				}
+				flags[*effect.Arguments[0].Value] = true
+			}
+			if !flags["story.s1.mark-lunch-rescue.completed"] || !flags["notebook.s1.mark-chen-rivals"] {
+				t.Fatal("missing rescue clue", flags)
+			}
+		})
+	}
+}
