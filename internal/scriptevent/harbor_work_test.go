@@ -325,6 +325,90 @@ func TestPaydaysRequireEarnedShiftAndFinalAcknowledgement(t *testing.T) {
 	}
 }
 
+func TestFourthLunchWarningUsesEarnedMorningAndAcknowledgedDialogue(t *testing.T) {
+	ctx, compiled, compilerPath := compileHarborStory(t, "workday-four-spying")
+	for _, ending := range []string{"success", "opening-boundary", "missing-morning", "missing-charlie", "before-lunch-walk", "after-lunch", "wrong-bounds", "free-roam", "opening-incomplete", "already-complete", "cancel-staging", "cancel-first-line", "cancel-last-line", "cancel-release"} {
+		t.Run(ending, func(t *testing.T) {
+			flags := map[string]bool{"story.s1.workday-four-morning.completed": ending != "missing-morning", "story.s1.charlie-harbor.completed": ending != "missing-charlie", "story.s1.workday-four-spying.completed": ending == "already-complete"}
+			mode := store.StoryMode
+			if ending == "free-roam" {
+				mode = store.FreeRoamMode
+			}
+			repo := &memoryRepository{record: store.PublishedScriptEvent{RunID: 91, LeaseToken: "lease", VersionID: 34, EntryNode: "Start", Program: compiled.Program, Lines: compiled.Lines, State: store.CharacterScriptState{PlayMode: mode, OpeningCompleted: ending != "opening-incomplete", Yen: 17436, Flags: flags}}}
+			bridge, err := scriptruntime.NewBridge(compilerPath)
+			if err != nil {
+				t.Fatal(err)
+			}
+			engine, err := New(repo, bridge)
+			if err != nil {
+				t.Fatal(err)
+			}
+			hour := 13.0
+			switch ending {
+			case "opening-boundary":
+				hour = 12.75
+			case "before-lunch-walk":
+				hour = 12.749
+			case "after-lunch":
+				hour = 14
+			}
+			y, err := engine.Start(ctx, 1, 2, scriptcontent.TriggerSelector{Kind: "enter", Area: "MFSY"}, WorldFacts{GameHour: &hour, ActorBounds: map[string]map[string]bool{"AKIR": {"s1.mfsy.workday-four-spying": ending != "wrong-bounds"}}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			advance := func(input scriptruntime.Input) {
+				t.Helper()
+				y, err = engine.Advance(ctx, 1, 2, 91, input)
+				if err != nil {
+					t.Fatal(err)
+				}
+			}
+			if strings.HasPrefix(ending, "missing-") || ending == "before-lunch-walk" || ending == "after-lunch" || ending == "wrong-bounds" || ending == "free-roam" || ending == "opening-incomplete" || ending == "already-complete" {
+				if y.RuntimeEvent.Type != "declined" || len(repo.completed) > 0 {
+					t.Fatal("ineligible warning started", y)
+				}
+				return
+			}
+			for step := 0; step < 8; step++ {
+				// Start tableau, six original lines, release tableau. None may
+				// grant a clue before the final presentation acknowledgement.
+				if len(repo.completed) != 0 {
+					t.Fatal("early clue", step, repo.completed)
+				}
+				if step == 0 || step == 7 {
+					if y.RuntimeEvent.Name != "play_sequence" {
+						t.Fatal("missing owned staging", y)
+					}
+				} else if y.Line == nil {
+					t.Fatal("missing original voice line", step, y)
+				}
+				cancel := (ending == "cancel-staging" && step == 0) || (ending == "cancel-first-line" && step == 1) || (ending == "cancel-last-line" && step == 6) || (ending == "cancel-release" && step == 7)
+				if cancel {
+					advance(scriptruntime.Cancel())
+					if len(repo.completed) != 0 {
+						t.Fatal("cancelled warning settled", repo.completed)
+					}
+					return
+				}
+				advance(scriptruntime.Continue())
+			}
+			if y.RuntimeEvent.Type != "complete" || len(repo.completed) != 2 {
+				t.Fatal("wrong warning settlement", y, repo.completed)
+			}
+			want := map[string]bool{"story.s1.workday-four-spying.completed": true, "notebook.s1.harbor-spying": true}
+			for _, effect := range repo.completed {
+				if effect.Name != "set_flag" || !want[*effect.Arguments[0].Value] {
+					t.Fatal("warning granted unrelated outcome", effect)
+				}
+				delete(want, *effect.Arguments[0].Value)
+			}
+			if len(want) != 0 {
+				t.Fatal("missing warning effects", want)
+			}
+		})
+	}
+}
+
 func testWorkdayPayday(t *testing.T, day string) {
 	chapter, amount, caption := "workday-"+day, "3000", "My first wages: 3,000 yen."
 	if day != "one" {

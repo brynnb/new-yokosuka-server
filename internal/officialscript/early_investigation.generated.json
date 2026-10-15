@@ -1,5 +1,54 @@
 [
   {
+    "Slug": "story-s1-workday-four-spying",
+    "Title": "Lunch break — Tsuyoshi's warning",
+    "Description": "GameSpot printed p59: speak to the coworker who leaves lunch around12:45 and learn the Mad Angels are spying on the workers/Ryo. Original TYMK F1109 English SRF/voices confirm Tsuyoshi's warning. Six-line ordering, nearby standing encounter instead of repeated patrol conversations, held motions and camera are authored. Use one watched-workers line and one watched-Ryo line, not all alternate phrasings. Lunch-hour eligibility can recur on a later personal day if missed. Acknowledged dialogue saves only warning/notebook; no calendar jump, wage, Goro result or whole-day completion.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "HUMANS.AFS#TYMK/workday-four-spying",
+        "sha256": "c61b53f0784442505e491a2bba7dc8f608495922f69acfb253be8c10492570a7"
+      },
+      {
+        "role": "original-spying-dialogue-and-voices",
+        "locator": "disc3/SCENE/03/STREAM/FREE03.AFS#F1109.SRF,F1109B087.str,F1109A039.str,F1109B095.str,F1109B096.str,F1109B099.str,F1109A044.str",
+        "sha256": "97cd342a00004d39b14fa47731a69487d4fedf5663a0a5c5a9f94448a82912c4"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY TYMK\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-four-morning.completed\") || !flag_set(\"story.s1.charlie-harbor.completed\") || flag_set(\"story.s1.workday-four-spying.completed\") || (game_hour() < 12.75 || game_hour() >= 14) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.workday-four-spying\")>>\n    <<pass_trigger>>\n<<endif>>\n<<play_sequence \"s1.mfsy.workday-four-spying.start\">>\nTsuyoshi Murakami: Hey, if it isn't Ryo.[br/]What's up? #voice:F1109B087 #speaker:TYMK\nRyo Hazuki: Do you know anything about some deal[br/]the Mad Angels are making? #voice:F1109A039 #speaker:AKIR\nTsuyoshi Murakami: I don't know about that deal, but... #voice:F1109B095 #speaker:TYMK\nTsuyoshi Murakami: It feels like we're being watched[br/]while we're working. #voice:F1109B096 #speaker:TYMK\nTsuyoshi Murakami: I saw someone spying[br/]on you the other day. #voice:F1109B099 #speaker:TYMK\nRyo Hazuki: Uh, I'll keep that in mind. Later. #voice:F1109A044 #speaker:AKIR\n<<play_sequence \"s1.mfsy.workday-four-spying.finish\">>\n<<set_flag \"story.s1.workday-four-spying.completed\">>\n<<set_flag \"notebook.s1.harbor-spying\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 730
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 12.75,
+          "flags": {
+            "story.s1.workday-four-morning.completed": true,
+            "story.s1.charlie-harbor.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.workday-four-spying": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-workday-three-night",
     "Title": "After Charlie — the Lan Di dream",
     "Description": "GameSpot printed pp57-58: after Charlie's LanDi clue, sleep at home, dream of LanDi and commute to the fourth workday. Existing KKYF has SORY/LanDi, DragonMirror, original motion/camera and BGM201. Associating it with this milestone and explicit20:00 bedside choice are authored, not a recovered native controller gate. Acknowledged dream atomically saves next personal day08:30, notebook and tested harbor arrival; no reward. Ordinary waiting can bypass the dream without blocking workday four.",
