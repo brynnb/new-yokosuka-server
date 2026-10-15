@@ -178,8 +178,9 @@ func (c *Client) allowDiagnostic(now time.Time) bool {
 	return true
 }
 
-func (c *Client) setScriptRun(runID int64) {
+func (c *Client) setScriptRun(runID int64) bool {
 	c.scriptMu.Lock()
+	defer c.scriptMu.Unlock()
 	previous := c.activeScriptRun
 	c.activeScriptRun = runID
 	if c.storyClock != nil {
@@ -190,7 +191,7 @@ func (c *Client) setScriptRun(runID int64) {
 			c.storyClock.Resume()
 		}
 	}
-	c.scriptMu.Unlock()
+	return c.storyClock != nil && (previous == 0) != (runID == 0)
 }
 
 func (c *Client) claimAutomaticScriptDispatch(worldID string) bool {

@@ -3,6 +3,7 @@ package realtime
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
 	"log"
 	"strings"
@@ -18,12 +19,13 @@ import (
 )
 
 type fakeScriptEventEngine struct {
-	starts   int
-	selector scriptcontent.TriggerSelector
-	facts    scriptevent.WorldFacts
-	input    scriptruntime.Input
-	start    scriptevent.Yield
-	advance  scriptevent.Yield
+	starts     int
+	selector   scriptcontent.TriggerSelector
+	facts      scriptevent.WorldFacts
+	input      scriptruntime.Input
+	start      scriptevent.Yield
+	advance    scriptevent.Yield
+	advanceErr error
 }
 
 func (engine *fakeScriptEventEngine) Start(
@@ -71,7 +73,60 @@ func (engine *fakeScriptEventEngine) Advance(
 	_ context.Context, _, _, _ int64, input scriptruntime.Input,
 ) (scriptevent.Yield, error) {
 	engine.input = input
-	return engine.advance, nil
+	return engine.advance, engine.advanceErr
+}
+
+func TestScriptCalendarTransitionsPublishBeforeYieldAndKeepWallTime(t *testing.T) {
+	for _, ending := range []string{"complete", "cancelled", "declined", "error"} {
+		t.Run(ending, func(t *testing.T) {
+			engine := &fakeScriptEventEngine{start: scriptevent.Yield{
+				RunID: 41, RuntimeEvent: scriptruntime.Event{Type: "line"},
+			}}
+			hub, client := scriptEventTestHub(t, engine)
+			client.storyClock = worldstate.NewPersonalClock(store.StoryOpeningCompletedTime)
+			now := time.Now()
+			client.storyClock.SetNowForTest(func() time.Time { return now })
+			readClock := func(paused bool) protocol.WorldState {
+				t.Helper()
+				var event protocol.WorldStateEvent
+				select {
+				case message := <-client.send:
+					if err := json.Unmarshal(message, &event); err != nil {
+						t.Fatal(err)
+					}
+				case <-time.After(time.Second):
+					t.Fatal("missing immediate personal clock transition")
+				}
+				if event.Type != protocol.TypeWorldState || event.WorldState.Paused != paused || event.WorldState.ServerTimeMs != now.UnixMilli() {
+					t.Fatal("incorrect clock transition", event)
+				}
+				return event.WorldState
+			}
+			hub.HandleScriptEventStart(client, protocol.ScriptEventStartRequest{RequestID: "clock_start", Kind: "talk", Actor: "HATO"})
+			paused := readClock(true)
+			<-client.send // Scene yield follows the pause snapshot.
+			now = now.Add(30 * time.Second)
+			engine.advance = engine.start
+			hub.HandleScriptEventAdvance(client, protocol.ScriptEventAdvanceRequest{RequestID: "clock_line", RunID: 41, Action: "continue"})
+			var line protocol.ScriptEventYield
+			if err := json.Unmarshal(<-client.send, &line); err != nil || line.Type != protocol.TypeScriptEventYield || len(client.send) != 0 {
+				t.Fatal("ordinary scene yield must not publish another transition", line, err)
+			}
+			engine.advance.RuntimeEvent.Type = ending
+			if ending == "error" {
+				engine.advanceErr = errors.New("failed presentation")
+			}
+			hub.HandleScriptEventAdvance(client, protocol.ScriptEventAdvanceRequest{RequestID: "clock_end", RunID: 41, Action: "continue"})
+			resumed := readClock(false)
+			if resumed.GameTimeMs != paused.GameTimeMs || client.scriptRun() != 0 {
+				t.Fatal("event exit charged paused time or retained its run", resumed)
+			}
+			now = now.Add(time.Second)
+			if client.worldState().GameTimeMs <= resumed.GameTimeMs {
+				t.Fatal("calendar did not resume after event exit")
+			}
+		})
+	}
 }
 
 func scriptEventTestHub(t *testing.T, engine ScriptEventEngine) (*Hub, *Client) {

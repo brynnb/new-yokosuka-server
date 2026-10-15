@@ -67,7 +67,7 @@ type Clock struct {
 	weather        string
 	revision       uint64
 	now            func() time.Time
-	resume         func()
+	pausedAt       *time.Time
 	calendarSeason bool
 }
 
@@ -96,6 +96,8 @@ func newClock(epoch time.Time, dayLength time.Duration, season string) (*Clock, 
 func (c *Clock) Snapshot() protocol.WorldState {
 	c.mu.RLock()
 	now := c.now()
+	gameNow := c.gameNowLocked(now)
+	paused := c.pausedAt != nil
 	epoch := c.epoch
 	dayLength := c.dayLength
 	season := c.season
@@ -104,7 +106,7 @@ func (c *Clock) Snapshot() protocol.WorldState {
 	calendarSeason := c.calendarSeason
 	c.mu.RUnlock()
 
-	elapsed := now.Sub(epoch)
+	elapsed := gameNow.Sub(epoch)
 	if elapsed < 0 {
 		elapsed = 0
 	}
@@ -146,6 +148,7 @@ func (c *Clock) Snapshot() protocol.WorldState {
 		GameTimeMs:     gameTime.UnixMilli(),
 		EpochMs:        epoch.UnixMilli(),
 		DayLengthMs:    dayLength.Milliseconds(),
+		Paused:         paused,
 		DayStartHour:   gameDayStartHour,
 		DayEndHour:     gameDayEndHour,
 		DayNumber:      dayNumber,
@@ -164,6 +167,16 @@ func (c *Clock) SetNowForTest(now func() time.Time) {
 	c.mu.Lock()
 	c.now = now
 	c.mu.Unlock()
+}
+
+// The personal calendar can stop during a scene; wall time must keep moving
+// for network timestamps, challenge deadlines and the browser clock offset.
+// The caller holds c.mu.
+func (c *Clock) gameNowLocked(wallNow time.Time) time.Time {
+	if c.pausedAt != nil {
+		return *c.pausedAt
+	}
+	return wallNow
 }
 
 func (c *Clock) SetSeason(season string) error {
@@ -190,7 +203,7 @@ func (c *Clock) SetGameSecond(gameSecond int) (protocol.WorldState, error) {
 	}
 
 	c.mu.Lock()
-	now := c.now()
+	now := c.gameNowLocked(c.now())
 	elapsed := now.Sub(c.epoch)
 	if elapsed < 0 {
 		elapsed = 0

@@ -252,6 +252,7 @@ type WorldState struct {
 	GameTimeMs     int64   `json:"gameTimeMs"`
 	EpochMs        int64   `json:"epochMs"`
 	DayLengthMs    int64   `json:"dayLengthMs"`
+	Paused         bool    `json:"paused"`
 	DayStartHour   float64 `json:"dayStartHour"`
 	DayEndHour     float64 `json:"dayEndHour"`
 	DayNumber      int64   `json:"dayNumber"`

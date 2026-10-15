@@ -11,14 +11,19 @@ func TestPersonalClockResumesWithoutChargingPausedTime(t *testing.T) {
 	clock.SetNowForTest(func() time.Time { return now })
 	clock.Pause()
 	clock.Pause()
-	before := clock.Snapshot().GameTimeMs
+	paused := clock.Snapshot()
+	before := paused.GameTimeMs
+	if !paused.Paused {
+		t.Fatal("paused state missing from snapshot")
+	}
 	now = now.Add(30 * time.Second)
-	if clock.Snapshot().GameTimeMs != before {
-		t.Fatal("paused clock advanced")
+	snapshot := clock.Snapshot()
+	if snapshot.GameTimeMs != before || snapshot.ServerTimeMs != now.UnixMilli() {
+		t.Fatal("calendar must pause without freezing wall time", snapshot)
 	}
 	clock.Resume()
 	clock.Resume()
-	if clock.Snapshot().GameTimeMs != before {
+	if snapshot := clock.Snapshot(); snapshot.GameTimeMs != before || snapshot.Paused {
 		t.Fatal("resuming charged cinematic time")
 	}
 	now = now.Add(time.Second)

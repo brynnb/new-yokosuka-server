@@ -23,26 +23,23 @@ func NewPersonalClock(gameTime time.Time) *Clock {
 func (c *Clock) Pause() {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if c.resume != nil {
+	if c.pausedAt != nil {
 		return
 	}
-	originalNow := c.now
 	now := c.now()
-	c.now = func() time.Time { return now }
-	c.resume = func() {
-		c.epoch = c.epoch.Add(originalNow().Sub(now))
-		c.now = originalNow
-	}
+	c.pausedAt = &now
+	c.revision++
 }
 
 func (c *Clock) Resume() {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if c.resume == nil {
+	if c.pausedAt == nil {
 		return
 	}
-	c.resume()
-	c.resume = nil
+	c.epoch = c.epoch.Add(c.now().Sub(*c.pausedAt))
+	c.pausedAt = nil
+	c.revision++
 }
 
 // AdvancePersonalTime keeps the existing clock object and paused state so an
@@ -61,6 +58,6 @@ func (c *Clock) AdvancePersonalTime(target time.Time) error {
 	days := date.Sub(gameCalendarStart) / (24 * time.Hour)
 	elapsedGame := time.Duration(days)*15*time.Hour + target.Sub(date)
 	elapsedReal := time.Duration(float64(elapsedGame) * float64(c.dayLength) / float64(24*time.Hour))
-	c.epoch = c.now().Add(-elapsedReal)
+	c.epoch = c.gameNowLocked(c.now()).Add(-elapsedReal)
 	return nil
 }

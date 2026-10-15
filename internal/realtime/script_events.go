@@ -55,6 +55,17 @@ func (h *Hub) SetScriptEngine(engine ScriptEventEngine, areaWorlds map[string]st
 	h.mu.Unlock()
 }
 
+// Publish transitions before their yield so every calendar consumer stops or
+// resumes together. Waiting for a periodic snapshot leaves the HUD advancing
+// during scenes, and a calendar pause must never freeze wall-clock deadlines.
+func (h *Hub) setScriptRun(client *Client, runID int64) {
+	if client.setScriptRun(runID) {
+		h.sendOne(client, protocol.WorldStateEvent{
+			Header: protocol.NewHeader(protocol.TypeWorldState), WorldState: client.worldState(),
+		})
+	}
+}
+
 func (h *Hub) sendScriptYield(client *Client, requestID string, yield scriptevent.Yield) bool {
 	var combat json.RawMessage
 	if yield.Combat != nil {
@@ -196,7 +207,7 @@ func (h *Hub) HandleScriptEventStart(client *Client, request protocol.ScriptEven
 		return h.handleScriptError(client, request.RequestID, 0, err)
 	}
 	if !terminalScriptYield(yield.RuntimeEvent.Type) {
-		client.setScriptRun(yield.RunID)
+		h.setScriptRun(client, yield.RunID)
 	}
 	return h.sendScriptYield(client, request.RequestID, yield)
 }
@@ -264,11 +275,11 @@ func (h *Hub) HandleScriptEventAdvance(client *Client, request protocol.ScriptEv
 		if errors.Is(err, scriptevent.ErrStaleChallengeInput) {
 			return h.rejectScriptEvent(client, request.RequestID, request.RunID, "stale_challenge", err.Error())
 		}
-		client.setScriptRun(0)
+		h.setScriptRun(client, 0)
 		return h.handleScriptError(client, request.RequestID, request.RunID, err)
 	}
 	if terminalScriptYield(yield.RuntimeEvent.Type) {
-		client.setScriptRun(0)
+		h.setScriptRun(client, 0)
 	}
 	return h.sendScriptYield(client, request.RequestID, yield)
 }
@@ -303,7 +314,7 @@ func (h *Hub) cancelClientScript(client *Client) {
 	h.mu.RLock()
 	engine := h.scriptEvents
 	h.mu.RUnlock()
-	client.setScriptRun(0)
+	h.setScriptRun(client, 0)
 	if engine == nil {
 		return
 	}
