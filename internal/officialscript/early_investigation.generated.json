@@ -1,5 +1,100 @@
 [
   {
+    "Slug": "story-s1-chen-warning-visit",
+    "Title": "Gui Zhang's letter — visit Master Chen",
+    "Description": "GameSpot p60: Ryo visits Chen after receiving GuiZhang's warning. Existing tested original MS08 entry0 is reused. Explicit visit/leave choice at Alpha and direct travel condense the original automatic commute; no second password/stealth challenge. Arrival receipt cannot complete the meeting, grant wages/items or advance the calendar. Repeatable if player leaves before completing Chen.",
+    "Summary": "Repeatable, reward-free room travel with authored unvoiced confirmation. The existing server transaction saves one reviewed destination and idempotent notebook/milestones; leave or cancellation does not travel.",
+    "NativeSources": [
+      {
+        "role": "original-chen-scene",
+        "locator": "disc3/SCENE/03/MS08/MS08.PKS#SEQDATA5.AUTH,M_01CAU.MOTN",
+        "sha256": "37dfa2edd029a819f8e25f75b27332bef5d4f416868aaab2cd9b8068e0d4010f"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.warning-letter.completed\") || flag_set(\"story.s1.chen-warning.completed\") || (game_hour() < 17 || game_hour() >= 24) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.chen-warning-visit\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Visit Master Chen\n    <<jump Present>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: Present\n---\n\n<<travel_story \"s1.harbor.old-eight-interior\">>\n<<set_flag \"story.s1.chen-warning-visit.completed\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 870
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 17,
+          "flags": {
+            "story.s1.warning-letter.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.chen-warning-visit": true
+            }
+          },
+          "optionSelections": [
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-chen-warning",
+    "Title": "Master Chen — Terry and the Long Zha",
+    "Description": "GameSpot p60 post-letter Chen visit and original01CAU dialogue confirm Terry, LanDi transport, LongZha contraband and Chen's warning. Original137.34s AUTH/body/cameras/voices/effects; reuse exact original Chen body and existing GuiZhang body. HAK0 crate association and arrival walk-in volume are authored. Only acknowledged ending or explicit skip saves explanation/notebook/fifth-day completion/date together; no wage, item, time jump, forced home return or Nozomi outcome. Cancellation restores entry/controls and remains retryable.",
+    "Summary": "Original noninteractive presentation; completion or explicit skip settles the personal milestone/notebook through Yarn. Cancellation or preparation failure settles nothing.",
+    "NativeSources": [
+      {
+        "role": "original-chen-follow-up",
+        "locator": "disc3/SCENE/03/MS08/MS08.PKS#SEQDATA5.AUTH,M_01CAU.MOTN",
+        "sha256": "37dfa2edd029a819f8e25f75b27332bef5d4f416868aaab2cd9b8068e0d4010f"
+      },
+      {
+        "role": "original-chen-resource-association",
+        "locator": "disc3/SCENE/03/MS08/MAPINFO.BIN#01CAU,a1_china.snd",
+        "sha256": "fdcdeae0525fe2b596d8e67be322bde40ccb9b7c6ea13d2d673e14ba7ef39b07"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MS08 TAIJ\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.warning-letter.completed\") || flag_set(\"story.s1.chen-warning.completed\") || !actor_in_bounds(\"AKIR\", \"s1.ms08.chen-warning\")>>\n    <<pass_trigger>>\n<<endif>>\n<<start_activity \"s1.ms08.chen-warning.scene\">>\n<<record_game_day \"story.s1.workday-five.finished\">>\n<<set_flag \"story.s1.chen-warning.completed\">>\n<<set_flag \"notebook.s1.chen-warning\">>\n<<set_flag \"story.s1.workday-five.completed\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MS08",
+        "priority": 880
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MS08",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.warning-letter.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "actorBounds": {
+            "AKIR": {
+              "s1.ms08.chen-warning": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-warning-letter",
     "Title": "Alpha Trading — Gui Zhang's warning letter",
     "Description": "GameSpot p60 after fifth payday: Yada gives GuiZhang's warning, then Ryo goes to MasterChen. Original MAPINFO resource block explicitly names01CAUA/BGM119/A1_CAV/MARU_LET/seqdata3. Use original46.68s AUTH, bank18, Alpha room,13voices,21effects and music. Original paper meshes retained but detailed hand/paper callbacks not reconstructed. Region at tested Alpha entrance is authored; acknowledged natural ending or explicit skip saves letter milestone/notebook only. No new salary, inventory reward, clock jump, Chen outcome or completed fifth day.",
