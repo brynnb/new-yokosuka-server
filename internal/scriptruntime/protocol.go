@@ -44,6 +44,14 @@ type Input struct {
 	CombatToken    string            `json:"combatToken,omitempty"`
 	Combat         *CombatIntent     `json:"combat,omitempty"`
 	Navigation     *NavigationIntent `json:"navigation,omitempty"`
+	Driving        *DrivingIntent    `json:"driving,omitempty"`
+}
+
+type DrivingIntent struct {
+	Sequence int64   `json:"sequence"`
+	Throttle float64 `json:"throttle"`
+	Brake    float64 `json:"brake"`
+	Steering float64 `json:"steering"`
 }
 
 type NavigationIntent struct {

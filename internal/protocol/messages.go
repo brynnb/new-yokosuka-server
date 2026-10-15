@@ -165,6 +165,7 @@ type ScriptEventAdvanceRequest struct {
 	CombatToken    string                          `json:"combatToken,omitempty"`
 	Combat         *scriptruntime.CombatIntent     `json:"combat,omitempty"`
 	Navigation     *scriptruntime.NavigationIntent `json:"navigation,omitempty"`
+	Driving        *scriptruntime.DrivingIntent    `json:"driving,omitempty"`
 }
 
 type ScriptEventYield struct {

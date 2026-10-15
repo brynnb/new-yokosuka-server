@@ -182,6 +182,45 @@ func TestNavigationRequestAcceptsOnlyBoundedIntentForCurrentRun(t *testing.T) {
 	}
 }
 
+func TestDrivingRequestAcceptsOnlyOneBoundedIntentForCurrentRun(t *testing.T) {
+	for _, kind := range []string{"valid", "missing", "unbounded", "wrong_action", "wrong_run", "mixed_navigation", "mixed_combat"} {
+		t.Run(kind, func(t *testing.T) {
+			engine := &fakeScriptEventEngine{advance: scriptevent.Yield{RunID: 41, RuntimeEvent: scriptruntime.Event{Type: "challenge"}}}
+			hub, client := scriptEventTestHub(t, engine)
+			client.setScriptRun(41)
+			r := protocol.ScriptEventAdvanceRequest{RequestID: "driving_1", RunID: 41, Action: "challenge_move", ChallengeToken: strings.Repeat("a", 32), Driving: &scriptruntime.DrivingIntent{Sequence: 1, Throttle: 1, Steering: -.5}}
+			switch kind {
+			case "missing":
+				r.Driving = nil
+			case "unbounded":
+				r.Driving.Throttle = 2
+			case "wrong_action":
+				r.Action = "continue"
+			case "wrong_run":
+				r.RunID = 42
+			case "mixed_navigation":
+				r.Navigation = &scriptruntime.NavigationIntent{Sequence: 1}
+			case "mixed_combat":
+				r.Combat = &scriptruntime.CombatIntent{Sequence: 1}
+			}
+			hub.HandleScriptEventAdvance(client, r)
+			if kind == "valid" {
+				if engine.input.Type != "challengeMove" || engine.input.Driving.Sequence != 1 {
+					t.Fatal("driving controls not forwarded", engine.input)
+				}
+				return
+			}
+			if engine.input.Type != "" {
+				t.Fatal("invalid movement reached engine", engine.input)
+			}
+			var rejected protocol.ScriptEventRejected
+			if err := json.Unmarshal(<-client.send, &rejected); err != nil || rejected.Code != "invalid_request" {
+				t.Fatal("invalid driving request not rejected", err, rejected)
+			}
+		})
+	}
+}
+
 func TestScriptEventStartDerivesNativeAreaAndYields(t *testing.T) {
 	engine := &fakeScriptEventEngine{start: scriptevent.Yield{
 		RunID: 41, ScriptID: 5, VersionID: 8, ScriptSlug: "hato",

@@ -53,6 +53,7 @@ type ChallengePrompt struct {
 	Navigation   *NavigationView `json:"navigation,omitempty"`
 	Delivery     *DeliveryView   `json:"delivery,omitempty"`
 	Race         *RaceView       `json:"race,omitempty"`
+	Driving      *DrivingView    `json:"driving,omitempty"`
 }
 
 type challengeAttempt struct {
@@ -64,6 +65,7 @@ type challengeAttempt struct {
 	navigation *navigationAttempt
 	delivery   *deliveryAttempt
 	race       *raceAttempt
+	driving    *drivingAttempt
 }
 
 func newChallenge(id string) (*challengeAttempt, error) {
@@ -77,7 +79,7 @@ func newChallenge(id string) (*challengeAttempt, error) {
 		if definition.ID != id {
 			continue
 		}
-		if definition.Kind != "navigation" && definition.Kind != "delivery" && definition.Kind != "race" && (len(definition.Buttons) == 0 || definition.WindowMs <= 0) {
+		if definition.Kind != "navigation" && definition.Kind != "delivery" && definition.Kind != "race" && definition.Kind != "driving" && (len(definition.Buttons) == 0 || definition.WindowMs <= 0) {
 			return nil, fmt.Errorf("invalid challenge %s", id)
 		}
 		for _, button := range definition.Buttons {
@@ -86,6 +88,13 @@ func newChallenge(id string) (*challengeAttempt, error) {
 			}
 		}
 		attempt := &challengeAttempt{definition: definition}
+		if definition.Kind == "driving" {
+			driving, err := newDriving(id)
+			if err != nil {
+				return nil, err
+			}
+			attempt.driving = driving
+		}
 		if definition.Kind == "race" {
 			if definition.Race == nil {
 				return nil, errors.New("missing race definition")
@@ -131,6 +140,12 @@ func (a *challengeAttempt) nextToken() error {
 
 func (a *challengeAttempt) prompt(now time.Time) *ChallengePrompt {
 	view := &ChallengePrompt{ID: a.definition.ID, Label: a.definition.Label, Token: a.token, Index: a.index, Count: len(a.definition.Buttons), Ready: a.ready, ServerTimeMs: now.UnixMilli()}
+	if a.driving != nil {
+		view.Ready = a.driving.ready
+		view.Count = len(a.driving.definition.Checkpoints)
+		view.Driving = a.driving.view(now)
+		return view
+	}
 	if a.race != nil {
 		view.Ready = a.race.ready
 		view.Count = a.race.view.Laps
@@ -161,6 +176,9 @@ func (a *challengeAttempt) prompt(now time.Time) *ChallengePrompt {
 func (a *challengeAttempt) respondInput(input scriptruntime.Input, now time.Time) (string, error) {
 	if input.ChallengeToken != a.token {
 		return "", nil
+	}
+	if a.driving != nil {
+		return a.driving.respond(input, now)
 	}
 	if a.race != nil {
 		return a.race.respond(input, now)

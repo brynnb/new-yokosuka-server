@@ -1,5 +1,92 @@
 [
   {
+    "Slug": "story-s1-nozomi-ride-entry",
+    "Title": "Ride to the harbor",
+    "Description": "GameSpot pp61-62: borrowed motorcycle begins a real two-minute ride. Explicit choice and authored original-road start replace automatic departure. Repeatable transfer grants only an entry receipt, no ride, rescue, item or money. Personal calendar stays unchanged; hard03:00 lockout omitted so interruption never makes the storyline unwinnable.",
+    "Summary": "Repeatable, reward-free room travel with authored unvoiced confirmation. The existing server transaction saves one reviewed destination and idempotent notebook/milestones; leave or cancellation does not travel.",
+    "NativeSources": [
+      {
+        "role": "original-road-geometry",
+        "locator": "disc3/SCENE/03/NBIK/MAP17.MT5",
+        "sha256": "4be58ff0bb5d2d7fd3a429847a53e542cd4a8509e2a9dbc654529e367cb014d5"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 JD00 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.nozomi-motorcycle.completed\") || flag_set(\"story.s1.nozomi-ride.completed\") || !actor_in_bounds(\"AKIR\", \"s1.jd00.nozomi-ride-entry\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Ride to the harbor\n    <<jump Travel>>\n-> Leave it for now\n    <<jump Done>>\n===\ntitle: Travel\n---\n<<travel_story \"s1.nozomi.motorcycle-road\">>\n<<set_flag \"story.s1.nozomi-ride-entry.completed\">>\n<<jump Done>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "JD00",
+        "priority": 940
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JD00",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.nozomi-motorcycle.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.jd00.nozomi-ride-entry": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-nozomi-ride",
+    "Title": "Motorcycle ride — reach the harbor",
+    "Description": "GameSpot pp61-62: throttle, brake, steering and two real minutes; failure retries. Source asphalt/ramps supply server collision and deterministic ordered gates. Authored spawn/finish, simplified physics and existing Warehouse17-alley arrival; original traffic and full native route controller omitted. Only actual server driving success saves ride/minute/harbor arrival. No rescue, fight, money, item or date outcome; preparation/cancel/failure/reconnect remain retryable.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "original-road-geometry",
+        "locator": "disc3/SCENE/03/NBIK/MAP17.MT5",
+        "sha256": "4be58ff0bb5d2d7fd3a429847a53e542cd4a8509e2a9dbc654529e367cb014d5"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 NBIK AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.nozomi-motorcycle.completed\") || flag_set(\"story.s1.nozomi-ride.completed\") || !actor_in_bounds(\"AKIR\", \"s1.nbik.nozomi-ride\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Start the motorcycle ride\n    <<jump Ride>>\n-> Return to Naoyuki\n    <<travel_story \"s1.nozomi.naoyuki-return\">>\n    <<jump Done>>\n===\ntitle: Ride\n---\n<<start_challenge \"s1.nbik.nozomi-ride\">>\n<<if challenge_result(\"s1.nbik.nozomi-ride\") == \"success\">>\n<<travel_story \"s1.work.biker-alley\">>\n<<record_game_minute \"story.s1.nozomi-ride.minute\">>\n<<set_flag \"story.s1.nozomi-ride.completed\">>\n<<jump Done>>\n<<else>>\n-> Try the ride again\n    <<jump Ride>>\n-> Return to Naoyuki\n    <<travel_story \"s1.nozomi.naoyuki-return\">>\n    <<jump Done>>\n<<endif>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "NBIK",
+        "priority": 940
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "NBIK",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.nozomi-motorcycle.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "actorBounds": {
+            "AKIR": {
+              "s1.nbik.nozomi-ride": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-saijo-nozomi-transport",
     "Title": "Saijo — a motorcycle for the harbor",
     "Description": "GameSpot p61: the late-night bus is unavailable; Saijo at Yokosuka Bar suggests Naoyuki's motorcycle. Original HUMANS/Saijo English lines, authored eight-line ordering, existing resident/facing and gameplay camera. Optional inquiry after the earned hostage call; direct approach to Naoyuki is also valid. Final line acknowledgement saves only this referral/notebook, not motorcycle permission, travel, ride victory, rescue or money.",

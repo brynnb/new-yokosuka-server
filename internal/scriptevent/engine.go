@@ -240,7 +240,11 @@ func (engine *Engine) Advance(
 	navigation := active.challenge != nil && active.challenge.navigation != nil && input.Type != "cancel"
 	delivery := active.challenge != nil && active.challenge.delivery != nil && input.Type != "cancel"
 	race := active.challenge != nil && active.challenge.race != nil && input.Type != "cancel"
+	driving := active.challenge != nil && active.challenge.driving != nil && input.Type != "cancel"
 	var renewal *time.Time
+	if driving {
+		renewal = &active.challenge.driving.lastRenew
+	}
 	if navigation {
 		renewal = &active.challenge.navigation.lastRenew
 	}
@@ -259,7 +263,7 @@ func (engine *Engine) Advance(
 	if active.challenge != nil && input.Type != "cancel" {
 		// Continuous navigation follows combat's bounded lease/terminal trace
 		// policy, rather than writing every 10 Hz movement snapshot to PostgreSQL.
-		if !navigation && !delivery && !race {
+		if !navigation && !delivery && !race && !driving {
 			if err := engine.recordTrace(ctx, active, active.lastRuntimeSequence, "controller", input.Type, input); err != nil {
 				return Yield{}, engine.fail(ctx, active, "trace", err)
 			}
@@ -273,6 +277,12 @@ func (engine *Engine) Advance(
 		}
 		if navigation {
 			if err := engine.recordTrace(ctx, active, active.lastRuntimeSequence, "runtime", "navigation_"+result, active.challenge.navigation.view(now)); err != nil {
+				return Yield{}, engine.fail(ctx, active, "trace", err)
+			}
+		}
+		if driving {
+			// Record the authoritative terminal pose, not every movement tick.
+			if err := engine.recordTrace(ctx, active, active.lastRuntimeSequence, "runtime", "driving_"+result, active.challenge.driving.view(now)); err != nil {
 				return Yield{}, engine.fail(ctx, active, "trace", err)
 			}
 		}

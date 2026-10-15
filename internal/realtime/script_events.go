@@ -220,12 +220,17 @@ func (h *Hub) HandleScriptEventAdvance(client *Client, request protocol.ScriptEv
 	if request.Navigation != nil && request.Action != "challenge_move" {
 		return h.rejectScriptEvent(client, request.RequestID, request.RunID, "invalid_request", "Unexpected navigation intent.")
 	}
+	if request.Driving != nil && request.Action != "challenge_move" {
+		return h.rejectScriptEvent(client, request.RequestID, request.RunID, "invalid_request", "Unexpected driving intent.")
+	}
 	switch request.Action {
 	case "challenge_move":
-		if len(request.ChallengeToken) != 32 || request.OptionID != nil || request.Button != "" || request.CombatToken != "" || request.Combat != nil || !scriptevent.ValidateNavigationIntent(request.Navigation) {
-			return h.rejectScriptEvent(client, request.RequestID, request.RunID, "invalid_request", "Invalid navigation intent.")
+		validNavigation := request.Driving == nil && scriptevent.ValidateNavigationIntent(request.Navigation)
+		validDriving := request.Navigation == nil && scriptevent.ValidateDrivingIntent(request.Driving)
+		if len(request.ChallengeToken) != 32 || request.OptionID != nil || request.Button != "" || request.CombatToken != "" || request.Combat != nil || (!validNavigation && !validDriving) {
+			return h.rejectScriptEvent(client, request.RequestID, request.RunID, "invalid_request", "Invalid movement intent.")
 		}
-		input = scriptruntime.Input{Type: "challengeMove", ChallengeToken: request.ChallengeToken, Navigation: request.Navigation}
+		input = scriptruntime.Input{Type: "challengeMove", ChallengeToken: request.ChallengeToken, Navigation: request.Navigation, Driving: request.Driving}
 	case "combat_ready", "combat_input":
 		if len(request.CombatToken) != 32 || request.OptionID != nil || request.ChallengeToken != "" || request.Button != "" || request.Action == "combat_input" && !scriptevent.ValidateCombatIntent(request.Combat) || request.Action == "combat_ready" && request.Combat != nil {
 			return h.rejectScriptEvent(client, request.RequestID, request.RunID, "invalid_request", "Invalid combat intent.")
