@@ -21,6 +21,8 @@ var combatJSON []byte
 var ErrInvalidCombatInput = errors.New("invalid combat intent")
 var ErrStaleCombatInput = errors.New("combat input has no active fight")
 
+const combatBodySpacing = .7
+
 type combatAction struct {
 	Input, ID, PlayerAnimation, EnemyAnimation string
 	DurationMs, StartupMs                      int64
@@ -205,7 +207,8 @@ func (a *combatAttempt) advance(now time.Time) {
 	}
 	a.lastStep = now
 	// A missing client heartbeat fails above rather than granting paused AI or
-	// a large catch-up teleport. Fixed small steps make low/high input rates equal.
+	// a large catch-up teleport. Bound each integration step while preserving
+	// elapsed time; player input still arrives at its actual network cadence.
 	for delta > 0 && a.result == "" {
 		dt := math.Min(.02, delta)
 		delta -= dt
@@ -270,6 +273,7 @@ func (a *combatAttempt) step(dt float64) {
 	ordered := append([]*combatFighter(nil), a.fighters[1:]...)
 	sort.SliceStable(ordered, func(i, j int) bool { return distance(p, ordered[i]) < distance(p, ordered[j]) })
 	attackers := 0
+	engaged := make(map[*combatFighter]bool, a.definition.MaxAttackers)
 	for _, f := range ordered {
 		f.Moving = false
 		f.Guard = false
@@ -279,13 +283,36 @@ func (a *combatAttempt) step(dt float64) {
 		f.Yaw = facing(f, p)
 		if f.action != nil {
 			attackers++
+			engaged[f] = true
 		}
+	}
+	for _, f := range ordered {
+		if f.Health > 0 && !engaged[f] && len(engaged) < a.definition.MaxAttackers {
+			engaged[f] = true
+		}
+	}
+	waitingDistance := 0.0
+	for _, action := range a.definition.Actions {
+		waitingDistance = math.Max(waitingDistance, action.Range+combatBodySpacing)
 	}
 	for _, f := range ordered {
 		if f.Health <= 0 || f.action != nil || a.elapsed < f.stunnedUntil {
 			continue
 		}
 		d := distance(f, p)
+		if !engaged[f] {
+			// The attack limit must also bound close engagement. Otherwise all
+			// waiting fighters crowd the player, block the actual attacker and
+			// redirect nearest-target attacks into a surrounding body wall.
+			// Keep them visible/collidable while reserving room for active turns.
+			if d < waitingDistance {
+				step := math.Min(waitingDistance-d, a.definition.EnemySpeed*dt)
+				f.X -= math.Sin(f.Yaw) * step
+				f.Z -= math.Cos(f.Yaw) * step
+				f.Moving = true
+			}
+			continue
+		}
 		if d > 1.1 {
 			speed := a.definition.EnemySpeed * dt
 			f.X += math.Sin(f.Yaw) * speed
@@ -395,7 +422,7 @@ func (a *combatAttempt) separate() {
 				}
 				dx, dz := other.X-f.X, other.Z-f.Z
 				d := math.Hypot(dx, dz)
-				if d >= .7 {
+				if d >= combatBodySpacing {
 					continue
 				}
 				if d < .0001 {
@@ -403,7 +430,7 @@ func (a *combatAttempt) separate() {
 					dz = 0
 					d = .0001
 				}
-				amount := (.7 - math.Min(d, .7)) * .5
+				amount := (combatBodySpacing - math.Min(d, combatBodySpacing)) * .5
 				f.X -= dx / d * amount
 				f.Z -= dz / d * amount
 				other.X += dx / d * amount

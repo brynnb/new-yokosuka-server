@@ -205,6 +205,30 @@ func TestFriendlyPracticeUsesServerTimeNotDefeatOrMovieCompletion(t *testing.T) 
 	}
 }
 
+func TestWaitingFightersKeepSpaceUntilAnEngagementSlotOpens(t *testing.T) {
+	a, err := newCombat("s1.d000.parking-lot")
+	if err != nil {
+		t.Fatal(err)
+	}
+	a.definition.MaxAttackers = 3
+	a.definition.Bounds.MinX, a.definition.Bounds.MaxX, a.definition.Bounds.MinZ, a.definition.Bounds.MaxZ = -10, 10, -10, 10
+	positions := [][2]float64{{0, 0}, {1.1, 0}, {0, 1.1}, {-1.1, 0}, {0, -1.8}, {0, -3}}
+	for i, f := range a.fighters {
+		f.X, f.Z = positions[i][0], positions[i][1]
+	}
+	a.step(.02)
+	p, waiting, far := a.fighters[0], a.fighters[4], a.fighters[5]
+	if waiting.action != nil || distance(p, waiting) < 1.8 || distance(p, far) < 3 {
+		t.Fatal("waiting fighters crowded the player")
+	}
+	before := distance(p, waiting)
+	a.fighters[1].Health = 0
+	a.step(.02)
+	if distance(p, waiting) >= before {
+		t.Fatal("waiting fighter did not acquire the freed turn")
+	}
+}
+
 func TestCombatHumanAttackCadence(t *testing.T) {
 	for _, cadence := range []time.Duration{100, 250, 500, 800} {
 		t.Run(fmt.Sprintf("%dms", cadence), func(t *testing.T) {

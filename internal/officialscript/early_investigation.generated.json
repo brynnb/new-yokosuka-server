@@ -1,5 +1,187 @@
 [
   {
+    "Slug": "story-s1-workday-two-morning",
+    "Title": "Second workday — morning cargo and lunch",
+    "Description": "GameSpot pp55-56: eight-crate Warehouse3 day, noon lunch with coworkers. Four/four split and the tested outdoor dispatch pad condense the original warehouse job. Original HIRUAUTH first lunch film, 450 declared frames (not last command), original cast/motions/camera and paired bento models; prop role pairing authored. Actual four deliveries and acknowledged film save the batch/notebook/noon together. No salary or complete-workday flag.",
+    "Summary": "Original object use with authored unvoiced captions and inspection staging. Explicit choice and final acknowledgement settle personal inventory/notebook through Yarn; cancellation grants nothing.",
+    "NativeSources": [
+      {
+        "role": "original-coworker-lunch",
+        "locator": "disc3/SCENE/03/MFSY/HIRUAUTH.PKS#SEQDATA1.AUTH,M_01BEN.MOTN",
+        "sha256": "e740397e02958441010345d34d1369b20bbad9bc2ebdf397b413251b20a9a97e"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-two-race.completed\") || flag_set(\"story.s1.workday-two-morning.completed\") || (game_hour() < 9 || game_hour() >= 12) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.workday-two-morning\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: Today's quota is eight crates for Warehouse No. 3. Move four through this loading area before lunch; four more follow in the afternoon. #speaker:AKIR\n-> Start the deliveries\n    <<jump Attempt>>\n-> Leave it for now\n    <<jump Done>>\n===\ntitle: Attempt\n---\n<<start_challenge \"s1.mfsy.workday-two-morning\">>\n<<if challenge_result(\"s1.mfsy.workday-two-morning\") == \"success\">>\nRyo Hazuki: Four crates are delivered. Time for lunch with the other workers. #speaker:AKIR\n<<start_activity \"s1.mfsy.workday-lunch.scene\">>\n<<advance_story_time \"s1.work.lunch\">>\n<<set_flag \"story.s1.workday-two-morning.completed\">>\n<<set_flag \"notebook.s1.workday-two-lunch\">>\n<<jump Done>>\n<<else>>\n-> Try again\n    <<jump Attempt>>\n-> Leave it for now\n    <<jump Done>>\n<<endif>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 550
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.workday-two-race.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.workday-two-morning": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-workday-two-afternoon",
+    "Title": "Second workday — afternoon cargo",
+    "Description": "Guide p56: afternoon deliveries to Warehouse3. Reuse shared observed cargo and outdoor dispatch pad; four/four split, no extra-crate raise, and attack after the completed batch instead of mid-carry are authored condensations. No salary or time jump from cargo alone.",
+    "Summary": "Original object use with authored unvoiced captions and inspection staging. Explicit choice and final acknowledgement settle personal inventory/notebook through Yarn; cancellation grants nothing.",
+    "NativeSources": [
+      {
+        "role": "original-job-instruction-assets",
+        "locator": "disc3/SCENE/03/MFSY/MARU.PKS#SEQDATA1.AUTH",
+        "sha256": "a49e67dfd7f7655755396f33690e0840d94177cf181c46f16052e2cd866e975b"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-two-morning.completed\") || flag_set(\"story.s1.workday-two-afternoon.completed\") || (game_hour() < 14 || game_hour() >= 17) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.workday-two-afternoon\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: Four more crates for Warehouse No. 3 will finish today's quota of eight. Yada-san pays after the shift. #speaker:AKIR\n-> Start the deliveries\n    <<jump Attempt>>\n-> Leave it for now\n    <<jump Done>>\n===\ntitle: Attempt\n---\n<<start_challenge \"s1.mfsy.workday-two-afternoon\">>\n<<if challenge_result(\"s1.mfsy.workday-two-afternoon\") == \"success\">>\nRyo Hazuki: All eight crates are delivered. The quota is finished. #speaker:AKIR\n\n\n<<set_flag \"story.s1.workday-two-afternoon.completed\">>\n<<set_flag \"notebook.s1.workday-two-quota\">>\n<<jump Done>>\n<<else>>\n-> Try again\n    <<jump Attempt>>\n-> Leave it for now\n    <<jump Done>>\n<<endif>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 560
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 14,
+          "flags": {
+            "story.s1.workday-two-morning.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.workday-two-afternoon": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-workday-two-attack",
+    "Title": "Second workday — two-wave ambush",
+    "Description": "GameSpot p56: five then four opponents, restored health between waves, Warehouse17 clue. Actual two shared server combat attempts, fresh health/token per wave and retry of a failed wave. Whole encounter cancellation grants no clue and re-entry starts both waves. Original donor thug models, outdoor corridor placement, unvoiced captions and simple combat are adaptations, not original Warehouse3 trap film or recovered attacker identities. Only acknowledged two-wave victory saves clue/minimum17:00. No pay.",
+    "Summary": "Original object use with authored unvoiced captions and inspection staging. Explicit choice and final acknowledgement settle personal inventory/notebook through Yarn; cancellation grants nothing.",
+    "NativeSources": [
+      {
+        "role": "original-donor-cast-reference-not-harbor-formation",
+        "locator": "play/assets/dobuita/drauth/SEQDATA2.AUTH",
+        "sha256": "a410bfb4d1a82db5bf09cdb05398ad55fc078fe3f31126033f6c20b52e7c83da"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-two-afternoon.completed\") || flag_set(\"story.s1.workday-two-attack.completed\") || (game_hour() < 14 || game_hour() >= 23) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.workday-two-attack\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: The Mad Angels are blocking my work again. Five of them are waiting for a fight. #speaker:AKIR\n-> Face the attackers\n    <<jump FirstWave>>\n-> Leave it for now\n    <<jump Done>>\n===\ntitle: FirstWave\n---\n<<start_combat \"s1.mfsy.workday-two-wave-one\">>\n<<if combat_result(\"s1.mfsy.workday-two-wave-one\") == \"success\">>\nRyo Hazuki: The first five have backed off, but four more are coming. Catch my breath and face them. #speaker:AKIR\n<<jump SecondWave>>\n<<else>>\n-> Try again\n    <<jump FirstWave>>\n-> Leave it for now\n    <<jump Done>>\n<<endif>>\n===\ntitle: SecondWave\n---\n<<start_combat \"s1.mfsy.workday-two-wave-two\">>\n<<if combat_result(\"s1.mfsy.workday-two-wave-two\") == \"success\">>\nRyo Hazuki: They said the Mad Angels meet behind Warehouse No. 17. The shift is over; collect my wages, then look for Mark there. #speaker:AKIR\n<<advance_story_time \"s1.work.shift-end\">>\n<<set_flag \"story.s1.workday-two-attack.completed\">>\n<<set_flag \"notebook.s1.warehouse-seventeen-hangout\">>\n<<jump Done>>\n<<else>>\n-> Try again\n    <<jump SecondWave>>\n-> Leave it for now\n    <<jump Done>>\n<<endif>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 570
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 14,
+          "flags": {
+            "story.s1.workday-two-afternoon.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.workday-two-attack": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-workday-two-payday",
+    "Title": "Second workday — collect wages",
+    "Description": "Same original salary motions/borrowed Yada lines and shared transactional payday as day one. Exactly quota, not over quota: retain base300 per crate (2400) since the prototype has no extra-crate/raise mechanic. Independent once-only grant requires both actual batches and both ambush victories. Mark's subsequent rescue, brother clue and whole-workday completion are separate.",
+    "Summary": "Original presentation followed by once-only personal funds, calendar, location and notebook settlement through the existing server transaction. Cancelled/failed presentation settles nothing; reload cannot repeat the grant.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "HUMANS.AFS#TMRA/workday-two-payday",
+        "sha256": "c61b53f0784442505e491a2bba7dc8f608495922f69acfb253be8c10492570a7"
+      },
+      {
+        "role": "original-salary-handover-motion-bank",
+        "locator": "disc3/SCENE/03/MFSY/ALP_PAY.PKS#M_MO01.MOTN",
+        "sha256": "e5a5096542be5c9cd50e4a0d1ab3042efcaee09667b5b68f558702a48ff6f709"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY TMRA\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-two-morning.completed\") || !flag_set(\"story.s1.workday-two-afternoon.completed\") || !flag_set(\"story.s1.workday-two-attack.completed\") || flag_set(\"story.s1.workday-two-payday.completed\") || !actor_in_bounds(\"AKIR\", \"s1.mfsy.workday-two-payday\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: Eight crates at 300 yen each: 2,400 yen. Yada-san has today's wages ready. #speaker:AKIR\n-> Collect today's wages\n    <<jump Collect>>\n-> Leave it for now\n    <<jump Done>>\n===\ntitle: Collect\n---\n<<play_sequence \"s1.mfsy.payday.start\">>\nRyozo Yada: OK. Keep up the good work. #voice:F1163B009 #speaker:TMRA\nRyo Hazuki: Yes, sir. I'll do my best. #voice:F1163A008 #speaker:AKIR\n<<play_sequence \"s1.mfsy.payday.finish\">>\nRyo Hazuki: Collected today's wages: 2,400 yen. Look behind Warehouse No. 17 for Mark. #speaker:AKIR\n<<grant_yen 2400 \"story.s1.workday-two-wages\">>\n<<record_game_day \"story.s1.workday-two.payday\">>\n<<set_flag \"story.s1.workday-two-payday.completed\">>\n<<set_flag \"notebook.s1.second-payday\">>\n<<jump Done>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 580
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.workday-two-morning.completed": true,
+            "story.s1.workday-two-afternoon.completed": true,
+            "story.s1.workday-two-attack.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.workday-two-payday": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-workday-one-night",
     "Title": "After work — the Phoenix Mirror dream",
     "Description": "GameSpot printed p55: Phoenix Mirror dream after first working day. Existing original KKYA has HOMR Phoenix Mirror, original stage maps/camera and BGM079; unlike earlier two-mirror/hawk KKYB. This walkthrough association and explicit bedside 8pm sleep are authored, not a recovered native controller gate. Acknowledged dream atomically saves next-day 08:30 and the tested harbor arrival, condensing the automatic commute. Cancellation changes neither date, location nor money. Normal next-day waiting can bypass this optional dream without blocking workday two.",
@@ -153,7 +335,7 @@
         "sha256": "a49e67dfd7f7655755396f33690e0840d94177cf181c46f16052e2cd866e975b"
       }
     ],
-    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-one-morning.completed\") || !flag_set(\"story.s1.mark-lunch-rescue.completed\") || flag_set(\"story.s1.workday-one-afternoon.completed\") || (game_hour() < 14 || game_hour() >= 17) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.workday-one-afternoon\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: Time for the afternoon batch: five more crates for Warehouse No. 18. That completes today's ten-crate quota. Wages still come from Yada-san after work. #speaker:AKIR\n-> Start the deliveries\n    <<jump Attempt>>\n-> Leave it for now\n    <<jump Done>>\n===\ntitle: Attempt\n---\n<<start_challenge \"s1.mfsy.workday-one-afternoon\">>\n<<if challenge_result(\"s1.mfsy.workday-one-afternoon\") == \"success\">>\nRyo Hazuki: The afternoon batch is finished. All ten crates are delivered. #speaker:AKIR\n\n<<set_flag \"story.s1.workday-one-afternoon.completed\">>\n<<set_flag \"notebook.s1.workday-one-quota\">>\n<<jump Done>>\n<<else>>\n-> Try again\n    <<jump Attempt>>\n-> Leave it for now\n    <<jump Done>>\n<<endif>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-one-morning.completed\") || !flag_set(\"story.s1.mark-lunch-rescue.completed\") || flag_set(\"story.s1.workday-one-afternoon.completed\") || (game_hour() < 14 || game_hour() >= 17) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.workday-one-afternoon\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: Time for the afternoon batch: five more crates for Warehouse No. 18. That completes today's ten-crate quota. Wages still come from Yada-san after work. #speaker:AKIR\n-> Start the deliveries\n    <<jump Attempt>>\n-> Leave it for now\n    <<jump Done>>\n===\ntitle: Attempt\n---\n<<start_challenge \"s1.mfsy.workday-one-afternoon\">>\n<<if challenge_result(\"s1.mfsy.workday-one-afternoon\") == \"success\">>\nRyo Hazuki: The afternoon batch is finished. All ten crates are delivered. #speaker:AKIR\n\n\n<<set_flag \"story.s1.workday-one-afternoon.completed\">>\n<<set_flag \"notebook.s1.workday-one-quota\">>\n<<jump Done>>\n<<else>>\n-> Try again\n    <<jump Attempt>>\n-> Leave it for now\n    <<jump Done>>\n<<endif>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
     "Triggers": [
       {
         "nodeId": "Start",
@@ -379,7 +561,7 @@
         "sha256": "a49e67dfd7f7655755396f33690e0840d94177cf181c46f16052e2cd866e975b"
       }
     ],
-    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-one-race.completed\") || flag_set(\"story.s1.workday-one-morning.completed\") || (game_hour() < 9 || game_hour() >= 12) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.workday-one-morning\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: My first quota is ten crates for Warehouse No. 18. Move five through this loading area before lunch; the second batch follows this afternoon. Wages are paid at the end of the day. #speaker:AKIR\n-> Start the deliveries\n    <<jump Attempt>>\n-> Leave it for now\n    <<jump Done>>\n===\ntitle: Attempt\n---\n<<start_challenge \"s1.mfsy.workday-one-morning\">>\n<<if challenge_result(\"s1.mfsy.workday-one-morning\") == \"success\">>\nRyo Hazuki: The morning batch is finished. It is lunch break. #speaker:AKIR\n<<advance_story_time \"s1.work.lunch\">>\n<<set_flag \"story.s1.workday-one-morning.completed\">>\n<<set_flag \"notebook.s1.workday-one-morning\">>\n<<jump Done>>\n<<else>>\n-> Try again\n    <<jump Attempt>>\n-> Leave it for now\n    <<jump Done>>\n<<endif>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-one-race.completed\") || flag_set(\"story.s1.workday-one-morning.completed\") || (game_hour() < 9 || game_hour() >= 12) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.workday-one-morning\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: My first quota is ten crates for Warehouse No. 18. Move five through this loading area before lunch; the second batch follows this afternoon. Wages are paid at the end of the day. #speaker:AKIR\n-> Start the deliveries\n    <<jump Attempt>>\n-> Leave it for now\n    <<jump Done>>\n===\ntitle: Attempt\n---\n<<start_challenge \"s1.mfsy.workday-one-morning\">>\n<<if challenge_result(\"s1.mfsy.workday-one-morning\") == \"success\">>\nRyo Hazuki: The morning batch is finished. It is lunch break. #speaker:AKIR\n\n<<advance_story_time \"s1.work.lunch\">>\n<<set_flag \"story.s1.workday-one-morning.completed\">>\n<<set_flag \"notebook.s1.workday-one-morning\">>\n<<jump Done>>\n<<else>>\n-> Try again\n    <<jump Attempt>>\n-> Leave it for now\n    <<jump Done>>\n<<endif>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
     "Triggers": [
       {
         "nodeId": "Start",

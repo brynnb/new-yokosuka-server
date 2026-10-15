@@ -158,46 +158,30 @@ func TestForkliftTrainingUsesObservedDeliveriesAndAtomicYarnSettlement(t *testin
 	}
 }
 
-func TestWorkdayBatchesRequireFiveDeliveriesAndEndingAcknowledgement(t *testing.T) {
-	for _, batch := range []string{"morning", "afternoon"} {
-		t.Run(batch, func(t *testing.T) { testPaidWorkdayBatch(t, batch) })
+func TestWorkdayBatchesRequireQuotaAndEndingAcknowledgement(t *testing.T) {
+	for _, day := range []string{"one", "two"} {
+		for _, batch := range []string{"morning", "afternoon"} {
+			t.Run(day+"/"+batch, func(t *testing.T) { testPaidWorkdayBatch(t, batch, day) })
+		}
 	}
 }
 
-func testPaidWorkdayBatch(t *testing.T, batch string) {
+func testPaidWorkdayBatch(t *testing.T, batch, day string) {
 	t.Helper()
-	compilerPath := os.Getenv("NEW_YOKOSUKA_YARN_COMPILER")
-	if compilerPath == "" {
-		t.Skip("Yarn compiler required")
+	chapter := "workday-" + day
+	ctx, compiled, compilerPath := compileHarborStory(t, chapter+"-"+batch)
+	quota, dateDay := 5, 26
+	if day == "two" {
+		quota, dateDay = 4, 27
 	}
-	data, err := os.ReadFile("../officialscript/early_investigation.generated.json")
-	if err != nil {
-		t.Fatal(err)
+	endings := []string{"success", "cancel-ending", "cancel-driving", "missing-prerequisite", "late-hour"}
+	if day == "two" && batch == "morning" {
+		endings = append(endings, "cancel-lunch")
 	}
-	var records []store.OfficialYarnImport
-	if err = json.Unmarshal(data, &records); err != nil {
-		t.Fatal(err)
-	}
-	var source string
-	for _, record := range records {
-		if record.Slug == "story-s1-workday-one-"+batch {
-			source = record.SourceText
-		}
-	}
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-	defer cancel()
-	compiler, err := scriptcontent.NewProcessCompiler(compilerPath)
-	if err != nil {
-		t.Fatal(err)
-	}
-	compiled, err := compiler.Compile(ctx, "paid-"+batch+".yarn", source)
-	if err != nil || !compiled.Valid {
-		t.Fatal(err, compiled.Diagnostics)
-	}
-	for _, ending := range []string{"success", "cancel-ending", "cancel-driving", "missing-prerequisite", "late-hour"} {
+	for _, ending := range endings {
 		t.Run(ending, func(t *testing.T) {
 			repo := &memoryRepository{record: store.PublishedScriptEvent{RunID: 91, LeaseToken: "lease", VersionID: 34, EntryNode: "Start", Program: compiled.Program, Lines: compiled.Lines,
-				State: store.CharacterScriptState{PlayMode: store.StoryMode, OpeningCompleted: true, Yen: 9636, Flags: map[string]bool{"story.s1.workday-one-race.completed": ending != "missing-prerequisite", "story.s1.workday-one-morning.completed": batch == "afternoon", "story.s1.mark-lunch-rescue.completed": ending != "missing-prerequisite"}, Progress: map[string]float64{}}}}
+				State: store.CharacterScriptState{PlayMode: store.StoryMode, OpeningCompleted: true, Yen: 9636, Flags: map[string]bool{"story.s1." + chapter + "-race.completed": ending != "missing-prerequisite", "story.s1." + chapter + "-morning.completed": batch == "afternoon" && ending != "missing-prerequisite", "story.s1.mark-lunch-rescue.completed": ending != "missing-prerequisite"}, Progress: map[string]float64{}}}}
 			bridge, err := scriptruntime.NewBridge(compilerPath)
 			if err != nil {
 				t.Fatal(err)
@@ -218,7 +202,7 @@ func testPaidWorkdayBatch(t *testing.T, batch string) {
 					hour = 17
 				}
 			}
-			y, err := engine.Start(ctx, 1, 2, scriptcontent.TriggerSelector{Kind: "enter", Area: "MFSY"}, WorldFacts{GameHour: &hour, GameDate: &CalendarDate{Year: 1986, Month: 12, Day: 26}, ActorBounds: map[string]map[string]bool{"AKIR": {"s1.mfsy.workday-one-" + batch: true}}})
+			y, err := engine.Start(ctx, 1, 2, scriptcontent.TriggerSelector{Kind: "enter", Area: "MFSY"}, WorldFacts{GameHour: &hour, GameDate: &CalendarDate{Year: 1986, Month: 12, Day: dateDay}, ActorBounds: map[string]map[string]bool{"AKIR": {"s1.mfsy." + chapter + "-" + batch: true}}})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -242,10 +226,10 @@ func testPaidWorkdayBatch(t *testing.T, batch string) {
 			advance(scriptruntime.Select(y.Options[0].ID))
 			token := y.Challenge.Token
 			advance(scriptruntime.Input{Type: "challengeReady", ChallengeToken: token})
-			if !service.began || service.view.Required != 5 {
+			if !service.began || service.view.Required != quota {
 				t.Fatal("wrong delivery lease", service)
 			}
-			service.view.Delivered = 4
+			service.view.Delivered = quota - 1
 			advance(scriptruntime.Input{Type: "challengePoll", ChallengeToken: token})
 			if y.Challenge == nil || len(repo.completed) > 0 {
 				t.Fatal("partial batch settled")
@@ -257,7 +241,7 @@ func testPaidWorkdayBatch(t *testing.T, batch string) {
 				}
 				return
 			}
-			service.view.Delivered = 5
+			service.view.Delivered = quota
 			service.view.Result = "success"
 			advance(scriptruntime.Input{Type: "challengePoll", ChallengeToken: token})
 			if !service.ended || y.RuntimeEvent.Type != "line" || len(repo.completed) > 0 {
@@ -271,6 +255,19 @@ func testPaidWorkdayBatch(t *testing.T, batch string) {
 				return
 			}
 			advance(scriptruntime.Continue())
+			if day == "two" && batch == "morning" {
+				if y.RuntimeEvent.Name != "start_activity" || *y.RuntimeEvent.Arguments[0].Value != "s1.mfsy.workday-lunch.scene" || len(repo.completed) > 0 {
+					t.Fatal("batch bypassed original lunch", y)
+				}
+				if ending == "cancel-lunch" {
+					advance(scriptruntime.Cancel())
+					if len(repo.completed) > 0 {
+						t.Fatal("cancelled lunch saved the batch or noon")
+					}
+					return
+				}
+				advance(scriptruntime.Continue())
+			}
 			count := 3
 			if batch == "afternoon" {
 				count = 2
@@ -281,15 +278,18 @@ func testPaidWorkdayBatch(t *testing.T, batch string) {
 			for _, effect := range repo.completed {
 				switch effect.Name {
 				case "set_story_clock":
-					if batch != "morning" || *effect.Arguments[0].Value != "1986-12-26T12:00:00Z" {
+					if batch != "morning" || *effect.Arguments[0].Value != time.Date(1986, 12, dateDay, 12, 0, 0, 0, time.UTC).Format(time.RFC3339) {
 						t.Fatal("wrong lunch time", effect)
 					}
 				case "set_flag":
-					note := "notebook.s1.workday-one-morning"
-					if batch == "afternoon" {
-						note = "notebook.s1.workday-one-quota"
+					note := "notebook.s1." + chapter + "-morning"
+					if day == "two" {
+						note = "notebook.s1.workday-two-lunch"
 					}
-					if key := *effect.Arguments[0].Value; key != "story.s1.workday-one-"+batch+".completed" && key != note {
+					if batch == "afternoon" {
+						note = "notebook.s1." + chapter + "-quota"
+					}
+					if key := *effect.Arguments[0].Value; key != "story.s1."+chapter+"-"+batch+".completed" && key != note {
 						t.Fatal("wrong batch flag", effect)
 					}
 				default:
