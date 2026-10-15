@@ -14,12 +14,27 @@ import (
 	"github.com/brynnb/new-yokosuka-server/internal/store"
 )
 
-func TestMarkLunchRequiresActualVictoryAndAcknowledgedAftermath(t *testing.T) {
-	ctx, compiled, compilerPath := compileHarborStory(t, "mark-lunch-rescue")
-	for _, ending := range []string{"success", "cancel-intro", "cancel-ending", "timeout-retry", "defeat-retry", "missing-morning", "before-noon"} {
+func TestMarkRescuesRequireActualVictoryAndAcknowledgedAftermath(t *testing.T) {
+	for _, part := range []string{"lunch", "after-work"} {
+		t.Run(part, func(t *testing.T) { testMarkRescue(t, part) })
+	}
+}
+
+func testMarkRescue(t *testing.T, part string) {
+	t.Helper()
+	prefix, required, bounds, yen, hourStart, dateDay, cast := "mark-"+part, "story.s1.workday-one-morning.completed", "s1.mfsy.mark-lunch", 9636, 12.0, 26, 4
+	if part == "after-work" {
+		required, bounds, yen, hourStart, dateDay, cast = "story.s1.workday-two-payday.completed", "s1.mfsy.mark-after-work", 15036, 17, 27, 6
+	}
+	ctx, compiled, compilerPath := compileHarborStory(t, prefix+"-rescue")
+	endings := []string{"success", "cancel-intro", "cancel-ending", "timeout-retry", "defeat-retry", "missing-prerequisite", "before-hours", "already-complete"}
+	if part == "after-work" {
+		endings = append(endings, "cancel-explanation")
+	}
+	for _, ending := range endings {
 		t.Run(ending, func(t *testing.T) {
 			repo := &memoryRepository{record: store.PublishedScriptEvent{RunID: 91, LeaseToken: "lease", VersionID: 34, EntryNode: "Start", Program: compiled.Program, Lines: compiled.Lines,
-				State: store.CharacterScriptState{PlayMode: store.StoryMode, OpeningCompleted: true, Yen: 9636, Flags: map[string]bool{"story.s1.workday-one-morning.completed": ending != "missing-morning"}, Progress: map[string]float64{}}}}
+				State: store.CharacterScriptState{PlayMode: store.StoryMode, OpeningCompleted: true, Yen: int64(yen), Flags: map[string]bool{required: ending != "missing-prerequisite", "story.s1.workday-two-attack.completed": true, "story.s1." + prefix + "-rescue.completed": ending == "already-complete"}, Progress: map[string]float64{}}}}
 			bridge, err := scriptruntime.NewBridge(compilerPath)
 			if err != nil {
 				t.Fatal(err)
@@ -30,11 +45,11 @@ func TestMarkLunchRequiresActualVictoryAndAcknowledgedAftermath(t *testing.T) {
 			}
 			now := time.Unix(1000, 0)
 			engine.now = func() time.Time { return now }
-			hour := 12.0
-			if ending == "before-noon" {
-				hour = 11.99
+			hour := hourStart
+			if ending == "before-hours" {
+				hour = hourStart - .01
 			}
-			y, err := engine.Start(ctx, 1, 2, scriptcontent.TriggerSelector{Kind: "enter", Area: "MFSY"}, WorldFacts{GameHour: &hour, GameDate: &CalendarDate{Year: 1986, Month: 12, Day: 26}, ActorBounds: map[string]map[string]bool{"AKIR": {"s1.mfsy.mark-lunch": true}}})
+			y, err := engine.Start(ctx, 1, 2, scriptcontent.TriggerSelector{Kind: "enter", Area: "MFSY"}, WorldFacts{GameHour: &hour, GameDate: &CalendarDate{Year: 1986, Month: 12, Day: dateDay}, ActorBounds: map[string]map[string]bool{"AKIR": {bounds: true}}})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -45,7 +60,7 @@ func TestMarkLunchRequiresActualVictoryAndAcknowledgedAftermath(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			if ending == "missing-morning" || ending == "before-noon" {
+			if ending == "missing-prerequisite" || ending == "before-hours" || ending == "already-complete" {
 				if y.RuntimeEvent.Type != "declined" {
 					t.Fatal("unearned rescue started", y)
 				}
@@ -62,7 +77,7 @@ func TestMarkLunchRequiresActualVictoryAndAcknowledgedAftermath(t *testing.T) {
 				return
 			}
 			advance(scriptruntime.Continue())
-			if y.Combat == nil || len(y.Combat.Actors) != 4 || y.Combat.Ready {
+			if y.Combat == nil || len(y.Combat.Actors) != cast || y.Combat.Ready {
 				t.Fatal("film replaced three-opponent fight", y)
 			}
 			token := y.Combat.Token
@@ -79,9 +94,12 @@ func TestMarkLunchRequiresActualVictoryAndAcknowledgedAftermath(t *testing.T) {
 					if ending != "defeat-retry" {
 						intent.Guard = true
 						intent.Action = "leg"
+						if part == "after-work" {
+							intent.Action = "hand"
+						}
 						// Back toward the clear edge before attacking, so the three
 						// opponents approach from one side rather than surrounding Ryo.
-						if seq < 11 {
+						if seq < 11 && part == "lunch" {
 							intent.Action = ""
 							intent.MoveZ = -1
 							intent.Sprint = true
@@ -94,7 +112,7 @@ func TestMarkLunchRequiresActualVictoryAndAcknowledgedAftermath(t *testing.T) {
 								target = e
 							}
 						}
-						if target != nil && seq >= 11 {
+						if target != nil && seq >= 11 && part == "lunch" {
 							d := math.Hypot(target.X-p.X, target.Z-p.Z)
 							if d < .9 {
 								intent.MoveX = (p.X - target.X) / math.Max(.01, d)
@@ -126,7 +144,7 @@ func TestMarkLunchRequiresActualVictoryAndAcknowledgedAftermath(t *testing.T) {
 				}
 				return
 			}
-			if y.RuntimeEvent.Name != "start_activity" || *y.RuntimeEvent.Arguments[0].Value != "s1.mfsy.mark-lunch-aftermath.scene" {
+			if y.RuntimeEvent.Name != "start_activity" || *y.RuntimeEvent.Arguments[0].Value != "s1.mfsy."+prefix+"-aftermath.scene" {
 				t.Fatalf("victory did not reach original aftermath: last fight %+v; yield %+v", lastFight, y)
 			}
 			if ending == "cancel-ending" {
@@ -137,17 +155,38 @@ func TestMarkLunchRequiresActualVictoryAndAcknowledgedAftermath(t *testing.T) {
 				return
 			}
 			advance(scriptruntime.Continue())
-			if y.RuntimeEvent.Type != "complete" || len(repo.completed) != 2 {
+			count := 2
+			if part == "after-work" {
+				if y.RuntimeEvent.Name != "start_activity" || *y.RuntimeEvent.Arguments[0].Value != "s1.mfsy.mark-brother-explanation.scene" || len(repo.completed) > 0 {
+					t.Fatal("aftermath bypassed the brother explanation", y)
+				}
+				if ending == "cancel-explanation" {
+					advance(scriptruntime.Cancel())
+					if len(repo.completed) > 0 {
+						t.Fatal("cancelled explanation completed the day")
+					}
+					return
+				}
+				advance(scriptruntime.Continue())
+				count = 5
+			}
+			if y.RuntimeEvent.Type != "complete" || len(repo.completed) != count {
 				t.Fatal("wrong rescue settlement", y, repo.completed)
 			}
 			flags := map[string]bool{}
 			for _, effect := range repo.completed {
+				if part == "after-work" && effect.Name == "set_progress" {
+					if *effect.Arguments[0].Value != "story.s1.workday-two.finished" {
+						t.Fatal("wrong completed workday date", effect)
+					}
+					continue
+				}
 				if effect.Name != "set_flag" {
 					t.Fatal("rescue awarded wages, items or a calendar change", effect)
 				}
 				flags[*effect.Arguments[0].Value] = true
 			}
-			if !flags["story.s1.mark-lunch-rescue.completed"] || !flags["notebook.s1.mark-chen-rivals"] {
+			if !flags["story.s1."+prefix+"-rescue.completed"] || (part == "lunch" && !flags["notebook.s1.mark-chen-rivals"]) || (part == "after-work" && (!flags["story.s1.workday-two.completed"] || !flags["notebook.s1.mark-brother"] || !flags["notebook.s1.mad-angels-chi-you-men"])) {
 				t.Fatal("missing rescue clue", flags)
 			}
 		})

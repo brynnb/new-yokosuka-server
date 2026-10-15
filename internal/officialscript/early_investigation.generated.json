@@ -1,5 +1,50 @@
 [
   {
+    "Slug": "story-s1-mark-after-work-rescue",
+    "Title": "Warehouse No. 17 — Mark's brother",
+    "Description": "GameSpot p56: after payday, find Mark attacked at Warehouse17, win the fight, learn about his missing brother and the MadAngels/ChiYouMen deal. Original BOKOMARK introduction, aftermath and explanation with 01MKB audio. Approach/hours and five-fighter roster from the visible cast are authored, not native controller gates/roster. Shared basic combat and explicit source-qualified model associations; original film completion cannot win. Acknowledged victory plus both endings atomically save the brother/deal notes, chapter completion and its day. Cancellation remains retryable, no second salary/item/time jump.",
+    "Summary": "Original introduction, server-controlled fight, original clue dialogue. No movie-completion victory or currency/item reward.",
+    "NativeSources": [
+      {
+        "role": "original-mark-rescue-and-brother-explanation",
+        "locator": "disc3/SCENE/03/MFSY/BOKOMARK.PKS#SEQDATA2.AUTH,SEQDATA3.AUTH,SEQDATA4.AUTH,M_01MKB.MOTN",
+        "sha256": "f074ed751b0000c66357087fc8ed23c0a343080723bb511567b92c2d0ed96164"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-two-payday.completed\") || !flag_set(\"story.s1.workday-two-attack.completed\") || flag_set(\"story.s1.mark-after-work-rescue.completed\") || (game_hour() < 17 || game_hour() >= 24) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.mark-after-work\")>>\n    <<pass_trigger>>\n<<endif>>\n<<start_activity \"s1.mfsy.mark-after-work-intro.scene\">>\n\n<<jump Fight>>\n===\ntitle: Fight\n---\n<<start_combat \"s1.mfsy.mark-after-work\">>\n<<if combat_result(\"s1.mfsy.mark-after-work\") != \"success\">>\n-> Try again\n    <<jump Fight>>\n-> Leave it for now\n    <<complete>>\n<<else>>\n<<start_activity \"s1.mfsy.mark-after-work-aftermath.scene\">>\n<<start_activity \"s1.mfsy.mark-brother-explanation.scene\">>\n<<record_game_day \"story.s1.workday-two.finished\">>\n<<set_flag \"story.s1.mark-after-work-rescue.completed\">>\n<<set_flag \"story.s1.workday-two.completed\">>\n<<set_flag \"notebook.s1.mark-brother\">>\n<<set_flag \"notebook.s1.mad-angels-chi-you-men\">>\n<<complete>>\n<<endif>>\n===\ntitle: Done\n---\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 590
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 17,
+          "flags": {
+            "story.s1.workday-two-payday.completed": true,
+            "story.s1.workday-two-attack.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.mark-after-work": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-workday-two-morning",
     "Title": "Second workday — morning cargo and lunch",
     "Description": "GameSpot pp55-56: eight-crate Warehouse3 day, noon lunch with coworkers. Four/four split and the tested outdoor dispatch pad condense the original warehouse job. Original HIRUAUTH first lunch film, 450 declared frames (not last command), original cast/motions/camera and paired bento models; prop role pairing authored. Actual four deliveries and acknowledged film save the batch/notebook/noon together. No salary or complete-workday flag.",
