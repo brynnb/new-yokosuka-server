@@ -131,3 +131,114 @@ func TestNozomiRestAndCallHaveIndependentEarnedOutcomes(t *testing.T) {
 		})
 	}
 }
+
+func TestNozomiTransportInquiryAndBorrowingDoNotCompleteTheRide(t *testing.T) {
+	for _, slug := range []string{"saijo-nozomi-transport", "nozomi-motorcycle"} {
+		t.Run(slug, func(t *testing.T) {
+			borrowing := slug == "nozomi-motorcycle"
+			ctx, compiled, compiler := compileHarborStory(t, slug)
+			cases := []string{"success", "cancel", "missing-call", "already-complete", "before-night", "after-midnight", "too-late", "free-roam"}
+			if borrowing {
+				cases = append(cases, "leave", "wrong-bounds")
+			} else {
+				cases = append(cases, "missing-actor", "already-borrowed")
+			}
+			for _, scenario := range cases {
+				t.Run(scenario, func(t *testing.T) {
+					flags := map[string]bool{"story.s1.nozomi-night-call.completed": scenario != "missing-call", "story.s1." + slug + ".completed": scenario == "already-complete"}
+					if scenario == "already-borrowed" {
+						flags["story.s1.nozomi-motorcycle.completed"] = true
+					}
+					mode := store.StoryMode
+					if scenario == "free-roam" {
+						mode = store.FreeRoamMode
+					}
+					repo := &memoryRepository{record: store.PublishedScriptEvent{RunID: 91, LeaseToken: "lease", VersionID: 34, EntryNode: "Start", Program: compiled.Program, Lines: compiled.Lines, State: store.CharacterScriptState{PlayMode: mode, OpeningCompleted: true, Yen: 22836, Flags: flags}}}
+					bridge, err := scriptruntime.NewBridge(compiler)
+					if err != nil {
+						t.Fatal(err)
+					}
+					engine, err := New(repo, bridge)
+					if err != nil {
+						t.Fatal(err)
+					}
+					hour := 23.9
+					switch scenario {
+					case "before-night":
+						hour = 23.74
+					case "after-midnight":
+						hour = .5
+					case "too-late":
+						hour = 3
+					}
+					selector := scriptcontent.TriggerSelector{Kind: "talk", Area: "DBYO", Actor: "SAJO"}
+					if borrowing {
+						selector = scriptcontent.TriggerSelector{Kind: "enter", Area: "JD00"}
+					}
+					y, err := engine.Start(ctx, 1, 2, selector, WorldFacts{GameHour: &hour, GameDate: &CalendarDate{Year: 1986, Month: 12, Day: 30}, ActorPresence: map[string]bool{"SAJO": scenario != "missing-actor"}, ActorBounds: map[string]map[string]bool{"AKIR": {"s1.jd00.nozomi-motorcycle": scenario != "wrong-bounds"}}})
+					if err != nil {
+						t.Fatal(err)
+					}
+					if scenario == "missing-call" || scenario == "already-complete" || scenario == "before-night" || scenario == "too-late" || scenario == "free-roam" || scenario == "missing-actor" || scenario == "already-borrowed" || scenario == "wrong-bounds" {
+						if y.RuntimeEvent.Type != "declined" || len(repo.completed) != 0 {
+							t.Fatal("unearned transport started", y, repo.completed)
+						}
+						return
+					}
+					cancelled := false
+					for step := 0; step < 20 && y.RuntimeEvent.Type != "complete"; step++ {
+						if len(repo.completed) != 0 {
+							t.Fatal("outcome before final acknowledgement", repo.completed)
+						}
+						input := scriptruntime.Continue()
+						if y.RuntimeEvent.Type == "options" {
+							if !borrowing || len(y.Options) != 2 {
+								t.Fatal("wrong borrowing choice", y)
+							}
+							choice := 0
+							if scenario == "leave" {
+								choice = 1
+							}
+							input = scriptruntime.Select(y.Options[choice].ID)
+						}
+						if scenario == "cancel" && (y.Line != nil || y.RuntimeEvent.Name == "start_activity") {
+							input, cancelled = scriptruntime.Cancel(), true
+						}
+						y, err = engine.Advance(ctx, 1, 2, 91, input)
+						if err != nil {
+							t.Fatal(err)
+						}
+						if cancelled {
+							break
+						}
+					}
+					if scenario == "cancel" || scenario == "leave" {
+						if len(repo.completed) != 0 || scenario == "cancel" && !cancelled {
+							t.Fatal("cancel/decline awarded transport", repo.completed)
+						}
+						return
+					}
+					want := map[string]string{"story.s1.saijo-nozomi-transport.completed": "set_flag", "notebook.s1.naoyuki-motorcycle": "set_flag"}
+					if borrowing {
+						// No Saijo receipt is injected: knowing the friend already is
+						// a valid path. Borrowing still cannot grant a driving result.
+						want = map[string]string{"story.s1.nozomi-motorcycle.completed": "set_flag", "notebook.s1.borrowed-motorcycle": "set_flag", "story.s1.nozomi-motorcycle.minute": "set_progress"}
+					}
+					if y.RuntimeEvent.Type != "complete" || len(repo.completed) != len(want) {
+						t.Fatal("wrong transport settlement", y, repo.completed)
+					}
+					for _, effect := range repo.completed {
+						key := *effect.Arguments[0].Value
+						if want[key] != effect.Name {
+							t.Fatal("transport awarded travel, ride, rescue or a reward", effect)
+						}
+						delete(want, key)
+					}
+					if len(want) != 0 {
+						t.Fatal("missing transport outcome", want)
+					}
+				})
+			}
+		})
+	}
+}
