@@ -1,5 +1,373 @@
 [
   {
+    "Slug": "story-s1-master-chen-mirror",
+    "Title": "Master Chen — protect the Phoenix Mirror",
+    "Description": "Guide p41 mirror meeting and Left input corroborate original MS8A. Original 6 explains the mirrors; 0,1,2,3 show Chai's theft/pursuit/crane setup. A real server-validated Left selects original successful 5 instead of failed 4; only success continues to original Hong Kong discussion 7. QOK/QNG button motion names independently distinguish those outcomes. Held QTE shot, two-second window, prop tag assignments and retry without losing the earned mirror are adaptations. No controller decompilation, movie-only victory, money grant, calendar jump or forced home return; post-meeting Fuku/dream are separate future events.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "original-cinematic",
+        "locator": "disc2/SCENE/02/MS8A/MS8A.PKS#SEQDATA0-7.AUTH",
+        "sha256": "06c3ec11f7d87f565ea627e1118f0281fc24bdae4ed6bbecd8f461138d94c611"
+      },
+      {
+        "role": "original-dialogue",
+        "locator": "disc2/SCENE/02/STREAM/A0159.AFS",
+        "sha256": "11d8b96cb0794beb0191185dbc33c78ab4bcd063d537a26a2fd098161850580c"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 MS08 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.master-chen-return-call.completed\") || !flag_set(\"story.s1.old-district-revisited\") || !has_item(\"phoenix_mirror\", 1) || flag_set(\"story.s1.master-chen-mirror.completed\") || !actor_in_bounds(\"AKIR\", \"s1.ms08.master-chen-mirror\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Show Master Chen the Phoenix Mirror\n    <<jump Meeting>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: Meeting\n---\n<<start_activity \"s1.ms08.mirror-meeting.explanation\">>\n<<start_activity \"s1.ms08.mirror-meeting.theft-start\">>\n<<start_activity \"s1.ms08.mirror-meeting.pursuit\">>\n<<start_activity \"s1.ms08.mirror-meeting.scaffolding\">>\n<<start_activity \"s1.ms08.mirror-meeting.crane\">>\n<<jump SaveMirror>>\n===\ntitle: SaveMirror\n---\n<<play_sequence \"s1.ms08.save-mirror.start\">>\n<<start_challenge \"s1.ms08.save-mirror\">>\n<<play_sequence \"s1.ms08.save-mirror.finish\">>\n<<if challenge_result(\"s1.ms08.save-mirror\") != \"success\">>\n<<start_activity \"s1.ms08.mirror-meeting.failure\">>\n-> Try again\n    <<jump SaveMirror>>\n-> Leave it for now\n    <<complete>>\n<<else>>\n<<start_activity \"s1.ms08.mirror-meeting.save-mirror\">>\n<<start_activity \"s1.ms08.mirror-meeting.hong-kong\">>\n<<set_flag \"story.s1.master-chen-mirror.completed\">>\n<<set_flag \"notebook.s1.mirrors-legend\">>\n<<set_flag \"notebook.s1.hong-kong\">>\n<<set_flag \"notebook.s1.mad-angels\">>\n<<complete>>\n<<endif>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MS08",
+        "priority": 260
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MS08",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.master-chen-return-call.completed": true,
+            "story.s1.old-district-revisited": true
+          },
+          "inventory": {
+            "phoenix_mirror": 1
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.ms08.master-chen-mirror": true
+            }
+          },
+          "optionSelections": [
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-fuku-phoenix-mirror",
+    "Title": "Fuku-san — the recovered Phoenix Mirror",
+    "Description": "GameSpot guide p40: return to the dojo after mirror recovery and consult Fuku-san. Reuse the existing HOUO original body/camera/voice/mirror presentation and callback evidence, not another authored scene. Accessible approach and act-or-leave choice are adaptations; no gift, money, native-flag guess or time change.",
+    "Summary": "Original noninteractive presentation; completion or explicit skip settles the personal milestone/notebook through Yarn. Cancellation or preparation failure settles nothing.",
+    "NativeSources": [
+      {
+        "role": "original-cinematic",
+        "locator": "disc2/SCENE/02/JHD0/HOUO.PKS#SEQDATAD.AUTH",
+        "sha256": "4e225fb669724ffa169e49dd55c122bf434da972a03e1b3be919c77ea048cf0d"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 JHD0 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.phoenix-mirror.completed\") || !has_item(\"phoenix_mirror\", 1) || flag_set(\"story.s1.fuku-phoenix-mirror.completed\") || !actor_in_bounds(\"AKIR\", \"s1.jhd0.fuku-phoenix-mirror\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Show Fuku-san the mirror\n    <<jump Present>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: Present\n---\n<<start_activity \"s1.jhd0.fuku-phoenix-mirror.scene\">>\n<<set_flag \"story.s1.fuku-phoenix-mirror.completed\">>\n<<set_flag \"notebook.s1.master-chen-return\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "JHD0",
+        "priority": 260
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JHD0",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.phoenix-mirror.completed": true
+          },
+          "inventory": {
+            "phoenix_mirror": 1
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.jhd0.fuku-phoenix-mirror": true
+            }
+          },
+          "optionSelections": [
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-harbor-bus-revisit",
+    "Title": "Return bus to New Yokosuka Harbor",
+    "Description": "Repeatable, reward-free bus access after the first earned Chen meeting. Reuse original BUSS boarding and reviewed bus arrival. First discovery remains separate; subsequent Story travel must not be stranded by a one-shot arrival flag.",
+    "Summary": "Repeatable, reward-free room travel with authored unvoiced confirmation. The existing server transaction saves one reviewed destination and idempotent notebook/milestones; leave or cancellation does not travel.",
+    "NativeSources": [
+      {
+        "role": "presentation-archive",
+        "locator": "disc1/SCENE/01/D000/BUSS.PKS#SEQDATA1.AUTH",
+        "sha256": "9a2dfb19a2f7d134ee0b046cfaa6802861590e3918e30fa918eff6809a5be323"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 D000 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.master-chen.completed\") || !actor_in_bounds(\"AKIR\", \"s1.d000.harbor-bus\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Board the bus to Amihama\n    <<jump Present>>\n-> Stay in Dobuita\n    <<complete>>\n===\ntitle: Present\n---\n<<start_activity \"s1.d000.harbor-bus.boarding\">>\n<<travel_story \"s1.harbor.bus-arrival\">>\n<<set_flag \"story.s1.harbor-revisited\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "use",
+        "area": "D000",
+        "object": "BUS_",
+        "priority": 250
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "D000",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.master-chen.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.d000.harbor-bus": true
+            }
+          },
+          "optionSelections": [
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-master-chen-return-call-dobuita",
+    "Title": "Arrange a return meeting with Master Chen",
+    "Description": "Guide p41 repeats the same telephone password exchange before the mirror meeting. Reuse the existing original E1032 voice/SRF dialogue and shared Yarn protocol, with a new once-only appointment milestone. Calls may be made at an existing home/Dobuita telephone; no duplicated save, extra fee or native state guess.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc1/data/SCENE/01/STREAM/E1032.AFS#AKIR/master-chen-return-call-dobuita",
+        "sha256": "d896882c41c36aa48881e806cf3932badc87563a99a5007b7ef511cbc82e7180"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 D000 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.fuku-phoenix-mirror.completed\") || !has_item(\"phoenix_mirror\", 1) || flag_set(\"story.s1.master-chen-return-call.completed\") || !actor_in_bounds(\"AKIR\", \"s1.d000.master-chen-phone\")>>\n    <<pass_trigger>>\n<<endif>>\n// Reviewed template: the producer resolves original SRF voice references,\n// shared scene identifiers and effects before the ordinary Yarn compiler runs.\n-> Call 0468-61-5647\n    <<jump Dial>>\n-> Leave the telephone\n    <<jump Done>>\n===\ntitle: Dial\n---\n<<play_sequence \"s1.d000.master-chen-phone.start\">>\nRyo Hazuki: Hello... #voice:E1032A034 #speaker:AKIR\nVoice on Telephone: Yes. #voice:E1032H001 #speaker:PHON\n<<set $heaven = random_integer(0, 1)>>\n<<if $heaven == 0>>\n    Voice on Telephone: Father's Heaven. #voice:E1032H009 #speaker:PHON\n    -> Nine Dragons\n        Ryo Hazuki: Nine Dragons. #voice:E1032A040 #speaker:AKIR\n        <<jump Earth>>\n    -> Comrades\n        Ryo Hazuki: Comrades. #voice:E1032A041 #speaker:AKIR\n        <<jump Wrong>>\n    -> Mother's Earth\n        Ryo Hazuki: Mother's Earth. #voice:E1032A042 #speaker:AKIR\n        <<jump Wrong>>\n    -> Father's Heaven\n        Ryo Hazuki: Father's Heaven. #voice:E1032A043 #speaker:AKIR\n        <<jump Wrong>>\n<<else>>\n    Voice on Telephone: Nine Dragons. #voice:E1032H004 #speaker:PHON\n    -> Father's Heaven\n        Ryo Hazuki: Father's Heaven. #voice:E1032A043 #speaker:AKIR\n        <<jump Earth>>\n    -> Comrades\n        Ryo Hazuki: Comrades. #voice:E1032A041 #speaker:AKIR\n        <<jump Wrong>>\n    -> Mother's Earth\n        Ryo Hazuki: Mother's Earth. #voice:E1032A042 #speaker:AKIR\n        <<jump Wrong>>\n    -> Nine Dragons\n        Ryo Hazuki: Nine Dragons. #voice:E1032A040 #speaker:AKIR\n        <<jump Wrong>>\n<<endif>>\n===\ntitle: Earth\n---\n<<set $earth = random_integer(0, 1)>>\n<<if $earth == 0>>\n    Voice on Telephone: Mother's Earth. #voice:E1032H005 #speaker:PHON\n    -> Comrades\n        Ryo Hazuki: Comrades. #voice:E1032A041 #speaker:AKIR\n        <<jump Success>>\n    -> Nine Dragons\n        Ryo Hazuki: Nine Dragons. #voice:E1032A040 #speaker:AKIR\n        <<jump Wrong>>\n    -> Father's Heaven\n        Ryo Hazuki: Father's Heaven. #voice:E1032A043 #speaker:AKIR\n        <<jump Wrong>>\n    -> Mother's Earth\n        Ryo Hazuki: Mother's Earth. #voice:E1032A042 #speaker:AKIR\n        <<jump Wrong>>\n<<else>>\n    Voice on Telephone: Comrades. #voice:E1032H006 #speaker:PHON\n    -> Mother's Earth\n        Ryo Hazuki: Mother's Earth. #voice:E1032A042 #speaker:AKIR\n        <<jump Success>>\n    -> Nine Dragons\n        Ryo Hazuki: Nine Dragons. #voice:E1032A040 #speaker:AKIR\n        <<jump Wrong>>\n    -> Father's Heaven\n        Ryo Hazuki: Father's Heaven. #voice:E1032A043 #speaker:AKIR\n        <<jump Wrong>>\n    -> Comrades\n        Ryo Hazuki: Comrades. #voice:E1032A041 #speaker:AKIR\n        <<jump Wrong>>\n<<endif>>\n===\ntitle: Wrong\n---\nVoice on Telephone: You. Who are you? #voice:E1032H008 #speaker:PHON\nRyo Hazuki: It's wrong... #voice:E1032A045 #speaker:AKIR\n<<play_sequence \"s1.d000.master-chen-phone.finish\">>\n-> Try again\n    <<jump Dial>>\n-> Leave the telephone\n    <<jump Done>>\n===\ntitle: Success\n---\nVoice on Telephone: Warehouse No. 8. #voice:E1032H007 #speaker:PHON\nRyo Hazuki: Warehouse No. 8? #voice:E1032A048 #speaker:AKIR\nRyo Hazuki: That's Warehouse No. 8. #voice:E1032A051 #speaker:AKIR\n<<play_sequence \"s1.d000.master-chen-phone.finish\">>\n<<set_flag \"story.s1.master-chen-return-call.completed\">>\n<<set_flag \"notebook.s1.master-chen-return-appointment\">>\n<<complete>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "use",
+        "area": "D000",
+        "object": "TEL0",
+        "priority": 250
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "D000",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.fuku-phoenix-mirror.completed": true
+          },
+          "inventory": {
+            "phoenix_mirror": 1
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.d000.master-chen-phone": true
+            }
+          },
+          "optionSelections": [
+            0,
+            0,
+            0
+          ],
+          "randomIntegers": [
+            0,
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-master-chen-return-call-home",
+    "Title": "Arrange a return meeting with Master Chen",
+    "Description": "Guide p41 repeats the same telephone password exchange before the mirror meeting. Reuse the existing original E1032 voice/SRF dialogue and shared Yarn protocol, with a new once-only appointment milestone. Calls may be made at an existing home/Dobuita telephone; no duplicated save, extra fee or native state guess.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc1/data/SCENE/01/STREAM/E1032.AFS#AKIR/master-chen-return-call-home",
+        "sha256": "d896882c41c36aa48881e806cf3932badc87563a99a5007b7ef511cbc82e7180"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 JOMO AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.fuku-phoenix-mirror.completed\") || !has_item(\"phoenix_mirror\", 1) || flag_set(\"story.s1.master-chen-return-call.completed\") || !actor_in_bounds(\"AKIR\", \"s1.jomo.master-chen-phone\")>>\n    <<pass_trigger>>\n<<endif>>\n// Reviewed template: the producer resolves original SRF voice references,\n// shared scene identifiers and effects before the ordinary Yarn compiler runs.\n-> Call 0468-61-5647\n    <<jump Dial>>\n-> Leave the telephone\n    <<jump Done>>\n===\ntitle: Dial\n---\n<<play_sequence \"s1.jomo.master-chen-phone.start\">>\nRyo Hazuki: Hello... #voice:E1032A034 #speaker:AKIR\nVoice on Telephone: Yes. #voice:E1032H001 #speaker:PHON\n<<set $heaven = random_integer(0, 1)>>\n<<if $heaven == 0>>\n    Voice on Telephone: Father's Heaven. #voice:E1032H009 #speaker:PHON\n    -> Nine Dragons\n        Ryo Hazuki: Nine Dragons. #voice:E1032A040 #speaker:AKIR\n        <<jump Earth>>\n    -> Comrades\n        Ryo Hazuki: Comrades. #voice:E1032A041 #speaker:AKIR\n        <<jump Wrong>>\n    -> Mother's Earth\n        Ryo Hazuki: Mother's Earth. #voice:E1032A042 #speaker:AKIR\n        <<jump Wrong>>\n    -> Father's Heaven\n        Ryo Hazuki: Father's Heaven. #voice:E1032A043 #speaker:AKIR\n        <<jump Wrong>>\n<<else>>\n    Voice on Telephone: Nine Dragons. #voice:E1032H004 #speaker:PHON\n    -> Father's Heaven\n        Ryo Hazuki: Father's Heaven. #voice:E1032A043 #speaker:AKIR\n        <<jump Earth>>\n    -> Comrades\n        Ryo Hazuki: Comrades. #voice:E1032A041 #speaker:AKIR\n        <<jump Wrong>>\n    -> Mother's Earth\n        Ryo Hazuki: Mother's Earth. #voice:E1032A042 #speaker:AKIR\n        <<jump Wrong>>\n    -> Nine Dragons\n        Ryo Hazuki: Nine Dragons. #voice:E1032A040 #speaker:AKIR\n        <<jump Wrong>>\n<<endif>>\n===\ntitle: Earth\n---\n<<set $earth = random_integer(0, 1)>>\n<<if $earth == 0>>\n    Voice on Telephone: Mother's Earth. #voice:E1032H005 #speaker:PHON\n    -> Comrades\n        Ryo Hazuki: Comrades. #voice:E1032A041 #speaker:AKIR\n        <<jump Success>>\n    -> Nine Dragons\n        Ryo Hazuki: Nine Dragons. #voice:E1032A040 #speaker:AKIR\n        <<jump Wrong>>\n    -> Father's Heaven\n        Ryo Hazuki: Father's Heaven. #voice:E1032A043 #speaker:AKIR\n        <<jump Wrong>>\n    -> Mother's Earth\n        Ryo Hazuki: Mother's Earth. #voice:E1032A042 #speaker:AKIR\n        <<jump Wrong>>\n<<else>>\n    Voice on Telephone: Comrades. #voice:E1032H006 #speaker:PHON\n    -> Mother's Earth\n        Ryo Hazuki: Mother's Earth. #voice:E1032A042 #speaker:AKIR\n        <<jump Success>>\n    -> Nine Dragons\n        Ryo Hazuki: Nine Dragons. #voice:E1032A040 #speaker:AKIR\n        <<jump Wrong>>\n    -> Father's Heaven\n        Ryo Hazuki: Father's Heaven. #voice:E1032A043 #speaker:AKIR\n        <<jump Wrong>>\n    -> Comrades\n        Ryo Hazuki: Comrades. #voice:E1032A041 #speaker:AKIR\n        <<jump Wrong>>\n<<endif>>\n===\ntitle: Wrong\n---\nVoice on Telephone: You. Who are you? #voice:E1032H008 #speaker:PHON\nRyo Hazuki: It's wrong... #voice:E1032A045 #speaker:AKIR\n<<play_sequence \"s1.jomo.master-chen-phone.finish\">>\n-> Try again\n    <<jump Dial>>\n-> Leave the telephone\n    <<jump Done>>\n===\ntitle: Success\n---\nVoice on Telephone: Warehouse No. 8. #voice:E1032H007 #speaker:PHON\nRyo Hazuki: Warehouse No. 8? #voice:E1032A048 #speaker:AKIR\nRyo Hazuki: That's Warehouse No. 8. #voice:E1032A051 #speaker:AKIR\n<<play_sequence \"s1.jomo.master-chen-phone.finish\">>\n<<set_flag \"story.s1.master-chen-return-call.completed\">>\n<<set_flag \"notebook.s1.master-chen-return-appointment\">>\n<<complete>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "use",
+        "area": "JOMO",
+        "object": "TEL_",
+        "priority": 250
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JOMO",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.fuku-phoenix-mirror.completed": true
+          },
+          "inventory": {
+            "phoenix_mirror": 1
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.jomo.master-chen-phone": true
+            }
+          },
+          "optionSelections": [
+            0,
+            0,
+            0
+          ],
+          "randomIntegers": [
+            0,
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-master-chen-return-call-harbor",
+    "Title": "Arrange a return meeting with Master Chen",
+    "Description": "Guide p41 repeats the same telephone password exchange before the mirror meeting. Reuse the existing original E1032 voice/SRF dialogue and shared Yarn protocol, with a new once-only appointment milestone. Calls may be made at an existing home/Dobuita telephone; no duplicated save, extra fee or native state guess.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc1/data/SCENE/01/STREAM/E1032.AFS#AKIR/master-chen-return-call-harbor",
+        "sha256": "d896882c41c36aa48881e806cf3932badc87563a99a5007b7ef511cbc82e7180"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.fuku-phoenix-mirror.completed\") || !has_item(\"phoenix_mirror\", 1) || flag_set(\"story.s1.master-chen-return-call.completed\") || !actor_in_bounds(\"AKIR\", \"s1.mfsy.master-chen-return-phone\")>>\n    <<pass_trigger>>\n<<endif>>\n// Reviewed template: the producer resolves original SRF voice references,\n// shared scene identifiers and effects before the ordinary Yarn compiler runs.\n-> Call 0468-61-5647\n    <<jump Dial>>\n-> Leave the telephone\n    <<jump Done>>\n===\ntitle: Dial\n---\n<<play_sequence \"s1.mfsy.master-chen-return-phone.start\">>\nRyo Hazuki: Hello... #voice:E1032A034 #speaker:AKIR\nVoice on Telephone: Yes. #voice:E1032H001 #speaker:PHON\n<<set $heaven = random_integer(0, 1)>>\n<<if $heaven == 0>>\n    Voice on Telephone: Father's Heaven. #voice:E1032H009 #speaker:PHON\n    -> Nine Dragons\n        Ryo Hazuki: Nine Dragons. #voice:E1032A040 #speaker:AKIR\n        <<jump Earth>>\n    -> Comrades\n        Ryo Hazuki: Comrades. #voice:E1032A041 #speaker:AKIR\n        <<jump Wrong>>\n    -> Mother's Earth\n        Ryo Hazuki: Mother's Earth. #voice:E1032A042 #speaker:AKIR\n        <<jump Wrong>>\n    -> Father's Heaven\n        Ryo Hazuki: Father's Heaven. #voice:E1032A043 #speaker:AKIR\n        <<jump Wrong>>\n<<else>>\n    Voice on Telephone: Nine Dragons. #voice:E1032H004 #speaker:PHON\n    -> Father's Heaven\n        Ryo Hazuki: Father's Heaven. #voice:E1032A043 #speaker:AKIR\n        <<jump Earth>>\n    -> Comrades\n        Ryo Hazuki: Comrades. #voice:E1032A041 #speaker:AKIR\n        <<jump Wrong>>\n    -> Mother's Earth\n        Ryo Hazuki: Mother's Earth. #voice:E1032A042 #speaker:AKIR\n        <<jump Wrong>>\n    -> Nine Dragons\n        Ryo Hazuki: Nine Dragons. #voice:E1032A040 #speaker:AKIR\n        <<jump Wrong>>\n<<endif>>\n===\ntitle: Earth\n---\n<<set $earth = random_integer(0, 1)>>\n<<if $earth == 0>>\n    Voice on Telephone: Mother's Earth. #voice:E1032H005 #speaker:PHON\n    -> Comrades\n        Ryo Hazuki: Comrades. #voice:E1032A041 #speaker:AKIR\n        <<jump Success>>\n    -> Nine Dragons\n        Ryo Hazuki: Nine Dragons. #voice:E1032A040 #speaker:AKIR\n        <<jump Wrong>>\n    -> Father's Heaven\n        Ryo Hazuki: Father's Heaven. #voice:E1032A043 #speaker:AKIR\n        <<jump Wrong>>\n    -> Mother's Earth\n        Ryo Hazuki: Mother's Earth. #voice:E1032A042 #speaker:AKIR\n        <<jump Wrong>>\n<<else>>\n    Voice on Telephone: Comrades. #voice:E1032H006 #speaker:PHON\n    -> Mother's Earth\n        Ryo Hazuki: Mother's Earth. #voice:E1032A042 #speaker:AKIR\n        <<jump Success>>\n    -> Nine Dragons\n        Ryo Hazuki: Nine Dragons. #voice:E1032A040 #speaker:AKIR\n        <<jump Wrong>>\n    -> Father's Heaven\n        Ryo Hazuki: Father's Heaven. #voice:E1032A043 #speaker:AKIR\n        <<jump Wrong>>\n    -> Comrades\n        Ryo Hazuki: Comrades. #voice:E1032A041 #speaker:AKIR\n        <<jump Wrong>>\n<<endif>>\n===\ntitle: Wrong\n---\nVoice on Telephone: You. Who are you? #voice:E1032H008 #speaker:PHON\nRyo Hazuki: It's wrong... #voice:E1032A045 #speaker:AKIR\n<<play_sequence \"s1.mfsy.master-chen-return-phone.finish\">>\n-> Try again\n    <<jump Dial>>\n-> Leave the telephone\n    <<jump Done>>\n===\ntitle: Success\n---\nVoice on Telephone: Warehouse No. 8. #voice:E1032H007 #speaker:PHON\nRyo Hazuki: Warehouse No. 8? #voice:E1032A048 #speaker:AKIR\nRyo Hazuki: That's Warehouse No. 8. #voice:E1032A051 #speaker:AKIR\n<<play_sequence \"s1.mfsy.master-chen-return-phone.finish\">>\n<<set_flag \"story.s1.master-chen-return-call.completed\">>\n<<set_flag \"notebook.s1.master-chen-return-appointment\">>\n<<complete>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "use",
+        "area": "MFSY",
+        "object": "BTEL",
+        "priority": 250
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.fuku-phoenix-mirror.completed": true
+          },
+          "inventory": {
+            "phoenix_mirror": 1
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.master-chen-return-phone": true
+            }
+          },
+          "optionSelections": [
+            0,
+            0,
+            0
+          ],
+          "randomIntegers": [
+            0,
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-old-district-revisit",
+    "Title": "Return to the Old Warehouse District",
+    "Description": "Guide p41: password call, then the guard lets Ryo return without sneaking. Reuse the accepted physical gate approach, original MKSG entry 0 and standing guard tableau. Confirmation/caption are authored, admission is repeatable and reward-free; no renewed night/weather gate or stealth replay.",
+    "Summary": "Repeatable, reward-free room travel with authored unvoiced confirmation. The existing server transaction saves one reviewed destination and idempotent notebook/milestones; leave or cancellation does not travel.",
+    "NativeSources": [
+      {
+        "role": "original-arrival",
+        "locator": "disc2/SCENE/02/MKSG/MAPINFO.BIN#Entry0",
+        "sha256": "8c26c6de22132f8b42a450b31fb3ad4f0a954948e794419319528ac63ce790ae"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.master-chen-return-call.completed\") || !has_item(\"phoenix_mirror\", 1) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.old-district-revisit\")>>\n    <<pass_trigger>>\n<<endif>>\n<<play_sequence \"s1.mfsy.old-district-day-gate.start\">>\nRyo Hazuki: The guard recognizes me. I have an appointment at Warehouse No. 8. #speaker:AKIR\n<<play_sequence \"s1.mfsy.old-district-day-gate.finish\">>\n-> Enter the Old Warehouse District\n    <<jump Travel>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: Travel\n---\n<<travel_story \"s1.harbor.old-district-entry\">>\n<<set_flag \"story.s1.old-district-revisited\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 270
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.master-chen-return-call.completed": true
+          },
+          "inventory": {
+            "phoenix_mirror": 1
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.old-district-revisit": true
+            }
+          },
+          "optionSelections": [
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-basement-floor",
     "Title": "Hazuki basement — floor marks",
     "Description": "GameSpot guide p40: scratches reveal that the shelf can move. Original floor, authored inspection surface/captions/camera; exact scratch artwork/gesture is not recovered. Optional photo, leaf and move scroll do not gate this mandatory investigation.",
@@ -908,7 +1276,7 @@
         "sha256": "ab3fb3c36214c2395b26cebe198adec17cbdf81bf4d9e6a01587049a1c369c4a"
       }
     ],
-    "SourceText": "title: Start\ntags: adaptation story disc2 MFSY KEBB\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.warehouse-eight-overheard.completed\") || flag_set(\"story.s1.old-district-day-gate.completed\") || (game_hour() < 8.5 || game_hour() >= 19) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.old-district-day-gate\")>>\n    <<pass_trigger>>\n<<endif>>\n<<play_sequence \"s1.mfsy.old-district-day-gate.start\">>\nRyo Hazuki: Excuse me. #voice:SA1039A001 #speaker:AKIR\nYasutomo Miyagi: Hey, wait. #voice:SA1039B001 #speaker:KEBB\nRyo Hazuki: Uh... I need to meet Master Chen. #voice:SA1039A002 #speaker:AKIR\nYasutomo Miyagi: What's your name? #voice:SA1039B008 #speaker:KEBB\nRyo Hazuki: Ryo Hazuki. #voice:SA1039A003 #speaker:AKIR\nYasutomo Miyagi: As far as I know, Master Chen[br/]is not expecting you. #voice:SA1039B009 #speaker:KEBB\nYasutomo Miyagi: I'm afraid I can't[br/]let you in. #voice:SA1039B010 #speaker:KEBB\nRyo Hazuki: Gotta wait till' tonight. #voice:SA1039A004 #speaker:AKIR\n<<play_sequence \"s1.mfsy.old-district-day-gate.finish\">>\n<<set_flag \"story.s1.old-district-day-gate.completed\">>\n<<set_flag \"notebook.s1.old-district-night\">>\n<<complete>>\n===\n",
+    "SourceText": "title: Start\ntags: adaptation story disc2 MFSY KEBB\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.warehouse-eight-overheard.completed\") || flag_set(\"story.s1.master-chen.completed\") || flag_set(\"story.s1.old-district-day-gate.completed\") || (game_hour() < 8.5 || game_hour() >= 19) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.old-district-day-gate\")>>\n    <<pass_trigger>>\n<<endif>>\n<<play_sequence \"s1.mfsy.old-district-day-gate.start\">>\nRyo Hazuki: Excuse me. #voice:SA1039A001 #speaker:AKIR\nYasutomo Miyagi: Hey, wait. #voice:SA1039B001 #speaker:KEBB\nRyo Hazuki: Uh... I need to meet Master Chen. #voice:SA1039A002 #speaker:AKIR\nYasutomo Miyagi: What's your name? #voice:SA1039B008 #speaker:KEBB\nRyo Hazuki: Ryo Hazuki. #voice:SA1039A003 #speaker:AKIR\nYasutomo Miyagi: As far as I know, Master Chen[br/]is not expecting you. #voice:SA1039B009 #speaker:KEBB\nYasutomo Miyagi: I'm afraid I can't[br/]let you in. #voice:SA1039B010 #speaker:KEBB\nRyo Hazuki: Gotta wait till' tonight. #voice:SA1039A004 #speaker:AKIR\n<<play_sequence \"s1.mfsy.old-district-day-gate.finish\">>\n<<set_flag \"story.s1.old-district-day-gate.completed\">>\n<<set_flag \"notebook.s1.old-district-night\">>\n<<complete>>\n===\n",
     "Triggers": [
       {
         "nodeId": "Start",

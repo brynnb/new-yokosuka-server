@@ -723,4 +723,150 @@ func TestMirrorSearchSettlesOnlyAfterCompletedEvents(t *testing.T) {
 		}
 		assertYield(t, unearnedUse, "declined", "pass_trigger")
 	}
+	// Continue from that earned mirror through Fuku, repeatable bus travel,
+	// the same password protocol, recognized guard admission and a real QTE.
+	returnFuku := importFamily("fuku-phoenix-mirror")
+	returnBus := importFamily("harbor-bus-revisit")
+	returnCall := importFamily("master-chen-return-call-harbor")
+	homeCall, dobuitaCall := importFamily("master-chen-return-call-home"), importFamily("master-chen-return-call-dobuita")
+	returnGate, mirrorMeeting := importFamily("old-district-revisit"), importFamily("master-chen-mirror")
+	familyFacts.ActorBounds["AKIR"]["s1.jhd0.basement-descent"] = false
+	familyFacts.ActorBounds["AKIR"]["s1.ms08.master-chen-plate"] = false
+	for _, bound := range []string{"s1.jhd0.fuku-phoenix-mirror", "s1.d000.harbor-bus", "s1.mfsy.master-chen-return-phone", "s1.d000.master-chen-phone", "s1.jomo.master-chen-phone", "s1.mfsy.old-district-revisit", "s1.ms08.master-chen-mirror"} {
+		familyFacts.ActorBounds["AKIR"][bound] = true
+	}
+	assertYield(t, startFamily(returnCall), "declined", "pass_trigger")
+	assertYield(t, startFamily(returnGate), "declined", "pass_trigger")
+	assertYield(t, startFamily(mirrorMeeting), "declined", "pass_trigger")
+	// All these outcomes preserve the already owned mirror and shared economy.
+	assertReturnUnchanged := func(flag string, beforeInventory string, beforeYen int64) {
+		t.Helper()
+		state, e := db.CharacterState(ctx, account.ID, character.ID)
+		if e != nil || state.Character.StoryFlags[flag] || fmt.Sprint(state.Inventory) != beforeInventory || state.Character.Yen != beforeYen {
+			t.Fatal("unfinished return event settled", e, state)
+		}
+	}
+	drainReturn := func(y scriptevent.Yield, kind string) scriptevent.Yield {
+		t.Helper()
+		for i := 0; i < 80 && y.RuntimeEvent.Type != kind; i++ {
+			if y.RuntimeEvent.Type != "command" && y.RuntimeEvent.Type != "line" {
+				t.Fatal("unexpected return yield", y)
+			}
+			y = advance(y, scriptruntime.Continue())
+		}
+		if kind == "challenge" {
+			assertYield(t, y, kind, "start_challenge")
+		} else {
+			assertYield(t, y, kind, "")
+		}
+		return y
+	}
+	for _, step := range []struct {
+		selector scriptcontent.TriggerSelector
+		flag     string
+		repeat   bool
+	}{
+		{returnFuku, "story.s1.fuku-phoenix-mirror.completed", false},
+		{returnBus, "story.s1.harbor-revisited", true},
+	} {
+		before, e := db.CharacterState(ctx, account.ID, character.ID)
+		if e != nil {
+			t.Fatal(e)
+		}
+		opts := drainReturn(startFamily(step.selector), "options")
+		assertYield(t, advance(opts, scriptruntime.Select(opts.Options[1].ID)), "complete", "")
+		assertReturnUnchanged(step.flag, fmt.Sprint(before.Inventory), before.Character.Yen)
+		opts = drainReturn(startFamily(step.selector), "options")
+		cancelled := advance(opts, scriptruntime.Select(opts.Options[0].ID))
+		assertYield(t, cancelled, "command", "start_activity")
+		advance(cancelled, scriptruntime.Cancel())
+		assertReturnUnchanged(step.flag, fmt.Sprint(before.Inventory), before.Character.Yen)
+		if _, e := engine.Advance(ctx, account.ID, character.ID, cancelled.RunID, scriptruntime.Continue()); e == nil {
+			t.Fatal("stale return movie acknowledgement accepted")
+		}
+		opts = drainReturn(startFamily(step.selector), "options")
+		y := advance(opts, scriptruntime.Select(opts.Options[0].ID))
+		y = drainReturn(y, "complete")
+		state, e := db.CharacterState(ctx, account.ID, character.ID)
+		if e != nil || !state.Character.StoryFlags[step.flag] || fmt.Sprint(state.Inventory) != fmt.Sprint(before.Inventory) || state.Character.Yen != before.Character.Yen || state.Character.StoryTimeMs != before.Character.StoryTimeMs {
+			t.Fatal("return event changed possessions/calendar", e, state)
+		}
+		if step.repeat {
+			again := drainReturn(startFamily(step.selector), "options")
+			advance(again, scriptruntime.Select(again.Options[1].ID))
+		} else {
+			assertYield(t, startFamily(step.selector), "declined", "pass_trigger")
+		}
+	}
+	callBefore, e := db.CharacterState(ctx, account.ID, character.ID)
+	if e != nil {
+		t.Fatal(e)
+	}
+	callOpts := drainReturn(startFamily(returnCall), "options")
+	call := advance(callOpts, scriptruntime.Select(callOpts.Options[0].ID))
+	call = drainReturn(call, "options")
+	call = advance(call, scriptruntime.Select(call.Options[1].ID))
+	call = drainReturn(call, "options")
+	advance(call, scriptruntime.Select(call.Options[1].ID))
+	assertReturnUnchanged("story.s1.master-chen-return-call.completed", fmt.Sprint(callBefore.Inventory), callBefore.Character.Yen)
+	callOpts = drainReturn(startFamily(returnCall), "options")
+	call = advance(callOpts, scriptruntime.Select(callOpts.Options[0].ID))
+	for i := 0; i < 2; i++ {
+		call = drainReturn(call, "options")
+		call = advance(call, scriptruntime.Select(call.Options[0].ID))
+	}
+	call = drainReturn(call, "complete")
+	assertYield(t, startFamily(homeCall), "declined", "pass_trigger")
+	assertYield(t, startFamily(dobuitaCall), "declined", "pass_trigger")
+	gateOpts := drainReturn(startFamily(returnGate), "options")
+	gate := advance(gateOpts, scriptruntime.Select(gateOpts.Options[0].ID))
+	drainReturn(gate, "complete")
+	gateAgain := drainReturn(startFamily(returnGate), "options")
+	advance(gateAgain, scriptruntime.Select(gateAgain.Options[1].ID))
+	meetingBefore, e := db.CharacterState(ctx, account.ID, character.ID)
+	if e != nil {
+		t.Fatal(e)
+	}
+	meetingUnchanged := func() {
+		assertReturnUnchanged("story.s1.master-chen-mirror.completed", fmt.Sprint(meetingBefore.Inventory), meetingBefore.Character.Yen)
+	}
+	meetingChoices := drainReturn(startFamily(mirrorMeeting), "options")
+	advance(meetingChoices, scriptruntime.Select(meetingChoices.Options[1].ID))
+	meetingUnchanged()
+	beginMeeting := func() scriptevent.Yield {
+		opts := drainReturn(startFamily(mirrorMeeting), "options")
+		return advance(opts, scriptruntime.Select(opts.Options[0].ID))
+	}
+	for stop := 0; stop < 5; stop++ {
+		y := beginMeeting()
+		for i := 0; i < stop; i++ {
+			y = advance(y, scriptruntime.Continue())
+		}
+		advance(y, scriptruntime.Cancel())
+		meetingUnchanged()
+	}
+	wrong := drainReturn(beginMeeting(), "challenge")
+	wrong = advance(wrong, scriptruntime.Input{Type: "challengeReady", ChallengeToken: wrong.Challenge.Token})
+	wrong = advance(wrong, scriptruntime.Input{Type: "challengeInput", ChallengeToken: wrong.Challenge.Token, Button: "Right"})
+	wrong = drainReturn(wrong, "options")
+	advance(wrong, scriptruntime.Select(wrong.Options[1].ID))
+	meetingUnchanged()
+	win := drainReturn(beginMeeting(), "challenge")
+	win = advance(win, scriptruntime.Input{Type: "challengeReady", ChallengeToken: win.Challenge.Token})
+	if win.Challenge.Button != "Left" {
+		t.Fatal("wrong mirror input", win.Challenge)
+	}
+	win = advance(win, scriptruntime.Input{Type: "challengeInput", ChallengeToken: win.Challenge.Token, Button: "Left"})
+	meetingUnchanged()
+	win = drainReturn(win, "complete")
+	meetingAfter, e := db.CharacterState(ctx, account.ID, character.ID)
+	if e != nil || !meetingAfter.Character.StoryFlags["notebook.s1.hong-kong"] || !meetingAfter.Character.StoryFlags["notebook.s1.mirrors-legend"] || fmt.Sprint(meetingAfter.Inventory) != fmt.Sprint(meetingBefore.Inventory) || meetingAfter.Character.Yen != meetingBefore.Character.Yen || meetingAfter.Character.StoryTimeMs != meetingBefore.Character.StoryTimeMs {
+		t.Fatal("mirror meeting outcome not atomic", e, meetingAfter)
+	}
+	assertYield(t, startFamily(mirrorMeeting), "declined", "pass_trigger")
+	otherMeeting, e := engine.Start(ctx, account.ID, unearned.ID, mirrorMeeting, familyFacts)
+	if e != nil {
+		t.Fatal(e)
+	}
+	assertYield(t, otherMeeting, "declined", "pass_trigger")
 }
