@@ -1,5 +1,190 @@
 [
   {
+    "Slug": "story-s1-nozomi-boat-lead",
+    "Title": "Nozomi — a cheaper way to Hong Kong",
+    "Description": "GameSpot guide p44 identifies Nozomi as the direct cheaper-boat lead. Exact contiguous HRSK HUMANS exchange F1239A062 through A070, with original voices. Conversation gestures/facing use the existing ordinary dialogue primitive; its roughly 70,000 yen line is original dialogue, not a live balance or reward.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "HUMANS.AFS#HRSK/nozomi-boat-lead",
+        "sha256": "c61b53f0784442505e491a2bba7dc8f608495922f69acfb253be8c10492570a7"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 D000 HRSK\n---\n<<if play_mode() != \"story\" || !opening_completed() || !actor_present(\"HRSK\") || !flag_set(\"story.s1.fuku-travel-funds.completed\") || flag_set(\"story.s1.nozomi-boat-lead.completed\")>>\n    <<pass_trigger>>\n<<endif>>\n<<look_at_actor \"HRSK\" \"AKIR\">>\nRyo Hazuki: When you go to Canada,[br/]do you always fly? #voice:F1239A062 #speaker:AKIR\nNozomi Harasaki: Yeah, usually...[br/]Why do you wanna know? #voice:F1239B071 #speaker:HRSK\nRyo Hazuki: I'm looking for a cheap way[br/]to travel overseas. #voice:F1239A063 #speaker:AKIR\nNozomi Harasaki: You're going overseas? #voice:F1239B072 #speaker:HRSK\nRyo Hazuki: You know, I can only[br/]afford about 70,000 Yen. #voice:F1239A065 #speaker:AKIR\nNozomi Harasaki: 70,000?...to where? #voice:F1239B073 #speaker:HRSK\nRyo Hazuki: I'm trying to go to Hong Kong. #voice:F1239A066 #speaker:AKIR\nNozomi Harasaki: For a trip to Hong Kong?[br/]I doubt that's possible. #voice:F1239B074 #speaker:HRSK\nRyo Hazuki: But I only need to get there. #voice:F1239A067 #speaker:AKIR\nNozomi Harasaki: Oh, well then, how about going by boat? #voice:F1239B075 #speaker:HRSK\nRyo Hazuki: By boat... #voice:F1239A068 #speaker:AKIR\nNozomi Harasaki: Whenever Grandma goes to Canada with us,[br/]we gotta travel by boat. #voice:F1239B076 #speaker:HRSK\nRyo Hazuki: Really? Why? #voice:F1239A069 #speaker:AKIR\nNozomi Harasaki: Yeah, cause she hates airplanes...[br/]Oh, but that's a secret, OK? #voice:F1239B077 #speaker:HRSK\nNozomi Harasaki: You might be able to find a boat[br/]ticket for a fairly cheap price. #voice:F1239B078 #speaker:HRSK\nRyo Hazuki: Yeah maybe, thanks. #voice:F1239A070 #speaker:AKIR\n<<clear_actor_look \"HRSK\">>\n<<set_flag \"story.s1.nozomi-boat-lead.completed\">>\n<<set_flag \"notebook.s1.boat-fares\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "talk",
+        "area": "D000",
+        "actor": "HRSK",
+        "priority": 300
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "D000",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.fuku-travel-funds.completed": true
+          },
+          "actorPresence": {
+            "HRSK": true
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-global-boat",
+    "Title": "Global Travel — boat referral",
+    "Description": "GameSpot p45: Global sells no boat tickets and refers Ryo to Asia Travel. Optional referral, not a purchase prerequisite. Original alternate 01MIT presentation/body/camera/voices; no money, item or calendar mutation.",
+    "Summary": "Original noninteractive presentation; completion or explicit skip settles the personal milestone/notebook through Yarn. Cancellation or preparation failure settles nothing.",
+    "NativeSources": [
+      {
+        "role": "original-cinematic",
+        "locator": "disc2/SCENE/02/DSKI/MAPINFO.BIN#AUTH/0x280fc/01MIT",
+        "sha256": "17d1f11dda00b6040dab2d3cd914bf05b0caa605d90ed751cbd445f278e80f1e"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 DSKI AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.nozomi-boat-lead.completed\") || flag_set(\"story.s1.global-boat.completed\") || (game_hour() < 9 || game_hour() >= 20) || !actor_in_bounds(\"AKIR\", \"s1.dski.global-boat\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Ask about boat fares\n    <<jump Present>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: Present\n---\n<<start_activity \"s1.dski.global-boat.scene\">>\n<<set_flag \"story.s1.global-boat.completed\">>\n<<set_flag \"notebook.s1.asia-boat-referral\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "DSKI",
+        "priority": 300
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "DSKI",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.nozomi-boat-lead.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.dski.global-boat": true
+            }
+          },
+          "optionSelections": [
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-boat-ticket-purchase",
+    "Title": "Asia Travel — pay for Hong Kong passage",
+    "Description": "Original 01ETU quote/payment scene and GameSpot p45 give 69,000 yen and a four-hour collection delay. Explicit price confirmation and insufficient-funds caption are authored. Debit, purchase milestone, notebook and authoritative whole-minute record settle together only after presentation. No immediate ticket possession, time jump, refund or native flag guess.",
+    "Summary": "Original noninteractive presentation; completion or explicit skip settles the personal milestone/notebook through Yarn. Cancellation or preparation failure settles nothing.",
+    "NativeSources": [
+      {
+        "role": "original-cinematic",
+        "locator": "disc2/SCENE/02/ARAR/MAPINFO.BIN#AUTH/0x23bfc/01ETU",
+        "sha256": "e5adb7020c8c0704316adc482881b77ce9660f59c97f946ab2735e8ac9612c98"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 DAZA AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.nozomi-boat-lead.completed\") || flag_set(\"story.s1.boat-ticket-purchase.completed\") || (game_hour() < 10 || game_hour() >= 20) || !actor_in_bounds(\"AKIR\", \"s1.daza.boat-ticket-purchase\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Pay 69,000 yen for the boat ticket\n    <<jump Present>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: Present\n---\n<<if yen() >= 69000>>\n<<start_activity \"s1.daza.boat-ticket-purchase.scene\">>\n<<spend_yen 69000 \"story.s1.boat-ticket-purchase\">>\n<<record_game_minute \"story.s1.boat-ticket.paid-minute\">>\n<<set_flag \"story.s1.boat-ticket-purchase.completed\">>\n<<set_flag \"notebook.s1.boat-ticket-purchase\">>\n<<complete>>\n<<else>>\nRyo Hazuki: I need 69,000 yen before I can pay for this. #speaker:AKIR\n<<complete>>\n<<endif>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "DAZA",
+        "priority": 300
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "DAZA",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.nozomi-boat-lead.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "yen": 69000,
+          "actorBounds": {
+            "AKIR": {
+              "s1.daza.boat-ticket-purchase": true
+            }
+          },
+          "optionSelections": [
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-boat-ticket-collection",
+    "Title": "Asia Travel — Jimmy's promise",
+    "Description": "GameSpot p45 and original A0165: after four personal game hours Jimmy and two thugs replace the clerk; Ryo is promised a call tomorrow. Original camera/body/voices and cast. No ticket, second debit, refund or fabricated combat result. Authored approach/confirmation; four-hour gate uses saved whole calendar minutes and remains valid across midnight.",
+    "Summary": "Original noninteractive presentation; completion or explicit skip settles the personal milestone/notebook through Yarn. Cancellation or preparation failure settles nothing.",
+    "NativeSources": [
+      {
+        "role": "original-cinematic",
+        "locator": "disc2/SCENE/02/ARAR/MAPINFO.BIN#AUTH/0x5ff4/A0165",
+        "sha256": "e5adb7020c8c0704316adc482881b77ce9660f59c97f946ab2735e8ac9612c98"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 DAZA AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.boat-ticket-purchase.completed\") || flag_set(\"story.s1.boat-ticket-collection.completed\") || (game_hour() < 10 || game_hour() >= 20) || !actor_in_bounds(\"AKIR\", \"s1.daza.boat-ticket-collection\") || progress_value(\"story.s1.boat-ticket.paid-minute\") == 0 || game_minute() < progress_value(\"story.s1.boat-ticket.paid-minute\") + 240>>\n    <<pass_trigger>>\n<<endif>>\n-> Ask Jimmy for the paid ticket\n    <<jump Present>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: Present\n---\n<<start_activity \"s1.daza.boat-ticket-collection.scene\">>\n<<record_game_day \"story.s1.jimmy-promise.day\">>\n<<set_flag \"story.s1.boat-ticket-collection.completed\">>\n<<set_flag \"notebook.s1.jimmy-promise\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "DAZA",
+        "priority": 310
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "DAZA",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.boat-ticket-purchase.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "progress": {
+            "story.s1.boat-ticket.paid-minute": 8901000
+          },
+          "actorBounds": {
+            "AKIR": {
+              "s1.daza.boat-ticket-collection": true
+            }
+          },
+          "optionSelections": [
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-global-airfare",
     "Title": "Global Travel Agency — Hong Kong fare",
     "Description": "GameSpot guide p43 and original 01MIT quote: student package 220,000 yen, ticket-only 198,000. Original embedded presentation; owned flyer and shared airfare lead settle together, no purchase or funds grant. Guide hours 09:00-20:00; either agency suffices for Fuku's help.",

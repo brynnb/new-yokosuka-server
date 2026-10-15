@@ -49,13 +49,26 @@ func (state *eventState) resolveQuery(event scriptruntime.Event) (scriptruntime.
 			return scriptruntime.Value{}, errors.New("authoritative opening state is unavailable")
 		}
 		return boolValue(state.OpeningCompleted), nil
-	case "game_day":
+	case "game_day", "game_minute":
 		if state.facts.GameDate == nil {
 			return scriptruntime.Value{}, errors.New("authoritative game date is unavailable")
 		}
 		date := *state.facts.GameDate
 		if err := date.Validate(); err != nil {
 			return scriptruntime.Value{}, err
+		}
+		if event.Name == "game_minute" {
+			hour := state.facts.GameHour
+			if hour == nil || math.IsNaN(*hour) || math.IsInf(*hour, 0) || *hour < 0 || *hour >= 24 {
+				return scriptruntime.Value{}, errors.New("authoritative game hour is unavailable or invalid")
+			}
+			// Minute ordinals for the original 1986/1987 calendars remain exact
+			// in Yarn's float32 values; Unix seconds/milliseconds do not.
+			minute := float64(time.Date(date.Year, time.Month(date.Month), date.Day, 0, 0, 0, 0, time.UTC).Unix()/60) + math.Floor(*hour*60)
+			if minute < 0 || minute > 1<<24 {
+				return scriptruntime.Value{}, errors.New("game minute exceeds Yarn's exact integer range")
+			}
+			return numberValue(minute), nil
 		}
 		// Yarn numbers are float32. YYYYMMDD exceeds the exact integer range;
 		// UTC day ordinals remain exact and distinguish adjacent reward dates.
@@ -262,12 +275,19 @@ func (state *eventState) stage(event scriptruntime.Event) error {
 		// transaction. RFC3339 avoids Yarn's float32 timestamp precision loss.
 		state.effects = append(state.effects, store.ScriptEffect{Sequence: event.Sequence, Name: "set_story_clock", Arguments: []scriptcontent.CompiledArgument{{Type: "string", IsStatic: true, Value: &value}}})
 		return nil
-	case "record_game_day":
+	case "record_game_day", "record_game_minute":
 		key, err := stringArgument(0)
 		if err != nil {
 			return err
 		}
-		day, err := state.resolveQuery(scriptruntime.Event{Name: "game_day"})
+		query := "game_day"
+		if event.Name == "record_game_minute" {
+			if state.PlayMode != store.StoryMode || !state.OpeningCompleted {
+				return errors.New("minute records require an active personal Story context")
+			}
+			query = "game_minute"
+		}
+		day, err := state.resolveQuery(scriptruntime.Event{Name: query})
 		if err != nil {
 			return err
 		}

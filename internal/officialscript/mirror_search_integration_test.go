@@ -370,7 +370,7 @@ func TestMirrorSearchSettlesOnlyAfterCompletedEvents(t *testing.T) {
 			t.Fatal(e)
 		}
 		familyIDs = append(familyIDs, detail.ID)
-		return scriptcontent.TriggerSelector{Kind: def.Triggers[0].Kind, Area: def.Triggers[0].Area, Object: def.Triggers[0].Object}
+		return scriptcontent.TriggerSelector{Kind: def.Triggers[0].Kind, Area: def.Triggers[0].Area, Object: def.Triggers[0].Object, Actor: def.Triggers[0].Actor}
 	}
 	fukuSelector, crestSelector := importFamily("fuku-handguard-home"), importFamily("ine-family-crest")
 	familyFacts := scriptevent.WorldFacts{ActorBounds: map[string]map[string]bool{"AKIR": {"s1.jomo.ine-family-crest": true}}}
@@ -1037,4 +1037,94 @@ func TestMirrorSearchSettlesOnlyAfterCompletedEvents(t *testing.T) {
 	}
 	assertYield(t, startFamily(funds), "declined", "pass_trigger")
 	quote(asia, "s1.daza.asia-airfare", "story.s1.asia-airfare.completed", "bargain_flyer", 10)
+	boatLead, globalBoat := importFamily("nozomi-boat-lead"), importFamily("global-boat")
+	purchase, collection := importFamily("boat-ticket-purchase"), importFamily("boat-ticket-collection")
+	for _, key := range []string{"s1.dski.global-boat", "s1.daza.boat-ticket-purchase", "s1.daza.boat-ticket-collection"} {
+		familyFacts.ActorBounds["AKIR"][key] = false
+	}
+	familyFacts.ActorPresence = map[string]bool{"HRSK": false}
+	assertYield(t, startFamily(boatLead), "declined", "pass_trigger")
+	familyFacts.ActorPresence["HRSK"] = true
+	lead := startFamily(boatLead)
+	advance(lead, scriptruntime.Cancel())
+	beforeBoat, e := db.CharacterState(ctx, account.ID, character.ID)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if beforeBoat.Character.StoryFlags["story.s1.nozomi-boat-lead.completed"] {
+		t.Fatal("cancelled clue settled")
+	}
+	drainReturn(startFamily(boatLead), "complete")
+	assertYield(t, startFamily(boatLead), "declined", "pass_trigger")
+	familyFacts.ActorBounds["AKIR"]["s1.dski.global-boat"] = true
+	opt := drainReturn(startFamily(globalBoat), "options")
+	advance(opt, scriptruntime.Select(opt.Options[1].ID))
+	opt = drainReturn(startFamily(globalBoat), "options")
+	live := advance(opt, scriptruntime.Select(opt.Options[0].ID))
+	advance(live, scriptruntime.Cancel())
+	assertReturnUnchanged("story.s1.global-boat.completed", fmt.Sprint(beforeBoat.Inventory), beforeBoat.Character.Yen)
+	opt = drainReturn(startFamily(globalBoat), "options")
+	drainReturn(advance(opt, scriptruntime.Select(opt.Options[0].ID)), "complete")
+	familyFacts.ActorBounds["AKIR"]["s1.dski.global-boat"] = false
+	familyFacts.ActorBounds["AKIR"]["s1.daza.boat-ticket-purchase"] = true
+	familyFacts.ActorBounds["AKIR"]["s1.daza.boat-ticket-collection"] = true
+	// An eligible lower-priority purchase otherwise handles the same enter
+	// selector after collection declines. Isolate the pre-purchase collection.
+	familyFacts.ActorBounds["AKIR"]["s1.daza.boat-ticket-purchase"] = false
+	assertYield(t, startFamily(collection), "declined", "pass_trigger")
+	familyFacts.ActorBounds["AKIR"]["s1.daza.boat-ticket-purchase"] = true
+	// Advance the authoritative fixture clock, not a future progress flag.
+	payClock := time.UnixMilli(beforeBoat.Character.StoryTimeMs).UTC()
+	payClock = time.Date(payClock.Year(), payClock.Month(), payClock.Day(), 10, 0, 0, 0, time.UTC)
+	if _, e := db.DB().ExecContext(ctx, "UPDATE characters SET story_time_ms=$2,yen=68999 WHERE id=$1", character.ID, payClock.UnixMilli()); e != nil {
+		t.Fatal(e)
+	}
+	payDate := scriptevent.CalendarDate{Year: payClock.Year(), Month: int(payClock.Month()), Day: payClock.Day()}
+	payHour := 10.0
+	familyFacts.GameDate, familyFacts.GameHour = &payDate, &payHour
+	opt = drainReturn(startFamily(purchase), "options")
+	drainReturn(advance(opt, scriptruntime.Select(opt.Options[0].ID)), "complete")
+	assertReturnUnchanged("story.s1.boat-ticket-purchase.completed", fmt.Sprint(beforeBoat.Inventory), 68999)
+	if _, e := db.DB().ExecContext(ctx, "UPDATE characters SET yen=$2 WHERE id=$1", character.ID, beforeBoat.Character.Yen); e != nil {
+		t.Fatal(e)
+	}
+	opt = drainReturn(startFamily(purchase), "options")
+	advance(opt, scriptruntime.Select(opt.Options[1].ID))
+	opt = drainReturn(startFamily(purchase), "options")
+	live = advance(opt, scriptruntime.Select(opt.Options[0].ID))
+	advance(live, scriptruntime.Cancel())
+	assertReturnUnchanged("story.s1.boat-ticket-purchase.completed", fmt.Sprint(beforeBoat.Inventory), beforeBoat.Character.Yen)
+	if _, e := engine.Advance(ctx, account.ID, character.ID, live.RunID, scriptruntime.Continue()); e == nil {
+		t.Fatal("stale payment acknowledgement accepted")
+	}
+	opt = drainReturn(startFamily(purchase), "options")
+	drainReturn(advance(opt, scriptruntime.Select(opt.Options[0].ID)), "complete")
+	paidTicket, e := db.CharacterState(ctx, account.ID, character.ID)
+	if e != nil {
+		t.Fatal(e)
+	}
+	var paidMinute float64
+	e = db.DB().QueryRowContext(ctx, "SELECT value FROM character_story_progress WHERE character_id=$1 AND key='story.s1.boat-ticket.paid-minute'", character.ID).Scan(&paidMinute)
+	if e != nil || paidTicket.Character.Yen != beforeBoat.Character.Yen-69000 || !paidTicket.Character.StoryFlags["notebook.s1.boat-ticket-purchase"] || paidMinute != float64(payClock.Unix()/60) || fmt.Sprint(paidTicket.Inventory) != fmt.Sprint(beforeBoat.Inventory) {
+		t.Fatal("payment/minute/notebook not atomic", e, paidTicket, paidMinute)
+	}
+	assertYield(t, startFamily(purchase), "declined", "pass_trigger")
+	for _, minutes := range []int{0, 239} {
+		payHour = 10 + float64(minutes)/60
+		assertYield(t, startFamily(collection), "declined", "pass_trigger")
+	}
+	payHour = 14
+	opt = drainReturn(startFamily(collection), "options")
+	advance(opt, scriptruntime.Select(opt.Options[1].ID))
+	opt = drainReturn(startFamily(collection), "options")
+	live = advance(opt, scriptruntime.Select(opt.Options[0].ID))
+	advance(live, scriptruntime.Cancel())
+	assertReturnUnchanged("story.s1.boat-ticket-collection.completed", fmt.Sprint(paidTicket.Inventory), paidTicket.Character.Yen)
+	opt = drainReturn(startFamily(collection), "options")
+	drainReturn(advance(opt, scriptruntime.Select(opt.Options[0].ID)), "complete")
+	collected, e := db.CharacterState(ctx, account.ID, character.ID)
+	if e != nil || !collected.Character.StoryFlags["notebook.s1.jimmy-promise"] || collected.Character.Yen != paidTicket.Character.Yen || fmt.Sprint(collected.Inventory) != fmt.Sprint(paidTicket.Inventory) {
+		t.Fatal("Jimmy promise changed money/items", e, collected)
+	}
+	assertYield(t, startFamily(collection), "declined", "pass_trigger")
 }

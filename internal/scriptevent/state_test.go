@@ -1,12 +1,63 @@
 package scriptevent
 
 import (
+	"math"
+	"strconv"
 	"testing"
+	"time"
 
 	"github.com/brynnb/new-yokosuka-server/internal/scriptcontent"
 	"github.com/brynnb/new-yokosuka-server/internal/scriptruntime"
 	"github.com/brynnb/new-yokosuka-server/internal/store"
 )
+
+func TestPersonalMinuteRecordUsesExactAuthoritativeClock(t *testing.T) {
+	date := CalendarDate{Year: 1986, Month: 12, Day: 23}
+	hour := 13.5
+	state := eventState{CharacterScriptState: store.CharacterScriptState{PlayMode: store.StoryMode, OpeningCompleted: true, Progress: map[string]float64{}}, facts: WorldFacts{GameDate: &date, GameHour: &hour}}
+	want := time.Date(1986, 12, 23, 13, 30, 0, 0, time.UTC).Unix() / 60
+	query := scriptruntime.Event{Name: "game_minute"}
+	value, err := state.resolveQuery(query)
+	got, parseErr := strconv.ParseFloat(value.Value, 64)
+	if err != nil || parseErr != nil || got != float64(want) {
+		t.Fatal(value, err)
+	}
+	record := scriptruntime.Event{Name: "record_game_minute", Sequence: 9, Arguments: []scriptcontent.CompiledArgument{staticEventArgument("string", "story.s1.ticket.minute")}}
+	if err := state.stage(record); err != nil {
+		t.Fatal(err)
+	}
+	if state.Progress["story.s1.ticket.minute"] != float64(want) || len(state.effects) != 1 || state.effects[0].Name != "set_progress" {
+		t.Fatal("minute bypassed ordinary transaction", state.effects, state.Progress)
+	}
+	// A full four-hour boundary survives the midnight/day change exactly.
+	hour = 23.5
+	date.Day = 24
+	before, _ := state.resolveQuery(query)
+	b, _ := strconv.ParseFloat(before.Value, 64)
+	date.Day = 25
+	hour = 3.5
+	after, _ := state.resolveQuery(query)
+	a, _ := strconv.ParseFloat(after.Value, 64)
+	if a-b != 240 {
+		t.Fatal("calendar minute discontinuity", a, b)
+	}
+	for _, invalid := range []float64{-1, 24, math.NaN(), math.Inf(1)} {
+		hour = invalid
+		if _, err := state.resolveQuery(query); err == nil {
+			t.Fatal("invalid hour accepted", invalid)
+		}
+	}
+	hour = 10
+	state.facts.GameDate = nil
+	if _, err := state.resolveQuery(query); err == nil {
+		t.Fatal("missing date accepted")
+	}
+	state.facts.GameDate = &date
+	state.PlayMode = store.FreeRoamMode
+	if err := state.stage(record); err == nil {
+		t.Fatal("free roam recorded personal appointment")
+	}
+}
 
 func TestEventStateIncrementProgressStagesExactDelta(t *testing.T) {
 	state := eventState{CharacterScriptState: store.CharacterScriptState{
