@@ -1,9 +1,6 @@
 package scriptevent
 
 import (
-	"context"
-	"encoding/json"
-	"os"
 	"testing"
 	"time"
 
@@ -27,38 +24,23 @@ func (r *observedRace) PollRace(_, _, _ int64, _ string, _ time.Time) (RaceView,
 func (r *observedRace) EndRace(_, _, _ int64, _ string) { r.ended = true }
 
 func TestMorningRaceUsesObservedCourseAndAtomicYarnSettlement(t *testing.T) {
-	compilerPath := os.Getenv("NEW_YOKOSUKA_YARN_COMPILER")
-	if compilerPath == "" {
-		t.Skip("Yarn compiler required")
+	for _, day := range []string{"one", "two"} {
+		t.Run(day, func(t *testing.T) { testMorningRaceDay(t, day) })
 	}
-	data, err := os.ReadFile("../officialscript/early_investigation.generated.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var records []store.OfficialYarnImport
-	if err = json.Unmarshal(data, &records); err != nil {
-		t.Fatal(err)
-	}
-	var source string
-	for _, r := range records {
-		if r.Slug == "story-s1-workday-one-race" {
-			source = r.SourceText
-		}
-	}
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-	defer cancel()
-	compiler, err := scriptcontent.NewProcessCompiler(compilerPath)
-	if err != nil {
-		t.Fatal(err)
-	}
-	compiled, err := compiler.Compile(ctx, "morning-race.yarn", source)
-	if err != nil || !compiled.Valid {
-		t.Fatal(err, compiled.Diagnostics)
+}
+
+func testMorningRaceDay(t *testing.T, day string) {
+	t.Helper()
+	chapter := "workday-" + day
+	ctx, compiled, compilerPath := compileHarborStory(t, chapter+"-race")
+	required := "story.s1.chicken-race.completed"
+	if day == "two" {
+		required = "story.s1.workday-one.completed"
 	}
 	for _, ending := range []string{"success", "cancel-loading", "cancel-driving", "failure-retry", "cancel-ending", "missing-entry"} {
 		t.Run(ending, func(t *testing.T) {
 			repo := &memoryRepository{record: store.PublishedScriptEvent{RunID: 91, LeaseToken: "lease", VersionID: 34, EntryNode: "Start", Program: compiled.Program, Lines: compiled.Lines,
-				State: store.CharacterScriptState{PlayMode: store.StoryMode, OpeningCompleted: true, Yen: 9636, Flags: map[string]bool{"story.s1.workday-one-race-entry.completed": ending != "missing-entry", "story.s1.chicken-race.completed": true}, Progress: map[string]float64{}}}}
+				State: store.CharacterScriptState{PlayMode: store.StoryMode, OpeningCompleted: true, Yen: 9636, Flags: map[string]bool{"story.s1." + chapter + "-race-entry.completed": ending != "missing-entry", required: true}, Progress: map[string]float64{}}}}
 			bridge, err := scriptruntime.NewBridge(compilerPath)
 			if err != nil {
 				t.Fatal(err)
@@ -70,7 +52,11 @@ func TestMorningRaceUsesObservedCourseAndAtomicYarnSettlement(t *testing.T) {
 			racer := &observedRace{}
 			engine.SetRaceService(racer)
 			hour := 8.75
-			y, err := engine.Start(ctx, 1, 2, scriptcontent.TriggerSelector{Kind: "enter", Area: "MA00"}, WorldFacts{GameHour: &hour, GameDate: &CalendarDate{Year: 1986, Month: 12, Day: 26}, ActorBounds: map[string]map[string]bool{"AKIR": {"s1.ma00.workday-one-race": true}}})
+			date := &CalendarDate{Year: 1986, Month: 12, Day: 26}
+			if day == "two" {
+				date.Day = 27
+			}
+			y, err := engine.Start(ctx, 1, 2, scriptcontent.TriggerSelector{Kind: "enter", Area: "MA00"}, WorldFacts{GameHour: &hour, GameDate: date, ActorBounds: map[string]map[string]bool{"AKIR": {"s1.ma00." + chapter + "-race": true}}})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -162,23 +148,27 @@ func TestMorningRaceUsesObservedCourseAndAtomicYarnSettlement(t *testing.T) {
 			if y.RuntimeEvent.Type != "complete" || len(repo.completed) != 5 {
 				t.Fatal("wrong race settlement", y, repo.completed)
 			}
-			found := map[string]bool{}
+			found, counts := map[string]bool{}, map[string]int{}
 			for _, effect := range repo.completed {
+				counts[effect.Name]++
 				if effect.Name != "set_flag" && effect.Name != "set_progress" && effect.Name != "set_story_clock" && effect.Name != "travel_story" {
 					t.Fatal("race awarded unreviewed pay/prize", effect)
 				}
 				if effect.Name == "travel_story" && *effect.Arguments[0].Value != "s1.work.harbor-loading-start" {
 					t.Fatal("incorrect post-race arrival", effect)
 				}
-				if effect.Name == "set_story_clock" && *effect.Arguments[0].Value != "1986-12-26T09:00:00Z" {
+				if effect.Name == "set_story_clock" && *effect.Arguments[0].Value != time.Date(date.Year, time.Month(date.Month), date.Day, 9, 0, 0, 0, time.UTC).Format(time.RFC3339) {
 					t.Fatal("incorrect race calendar", effect)
 				}
 				if effect.Name == "set_flag" {
 					found[*effect.Arguments[0].Value] = true
 				}
 			}
-			if !found["story.s1.workday-one-race.completed"] || !found["notebook.s1.workday-one-race"] {
+			if !found["story.s1."+chapter+"-race.completed"] || !found["notebook.s1."+chapter+"-race"] {
 				t.Fatal("race milestone missing", repo.completed)
+			}
+			if counts["set_flag"] != 2 || counts["set_progress"] != 1 || counts["set_story_clock"] != 1 || counts["travel_story"] != 1 {
+				t.Fatal("race omitted its saved calendar, date, arrival or flags", repo.completed)
 			}
 		})
 	}

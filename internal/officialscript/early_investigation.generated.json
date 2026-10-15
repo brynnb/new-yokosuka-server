@@ -1,5 +1,147 @@
 [
   {
+    "Slug": "story-s1-workday-one-night",
+    "Title": "After work — the Phoenix Mirror dream",
+    "Description": "GameSpot printed p55: Phoenix Mirror dream after first working day. Existing original KKYA has HOMR Phoenix Mirror, original stage maps/camera and BGM079; unlike earlier two-mirror/hawk KKYB. This walkthrough association and explicit bedside 8pm sleep are authored, not a recovered native controller gate. Acknowledged dream atomically saves next-day 08:30 and the tested harbor arrival, condensing the automatic commute. Cancellation changes neither date, location nor money. Normal next-day waiting can bypass this optional dream without blocking workday two.",
+    "Summary": "Original noninteractive presentation; completion or explicit skip settles the personal milestone/notebook through Yarn. Cancellation or preparation failure settles nothing.",
+    "NativeSources": [
+      {
+        "role": "original-phoenix-mirror-only-vision",
+        "locator": "disc3/SCENE/03/JOMO/KKYA.PKS#SEQDATA0.AUTH",
+        "sha256": "c5f1253ccac0592eea434af73254a0a5e73db6a3a8e24c2ad511459990b4e8a9"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 JOMO AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-one.completed\") || flag_set(\"story.s1.workday-two-race.completed\") || !has_item(\"phoenix_mirror\", 1) || flag_set(\"story.s1.workday-one-night.completed\") || (game_hour() < 20 || game_hour() >= 24) || !actor_in_bounds(\"AKIR\", \"s1.jomo.workday-one-night\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Sleep until tomorrow\n    <<jump Present>>\n-> Stay awake\n    <<complete>>\n===\ntitle: Present\n---\n<<start_activity \"s1.jomo.phoenix-vision.scene\">>\n<<advance_story_time \"s1.wait.morning\">>\n<<travel_story \"s1.work.harbor-loading-start\">>\n<<set_flag \"story.s1.workday-one-night.completed\">>\n<<set_flag \"notebook.s1.workday-two-morning\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "JOMO",
+        "priority": 520
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JOMO",
+          "gameHour": 20,
+          "flags": {
+            "story.s1.workday-one.completed": true
+          },
+          "inventory": {
+            "phoenix_mirror": 1
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "actorBounds": {
+            "AKIR": {
+              "s1.jomo.workday-one-night": true
+            }
+          },
+          "optionSelections": [
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-workday-two-race-entry",
+    "Title": "Second workday — morning race",
+    "Description": "GameSpot pp55-56: next working day begins with the same forklift race, then eight crates to Warehouse3. Reuse existing course and ordinary driving; explicit approach/choice, forgiving morning hours and no ranking prize remain adaptations. Boarding cannot award a race or wages.",
+    "Summary": "Repeatable, reward-free room travel with authored unvoiced confirmation. The existing server transaction saves one reviewed destination and idempotent notebook/milestones; leave or cancellation does not travel.",
+    "NativeSources": [
+      {
+        "role": "original-shared-gameplay-course",
+        "locator": "tools/evidence/ma00-forklift-race-course.json",
+        "sha256": "fe02e239b35f180c29621a8440b6ed80afb6c25ce4300e42b048c5ecfbaf8e4a"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-one.completed\") || flag_set(\"story.s1.workday-two-race.completed\") || (game_hour() < 8.5 || game_hour() >= 12) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.workday-two-race-entry\") || progress_value(\"story.s1.workday-one.payday\") == 0 || game_day() <= progress_value(\"story.s1.workday-one.payday\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: Another morning at the harbor. Mark starts the day with the forklift race. Today's quota will be eight crates for Warehouse No. 3. #speaker:AKIR\n-> Join the morning race\n    <<jump Travel>>\n-> Leave it for now\n    <<jump Done>>\n===\ntitle: Travel\n---\n<<travel_story \"s1.work.morning-race-grid\">>\n<<set_flag \"story.s1.workday-two-race-entry.completed\">>\n<<jump Done>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 530
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.workday-one.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "progress": {
+            "story.s1.workday-one.payday": 6180
+          },
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.workday-two-race-entry": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-workday-two-race",
+    "Title": "Second workday — forklift race",
+    "Description": "Same original MA00 course and existing observed racing as day one. All three laps/39 ordered gates are required; prior day-one completion, walking, local best times and acknowledgement cannot win another race. Independent once-only second-day settlement; cancel/timeout/retry release the owned vehicle. No pay or whole-workday completion.",
+    "Summary": "Same authoritative three-lap race and existing Yarn template; a separate second-day result, notebook/date and harbor return. No rank prize or salary.",
+    "NativeSources": [
+      {
+        "role": "original-shared-gameplay-course",
+        "locator": "tools/evidence/ma00-forklift-race-course.json",
+        "sha256": "fe02e239b35f180c29621a8440b6ed80afb6c25ce4300e42b048c5ecfbaf8e4a"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MA00 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-two-race-entry.completed\") || !flag_set(\"story.s1.workday-one.completed\") || flag_set(\"story.s1.workday-two-race.completed\") || !actor_in_bounds(\"AKIR\", \"s1.ma00.workday-two-race\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Start the morning race\n    <<jump Race>>\n-> Leave it for now\n    <<jump Done>>\n===\ntitle: Race\n---\n<<start_challenge \"s1.ma00.morning-race\">>\n<<if challenge_result(\"s1.ma00.morning-race\") == \"success\">>\nRyo Hazuki: Finished the morning race. Time to start the day's deliveries. #speaker:AKIR\n<<if game_hour() < 9>>\n<<advance_story_time \"s1.work.race-end\">>\n<<endif>>\n<<travel_story \"s1.work.harbor-loading-start\">>\n<<record_game_day \"story.s1.workday-two.day\">>\n<<set_flag \"story.s1.workday-two-race.completed\">>\n<<set_flag \"notebook.s1.workday-two-race\">>\n<<jump Done>>\n<<else>>\nRyo Hazuki: I did not finish the course. Try the morning race again? #speaker:AKIR\n-> Try again\n    <<jump Race>>\n-> Leave it for now\n    <<jump Done>>\n<<endif>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MA00",
+        "priority": 540
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MA00",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.workday-two-race-entry.completed": true,
+            "story.s1.workday-one.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "actorBounds": {
+            "AKIR": {
+              "s1.ma00.workday-two-race": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-workday-one-afternoon",
     "Title": "First workday — afternoon cargo",
     "Description": "GameSpot printed pp53-55: ten crates to Warehouse18 at 300 yen each, afternoon resumption at 2pm, attack before 5pm pay. Fixed five/five split and tested outdoor dispatch corridor condense the native warehouse job. No optional extra crates/raise. Attack follows the saved batch rather than interrupting carried cargo; cancel before acknowledgement leaves this batch retryable.",
