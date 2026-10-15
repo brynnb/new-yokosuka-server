@@ -1,5 +1,49 @@
 [
   {
+    "Slug": "story-s1-chicken-race",
+    "Title": "Shozo — the chicken race",
+    "Description": "GameSpot pp51-52: evening encounter after training by Hokuhoku Lunches; winning A Down Left Right. Original introduction cast/voices/motion/camera and riding/motorcycle assets. Held side-by-side QTE staging, two-second windows, outcome captions and forgiving later-evening retry are adaptations; no native moving course, sea-fall choreography, move reward, pay or time jump.",
+    "Summary": "Original object use with authored unvoiced captions and inspection staging. Explicit choice and final acknowledgement settle personal inventory/notebook through Yarn; cancellation grants nothing.",
+    "NativeSources": [
+      {
+        "role": "original-introduction-and-riding-assets",
+        "locator": "disc3/SCENE/03/MFSY/RACE.PKS#SEQDATA1.AUTH,M_01CRA.MOTN,M_MBQC.MOTN",
+        "sha256": "3be01b130f22a0b19f3318e0d833200c92ab8b3a488581bdabf62fcea44156a4"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.forklift-training.completed\") || flag_set(\"story.s1.chicken-race.completed\") || (game_hour() < 19 || game_hour() >= 23) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.chicken-race\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Help the old man\n    <<jump Attempt>>\n-> Leave it for now\n    <<jump Done>>\n===\ntitle: Attempt\n---\n<<start_activity \"s1.mfsy.chicken-race-intro.scene\">>\n<<play_sequence \"s1.mfsy.chicken-race.start\">>\n<<start_challenge \"s1.mfsy.chicken-race\">>\n<<if challenge_result(\"s1.mfsy.chicken-race\") == \"success\">>\nRyo Hazuki: The riders back down. Shozo is safe. #speaker:AKIR\n<<play_sequence \"s1.mfsy.chicken-race.finish\">>\n<<record_game_day \"story.s1.chicken-race.day\">>\n<<set_flag \"story.s1.chicken-race.completed\">>\n<<set_flag \"notebook.s1.chicken-race\">>\n<<jump Done>>\n<<else>>\n<<play_sequence \"s1.mfsy.chicken-race.finish\">>\nRyo Hazuki: The riders got the better of you. Try the chicken race again? #speaker:AKIR\n-> Try again\n    <<jump Attempt>>\n-> Leave it for now\n    <<jump Done>>\n<<endif>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 430
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 19,
+          "flags": {
+            "story.s1.forklift-training.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.chicken-race": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-forklift-training",
     "Title": "Mark — forklift practice",
     "Description": "GameSpot pp50-51: Mark teaches driving and crate handling before the first workday. Existing original forklift/crate assets and Havok driving; three server-validated lifted/carry/stable-drop deliveries in an authored outdoor loading pad. This condenses the original Warehouse No.3 interior practice until 5pm. No pay, quota bonus, native flag or free movement acknowledgement can count as success. Explicit choice, cancellation/retry and atomic saved 5pm/training-day/notebook. Original instruction film already played during hiring; no invented voices.",
