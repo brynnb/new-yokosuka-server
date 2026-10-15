@@ -955,4 +955,86 @@ func TestMirrorSearchSettlesOnlyAfterCompletedEvents(t *testing.T) {
 		t.Fatal(e)
 	}
 	assertYield(t, unearnedBank, "declined", "pass_trigger")
+	// Either independent quote unlocks help; do not require both shops. All
+	// three events use the same atomic settlement as earlier story rewards.
+	global, asia, funds := importFamily("global-airfare"), importFamily("asia-airfare"), importFamily("fuku-travel-funds")
+	familyFacts.ActorBounds["AKIR"]["s1.jomo.fuku-travel-funds"] = true
+	for _, key := range []string{"s1.dski.global-airfare", "s1.daza.asia-airfare"} {
+		familyFacts.ActorBounds["AKIR"][key] = false
+	}
+	assertYield(t, startFamily(funds), "declined", "pass_trigger")
+	quote := func(selector scriptcontent.TriggerSelector, bound, flag, item string, opening float64) {
+		t.Helper()
+		familyFacts.ActorBounds["AKIR"]["s1.jomo.fuku-travel-advice"] = false
+		familyFacts.ActorBounds["AKIR"]["s1.jomo.fuku-travel-funds"] = false
+		familyFacts.ActorBounds["AKIR"][bound] = true
+		familyFacts.GameHour = &opening
+		before, e := db.CharacterState(ctx, account.ID, character.ID)
+		if e != nil {
+			t.Fatal(e)
+		}
+		for _, closed := range []float64{opening - .01, 20} {
+			familyFacts.GameHour = &closed
+			assertYield(t, startFamily(selector), "declined", "pass_trigger")
+		}
+		familyFacts.GameHour = &opening
+		choices := drainReturn(startFamily(selector), "options")
+		advance(choices, scriptruntime.Select(choices.Options[1].ID))
+		assertReturnUnchanged(flag, fmt.Sprint(before.Inventory), before.Character.Yen)
+		choices = drainReturn(startFamily(selector), "options")
+		live := advance(choices, scriptruntime.Select(choices.Options[0].ID))
+		assertYield(t, live, "command", "start_activity")
+		advance(live, scriptruntime.Cancel())
+		assertReturnUnchanged(flag, fmt.Sprint(before.Inventory), before.Character.Yen)
+		if _, e := engine.Advance(ctx, account.ID, character.ID, live.RunID, scriptruntime.Continue()); e == nil {
+			t.Fatal("stale quote acknowledgement accepted")
+		}
+		choices = drainReturn(startFamily(selector), "options")
+		drainReturn(advance(choices, scriptruntime.Select(choices.Options[0].ID)), "complete")
+		after, e := db.CharacterState(ctx, account.ID, character.ID)
+		if e != nil || !after.Character.StoryFlags[flag] || !after.Character.StoryFlags["story.s1.airfare-quoted"] || after.Character.Yen != before.Character.Yen || after.Character.StoryTimeMs != before.Character.StoryTimeMs {
+			t.Fatal("quote did not settle independently", e, after)
+		}
+		count := 0
+		for _, entry := range after.Inventory {
+			if entry.Key == item {
+				count += entry.Quantity
+			}
+		}
+		if count != 1 {
+			t.Fatal("wrong flyer ownership", item, count)
+		}
+		assertYield(t, startFamily(selector), "declined", "pass_trigger")
+		other, e := engine.Start(ctx, account.ID, unearned.ID, selector, familyFacts)
+		if e != nil {
+			t.Fatal(e)
+		}
+		assertYield(t, other, "declined", "pass_trigger")
+		familyFacts.ActorBounds["AKIR"][bound] = false
+	}
+	quote(global, "s1.dski.global-airfare", "story.s1.global-airfare.completed", "hong_kong_flyer", 9)
+	familyFacts.ActorBounds["AKIR"]["s1.jomo.fuku-travel-advice"] = true
+	familyFacts.ActorBounds["AKIR"]["s1.jomo.fuku-travel-funds"] = true
+	beforeFunds, e := db.CharacterState(ctx, account.ID, character.ID)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if beforeFunds.Character.StoryFlags["story.s1.asia-airfare.completed"] {
+		t.Fatal("test incorrectly requires both shops")
+	}
+	fundOptions := drainReturn(startFamily(funds), "options")
+	advance(fundOptions, scriptruntime.Select(fundOptions.Options[1].ID))
+	assertReturnUnchanged("story.s1.fuku-travel-funds.completed", fmt.Sprint(beforeFunds.Inventory), beforeFunds.Character.Yen)
+	fundOptions = drainReturn(startFamily(funds), "options")
+	fundLive := advance(fundOptions, scriptruntime.Select(fundOptions.Options[0].ID))
+	advance(fundLive, scriptruntime.Cancel())
+	assertReturnUnchanged("story.s1.fuku-travel-funds.completed", fmt.Sprint(beforeFunds.Inventory), beforeFunds.Character.Yen)
+	fundOptions = drainReturn(startFamily(funds), "options")
+	drainReturn(advance(fundOptions, scriptruntime.Select(fundOptions.Options[0].ID)), "complete")
+	afterFunds, e := db.CharacterState(ctx, account.ID, character.ID)
+	if e != nil || !afterFunds.Character.StoryFlags["notebook.s1.fuku-travel-funds"] || afterFunds.Character.Yen != beforeFunds.Character.Yen+39634 || afterFunds.Character.StoryTimeMs != beforeFunds.Character.StoryTimeMs || fmt.Sprint(afterFunds.Inventory) != fmt.Sprint(beforeFunds.Inventory) {
+		t.Fatal("contribution not atomic", e, afterFunds)
+	}
+	assertYield(t, startFamily(funds), "declined", "pass_trigger")
+	quote(asia, "s1.daza.asia-airfare", "story.s1.asia-airfare.completed", "bargain_flyer", 10)
 }

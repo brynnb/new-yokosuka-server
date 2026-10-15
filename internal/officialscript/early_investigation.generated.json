@@ -1,5 +1,144 @@
 [
   {
+    "Slug": "story-s1-global-airfare",
+    "Title": "Global Travel Agency — Hong Kong fare",
+    "Description": "GameSpot guide p43 and original 01MIT quote: student package 220,000 yen, ticket-only 198,000. Original embedded presentation; owned flyer and shared airfare lead settle together, no purchase or funds grant. Guide hours 09:00-20:00; either agency suffices for Fuku's help.",
+    "Summary": "Original noninteractive presentation; completion or explicit skip settles the personal milestone/notebook through Yarn. Cancellation or preparation failure settles nothing.",
+    "NativeSources": [
+      {
+        "role": "original-cinematic",
+        "locator": "disc2/SCENE/02/DSKI/MAPINFO.BIN#AUTH/0x24e90/01MIT",
+        "sha256": "17d1f11dda00b6040dab2d3cd914bf05b0caa605d90ed751cbd445f278e80f1e"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 DSKI AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.fuku-travel-advice.completed\") || flag_set(\"story.s1.global-airfare.completed\") || (game_hour() < 9 || game_hour() >= 20) || !actor_in_bounds(\"AKIR\", \"s1.dski.global-airfare\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Ask about Hong Kong fares\n    <<jump Present>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: Present\n---\n<<start_activity \"s1.dski.global-airfare.scene\">>\n<<give_item \"hong_kong_flyer\" 1>>\n<<set_flag \"story.s1.global-airfare.completed\">>\n<<set_flag \"story.s1.airfare-quoted\">>\n<<set_flag \"notebook.s1.global-airfare\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "DSKI",
+        "priority": 270
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "DSKI",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.fuku-travel-advice.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.dski.global-airfare": true
+            }
+          },
+          "optionSelections": [
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-asia-airfare",
+    "Title": "Asia Travel Company — bargain air fare",
+    "Description": "Original ARAR ticket presentation is borrowed inside the existing DAZA exploration shop. 01ETU quotes 170,000 then 158,000 yen. Guide hours 10:00-20:00. One flyer/shared lead, no ticket purchase or funds grant; exact ARAR room initialization is not required.",
+    "Summary": "Original noninteractive presentation; completion or explicit skip settles the personal milestone/notebook through Yarn. Cancellation or preparation failure settles nothing.",
+    "NativeSources": [
+      {
+        "role": "original-cinematic",
+        "locator": "disc2/SCENE/02/ARAR/MAPINFO.BIN#AUTH/0x12684/01ETU",
+        "sha256": "e5adb7020c8c0704316adc482881b77ce9660f59c97f946ab2735e8ac9612c98"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 DAZA AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.fuku-travel-advice.completed\") || flag_set(\"story.s1.asia-airfare.completed\") || (game_hour() < 10 || game_hour() >= 20) || !actor_in_bounds(\"AKIR\", \"s1.daza.asia-airfare\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Ask about Hong Kong fares\n    <<jump Present>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: Present\n---\n<<start_activity \"s1.daza.asia-airfare.scene\">>\n<<give_item \"bargain_flyer\" 1>>\n<<set_flag \"story.s1.asia-airfare.completed\">>\n<<set_flag \"story.s1.airfare-quoted\">>\n<<set_flag \"notebook.s1.asia-airfare\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "DAZA",
+        "priority": 270
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "DAZA",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.fuku-travel-advice.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.daza.asia-airfare": true
+            }
+          },
+          "optionSelections": [
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-fuku-travel-funds",
+    "Title": "Fuku-san — savings for the journey",
+    "Description": "Original 01MON subtitle names 39,634 yen; same integer at JOMO MAPINFO 0x71a44. Original body/camera/dialogue/piggy-bank presentation after either agency quote. One atomic contribution/notebook settlement; failure or reload cannot create another payment. Detailed breaking debris and hand callbacks may be approximated.",
+    "Summary": "Original presentation followed by once-only personal funds, calendar, location and notebook settlement through the existing server transaction. Cancelled/failed presentation settles nothing; reload cannot repeat the grant.",
+    "NativeSources": [
+      {
+        "role": "original-cinematic",
+        "locator": "disc2/SCENE/02/JOMO/MAPINFO.BIN#AUTH/0xa9588/01MON",
+        "sha256": "6a4e6e8d8e71aa450fef6922ebe0036776a94cb498710a562e4418a9338037fe"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 JOMO AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.hong-kong-savings.completed\") || !flag_set(\"story.s1.airfare-quoted\") || flag_set(\"story.s1.fuku-travel-funds.completed\") || !actor_in_bounds(\"AKIR\", \"s1.jomo.fuku-travel-funds\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Discuss the expensive fares\n    <<jump Present>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: Present\n---\n<<start_activity \"s1.jomo.fuku-travel-funds.scene\">>\n<<grant_yen 39634 \"story.s1.fuku-travel-funds\">>\n<<set_flag \"story.s1.fuku-travel-funds.completed\">>\n<<set_flag \"notebook.s1.fuku-travel-funds\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "JOMO",
+        "priority": 285
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JOMO",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.hong-kong-savings.completed": true,
+            "story.s1.airfare-quoted": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.jomo.fuku-travel-funds": true
+            }
+          },
+          "optionSelections": [
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-post-chen-home",
     "Title": "Home — update Fuku-san about Hong Kong",
     "Description": "GameSpot guide p41 and Shotgunnova scenes 2-39/40: update Fuku after the mirror meeting, then sleep. Original embedded A0160 body/camera/voices, M_0160 source window 112/113 and A1_HUKHE. Explicit home return/confirmation replaces original automatic 23:30 teleport; no money or date grant.",
