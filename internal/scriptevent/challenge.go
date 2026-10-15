@@ -31,11 +31,12 @@ func ValidChallengeButton(code string) bool {
 }
 
 type challengeDefinition struct {
-	ID       string   `json:"id"`
-	Label    string   `json:"label"`
-	Buttons  []string `json:"buttons"`
-	WindowMs int64    `json:"windowMs"`
-	Kind     string   `json:"kind,omitempty"`
+	ID       string              `json:"id"`
+	Label    string              `json:"label"`
+	Buttons  []string            `json:"buttons"`
+	WindowMs int64               `json:"windowMs"`
+	Kind     string              `json:"kind,omitempty"`
+	Delivery *DeliveryDefinition `json:"delivery,omitempty"`
 }
 
 type ChallengePrompt struct {
@@ -49,6 +50,7 @@ type ChallengePrompt struct {
 	DeadlineMs   int64           `json:"deadlineMs,omitempty"`
 	ServerTimeMs int64           `json:"serverTimeMs"`
 	Navigation   *NavigationView `json:"navigation,omitempty"`
+	Delivery     *DeliveryView   `json:"delivery,omitempty"`
 }
 
 type challengeAttempt struct {
@@ -58,6 +60,7 @@ type challengeAttempt struct {
 	token      string
 	deadline   time.Time
 	navigation *navigationAttempt
+	delivery   *deliveryAttempt
 }
 
 func newChallenge(id string) (*challengeAttempt, error) {
@@ -71,7 +74,7 @@ func newChallenge(id string) (*challengeAttempt, error) {
 		if definition.ID != id {
 			continue
 		}
-		if definition.Kind != "navigation" && (len(definition.Buttons) == 0 || definition.WindowMs <= 0) {
+		if definition.Kind != "navigation" && definition.Kind != "delivery" && (len(definition.Buttons) == 0 || definition.WindowMs <= 0) {
 			return nil, fmt.Errorf("invalid challenge %s", id)
 		}
 		for _, button := range definition.Buttons {
@@ -80,6 +83,15 @@ func newChallenge(id string) (*challengeAttempt, error) {
 			}
 		}
 		attempt := &challengeAttempt{definition: definition}
+		if definition.Kind == "delivery" {
+			if definition.Delivery == nil {
+				return nil, errors.New("missing delivery definition")
+			}
+			if err := definition.Delivery.Validate(); err != nil {
+				return nil, err
+			}
+			attempt.delivery = &deliveryAttempt{definition: *definition.Delivery, view: DeliveryView{WorldID: definition.Delivery.WorldID, Required: definition.Delivery.Count, DropMin: definition.Delivery.DropMin, DropMax: definition.Delivery.DropMax}}
+		}
 		if definition.Kind == "navigation" {
 			navigation, err := newNavigation(id)
 			if err != nil {
@@ -106,6 +118,13 @@ func (a *challengeAttempt) nextToken() error {
 
 func (a *challengeAttempt) prompt(now time.Time) *ChallengePrompt {
 	view := &ChallengePrompt{ID: a.definition.ID, Label: a.definition.Label, Token: a.token, Index: a.index, Count: len(a.definition.Buttons), Ready: a.ready, ServerTimeMs: now.UnixMilli()}
+	if a.delivery != nil {
+		view.Ready = a.delivery.ready
+		view.Count = a.delivery.definition.Count
+		copy := a.delivery.view
+		view.Delivery = &copy
+		return view
+	}
 	if a.navigation != nil {
 		view.Ready = a.navigation.ready
 		view.Count = 1
@@ -122,6 +141,9 @@ func (a *challengeAttempt) prompt(now time.Time) *ChallengePrompt {
 func (a *challengeAttempt) respondInput(input scriptruntime.Input, now time.Time) (string, error) {
 	if input.ChallengeToken != a.token {
 		return "", nil
+	}
+	if a.delivery != nil {
+		return a.delivery.respond(input, now)
 	}
 	if a.navigation != nil {
 		return a.navigation.respond(input, now)

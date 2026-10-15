@@ -1,0 +1,183 @@
+package realtime
+
+import (
+	"testing"
+	"time"
+
+	"github.com/brynnb/new-yokosuka-server/internal/protocol"
+	"github.com/brynnb/new-yokosuka-server/internal/scriptevent"
+	"github.com/brynnb/new-yokosuka-server/internal/store"
+)
+
+func deliveryFixture(t *testing.T) (*Hub, *Client, scriptevent.DeliveryView, time.Time) {
+	t.Helper()
+	h := NewHub(10, nil, nil, nil)
+	c := &Client{id: "worker", accountID: 1, characterID: 2, modeRevision: 3, playMode: store.StoryMode, currentWorldID: "mfsy", send: make(chan []byte, 512), done: make(chan struct{})}
+	h.clients[c.id] = c
+	h.activeCharacters[2] = c.id
+	h.rooms["mfsy"] = map[string]*Client{c.id: c}
+	now := time.Now()
+	token := "0123456789abcdef0123456789abcdef"
+	d := scriptevent.DeliveryDefinition{WorldID: "mfsy", Vehicle: [4]float64{0, 0, -2, 0}, Pickup: [3]float64{0, .5, 0}, DropMin: [3]float64{-2, 0, 12}, DropMax: [3]float64{2, 2, 16}, Count: 2, DurationSeconds: 300}
+	v, err := h.BeginDelivery(1, 2, 91, token, d, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h.presences[c.id] = storedPresence{state: protocol.PlayerState{ID: c.id, WorldID: "mfsy", VehicleID: &v.VehicleID}}
+	t.Cleanup(func() { h.EndDelivery(1, 2, 91, token) })
+	return h, c, v, now
+}
+
+func TestDeliveryRequiresCarryingAndStableDropAndDeduplicatesCrates(t *testing.T) {
+	h, c, v, now := deliveryFixture(t)
+	token := "0123456789abcdef0123456789abcdef"
+	for crate := 0; crate < 2; crate++ {
+		id := v.CargoID
+		// Neither a client victory claim nor an instantaneous move to the goal
+		// can supply delivery evidence through the ordinary cargo endpoint.
+		if !h.HandleCargoClaim(c, protocol.CargoClaim{CargoID: id}) {
+			t.Fatal("cannot claim assigned crate")
+		}
+		warp := h.cargo[id]
+		warp.Z = 14
+		if h.HandleCargoUpdate(c, protocol.CargoUpdate{CargoState: warp, Touching: true}) {
+			t.Fatal("accepted crate teleport")
+		}
+		// Feed accepted, server-timed physical observations through the same
+		// validator used by both real cargo and vehicle handlers.
+		start := h.cargo[id]
+		for step := 0; step <= 40; step++ {
+			now = now.Add(250 * time.Millisecond)
+			z := float64(step) * .35
+			if step > 0 {
+				previous := h.forklifts[v.VehicleID]
+				if !h.allowDeliveryVehicleLocked(c, v.VehicleID, 0, 0, z-2, now) {
+					t.Fatalf("rejected continuous vehicle move %d", step)
+				}
+				previous.Z = z - 2
+				previous.Lift = .8
+				h.forklifts[v.VehicleID] = previous
+			}
+			next := start
+			next.Z = z
+			next.Y = 1
+			update := protocol.CargoUpdate{CargoState: next, Touching: true}
+			if !h.allowDeliveryCargoLocked(c, h.cargo[id], update, now) {
+				t.Fatalf("rejected continuous carry %d", step)
+			}
+			h.cargo[id] = next
+		}
+		now = now.Add(250 * time.Millisecond)
+		drop := h.cargo[id]
+		drop.Y = .5
+		if !h.allowDeliveryCargoLocked(c, h.cargo[id], protocol.CargoUpdate{CargoState: drop}, now) {
+			t.Fatal("drop rejected")
+		}
+		h.cargo[id] = drop
+		before, err := h.PollDelivery(1, 2, 91, token, now.Add(500*time.Millisecond))
+		if err != nil || before.Delivered != crate {
+			t.Fatal("transient drop counted", before, err)
+		}
+		now = now.Add(time.Second)
+		v, err = h.PollDelivery(1, 2, 91, token, now)
+		if err != nil || v.Delivered != crate+1 {
+			t.Fatal("stable delivery missing", v, err)
+		}
+		if _, exists := h.cargo[id]; exists {
+			t.Fatal("delivered crate remains claimable")
+		}
+		if h.HandleCargoUpdate(c, protocol.CargoUpdate{CargoState: drop}) {
+			t.Fatal("old crate update was accepted")
+		}
+		if crate == 0 {
+			if v.Result != "" || v.CargoID != "" {
+				t.Fatal("first crate completed job or spawned into the return path", v)
+			}
+			// Returning to the pickup is also a continuous, bounded drive.
+			for step := 0; step < 40; step++ {
+				now = now.Add(250 * time.Millisecond)
+				p := h.forklifts[v.VehicleID]
+				p.Z -= .35
+				if !h.allowDeliveryVehicleLocked(c, v.VehicleID, p.X, p.Y, p.Z, now) {
+					t.Fatal("return rejected")
+				}
+				h.forklifts[v.VehicleID] = p
+			}
+			v, err = h.PollDelivery(1, 2, 91, token, now)
+			if err != nil || v.CargoID == "" || v.CargoID == id {
+				t.Fatal("return did not supply a fresh crate", v, err)
+			}
+		}
+	}
+	if v.Result != "success" {
+		t.Fatal("job did not complete", v)
+	}
+	again, err := h.PollDelivery(1, 2, 91, token, now.Add(time.Second))
+	if err != nil || again.Delivered != 2 {
+		t.Fatal("poll duplicated delivery", again, err)
+	}
+	h.EndDelivery(1, 2, 90, token)
+	if len(h.deliveries) != 1 {
+		t.Fatal("stale run ended active job")
+	}
+	h.EndDelivery(1, 2, 91, token)
+	if len(h.deliveries) != 0 {
+		t.Fatal("job survived release")
+	}
+	if _, ok := h.forklifts[v.VehicleID]; ok {
+		t.Fatal("forklift leaked")
+	}
+}
+
+func TestDeliveryRejectsOtherCharactersModeChangesTimeoutAndUnliftedDrops(t *testing.T) {
+	h, c, v, now := deliveryFixture(t)
+	token := "0123456789abcdef0123456789abcdef"
+	other := &Client{id: "other", accountID: 9, characterID: 8, playMode: store.StoryMode}
+	h.presences[other.id] = storedPresence{state: protocol.PlayerState{WorldID: "mfsy", VehicleID: &v.VehicleID}}
+	if h.HandleCargoClaim(other, protocol.CargoClaim{CargoID: v.CargoID}) || h.allowDeliveryVehicleLocked(other, v.VehicleID, 0, 0, -2, now) {
+		t.Fatal("another character controlled job entities")
+	}
+	if _, err := h.PollDelivery(1, 8, 91, token, now); err == nil {
+		t.Fatal("another character polled job")
+	}
+	if _, err := h.PollDelivery(1, 2, 90, token, now); err == nil {
+		t.Fatal("old run polled job")
+	}
+	c.modeRevision++
+	if _, err := h.PollDelivery(1, 2, 91, token, now); err == nil {
+		t.Fatal("mode replacement reused job")
+	}
+	c.modeRevision--
+	// A stable crate already at the goal is insufficient without actual lift.
+	s := h.deliveries[token]
+	p := h.cargo[v.CargoID]
+	p.Z = 14
+	h.cargo[p.ID] = p
+	s.lastCargo = now.Add(-time.Second)
+	if !h.allowDeliveryCargoLocked(c, p, protocol.CargoUpdate{CargoState: p}, now) {
+		t.Fatal("stationary observation rejected")
+	}
+	result, err := h.PollDelivery(1, 2, 91, token, now.Add(2*time.Second))
+	if err != nil || result.Delivered != 0 {
+		t.Fatal("unlifted crate counted", result, err)
+	}
+	s.expires = now.Add(400 * time.Second)
+	result, err = h.PollDelivery(1, 2, 91, token, now.Add(301*time.Second))
+	if err != nil || result.Result != "failure" {
+		t.Fatal("timeout did not fail", result, err)
+	}
+}
+
+func TestDeliveryMovementBudgetCannotBeFarmedByPacketFlood(t *testing.T) {
+	now := time.Now()
+	last := now
+	budget := 1.0
+	for i := 0; i < 1000; i++ {
+		if deliveryMovementAllowed([3]float64{0, 0, 0}, [3]float64{2, 0, 0}, &last, &budget, now, 12) {
+			t.Fatal("rejected packets created movement budget")
+		}
+	}
+	if !deliveryMovementAllowed([3]float64{0, 0, 0}, [3]float64{1.5, 0, 0}, &last, &budget, now.Add(time.Second), 12) {
+		t.Fatal("normal elapsed time did not replenish capped budget")
+	}
+}

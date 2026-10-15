@@ -1,5 +1,49 @@
 [
   {
+    "Slug": "story-s1-forklift-training",
+    "Title": "Mark — forklift practice",
+    "Description": "GameSpot pp50-51: Mark teaches driving and crate handling before the first workday. Existing original forklift/crate assets and Havok driving; three server-validated lifted/carry/stable-drop deliveries in an authored outdoor loading pad. This condenses the original Warehouse No.3 interior practice until 5pm. No pay, quota bonus, native flag or free movement acknowledgement can count as success. Explicit choice, cancellation/retry and atomic saved 5pm/training-day/notebook. Original instruction film already played during hiring; no invented voices.",
+    "Summary": "Personal voiced encounter; explicit server-validated QTE before clue settlement. Authored staging; no item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "original-instruction-context",
+        "locator": "disc3/SCENE/03/MFSY/MARU.PKS#SEQDATA1.AUTH",
+        "sha256": "a49e67dfd7f7655755396f33690e0840d94177cf181c46f16052e2cd866e975b"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.harbor-job-hiring.completed\") || flag_set(\"story.s1.forklift-training.completed\") || (game_hour() < 14 || game_hour() >= 17) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.forklift-training\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Start forklift practice\n    <<jump Attempt>>\n-> Leave it for now\n    <<jump Done>>\n===\ntitle: Attempt\n---\n<<start_challenge \"s1.mfsy.forklift-training\">>\n<<if challenge_result(\"s1.mfsy.forklift-training\") == \"success\">>\n<<advance_story_time \"s1.work.training-end\">>\n<<record_game_day \"story.s1.forklift-training.day\">>\n<<set_flag \"story.s1.forklift-training.completed\">>\n<<set_flag \"notebook.s1.first-workday\">>\n<<jump Done>>\n<<else>>\n-> Try again\n    <<jump Attempt>>\n-> Leave it for now\n    <<jump Done>>\n<<endif>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 420
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 14,
+          "flags": {
+            "story.s1.harbor-job-hiring.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.forklift-training": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-goro-job-lead",
     "Title": "Goro — a job at the harbor",
     "Description": "GameSpot pp49-50 and original 01GOHA: Goro promises work and asks Ryo to meet tomorrow at noon by Warehouse No.1's big blue door. Authored approach around the original opening pose; guard/foreman inquiries are optional guidance. Actual personal promise day and notebook settle only after the original film completes or is explicitly skipped.",

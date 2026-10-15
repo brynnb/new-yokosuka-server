@@ -327,6 +327,10 @@ func (h *Hub) HandleCargoClaim(
 	h.mu.Lock()
 	presence, inWorld := h.presences[client.id]
 	state, exists := h.cargo[message.CargoID]
+	if job := h.deliveryForEntityLocked(message.CargoID); job != nil && (job.playerID != client.id || job.result != "" || now.After(job.expires)) {
+		h.mu.Unlock()
+		return false
+	}
 	if !inWorld || !exists ||
 		state.WorldID != presence.state.WorldID ||
 		presence.state.VehicleID == nil {
@@ -419,6 +423,12 @@ func (h *Hub) HandleCargoUpdate(
 		h.mu.Unlock()
 		return false
 	}
+	job := h.deliveryForEntityLocked(message.ID)
+	message.QX, message.QY, message.QZ, message.QW = orientation[0], orientation[1], orientation[2], orientation[3]
+	if !h.allowDeliveryCargoLocked(client, previous, message, now) {
+		h.mu.Unlock()
+		return false
+	}
 	state := message.CargoState
 	state.ID = previous.ID
 	state.WorldID = previous.WorldID
@@ -438,7 +448,16 @@ func (h *Hub) HandleCargoUpdate(
 		).UnixMilli()
 	}
 	state.UpdatedAtMs = now.UnixMilli()
+	if job != nil {
+		state.ClaimExpiresAtMs = 0
+	}
 	h.cargo[state.ID] = state
+	if job != nil {
+		recipients := h.roomRecipientsLocked(state.WorldID, "")
+		h.mu.Unlock()
+		h.sendMany(recipients, protocol.CargoStateEvent{Header: protocol.NewHeader(protocol.TypeCargoState), Cargo: state})
+		return true
+	}
 	if message.Touching {
 		h.cargoLastTouched[state.ID] = now
 	} else if _, tracked := h.cargoLastTouched[state.ID]; !tracked {

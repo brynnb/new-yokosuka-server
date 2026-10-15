@@ -268,6 +268,7 @@ type Hub struct {
 	forkliftOwners     map[string]string
 	forklifts          map[string]protocol.ForkliftState
 	cargo              map[string]protocol.CargoState
+	deliveries         map[string]*deliverySession
 	cargoSpawns        map[string]cargoSpawnPosition
 	cargoAwaySince     map[string]time.Time
 	cargoUntouched     map[string]time.Time
@@ -780,6 +781,10 @@ func (h *Hub) HandlePresence(client *Client, message protocol.Presence) bool {
 	}
 	if vehicleID == nil {
 		vehicleOrientation = [4]float64{0, 0, 0, 1}
+	}
+	if vehicleID != nil && !h.allowDeliveryVehicleLocked(client, *vehicleID, message.X, message.Y, message.Z, now) {
+		h.mu.Unlock()
+		return false
 	}
 	if arrival := h.authorizedArrivals[client.id]; arrival.storyLocation != nil && message.WorldID == arrival.destinationWorldID {
 		// A committed Story arrival owns the first destination pose. Loading

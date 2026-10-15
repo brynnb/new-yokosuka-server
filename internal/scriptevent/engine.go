@@ -66,13 +66,20 @@ type activeEvent struct {
 }
 
 type Engine struct {
-	repository    Repository
-	start         RuntimeStarter
-	randomInteger func(int64, int64) (int64, error)
-	mu            sync.Mutex
-	active        map[int64]*activeEvent
-	onCommitted   func(Settlement)
-	now           func() time.Time
+	repository      Repository
+	start           RuntimeStarter
+	randomInteger   func(int64, int64) (int64, error)
+	mu              sync.Mutex
+	active          map[int64]*activeEvent
+	onCommitted     func(Settlement)
+	deliveryService DeliveryService
+	now             func() time.Time
+}
+
+func (engine *Engine) SetDeliveryService(service DeliveryService) {
+	engine.mu.Lock()
+	defer engine.mu.Unlock()
+	engine.deliveryService = service
 }
 
 func (engine *Engine) SetCommitObserver(observer func(Settlement)) {
@@ -224,9 +231,13 @@ func (engine *Engine) Advance(
 		return Yield{}, ErrStaleCombatInput
 	}
 	navigation := active.challenge != nil && active.challenge.navigation != nil && input.Type != "cancel"
+	delivery := active.challenge != nil && active.challenge.delivery != nil && input.Type != "cancel"
 	var renewal *time.Time
 	if navigation {
 		renewal = &active.challenge.navigation.lastRenew
+	}
+	if delivery {
+		renewal = &active.challenge.delivery.lastRenew
 	}
 	if err := engine.renewEventLease(ctx, active, renewal, now); err != nil {
 		return Yield{}, err
@@ -237,7 +248,7 @@ func (engine *Engine) Advance(
 	if active.challenge != nil && input.Type != "cancel" {
 		// Continuous navigation follows combat's bounded lease/terminal trace
 		// policy, rather than writing every 10 Hz movement snapshot to PostgreSQL.
-		if !navigation {
+		if !navigation && !delivery {
 			if err := engine.recordTrace(ctx, active, active.lastRuntimeSequence, "controller", input.Type, input); err != nil {
 				return Yield{}, engine.fail(ctx, active, "trace", err)
 			}
@@ -258,6 +269,9 @@ func (engine *Engine) Advance(
 			active.state.facts.ActivityResults = map[string]string{}
 		}
 		active.state.facts.ActivityResults[active.challenge.definition.ID] = result
+		if delivery {
+			active.challenge.delivery.close()
+		}
 		active.challenge = nil
 		input = scriptruntime.Continue()
 	}
@@ -334,6 +348,19 @@ func (engine *Engine) pump(ctx context.Context, active *activeEvent, input *scri
 					return Yield{}, engine.fail(ctx, active, "challenge", err)
 				}
 				active.challenge = attempt
+				if attempt.delivery != nil {
+					engine.mu.Lock()
+					service := engine.deliveryService
+					engine.mu.Unlock()
+					if service == nil {
+						return Yield{}, engine.fail(ctx, active, "delivery", errors.New("delivery service unavailable"))
+					}
+					attempt.delivery.service = service
+					attempt.delivery.token = attempt.token
+					attempt.delivery.accountID = active.record.AccountID
+					attempt.delivery.characterID = active.record.CharacterID
+					attempt.delivery.runID = active.record.RunID
+				}
 				delete(active.state.facts.ActivityResults, attempt.definition.ID)
 				active.visibleYielded = true
 				now := time.Now()
@@ -511,6 +538,9 @@ func (engine *Engine) remove(active *activeEvent) {
 	engine.mu.Lock()
 	delete(engine.active, active.record.RunID)
 	engine.mu.Unlock()
+	if active.challenge != nil && active.challenge.delivery != nil {
+		active.challenge.delivery.close()
+	}
 }
 
 func cloneState(input store.CharacterScriptState) store.CharacterScriptState {

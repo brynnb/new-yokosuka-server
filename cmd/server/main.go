@@ -150,6 +150,7 @@ func main() {
 	}
 	if scriptEngine != nil {
 		scriptEngine.SetCommitObserver(hub.PublishScriptSettlement)
+		scriptEngine.SetDeliveryService(hub)
 		hub.SetScriptEngine(scriptEngine, npcManifest.AreaWorlds)
 		logger.Printf("server-authoritative Yarn events enabled")
 	}

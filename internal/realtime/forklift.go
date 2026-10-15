@@ -246,6 +246,10 @@ func (h *Hub) HandleForkliftUpdate(
 		h.mu.Unlock()
 		return false
 	}
+	if !h.allowDeliveryVehicleLocked(client, message.ID, message.X, message.Y, message.Z, nowTime) {
+		h.mu.Unlock()
+		return false
+	}
 	owner := h.forkliftOwners[message.ID]
 	if message.Release {
 		if owner != client.id {
