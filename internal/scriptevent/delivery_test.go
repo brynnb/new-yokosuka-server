@@ -158,7 +158,14 @@ func TestForkliftTrainingUsesObservedDeliveriesAndAtomicYarnSettlement(t *testin
 	}
 }
 
-func TestPaidMorningBatchRequiresFiveDeliveriesAndEndingAcknowledgement(t *testing.T) {
+func TestWorkdayBatchesRequireFiveDeliveriesAndEndingAcknowledgement(t *testing.T) {
+	for _, batch := range []string{"morning", "afternoon"} {
+		t.Run(batch, func(t *testing.T) { testPaidWorkdayBatch(t, batch) })
+	}
+}
+
+func testPaidWorkdayBatch(t *testing.T, batch string) {
+	t.Helper()
 	compilerPath := os.Getenv("NEW_YOKOSUKA_YARN_COMPILER")
 	if compilerPath == "" {
 		t.Skip("Yarn compiler required")
@@ -173,7 +180,7 @@ func TestPaidMorningBatchRequiresFiveDeliveriesAndEndingAcknowledgement(t *testi
 	}
 	var source string
 	for _, record := range records {
-		if record.Slug == "story-s1-workday-one-morning" {
+		if record.Slug == "story-s1-workday-one-"+batch {
 			source = record.SourceText
 		}
 	}
@@ -183,14 +190,14 @@ func TestPaidMorningBatchRequiresFiveDeliveriesAndEndingAcknowledgement(t *testi
 	if err != nil {
 		t.Fatal(err)
 	}
-	compiled, err := compiler.Compile(ctx, "paid-morning.yarn", source)
+	compiled, err := compiler.Compile(ctx, "paid-"+batch+".yarn", source)
 	if err != nil || !compiled.Valid {
 		t.Fatal(err, compiled.Diagnostics)
 	}
-	for _, ending := range []string{"success", "cancel-ending", "cancel-driving", "missing-race", "late-hour"} {
+	for _, ending := range []string{"success", "cancel-ending", "cancel-driving", "missing-prerequisite", "late-hour"} {
 		t.Run(ending, func(t *testing.T) {
 			repo := &memoryRepository{record: store.PublishedScriptEvent{RunID: 91, LeaseToken: "lease", VersionID: 34, EntryNode: "Start", Program: compiled.Program, Lines: compiled.Lines,
-				State: store.CharacterScriptState{PlayMode: store.StoryMode, OpeningCompleted: true, Yen: 9636, Flags: map[string]bool{"story.s1.workday-one-race.completed": ending != "missing-race"}, Progress: map[string]float64{}}}}
+				State: store.CharacterScriptState{PlayMode: store.StoryMode, OpeningCompleted: true, Yen: 9636, Flags: map[string]bool{"story.s1.workday-one-race.completed": ending != "missing-prerequisite", "story.s1.workday-one-morning.completed": batch == "afternoon", "story.s1.mark-lunch-rescue.completed": ending != "missing-prerequisite"}, Progress: map[string]float64{}}}}
 			bridge, err := scriptruntime.NewBridge(compilerPath)
 			if err != nil {
 				t.Fatal(err)
@@ -202,10 +209,16 @@ func TestPaidMorningBatchRequiresFiveDeliveriesAndEndingAcknowledgement(t *testi
 			service := &observedDelivery{}
 			engine.SetDeliveryService(service)
 			hour := 9.5
+			if batch == "afternoon" {
+				hour = 14.5
+			}
 			if ending == "late-hour" {
 				hour = 12
+				if batch == "afternoon" {
+					hour = 17
+				}
 			}
-			y, err := engine.Start(ctx, 1, 2, scriptcontent.TriggerSelector{Kind: "enter", Area: "MFSY"}, WorldFacts{GameHour: &hour, GameDate: &CalendarDate{Year: 1986, Month: 12, Day: 26}, ActorBounds: map[string]map[string]bool{"AKIR": {"s1.mfsy.workday-one-morning": true}}})
+			y, err := engine.Start(ctx, 1, 2, scriptcontent.TriggerSelector{Kind: "enter", Area: "MFSY"}, WorldFacts{GameHour: &hour, GameDate: &CalendarDate{Year: 1986, Month: 12, Day: 26}, ActorBounds: map[string]map[string]bool{"AKIR": {"s1.mfsy.workday-one-" + batch: true}}})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -216,9 +229,9 @@ func TestPaidMorningBatchRequiresFiveDeliveriesAndEndingAcknowledgement(t *testi
 					t.Fatal(err)
 				}
 			}
-			if ending == "missing-race" || ending == "late-hour" {
+			if ending == "missing-prerequisite" || ending == "late-hour" {
 				if y.RuntimeEvent.Type != "declined" || service.began {
-					t.Fatal("unearned or late morning batch began", y)
+					t.Fatal("unearned or late batch began", y)
 				}
 				return
 			}
@@ -230,7 +243,7 @@ func TestPaidMorningBatchRequiresFiveDeliveriesAndEndingAcknowledgement(t *testi
 			token := y.Challenge.Token
 			advance(scriptruntime.Input{Type: "challengeReady", ChallengeToken: token})
 			if !service.began || service.view.Required != 5 {
-				t.Fatal("wrong morning delivery lease", service)
+				t.Fatal("wrong delivery lease", service)
 			}
 			service.view.Delivered = 4
 			advance(scriptruntime.Input{Type: "challengePoll", ChallengeToken: token})
@@ -258,21 +271,29 @@ func TestPaidMorningBatchRequiresFiveDeliveriesAndEndingAcknowledgement(t *testi
 				return
 			}
 			advance(scriptruntime.Continue())
-			if y.RuntimeEvent.Type != "complete" || len(repo.completed) != 3 {
-				t.Fatal("morning did not settle together", y, repo.completed)
+			count := 3
+			if batch == "afternoon" {
+				count = 2
+			}
+			if y.RuntimeEvent.Type != "complete" || len(repo.completed) != count {
+				t.Fatal("batch did not settle together", y, repo.completed)
 			}
 			for _, effect := range repo.completed {
 				switch effect.Name {
 				case "set_story_clock":
-					if *effect.Arguments[0].Value != "1986-12-26T12:00:00Z" {
+					if batch != "morning" || *effect.Arguments[0].Value != "1986-12-26T12:00:00Z" {
 						t.Fatal("wrong lunch time", effect)
 					}
 				case "set_flag":
-					if key := *effect.Arguments[0].Value; key != "story.s1.workday-one-morning.completed" && key != "notebook.s1.workday-one-morning" {
+					note := "notebook.s1.workday-one-morning"
+					if batch == "afternoon" {
+						note = "notebook.s1.workday-one-quota"
+					}
+					if key := *effect.Arguments[0].Value; key != "story.s1.workday-one-"+batch+".completed" && key != note {
 						t.Fatal("wrong batch flag", effect)
 					}
 				default:
-					t.Fatal("morning awarded wages or unrelated effects", effect)
+					t.Fatal("batch awarded wages or unrelated effects", effect)
 				}
 			}
 		})

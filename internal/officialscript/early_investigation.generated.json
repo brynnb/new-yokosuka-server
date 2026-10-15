@@ -1,5 +1,187 @@
 [
   {
+    "Slug": "story-s1-workday-one-afternoon",
+    "Title": "First workday — afternoon cargo",
+    "Description": "GameSpot printed pp53-55: ten crates to Warehouse18 at 300 yen each, afternoon resumption at 2pm, attack before 5pm pay. Fixed five/five split and tested outdoor dispatch corridor condense the native warehouse job. No optional extra crates/raise. Attack follows the saved batch rather than interrupting carried cargo; cancel before acknowledgement leaves this batch retryable.",
+    "Summary": "Five more observed deliveries complete the ten-crate quota, not the attack or payday. No wages or clock jump at cargo completion.",
+    "NativeSources": [
+      {
+        "role": "borrowed-forklift-instruction-assets",
+        "locator": "disc3/SCENE/03/MFSY/MARU.PKS#SEQDATA1.AUTH",
+        "sha256": "a49e67dfd7f7655755396f33690e0840d94177cf181c46f16052e2cd866e975b"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-one-morning.completed\") || !flag_set(\"story.s1.mark-lunch-rescue.completed\") || flag_set(\"story.s1.workday-one-afternoon.completed\") || (game_hour() < 14 || game_hour() >= 17) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.workday-one-afternoon\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: Time for the afternoon batch: five more crates for Warehouse No. 18. That completes today's ten-crate quota. Wages still come from Yada-san after work. #speaker:AKIR\n-> Start the deliveries\n    <<jump Attempt>>\n-> Leave it for now\n    <<jump Done>>\n===\ntitle: Attempt\n---\n<<start_challenge \"s1.mfsy.workday-one-afternoon\">>\n<<if challenge_result(\"s1.mfsy.workday-one-afternoon\") == \"success\">>\nRyo Hazuki: The afternoon batch is finished. All ten crates are delivered. #speaker:AKIR\n\n<<set_flag \"story.s1.workday-one-afternoon.completed\">>\n<<set_flag \"notebook.s1.workday-one-quota\">>\n<<jump Done>>\n<<else>>\n-> Try again\n    <<jump Attempt>>\n-> Leave it for now\n    <<jump Done>>\n<<endif>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 480
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 14,
+          "flags": {
+            "story.s1.workday-one-morning.completed": true,
+            "story.s1.mark-lunch-rescue.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.workday-one-afternoon": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-workday-one-attack",
+    "Title": "First workday — afternoon attack",
+    "Description": "GameSpot pp54-55: three-opponent afternoon attack before payday. This is an authored staging/caption using existing original thug models and shared combat, not the original attack film or cast identification. After the completed batch rather than mid-cargo; retry on defeat/timeout without the original money theft. An acknowledged actual victory establishes a minimum 5pm and unlocks separate once-only pay.",
+    "Summary": "Server-controlled three-opponent afternoon attack; acknowledged victory saves the cleared shift and 5pm minimum, not wages. Defeat/timeout retry without a fabricated win.",
+    "NativeSources": [
+      {
+        "role": "adapted-existing-three-opponent-cast-and-formation",
+        "locator": "disc3/SCENE/03/MFSY/MIZUMARK.PKS#SEQDATA2.AUTH",
+        "sha256": "6a1cd83fe0df231e4faa6294a5436aa2175c309815fd864a0603ffc2a085c08f"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-one-afternoon.completed\") || !flag_set(\"story.s1.mark-lunch-rescue.completed\") || flag_set(\"story.s1.workday-one-attack.completed\") || (game_hour() < 14 || game_hour() >= 23) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.workday-one-attack\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: Three thugs are trying to stop my work. I need to get past them before going to Yada-san. #speaker:AKIR\n-> Face the attackers\n    <<jump Fight>>\n-> Leave it for now\n    <<jump Done>>\n===\ntitle: Fight\n---\n<<start_combat \"s1.mfsy.workday-one-attack\">>\n<<if combat_result(\"s1.mfsy.workday-one-attack\") == \"success\">>\nRyo Hazuki: The attackers have backed off. The shift is over. I should collect my wages from Yada-san at Alpha Trading. #speaker:AKIR\n<<if game_hour() < 17>>\n<<advance_story_time \"s1.work.shift-end\">>\n<<endif>>\n<<set_flag \"story.s1.workday-one-attack.completed\">>\n<<set_flag \"notebook.s1.workday-one-attack\">>\n<<jump Done>>\n<<else>>\n-> Try again\n    <<jump Fight>>\n-> Leave it for now\n    <<jump Done>>\n<<endif>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 490
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 14,
+          "flags": {
+            "story.s1.workday-one-afternoon.completed": true,
+            "story.s1.mark-lunch-rescue.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.workday-one-attack": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-workday-one-payday",
+    "Title": "First workday — collect wages",
+    "Description": "GameSpot pp53-55 and original ALP_PAY salary bank. Five/five observed batches earn ten at 300 yen; no extra-crate/raise system. Authored Alpha office alignment/camera, unvoiced amount, original salary motions and borrowed Yada encouragement lines; not a recovered native payroll controller or exact note/finger choreography. Explicit final acknowledgement saves the grant and flags once through the existing transaction.",
+    "Summary": "Original presentation followed by once-only personal funds, calendar, location and notebook settlement through the existing server transaction. Cancelled/failed presentation settles nothing; reload cannot repeat the grant.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "HUMANS.AFS#TMRA/workday-one-payday",
+        "sha256": "c61b53f0784442505e491a2bba7dc8f608495922f69acfb253be8c10492570a7"
+      },
+      {
+        "role": "original-salary-handover-motion-bank",
+        "locator": "disc3/SCENE/03/MFSY/ALP_PAY.PKS#M_MO01.MOTN",
+        "sha256": "e5a5096542be5c9cd50e4a0d1ab3042efcaee09667b5b68f558702a48ff6f709"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY TMRA\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-one-morning.completed\") || !flag_set(\"story.s1.workday-one-afternoon.completed\") || !flag_set(\"story.s1.workday-one-attack.completed\") || flag_set(\"story.s1.workday-one-payday.completed\") || !actor_in_bounds(\"AKIR\", \"s1.mfsy.workday-one-payday\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: Ten crates at 300 yen each: 3,000 yen. Yada-san has today's wages ready. #speaker:AKIR\n-> Collect today's wages\n    <<jump Collect>>\n-> Leave it for now\n    <<jump Done>>\n===\ntitle: Collect\n---\n<<play_sequence \"s1.mfsy.payday.start\">>\nRyozo Yada: OK. Keep up the good work. #voice:F1163B009 #speaker:TMRA\nRyo Hazuki: Yes, sir. I'll do my best. #voice:F1163A008 #speaker:AKIR\n<<play_sequence \"s1.mfsy.payday.finish\">>\nRyo Hazuki: My first wages: 3,000 yen. Time to head outside. #speaker:AKIR\n<<grant_yen 3000 \"story.s1.workday-one-wages\">>\n<<record_game_day \"story.s1.workday-one.payday\">>\n<<set_flag \"story.s1.workday-one-payday.completed\">>\n<<set_flag \"notebook.s1.first-payday\">>\n<<jump Done>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 500
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.workday-one-morning.completed": true,
+            "story.s1.workday-one-afternoon.completed": true,
+            "story.s1.workday-one-attack.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.workday-one-payday": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-after-work-goro",
+    "Title": "First workday — Goro's warning",
+    "Description": "GameSpot p55: Goro greets Ryo outside Alpha after first payday and is frightened by the Mad Angels questions. Original GOROMA film, 01GOJ voices/motion/camera. Authored approach requires real saved wages and is separate from the cash transaction. No item, second salary or forced travel/time jump; explicit skip completes presentation, cancellation remains retryable.",
+    "Summary": "Original noninteractive presentation; completion or explicit skip settles the personal milestone/notebook through Yarn. Cancellation or preparation failure settles nothing.",
+    "NativeSources": [
+      {
+        "role": "original-after-work-warning",
+        "locator": "disc3/SCENE/03/MFSY/GOROMA.PKS#SEQDATA2.AUTH,M_01GOJ.MOTN",
+        "sha256": "906e93a9d55a9d60a5f1fd91ef8ded61ada192462e8e7fe3262753cf0bb77c1c"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-one-payday.completed\") || flag_set(\"story.s1.after-work-goro.completed\") || !actor_in_bounds(\"AKIR\", \"s1.mfsy.after-work-goro\")>>\n    <<pass_trigger>>\n<<endif>>\n<<start_activity \"s1.mfsy.after-work-goro.scene\">>\n<<set_flag \"story.s1.after-work-goro.completed\">>\n<<set_flag \"story.s1.workday-one.completed\">>\n<<set_flag \"notebook.s1.goro-work-warning\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 510
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.workday-one-payday.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.after-work-goro": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-mark-lunch-rescue",
     "Title": "First workday — protect Mark",
     "Description": "GameSpot printed p54: lunch interrupted by Mark's attackers; win against three thugs, retry on loss, learn Chen and the Mad Angels are rivals. Original MIZUMARK films and original Mark/MRSK/OKYS bindings reused. Explicit approach/hours, shared basic combat and an anonymous third model donor are authored. This is a personal encounter; no original native controller, wage, calendar jump or afternoon outcome.",

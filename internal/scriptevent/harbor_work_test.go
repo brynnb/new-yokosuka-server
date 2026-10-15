@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"math"
 	"os"
+	"strings"
 	"testing"
 	"time"
 
@@ -14,34 +15,7 @@ import (
 )
 
 func TestMarkLunchRequiresActualVictoryAndAcknowledgedAftermath(t *testing.T) {
-	compilerPath := os.Getenv("NEW_YOKOSUKA_YARN_COMPILER")
-	if compilerPath == "" {
-		t.Skip("Yarn compiler required")
-	}
-	data, err := os.ReadFile("../officialscript/early_investigation.generated.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var records []store.OfficialYarnImport
-	if err = json.Unmarshal(data, &records); err != nil {
-		t.Fatal(err)
-	}
-	var source string
-	for _, record := range records {
-		if record.Slug == "story-s1-mark-lunch-rescue" {
-			source = record.SourceText
-		}
-	}
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-	defer cancel()
-	compiler, err := scriptcontent.NewProcessCompiler(compilerPath)
-	if err != nil {
-		t.Fatal(err)
-	}
-	compiled, err := compiler.Compile(ctx, "mark-lunch.yarn", source)
-	if err != nil || !compiled.Valid {
-		t.Fatal(err, compiled.Diagnostics)
-	}
+	ctx, compiled, compilerPath := compileHarborStory(t, "mark-lunch-rescue")
 	for _, ending := range []string{"success", "cancel-intro", "cancel-ending", "timeout-retry", "defeat-retry", "missing-morning", "before-noon"} {
 		t.Run(ending, func(t *testing.T) {
 			repo := &memoryRepository{record: store.PublishedScriptEvent{RunID: 91, LeaseToken: "lease", VersionID: 34, EntryNode: "Start", Program: compiled.Program, Lines: compiled.Lines,
@@ -175,6 +149,126 @@ func TestMarkLunchRequiresActualVictoryAndAcknowledgedAftermath(t *testing.T) {
 			}
 			if !flags["story.s1.mark-lunch-rescue.completed"] || !flags["notebook.s1.mark-chen-rivals"] {
 				t.Fatal("missing rescue clue", flags)
+			}
+		})
+	}
+}
+
+func compileHarborStory(t *testing.T, slug string) (context.Context, scriptcontent.Compilation, string) {
+	t.Helper()
+	compilerPath := os.Getenv("NEW_YOKOSUKA_YARN_COMPILER")
+	if compilerPath == "" {
+		t.Skip("Yarn compiler required")
+	}
+	data, err := os.ReadFile("../officialscript/early_investigation.generated.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var records []store.OfficialYarnImport
+	if err = json.Unmarshal(data, &records); err != nil {
+		t.Fatal(err)
+	}
+	var source string
+	for _, record := range records {
+		if record.Slug == "story-s1-"+slug {
+			source = record.SourceText
+		}
+	}
+	if source == "" {
+		t.Fatal("missing actual chapter", slug)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	t.Cleanup(cancel)
+	compiler, err := scriptcontent.NewProcessCompiler(compilerPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	compiled, err := compiler.Compile(ctx, slug+".yarn", source)
+	if err != nil || !compiled.Valid {
+		t.Fatal(err, compiled.Diagnostics)
+	}
+	return ctx, compiled, compilerPath
+}
+
+func TestFirstPaydayRequiresEarnedShiftAndFinalAcknowledgement(t *testing.T) {
+	ctx, compiled, compilerPath := compileHarborStory(t, "workday-one-payday")
+	for _, ending := range []string{"success", "cancel-motion", "cancel-ending", "missing-afternoon", "missing-attack", "already-paid"} {
+		t.Run(ending, func(t *testing.T) {
+			repo := &memoryRepository{record: store.PublishedScriptEvent{RunID: 91, LeaseToken: "lease", VersionID: 34, EntryNode: "Start", Program: compiled.Program, Lines: compiled.Lines, State: store.CharacterScriptState{PlayMode: store.StoryMode, OpeningCompleted: true, Yen: 9636,
+				Flags: map[string]bool{"story.s1.workday-one-morning.completed": true, "story.s1.workday-one-afternoon.completed": ending != "missing-afternoon", "story.s1.workday-one-attack.completed": ending != "missing-attack", "story.s1.workday-one-payday.completed": ending == "already-paid"}, Progress: map[string]float64{}}}}
+			bridge, err := scriptruntime.NewBridge(compilerPath)
+			if err != nil {
+				t.Fatal(err)
+			}
+			engine, err := New(repo, bridge)
+			if err != nil {
+				t.Fatal(err)
+			}
+			hour := 17.0
+			y, err := engine.Start(ctx, 1, 2, scriptcontent.TriggerSelector{Kind: "enter", Area: "MFSY"}, WorldFacts{GameHour: &hour, GameDate: &CalendarDate{Year: 1986, Month: 12, Day: 26}, ActorBounds: map[string]map[string]bool{"AKIR": {"s1.mfsy.workday-one-payday": true}}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			advance := func(input scriptruntime.Input) {
+				t.Helper()
+				y, err = engine.Advance(ctx, 1, 2, 91, input)
+				if err != nil {
+					t.Fatal(err)
+				}
+			}
+			if strings.HasPrefix(ending, "missing-") || ending == "already-paid" {
+				if y.RuntimeEvent.Type != "declined" || len(repo.completed) > 0 {
+					t.Fatal("unearned or repeated payday", y)
+				}
+				return
+			}
+			advance(scriptruntime.Continue())
+			advance(scriptruntime.Select(y.Options[0].ID))
+			if y.RuntimeEvent.Name != "play_sequence" || len(repo.completed) > 0 {
+				t.Fatal("salary bypassed presentation", y)
+			}
+			if ending == "cancel-motion" {
+				advance(scriptruntime.Cancel())
+				if len(repo.completed) > 0 {
+					t.Fatal("cancelled handover paid")
+				}
+				return
+			}
+			for i := 0; i < 8; i++ {
+				advance(scriptruntime.Continue())
+				if y.Line != nil && y.Line.Text != nil && strings.Contains(*y.Line.Text, "My first wages: 3,000 yen.") {
+					break
+				}
+			}
+			if y.Line == nil || y.Line.Text == nil || !strings.Contains(*y.Line.Text, "My first wages: 3,000 yen.") || len(repo.completed) > 0 {
+				t.Fatal("wages bypassed final caption", y)
+			}
+			if ending == "cancel-ending" {
+				advance(scriptruntime.Cancel())
+				if len(repo.completed) > 0 {
+					t.Fatal("cancelled final caption paid")
+				}
+				return
+			}
+			advance(scriptruntime.Continue())
+			if y.RuntimeEvent.Type != "complete" || len(repo.completed) != 4 {
+				t.Fatal("wrong payroll settlement", y, repo.completed)
+			}
+			grants := 0
+			for _, effect := range repo.completed {
+				switch effect.Name {
+				case "grant_yen":
+					grants++
+					if *effect.Arguments[0].Value != "3000" || *effect.Arguments[1].Value != "story.s1.workday-one-wages" {
+						t.Fatal("wrong salary", effect)
+					}
+				case "set_flag", "set_progress":
+				default:
+					t.Fatal("payday awarded unrelated effects", effect)
+				}
+			}
+			if grants != 1 {
+				t.Fatal("not exactly one salary grant", grants)
 			}
 		})
 	}
