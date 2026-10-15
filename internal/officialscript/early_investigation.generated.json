@@ -1,5 +1,142 @@
 [
   {
+    "Slug": "story-s1-goro-job-lead",
+    "Title": "Goro — a job at the harbor",
+    "Description": "GameSpot pp49-50 and original 01GOHA: Goro promises work and asks Ryo to meet tomorrow at noon by Warehouse No.1's big blue door. Authored approach around the original opening pose; guard/foreman inquiries are optional guidance. Actual personal promise day and notebook settle only after the original film completes or is explicitly skipped.",
+    "Summary": "Original noninteractive presentation; completion or explicit skip settles the personal milestone/notebook through Yarn. Cancellation or preparation failure settles nothing.",
+    "NativeSources": [
+      {
+        "role": "original-job-referral",
+        "locator": "disc3/SCENE/03/MFSY/GOROCOOP.PKS#SEQDATA1.AUTH",
+        "sha256": "23073336078302cec958cdedb84443428f1e6f64ca2126e311fd5dd7ea9312a1"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.jimmy-interrogation.completed\") || flag_set(\"story.s1.goro-job-lead.completed\") || (game_hour() < 8.5 || game_hour() >= 20) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.goro-job-lead\")>>\n    <<pass_trigger>>\n<<endif>>\n<<start_activity \"s1.mfsy.goro-job-lead.scene\">>\n<<record_game_day \"story.s1.harbor-job-promise.day\">>\n<<set_flag \"story.s1.goro-job-lead.completed\">>\n<<set_flag \"notebook.s1.harbor-job-promise\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 390
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.jimmy-interrogation.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.goro-job-lead": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-goro-job-appointment",
+    "Title": "Goro and Mai — Alpha Trading appointment",
+    "Description": "Original 01GORA and GameSpot p50: Goro/Mai direct Ryo to Yada at Alpha Trading at 2pm. Next personal day, noon to 5pm; later days remain eligible if missed. Original voices, bodies and cameras; DOOR/HAKO remain unmapped references. No hiring, training or pay yet.",
+    "Summary": "Original noninteractive presentation; completion or explicit skip settles the personal milestone/notebook through Yarn. Cancellation or preparation failure settles nothing.",
+    "NativeSources": [
+      {
+        "role": "original-job-appointment",
+        "locator": "disc3/SCENE/03/MFSY/MGOR.PKS#SEQDATA0.AUTH",
+        "sha256": "7feb53502a9325de4ffaa6539d38b9d2d7adb4d431285339035fa25057ca8ee6"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.goro-job-lead.completed\") || flag_set(\"story.s1.goro-job-appointment.completed\") || (game_hour() < 12 || game_hour() >= 17) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.goro-job-appointment\") || progress_value(\"story.s1.harbor-job-promise.day\") == 0 || game_day() <= progress_value(\"story.s1.harbor-job-promise.day\")>>\n    <<pass_trigger>>\n<<endif>>\n<<start_activity \"s1.mfsy.goro-job-appointment.scene\">>\n<<set_flag \"story.s1.goro-job-appointment.completed\">>\n<<set_flag \"notebook.s1.alpha-trading-appointment\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 400
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 12,
+          "flags": {
+            "story.s1.goro-job-lead.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "progress": {
+            "story.s1.harbor-job-promise.day": 6180
+          },
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.goro-job-appointment": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-harbor-job-hiring",
+    "Title": "Alpha Trading — Yada hires Ryo",
+    "Description": "GameSpot pp50-51 and original 01MAK: Yada hires Ryo and introduces Mark outside. Explicit approach/choice outside Alpha Trading; original office map privately loaded during interview. Forgiving 2pm-5pm appointment on later days. Both films must be acknowledged before saving hiring. Worker model associations and unmapped door motion are adaptations. Does not complete forklift training, advance the workday or award salary.",
+    "Summary": "Original noninteractive presentation; completion or explicit skip settles the personal milestone/notebook through Yarn. Cancellation or preparation failure settles nothing.",
+    "NativeSources": [
+      {
+        "role": "original-hiring-and-introduction",
+        "locator": "disc3/SCENE/03/MFSY/MARU.PKS#SEQDATA0.AUTH,SEQDATA1.AUTH",
+        "sha256": "a49e67dfd7f7655755396f33690e0840d94177cf181c46f16052e2cd866e975b"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.goro-job-appointment.completed\") || flag_set(\"story.s1.harbor-job-hiring.completed\") || (game_hour() < 14 || game_hour() >= 17) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.harbor-job-hiring\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Meet Yada about the job\n    <<jump Present>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: Present\n---\n<<start_activity \"s1.mfsy.yada-job-interview.scene\">>\n<<start_activity \"s1.mfsy.mark-job-introduction.scene\">>\n<<set_flag \"story.s1.harbor-job-hiring.completed\">>\n<<set_flag \"notebook.s1.harbor-job-training\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 410
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 14,
+          "flags": {
+            "story.s1.goro-job-appointment.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.harbor-job-hiring": true
+            }
+          },
+          "optionSelections": [
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-jimmy-chase",
     "Title": "Asia Travel — catch Jimmy",
     "Description": "GameSpot pp47-48: knock at closed Asia, chase Left Right Left Right Left Right A Left Left Right Left Right A, capture then interrogation. Original opening/capture/escape cast, cameras, body motion and voices. Running corridor comes from original MTRI civilian road waypoints, not native Jimmy DYNAMICS; generic running and two-second held input beats are adaptations. Capture film uses an explicitly authored original vehicle choice; door references remain virtual. No ticket/refund or native flag guess. All thirteen actual inputs and acknowledged capture required before saved office return.",
