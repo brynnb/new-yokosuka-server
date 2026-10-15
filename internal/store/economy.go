@@ -68,13 +68,21 @@ func (s *Store) CharacterState(
 	accountID,
 	characterID int64,
 ) (CharacterState, error) {
-	character, err := s.CharacterForAccount(ctx, accountID, characterID)
+	tx, err := s.db.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelRepeatableRead, ReadOnly: true})
+	if err != nil {
+		return CharacterState{}, fmt.Errorf("begin character state snapshot: %w", err)
+	}
+	defer tx.Rollback()
+	character, err := characterForAccountWithQuerier(ctx, tx, accountID, characterID)
 	if err != nil {
 		return CharacterState{}, err
 	}
-	items, err := s.Inventory(ctx, characterID)
+	items, err := inventoryWithQuerier(ctx, tx, characterID)
 	if err != nil {
 		return CharacterState{}, err
+	}
+	if err = tx.Commit(); err != nil {
+		return CharacterState{}, fmt.Errorf("commit character state snapshot: %w", err)
 	}
 	return CharacterState{Character: character, Inventory: items}, nil
 }

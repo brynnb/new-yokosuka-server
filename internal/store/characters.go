@@ -81,7 +81,31 @@ func (s *Store) CharacterForAccount(
 	accountID,
 	characterID int64,
 ) (Character, error) {
-	character, err := scanCharacter(s.db.QueryRowContext(ctx, `
+	tx, err := s.db.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelRepeatableRead, ReadOnly: true})
+	if err != nil {
+		return Character{}, fmt.Errorf("begin character snapshot: %w", err)
+	}
+	defer tx.Rollback()
+	character, err := characterForAccountWithQuerier(ctx, tx, accountID, characterID)
+	if err != nil {
+		return Character{}, err
+	}
+	if err = tx.Commit(); err != nil {
+		return Character{}, fmt.Errorf("commit character snapshot: %w", err)
+	}
+	return character, nil
+}
+
+type characterQuerier interface {
+	inventoryQuerier
+	QueryRowContext(context.Context, string, ...any) *sql.Row
+}
+
+// The character header/revision and flags must use the caller's same snapshot.
+// Otherwise an event can commit between queries and pair an old arrival or
+// balance with new completion flags, including in a reconnect welcome.
+func characterForAccountWithQuerier(ctx context.Context, querier characterQuerier, accountID, characterID int64) (Character, error) {
+	character, err := scanCharacter(querier.QueryRowContext(ctx, `
 		SELECT `+characterColumns+`
 		FROM characters
 		WHERE id = $1 AND account_id = $2 AND deleted_at IS NULL`,
@@ -94,7 +118,7 @@ func (s *Store) CharacterForAccount(
 	if err != nil {
 		return Character{}, fmt.Errorf("load character: %w", err)
 	}
-	rows, err := s.db.QueryContext(ctx, "SELECT key,value FROM character_story_flags WHERE character_id=$1", characterID)
+	rows, err := querier.QueryContext(ctx, "SELECT key,value FROM character_story_flags WHERE character_id=$1", characterID)
 	if err != nil {
 		return Character{}, err
 	}
