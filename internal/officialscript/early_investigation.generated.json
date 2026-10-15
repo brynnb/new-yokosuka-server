@@ -1,5 +1,160 @@
 [
   {
+    "Slug": "story-s1-post-chen-home",
+    "Title": "Home — update Fuku-san about Hong Kong",
+    "Description": "GameSpot guide p41 and Shotgunnova scenes 2-39/40: update Fuku after the mirror meeting, then sleep. Original embedded A0160 body/camera/voices, M_0160 source window 112/113 and A1_HUKHE. Explicit home return/confirmation replaces original automatic 23:30 teleport; no money or date grant.",
+    "Summary": "Original noninteractive presentation; completion or explicit skip settles the personal milestone/notebook through Yarn. Cancellation or preparation failure settles nothing.",
+    "NativeSources": [
+      {
+        "role": "original-cinematic",
+        "locator": "disc2/SCENE/02/JOMO/MAPINFO.BIN#AUTH/0xb7ff4/A0160",
+        "sha256": "6a4e6e8d8e71aa450fef6922ebe0036776a94cb498710a562e4418a9338037fe"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 JOMO AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.master-chen-mirror.completed\") || !has_item(\"phoenix_mirror\", 1) || flag_set(\"story.s1.post-chen-home.completed\") || !actor_in_bounds(\"AKIR\", \"s1.jomo.post-chen-home\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Tell Fuku-san about Master Chen\n    <<jump Present>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: Present\n---\n<<start_activity \"s1.jomo.post-chen-home.scene\">>\n<<set_flag \"story.s1.post-chen-home.completed\">>\n<<set_flag \"notebook.s1.hong-kong-morning\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "JOMO",
+        "priority": 280
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JOMO",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.master-chen-mirror.completed": true
+          },
+          "inventory": {
+            "phoenix_mirror": 1
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.jomo.post-chen-home": true
+            }
+          },
+          "optionSelections": [
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-hong-kong-savings",
+    "Title": "Sleep — mirror dream and Ryo's savings",
+    "Description": "GameSpot p41-42 orders mirror dream and morning bank withdrawal. Exact 36,502 yen is reference-backed by Shotgunnova scene 2-41, not a reconstructed native bank balance. Reuse original KKYB and 01BNK body/camera/voices/book trajectory. Next-day 08:30, established bedside arrival and one grant settle atomically after both presentations; explicit sleep choice and no 10-minute cinematic clock debit are adaptations.",
+    "Summary": "Original presentation followed by once-only personal funds, calendar, location and notebook settlement through the existing server transaction. Cancelled/failed presentation settles nothing; reload cannot repeat the grant.",
+    "NativeSources": [
+      {
+        "role": "original-bank-cinematic",
+        "locator": "disc2/SCENE/02/JOMO/MAPINFO.BIN#AUTH/0xa0ef4/01BNK",
+        "sha256": "6a4e6e8d8e71aa450fef6922ebe0036776a94cb498710a562e4418a9338037fe"
+      },
+      {
+        "role": "original-mirror-dream",
+        "locator": "disc2/SCENE/02/JOMO/KKYB.PKS#SEQDATA1.AUTH",
+        "sha256": "40cdb5dd0943a209fe9e3afea9cb88f426e9d520947b5ce0af0cc0baae6b4a6b"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 JOMO AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.post-chen-home.completed\") || !has_item(\"phoenix_mirror\", 1) || flag_set(\"story.s1.hong-kong-savings.completed\") || !actor_in_bounds(\"AKIR\", \"s1.jomo.hong-kong-savings\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Sleep and check my savings\n    <<jump Present>>\n-> Stay awake\n    <<complete>>\n===\ntitle: Present\n---\n<<start_activity \"s1.jomo.mirror-dream.scene\">>\n<<start_activity \"s1.jomo.bank-savings.scene\">>\n<<advance_story_time \"s1.wait.morning\">>\n<<travel_story \"s1.home.bedroom-morning\">>\n<<grant_yen 36502 \"story.s1.bank-savings\">>\n<<set_flag \"story.s1.hong-kong-savings.completed\">>\n<<set_flag \"story.s1.mirror-dream.completed\">>\n<<set_flag \"notebook.s1.bank-savings\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "JOMO",
+        "priority": 290
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JOMO",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.post-chen-home.completed": true
+          },
+          "inventory": {
+            "phoenix_mirror": 1
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "actorBounds": {
+            "AKIR": {
+              "s1.jomo.hong-kong-savings": true
+            }
+          },
+          "optionSelections": [
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-fuku-travel-advice",
+    "Title": "Fuku-san and Ine-san — ask about the trip",
+    "Description": "GameSpot guide p42 and Shotgunnova scene 2-42: visit Fuku's bedroom, discuss agencies, then speak to Ine in the kitchen. Three coherent original FUKU HUMANS lines use held A0160 bedroom poses; the kitchen uses original 01EAR camera/body/voices and M_01EAR source window 144..146. Explicit choice, held lead-in and no forced yard lock/calendar debit are adaptations; no funds are granted here.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "HUMANS.AFS#FUKU/fuku-travel-advice",
+        "sha256": "c61b53f0784442505e491a2bba7dc8f608495922f69acfb253be8c10492570a7"
+      },
+      {
+        "role": "original-kitchen-cinematic",
+        "locator": "disc2/SCENE/02/JOMO/MAPINFO.BIN#AUTH/0xb4460/01EAR",
+        "sha256": "6a4e6e8d8e71aa450fef6922ebe0036776a94cb498710a562e4418a9338037fe"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 JOMO FUKU\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.hong-kong-savings.completed\") || flag_set(\"story.s1.fuku-travel-advice.completed\") || !actor_in_bounds(\"AKIR\", \"s1.jomo.fuku-travel-advice\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Discuss the trip with Fuku-san\n    <<jump Advice>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: Advice\n---\n<<play_sequence \"s1.jomo.fuku-travel-advice.start\">>\nRyo Hazuki: Are there any travel agencies in Dobuita? #voice:F1004A124 #speaker:AKIR\nMasayuki Fukuhara: Yeah, there are some. #voice:F1004B141 #speaker:FUKU\nMasayuki Fukuhara: But more importantly,[br/]check prices, Ryo-san. #voice:F1004B146 #speaker:FUKU\n<<play_sequence \"s1.jomo.fuku-travel-advice.finish\">>\n<<start_activity \"s1.jomo.travel-family.scene\">>\n<<set_flag \"story.s1.fuku-travel-advice.completed\">>\n<<set_flag \"notebook.s1.travel-agencies\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "JOMO",
+        "priority": 275
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JOMO",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.hong-kong-savings.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.jomo.fuku-travel-advice": true
+            }
+          },
+          "optionSelections": [
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-master-chen-mirror",
     "Title": "Master Chen — protect the Phoenix Mirror",
     "Description": "Guide p41 mirror meeting and Left input corroborate original MS8A. Original 6 explains the mirrors; 0,1,2,3 show Chai's theft/pursuit/crane setup. A real server-validated Left selects original successful 5 instead of failed 4; only success continues to original Hong Kong discussion 7. QOK/QNG button motion names independently distinguish those outcomes. Held QTE shot, two-second window, prop tag assignments and retry without losing the earned mirror are adaptations. No controller decompilation, movie-only victory, money grant, calendar jump or forced home return; post-meeting Fuku/dream are separate future events.",

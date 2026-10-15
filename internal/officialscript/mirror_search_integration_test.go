@@ -869,4 +869,90 @@ func TestMirrorSearchSettlesOnlyAfterCompletedEvents(t *testing.T) {
 		t.Fatal(e)
 	}
 	assertYield(t, otherMeeting, "declined", "pass_trigger")
+	// Home continuation starts from the genuinely earned second meeting. The
+	// dream and bank presentation share one currency/calendar/location receipt.
+	homeUpdate := importFamily("post-chen-home")
+	savings := importFamily("hong-kong-savings")
+	advice := importFamily("fuku-travel-advice")
+	familyFacts.ActorBounds["AKIR"]["s1.jomo.ine-family-crest"] = false
+	for _, key := range []string{"s1.jomo.post-chen-home", "s1.jomo.hong-kong-savings", "s1.jomo.fuku-travel-advice"} {
+		familyFacts.ActorBounds["AKIR"][key] = false
+	}
+	assertYield(t, startFamily(homeUpdate), "declined", "pass_trigger")
+	assertYield(t, startFamily(savings), "declined", "pass_trigger")
+	familyFacts.ActorBounds["AKIR"]["s1.jomo.post-chen-home"] = true
+	homeOptions := drainReturn(startFamily(homeUpdate), "options")
+	advance(homeOptions, scriptruntime.Select(homeOptions.Options[1].ID))
+	assertReturnUnchanged("story.s1.post-chen-home.completed", fmt.Sprint(meetingAfter.Inventory), meetingAfter.Character.Yen)
+	homeOptions = drainReturn(startFamily(homeUpdate), "options")
+	homeLive := advance(homeOptions, scriptruntime.Select(homeOptions.Options[0].ID))
+	advance(homeLive, scriptruntime.Cancel())
+	assertReturnUnchanged("story.s1.post-chen-home.completed", fmt.Sprint(meetingAfter.Inventory), meetingAfter.Character.Yen)
+	homeOptions = drainReturn(startFamily(homeUpdate), "options")
+	drainReturn(advance(homeOptions, scriptruntime.Select(homeOptions.Options[0].ID)), "complete")
+	familyFacts.ActorBounds["AKIR"]["s1.jomo.post-chen-home"] = false
+	familyFacts.ActorBounds["AKIR"]["s1.jomo.hong-kong-savings"] = true
+	beforeSavings, e := db.CharacterState(ctx, account.ID, character.ID)
+	if e != nil {
+		t.Fatal(e)
+	}
+	// Real event starts receive the authoritative personal calendar. Derive
+	// these facts from the earned save instead of inventing a future date.
+	savingsClock := time.UnixMilli(beforeSavings.Character.StoryTimeMs).UTC()
+	savingsDate := scriptevent.CalendarDate{Year: savingsClock.Year(), Month: int(savingsClock.Month()), Day: savingsClock.Day()}
+	savingsHour := float64(savingsClock.Hour()) + float64(savingsClock.Minute())/60
+	familyFacts.GameDate, familyFacts.GameHour = &savingsDate, &savingsHour
+	bankUnchanged := func() {
+		t.Helper()
+		state, e := db.CharacterState(ctx, account.ID, character.ID)
+		if e != nil || state.Character.StoryFlags["story.s1.hong-kong-savings.completed"] || state.Character.StoryFlags["story.s1.mirror-dream.completed"] || state.Character.Yen != beforeSavings.Character.Yen || state.Character.StoryTimeMs != beforeSavings.Character.StoryTimeMs || state.Character.WorldID != beforeSavings.Character.WorldID || fmt.Sprint(state.Inventory) != fmt.Sprint(beforeSavings.Inventory) {
+			t.Fatal("unfinished dream/bank changed durable state", e, state)
+		}
+	}
+	bankOptions := drainReturn(startFamily(savings), "options")
+	advance(bankOptions, scriptruntime.Select(bankOptions.Options[1].ID))
+	bankUnchanged()
+	for stop := 0; stop < 2; stop++ {
+		bankOptions = drainReturn(startFamily(savings), "options")
+		live := advance(bankOptions, scriptruntime.Select(bankOptions.Options[0].ID))
+		for i := 0; i < stop; i++ {
+			live = advance(live, scriptruntime.Continue())
+		}
+		assertYield(t, live, "command", "start_activity")
+		bankUnchanged()
+		advance(live, scriptruntime.Cancel())
+		bankUnchanged()
+		if _, e := engine.Advance(ctx, account.ID, character.ID, live.RunID, scriptruntime.Continue()); e == nil {
+			t.Fatal("stale bank movie acknowledgement accepted")
+		}
+	}
+	bankOptions = drainReturn(startFamily(savings), "options")
+	drainReturn(advance(bankOptions, scriptruntime.Select(bankOptions.Options[0].ID)), "complete")
+	paid, e := db.CharacterState(ctx, account.ID, character.ID)
+	current := time.UnixMilli(beforeSavings.Character.StoryTimeMs).UTC()
+	wantMorning := time.Date(current.Year(), current.Month(), current.Day()+1, 8, 30, 0, 0, time.UTC).UnixMilli()
+	if e != nil || !paid.Character.StoryFlags["story.s1.mirror-dream.completed"] || !paid.Character.StoryFlags["notebook.s1.bank-savings"] || paid.Character.Yen != beforeSavings.Character.Yen+36502 || paid.Character.StoryTimeMs != wantMorning || paid.Character.WorldID != "interior" || fmt.Sprint(paid.Inventory) != fmt.Sprint(beforeSavings.Inventory) {
+		t.Fatal("bank funds/calendar/location not atomic", e, paid)
+	}
+	assertYield(t, startFamily(savings), "declined", "pass_trigger")
+	familyFacts.ActorBounds["AKIR"]["s1.jomo.hong-kong-savings"] = false
+	familyFacts.ActorBounds["AKIR"]["s1.jomo.fuku-travel-advice"] = true
+	adviceOptions := drainReturn(startFamily(advice), "options")
+	advance(adviceOptions, scriptruntime.Select(adviceOptions.Options[1].ID))
+	assertReturnUnchanged("story.s1.fuku-travel-advice.completed", fmt.Sprint(paid.Inventory), paid.Character.Yen)
+	adviceOptions = drainReturn(startFamily(advice), "options")
+	adviceLive := advance(adviceOptions, scriptruntime.Select(adviceOptions.Options[0].ID))
+	advance(adviceLive, scriptruntime.Cancel())
+	adviceOptions = drainReturn(startFamily(advice), "options")
+	drainReturn(advance(adviceOptions, scriptruntime.Select(adviceOptions.Options[0].ID)), "complete")
+	afterAdvice, e := db.CharacterState(ctx, account.ID, character.ID)
+	if e != nil || !afterAdvice.Character.StoryFlags["notebook.s1.travel-agencies"] || afterAdvice.Character.Yen != paid.Character.Yen || afterAdvice.Character.StoryTimeMs != paid.Character.StoryTimeMs {
+		t.Fatal("advice changed funds/calendar or missed its clue", e, afterAdvice)
+	}
+	assertYield(t, startFamily(advice), "declined", "pass_trigger")
+	unearnedBank, e := engine.Start(ctx, account.ID, unearned.ID, savings, familyFacts)
+	if e != nil {
+		t.Fatal(e)
+	}
+	assertYield(t, unearnedBank, "declined", "pass_trigger")
 }

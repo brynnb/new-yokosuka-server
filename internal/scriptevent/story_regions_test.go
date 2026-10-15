@@ -41,6 +41,19 @@ func TestNozomiApproachIncludesStreetButNotUpstairsArrival(t *testing.T) {
 	}
 }
 
+func TestFukuTravelAdviceExcludesDoorOpeningAlignment(t *testing.T) {
+	for _, p := range []struct {
+		x, y, z float64
+		inside  bool
+	}{
+		{-21.89, 0, 0.31, false}, {-22.09458, 0, -1.100586, true},
+	} {
+		if got := AuthoritativeActorBounds("JOMO", "AKIR", p.x, p.y, p.z, 0)["AKIR"]["s1.jomo.fuku-travel-advice"]; got != p.inside {
+			t.Fatalf("Fuku room bound=%v for %+v", got, p)
+		}
+	}
+}
+
 func TestStoryQueriesUsePinnedCharacterAndAuthoritativeDate(t *testing.T) {
 	date := CalendarDate{Year: 1986, Month: 12, Day: 3}
 	state := eventState{CharacterScriptState: store.CharacterScriptState{PlayMode: store.StoryMode, OpeningCompleted: true}, facts: WorldFacts{GameDate: &date}}
