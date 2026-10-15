@@ -1,5 +1,92 @@
 [
   {
+    "Slug": "story-s1-biker-chase",
+    "Title": "Tomato — follow the bikers",
+    "Description": "GameSpot p57: 19:00 Tomato biker encounter; Left Right A Left Left A Right Right Right Left, then follow bike Left Right. Original road corridors, byte-identical MBQC/RACE motorcycle and riding loop, Charlie's BIK_L. Route/camera, run speed, two-second prompts, held endpoints, unvoiced introduction/failure and single visible rider are declared adaptations, not native DYNAMICS execution. Wrong/late input retries; all twelve accepted inputs save chase/arrival together, no reward or future clue.",
+    "Summary": "Twelve real server-timed inputs across continuous original-asset moving scenes. Success atomically saves the chase and a retryable fight arrival, not the fights or Lan Di clue.",
+    "NativeSources": [
+      {
+        "role": "original-biker-models-and-motion-bank",
+        "locator": "disc3/SCENE/03/MFSY/MBQC.PKS#BIKK5DYG.CHRM,M_MBQC.MOTN",
+        "sha256": "39623d989642b19fbe99f7285e8a5a852410324e3bd39b6ccbc68ece7798bcc1"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-three-payday.completed\") || flag_set(\"story.s1.biker-chase.completed\") || (game_hour() < 19 || game_hour() >= 24) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.biker-chase\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: Charlie and the Mad Angels are leaving on bikes. Follow them through the harbor. #speaker:AKIR\n-> Chase the bikers\n    <<jump Beat01>>\n-> Leave it for now\n    <<jump Done>>\n===\ntitle: Beat01\n---\n<<play_sequence \"s1.mfsy.biker-chase.beat-01.start\">>\n<<start_challenge \"s1.mfsy.biker-chase.left\">>\n<<if challenge_result(\"s1.mfsy.biker-chase.left\") != \"success\">>\n<<play_sequence \"s1.mfsy.biker-chase.beat-01.finish\">>\nRyo Hazuki: I lost them. Try the chase again? #speaker:AKIR\n-> Try again\n    <<jump Beat01>>\n-> Leave it for now\n    <<jump Done>>\n<<else>>\n<<jump Beat02>>\n<<endif>>\n===\ntitle: Beat02\n---\n<<play_sequence \"s1.mfsy.biker-chase.beat-02.start\">>\n<<start_challenge \"s1.mfsy.biker-chase.right\">>\n<<if challenge_result(\"s1.mfsy.biker-chase.right\") != \"success\">>\n<<play_sequence \"s1.mfsy.biker-chase.beat-02.finish\">>\nRyo Hazuki: I lost them. Try the chase again? #speaker:AKIR\n-> Try again\n    <<jump Beat01>>\n-> Leave it for now\n    <<jump Done>>\n<<else>>\n<<jump Beat03>>\n<<endif>>\n===\ntitle: Beat03\n---\n<<play_sequence \"s1.mfsy.biker-chase.beat-03.start\">>\n<<start_challenge \"s1.mfsy.biker-chase.a\">>\n<<if challenge_result(\"s1.mfsy.biker-chase.a\") != \"success\">>\n<<play_sequence \"s1.mfsy.biker-chase.beat-03.finish\">>\nRyo Hazuki: I lost them. Try the chase again? #speaker:AKIR\n-> Try again\n    <<jump Beat01>>\n-> Leave it for now\n    <<jump Done>>\n<<else>>\n<<jump Beat04>>\n<<endif>>\n===\ntitle: Beat04\n---\n<<play_sequence \"s1.mfsy.biker-chase.beat-04.start\">>\n<<start_challenge \"s1.mfsy.biker-chase.left\">>\n<<if challenge_result(\"s1.mfsy.biker-chase.left\") != \"success\">>\n<<play_sequence \"s1.mfsy.biker-chase.beat-04.finish\">>\nRyo Hazuki: I lost them. Try the chase again? #speaker:AKIR\n-> Try again\n    <<jump Beat01>>\n-> Leave it for now\n    <<jump Done>>\n<<else>>\n<<jump Beat05>>\n<<endif>>\n===\ntitle: Beat05\n---\n<<play_sequence \"s1.mfsy.biker-chase.beat-05.start\">>\n<<start_challenge \"s1.mfsy.biker-chase.left\">>\n<<if challenge_result(\"s1.mfsy.biker-chase.left\") != \"success\">>\n<<play_sequence \"s1.mfsy.biker-chase.beat-05.finish\">>\nRyo Hazuki: I lost them. Try the chase again? #speaker:AKIR\n-> Try again\n    <<jump Beat01>>\n-> Leave it for now\n    <<jump Done>>\n<<else>>\n<<jump Beat06>>\n<<endif>>\n===\ntitle: Beat06\n---\n<<play_sequence \"s1.mfsy.biker-chase.beat-06.start\">>\n<<start_challenge \"s1.mfsy.biker-chase.a\">>\n<<if challenge_result(\"s1.mfsy.biker-chase.a\") != \"success\">>\n<<play_sequence \"s1.mfsy.biker-chase.beat-06.finish\">>\nRyo Hazuki: I lost them. Try the chase again? #speaker:AKIR\n-> Try again\n    <<jump Beat01>>\n-> Leave it for now\n    <<jump Done>>\n<<else>>\n<<jump Beat07>>\n<<endif>>\n===\ntitle: Beat07\n---\n<<play_sequence \"s1.mfsy.biker-chase.beat-07.start\">>\n<<start_challenge \"s1.mfsy.biker-chase.right\">>\n<<if challenge_result(\"s1.mfsy.biker-chase.right\") != \"success\">>\n<<play_sequence \"s1.mfsy.biker-chase.beat-07.finish\">>\nRyo Hazuki: I lost them. Try the chase again? #speaker:AKIR\n-> Try again\n    <<jump Beat01>>\n-> Leave it for now\n    <<jump Done>>\n<<else>>\n<<jump Beat08>>\n<<endif>>\n===\ntitle: Beat08\n---\n<<play_sequence \"s1.mfsy.biker-chase.beat-08.start\">>\n<<start_challenge \"s1.mfsy.biker-chase.right\">>\n<<if challenge_result(\"s1.mfsy.biker-chase.right\") != \"success\">>\n<<play_sequence \"s1.mfsy.biker-chase.beat-08.finish\">>\nRyo Hazuki: I lost them. Try the chase again? #speaker:AKIR\n-> Try again\n    <<jump Beat01>>\n-> Leave it for now\n    <<jump Done>>\n<<else>>\n<<jump Beat09>>\n<<endif>>\n===\ntitle: Beat09\n---\n<<play_sequence \"s1.mfsy.biker-chase.beat-09.start\">>\n<<start_challenge \"s1.mfsy.biker-chase.right\">>\n<<if challenge_result(\"s1.mfsy.biker-chase.right\") != \"success\">>\n<<play_sequence \"s1.mfsy.biker-chase.beat-09.finish\">>\nRyo Hazuki: I lost them. Try the chase again? #speaker:AKIR\n-> Try again\n    <<jump Beat01>>\n-> Leave it for now\n    <<jump Done>>\n<<else>>\n<<jump Beat10>>\n<<endif>>\n===\ntitle: Beat10\n---\n<<play_sequence \"s1.mfsy.biker-chase.beat-10.start\">>\n<<start_challenge \"s1.mfsy.biker-chase.left\">>\n<<if challenge_result(\"s1.mfsy.biker-chase.left\") != \"success\">>\n<<play_sequence \"s1.mfsy.biker-chase.beat-10.finish\">>\nRyo Hazuki: I lost them. Try the chase again? #speaker:AKIR\n-> Try again\n    <<jump Beat01>>\n-> Leave it for now\n    <<jump Done>>\n<<else>>\n<<jump Beat11>>\n<<endif>>\n===\ntitle: Beat11\n---\n<<play_sequence \"s1.mfsy.biker-chase.beat-11.start\">>\n<<start_challenge \"s1.mfsy.biker-chase.left\">>\n<<if challenge_result(\"s1.mfsy.biker-chase.left\") != \"success\">>\n<<play_sequence \"s1.mfsy.biker-chase.beat-11.finish\">>\nRyo Hazuki: I lost them. Try the chase again? #speaker:AKIR\n-> Try again\n    <<jump Beat01>>\n-> Leave it for now\n    <<jump Done>>\n<<else>>\n<<jump Beat12>>\n<<endif>>\n===\ntitle: Beat12\n---\n<<play_sequence \"s1.mfsy.biker-chase.beat-12.start\">>\n<<start_challenge \"s1.mfsy.biker-chase.right\">>\n<<if challenge_result(\"s1.mfsy.biker-chase.right\") != \"success\">>\n<<play_sequence \"s1.mfsy.biker-chase.beat-12.finish\">>\nRyo Hazuki: I lost them. Try the chase again? #speaker:AKIR\n-> Try again\n    <<jump Beat01>>\n-> Leave it for now\n    <<jump Done>>\n<<else>>\n<<play_sequence \"s1.mfsy.biker-chase.beat-12.finish\">>\n<<travel_story \"s1.work.biker-alley\">>\n<<set_flag \"story.s1.biker-chase.completed\">>\n<<jump Done>>\n<<endif>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 670
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 19,
+          "flags": {
+            "story.s1.workday-three-payday.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.biker-chase": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-charlie-harbor",
+    "Title": "Corner Charlie at the harbor",
+    "Description": "GameSpot pp57-58: five thugs, tougher Charlie, then learn Lan Di remains at the harbor and a cruiser will take him to an offshore ship. Shared actual combat, original BAT_MBQC interrogation/01CBK voices/cameras/motions. Three original low-detail biker bodies and two declared thug donors, open-alley formation, simple AI, health and new full-health Charlie attempt are adaptations. Chase is a separate saved receipt. Defeat/timeout retries current fight; event cancellation restarts both fights, never erases earned chase. Only acknowledged interrogation saves Lan Di notebook/third-day completion/date, no wages, items or time jump.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "original-charlie-interrogation",
+        "locator": "disc3/SCENE/03/MFSY/BAT_MBQC.PKS#SEQDATA0.AUTH,M_01CBK.MOTN",
+        "sha256": "52867cbea1dd59044282ee476405026a769a909eab8bbcced955f94975d470e0"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.biker-chase.completed\") || flag_set(\"story.s1.charlie-harbor.completed\") || !actor_in_bounds(\"AKIR\", \"s1.mfsy.charlie-harbor\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: The bikers stopped here. Five thugs are blocking the way to Charlie. #speaker:AKIR\n-> Face the attackers\n    <<jump FirstWave>>\n-> Leave it for now\n    <<jump Done>>\n===\ntitle: FirstWave\n---\n<<start_combat \"s1.mfsy.biker-thugs\">>\n<<if combat_result(\"s1.mfsy.biker-thugs\") == \"success\">>\nRyo Hazuki: The others are down. Charlie is still standing. #speaker:AKIR\n<<jump SecondWave>>\n<<else>>\n-> Try again\n    <<jump FirstWave>>\n-> Leave it for now\n    <<jump Done>>\n<<endif>>\n===\ntitle: SecondWave\n---\n<<start_combat \"s1.mfsy.charlie-harbor\">>\n<<if combat_result(\"s1.mfsy.charlie-harbor\") == \"success\">>\n<<start_activity \"s1.mfsy.charlie-harbor-interrogation.scene\">>\n<<record_game_day \"story.s1.workday-three.finished\">>\n<<set_flag \"story.s1.charlie-harbor.completed\">>\n<<set_flag \"story.s1.workday-three.completed\">>\n<<set_flag \"notebook.s1.lan-di-harbor\">>\n<<jump Done>>\n<<else>>\n-> Try again\n    <<jump SecondWave>>\n-> Leave it for now\n    <<jump Done>>\n<<endif>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 680
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.biker-chase.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.charlie-harbor": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-workday-two-night",
     "Title": "After the second workday — rest for tomorrow",
     "Description": "GameSpot pp56-57: sleep after Mark's brother explanation, then third morning race. Uneventful sleep/commute is condensed into authored unvoiced confirmation and final acknowledgement, using the existing personal clock and tested harbor arrival; no invented native dream film. Decline/cancel leaves date/location unchanged. Ordinary next-day waiting may bypass this optional sleep.",
