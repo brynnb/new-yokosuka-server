@@ -1,5 +1,91 @@
 [
   {
+    "Slug": "story-s1-final-chai",
+    "Title": "Chai's final ambush",
+    "Description": "GameSpot p65 requires actual Chai victory and retry on defeat, then questioning before the separate Down/A/A/B counter. Original CHAIAUTH3 introduction and0 interrogation, M_0184 bank16, exact A0184/A0184B/A0184D English voices and source effects. Shared basic moves/AI, 100/160 health and arena padding are authored balance, not native Chai behavior. BGM032 is named in the original MEND cluster; exact film/combat cue placement is authored. Generic01m046000038 cry remains unresolved, not substituted. Only actual knockout plus acknowledged interrogation saves own result and source waterfront arrival; no time/economy/river/letter/ship outcome.",
+    "Summary": "Original Chai/beam ambush, actual server-owned one-on-one fight and acknowledged original questioning. Saves only battle/notebook/waterfront arrival; a movie, defeat or timeout cannot grant victory or the later counter/letter/departure.",
+    "NativeSources": [
+      {
+        "role": "original-final-chai-cast-and-films",
+        "locator": "disc3/SCENE/03/MEND/CHAIAUTH.PKS",
+        "sha256": "996524cfb8bdb5996b27b05e1de01af5df3c969824d888a18da639afbd32ce19"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MEND AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.swallow-flip.completed\") || flag_set(\"story.s1.final-chai.completed\") || !actor_in_bounds(\"AKIR\", \"s1.mend.final-chai\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Stop Chai\n    <<jump Introduction>>\n-> Not yet\n    <<complete>>\n===\ntitle: Introduction\n---\n<<start_activity \"s1.mend.final-chai-intro.scene\">>\n<<jump Fight>>\n===\ntitle: Fight\n---\n<<start_combat \"s1.mend.final-chai\">>\n<<if combat_result(\"s1.mend.final-chai\") == \"success\">>\n<<start_activity \"s1.mend.final-chai-interrogation.scene\">>\n<<travel_story \"s1.departure.chai-waterfront\">>\n<<set_flag \"story.s1.final-chai.completed\">>\n<<set_flag \"notebook.s1.final-chai\">>\n<<complete>>\n<<else>>\n-> Try again\n    <<jump Fight>>\n-> Leave it for now\n    <<complete>>\n<<endif>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MEND",
+        "priority": 991
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MEND",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.swallow-flip.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.mend.final-chai": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-final-chai-counter",
+    "Title": "Chai's last attack",
+    "Description": "GameSpot p65 establishes Down,A,A,B after Chai rises again. Original CHAIAUTH1 precedes shared four-input challenge; original6 visibly moves Chai below sea level and is selected as an authored winning ending, not a reconstructed native branch controller. Held last-source poses/wide camera, generic two-second windows and retry are adaptations. Wrong/expired/cancelled input saves no river outcome. Only actual success plus acknowledged ending saves own milestone/notebook; preceding fight survives reload and no future letter/departure is inserted.",
+    "Summary": "Actual server-owned Down/A/A/B counter after separately earned battle victory. Original second attack, held source poses and original short water-fall film; acknowledged own outcome only, no letter or ship departure.",
+    "NativeSources": [
+      {
+        "role": "original-second-attack-and-water-fall",
+        "locator": "disc3/SCENE/03/MEND/CHAIAUTH.PKS#SEQDATA1,SEQDATA6",
+        "sha256": "996524cfb8bdb5996b27b05e1de01af5df3c969824d888a18da639afbd32ce19"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MEND AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.final-chai.completed\") || flag_set(\"story.s1.final-chai-counter.completed\") || !actor_in_bounds(\"AKIR\", \"s1.mend.final-chai-counter\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Face Chai's last attack\n    <<jump Attack>>\n-> Not yet\n    <<complete>>\n===\ntitle: Attack\n---\n<<start_activity \"s1.mend.chai-counter-ready.scene\">>\n<<jump Counter>>\n===\ntitle: Counter\n---\n<<play_sequence \"s1.mend.chai-counter-ready.start\">>\n<<start_challenge \"s1.mend.chai-last-attack\">>\n<<play_sequence \"s1.mend.chai-counter-ready.finish\">>\n<<if challenge_result(\"s1.mend.chai-last-attack\") == \"success\">>\n<<start_activity \"s1.mend.chai-counter-win.scene\">>\n<<set_flag \"story.s1.final-chai-counter.completed\">>\n<<set_flag \"notebook.s1.chai-last-attack\">>\n<<complete>>\n<<else>>\n-> Try again\n    <<jump Counter>>\n-> Leave it for now\n    <<complete>>\n<<endif>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MEND",
+        "priority": 992
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MEND",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.final-chai.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.mend.final-chai-counter": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-departure-harbor",
     "Title": "Meet Master Chen before departure",
     "Description": "GameSpot p65 connects family farewell and harbor lesson. Existing bus approach and ordinary confirmed Story travel lead to the original first M0W0 Ryo pose. This condenses the incidental walk, not the lesson or final fight. Save only arrival; no clock/economy/mastery change.",
