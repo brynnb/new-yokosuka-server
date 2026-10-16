@@ -14,6 +14,7 @@ func TestStoryDestinationFencesSourcePacketsAndFirstArrival(t *testing.T) {
 		{"exterior", "s1.home.basement-entry"},
 		{"ydb1", "s1.home.dojo-from-basement"},
 		{"mfsy", "s1.work.biker-alley"},
+		{"mend", "s1.departure.ship-deck"},
 	} {
 		t.Run(trip.destination, func(t *testing.T) {
 			rig := newTestRig(t, 10)
