@@ -106,6 +106,15 @@ func TestPostgresArcadeLeaderboard(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer tx.Rollback()
+	// Establish an actual pre-upgrade record inside the rollback-only fixture.
+	// A reused disposable database can retain a higher cabinet record whose
+	// character was deleted. Submitting our lower personal bests then does not
+	// give the legacy table a surviving owner for the migration to import.
+	legacyDate := time.Date(2001, time.September, 6, 12, 34, 56, 0, time.UTC)
+	if _, err := tx.Exec(`UPDATE arcade_high_scores SET score=543, account_id=$1,
+		character_id=$2, achieved_at=$3 WHERE machine_id='qte-0'`, account.ID, ids[0], legacyDate); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := tx.Exec(`DROP TABLE arcade_personal_bests`); err != nil {
 		t.Fatal(err)
 	}
@@ -117,10 +126,11 @@ func TestPostgresArcadeLeaderboard(t *testing.T) {
 		t.Fatal(err)
 	}
 	var imported int
-	if err := tx.QueryRow(`SELECT count(*) FROM arcade_personal_bests b JOIN arcade_high_scores h USING (machine_id, character_id, score, achieved_at)`).Scan(&imported); err != nil {
+	if err := tx.QueryRow(`SELECT count(*) FROM arcade_personal_bests b JOIN arcade_high_scores h USING (machine_id, character_id, score, achieved_at)
+		WHERE b.machine_id='qte-0' AND b.character_id=$1 AND b.score=543 AND b.achieved_at=$2`, ids[0], legacyDate).Scan(&imported); err != nil {
 		t.Fatal(err)
 	}
-	if imported < 1 {
+	if imported != 1 {
 		t.Fatal("existing records and dates were not imported")
 	}
 }
