@@ -1386,6 +1386,7 @@ func TestValidationAndSlowClientIsolation(t *testing.T) {
 		"mfsy",
 		"mksg",
 		"mfbt",
+		"mend",
 		"ms08",
 		"ma00",
 		"ma00race",

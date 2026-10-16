@@ -1,5 +1,91 @@
 [
   {
+    "Slug": "story-s1-departure-harbor",
+    "Title": "Meet Master Chen before departure",
+    "Description": "GameSpot p65 connects family farewell and harbor lesson. Existing bus approach and ordinary confirmed Story travel lead to the original first M0W0 Ryo pose. This condenses the incidental walk, not the lesson or final fight. Save only arrival; no clock/economy/mastery change.",
+    "Summary": "Confirmed transfer from the earned family farewell to the original MEND lesson approach. Arrival is saved separately; no training, clock, reward or final battle result.",
+    "NativeSources": [
+      {
+        "role": "original-departure-lesson",
+        "locator": "disc3/SCENE/03/MEND/M0W0.PKS",
+        "sha256": "393506f002d2a7360856b4af44e918c8df2c55166bec93a18d657136eb0509c2"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.family-departure.completed\") || flag_set(\"story.s1.departure-harbor.completed\") || !actor_in_bounds(\"AKIR\", \"s1.mfsy.departure-harbor\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Meet Master Chen\n    <<jump Present>>\n-> Explore the harbor first\n    <<complete>>\n===\ntitle: Present\n---\n\n<<travel_story \"s1.departure.chen-approach\">>\n<<set_flag \"story.s1.departure-harbor.completed\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 993
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.family-departure.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.departure-harbor": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-swallow-flip",
+    "Title": "Master Chen's Swallow Flip lesson",
+    "Description": "GameSpot p65 back+X,A and original E1016 confirm form and timing. Original M0W0 alternatives0/1/5/6/8 selected in Yarn, not a playlist of all alternatives. Shared sequential challenge condenses simultaneous back/punch and free spar; held source pose/camera and generic windows are authored. Only actual success and acknowledged praise/exit grant mastery, own milestone and notebook. Cancelling/failing saves none; retry remains available. Preserve date, weather, economy and other flags. E1016C005 is present with an empty subtitle; retain its original audio without inventing words.",
+    "Summary": "Original Chen/Gui Zhang introduction, form demonstration, acknowledged real Down/X/A practice and original flip/praise/exit branches. Shared timed-input adaptation, not native combat parry physics or final Chai victory.",
+    "NativeSources": [
+      {
+        "role": "original-lesson-films-and-motion",
+        "locator": "disc3/SCENE/03/MEND/M0W0.PKS",
+        "sha256": "393506f002d2a7360856b4af44e918c8df2c55166bec93a18d657136eb0509c2"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MEND AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.departure-harbor.completed\") || flag_set(\"story.s1.swallow-flip.completed\") || !actor_in_bounds(\"AKIR\", \"s1.mend.swallow-flip\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Learn from Master Chen\n    <<jump Demonstration>>\n-> Not yet\n    <<complete>>\n===\ntitle: Demonstration\n---\n<<start_activity \"s1.mend.swallow-intro.scene\">>\n<<start_activity \"s1.mend.swallow-demo.scene\">>\n<<jump Practice>>\n===\ntitle: Practice\n---\n<<play_sequence \"s1.mend.swallow-ready.start\">>\n<<start_challenge \"s1.mend.swallow-flip\">>\n<<play_sequence \"s1.mend.swallow-ready.finish\">>\n<<if challenge_result(\"s1.mend.swallow-flip\") == \"success\">>\n<<start_activity \"s1.mend.swallow-flip.scene\">>\n<<start_activity \"s1.mend.swallow-praise.scene\">>\n-> Practice again\n    <<jump Practice>>\n-> I'm ready to go\n    <<jump Finish>>\n<<else>>\n-> Try again\n    <<jump Practice>>\n-> Stop for now\n    <<complete>>\n<<endif>>\n===\ntitle: Finish\n---\n<<start_activity \"s1.mend.swallow-exit.scene\">>\n<<set_flag \"story.s1.swallow-flip.completed\">>\n<<set_flag \"story.s1.swallow-flip.learned\">>\n<<set_flag \"notebook.s1.swallow-flip\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MEND",
+        "priority": 990
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MEND",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.departure-harbor.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.mend.swallow-flip": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-family-departure",
     "Title": "Leave Yokosuka",
     "Description": "GameSpot p65 places family farewell after08:30 rest. Original YDMA TRCK0x56dc and A0180 explicitly include Fuku delivering a gift from Ine-san and himself, with silent Ine-san shots. Existing isolated-stage and package-fixture ownership borrow ten renderable original maps without replacing the room or saving cinematic actor coordinates; hash-pinned MAP08 is non-visual source data. Bag association/grips, music cue and confirmed bedside trigger are authored. Gift contents are unidentified: no invented cash amount or named item. Following Dobuita walk/commute is condensed to the existing tested harbor bus arrival; calendar unchanged. Only acknowledged ending atomically saves own milestone/notebook/travel; cancellation remains at home. No later training, Chai or ship departure result.",
