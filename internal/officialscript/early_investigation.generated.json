@@ -1,5 +1,53 @@
 [
   {
+    "Slug": "story-s1-seventy-man",
+    "Title": "Ryo and Gui Zhang against the Mad Angels",
+    "Description": "GameSpot pp64-65 establishes70 opponents including3 bosses and Gui Zhang alongside Ryo. Original MFBT models and existing moves; authored clear-floor relocation, ten reinforcements, health/balance, ally survival and brief boss framing. Native roster, original boss entrance films and AI are not reconstructed. All70 require server-simulated knockouts before independent victory acknowledgement. Cancellation grants nothing and preserves the preceding alliance.",
+    "Summary": "Actual server-owned70-opponent battle with Gui Zhang as ally. Bounded original-model pool, ten authored reinforcements and three stronger bosses. Independent acknowledged victory; no Terry interrogation, departure or reward from a movie or partial cohort.",
+    "NativeSources": [
+      {
+        "role": "original-battle-bodies",
+        "locator": "disc3/SCENE/03/MFBT/BATTLE70.AFS",
+        "sha256": "419e1e2d0fd7c5405d716cb74e7f2ca22bc55a20d484b2281c474e4c4641c4d5"
+      },
+      {
+        "role": "original-resident-battle-bodies",
+        "locator": "disc3/SCENE/03/MFBT/MPK00.PKS",
+        "sha256": "5fd31560b02db5f5c7a536962961f455747f6dcfd65dad3362834ccd31f508ec"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFBT AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.final-pipe.completed\") || flag_set(\"story.s1.seventy-man.completed\") || !actor_in_bounds(\"AKIR\", \"s1.mfbt.seventy-man\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Fight the Mad Angels\n    <<jump Fight>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: Fight\n---\n<<start_combat \"s1.mfbt.seventy-man\">>\n<<if combat_result(\"s1.mfbt.seventy-man\") != \"success\">>\n-> Try again\n    <<jump Fight>>\n-> Leave it for now\n    <<complete>>\n<<else>>\n<<play_sequence \"s1.mfbt.seventy-man-victory.start\">>\nRyo Hazuki: The Mad Angels are down. Terry is still here. #speaker:AKIR\n<<play_sequence \"s1.mfbt.seventy-man-victory.finish\">>\n<<set_flag \"story.s1.seventy-man.completed\">>\n<<complete>>\n<<endif>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFBT",
+        "priority": 972
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFBT",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.final-pipe.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfbt.seventy-man": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-tom-plane",
     "Title": "One last goodbye to Tom",
     "Description": "GameSpot p63: Tom's plane before the22:00 confrontation. Original932-frame film, plane model, exact English voice/effects and bank0 walk. Authored confirmed travel into the existing MFBT map; no native transport controller, spar, QTE or battle victory. Cancellation preserves farewell without own save or travel.",

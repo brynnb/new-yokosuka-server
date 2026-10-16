@@ -10,7 +10,6 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"sort"
 	"time"
 
 	"github.com/brynnb/new-yokosuka-server/internal/scriptruntime"
@@ -31,9 +30,16 @@ type combatAction struct {
 	HitStunMs                                  int64
 }
 type combatSpawn struct {
-	Tag     string
-	X, Y, Z float64
-	Health  int
+	Tag         string
+	X, Y, Z     float64
+	Health      int
+	Team        string
+	DamageScale float64
+}
+type combatWave struct {
+	Label, BossTag string
+	Actors         []combatSpawn
+	IntroMs        int64
 }
 type combatDefinition struct {
 	ID, Label               string
@@ -45,29 +51,41 @@ type combatDefinition struct {
 	TimeoutMs               int64
 	InputBufferMs           int64
 	PracticeDurationMs      int64
+	Waves                   []combatWave
+	WaveDelayMs             int64
 }
 type CombatActorView struct {
-	Tag       string  `json:"tag"`
-	X         float64 `json:"x"`
-	Y         float64 `json:"y"`
-	Z         float64 `json:"z"`
-	Yaw       float64 `json:"yaw"`
-	Health    int     `json:"health"`
-	MaxHealth int     `json:"maxHealth"`
-	Pose      string  `json:"pose"`
-	PoseMs    int64   `json:"poseMs"`
-	Moving    bool    `json:"moving"`
-	Guard     bool    `json:"guard"`
+	Tag           string  `json:"tag"`
+	X             float64 `json:"x"`
+	Y             float64 `json:"y"`
+	Z             float64 `json:"z"`
+	Yaw           float64 `json:"yaw"`
+	Health        int     `json:"health"`
+	MaxHealth     int     `json:"maxHealth"`
+	Pose          string  `json:"pose"`
+	PoseMs        int64   `json:"poseMs"`
+	Moving        bool    `json:"moving"`
+	Guard         bool    `json:"guard"`
+	Team          string  `json:"team,omitempty"`
+	Inactive      bool    `json:"inactive,omitempty"`
+	SpawnRevision int     `json:"spawnRevision,omitempty"`
 }
 type CombatView struct {
-	ID          string            `json:"id"`
-	Label       string            `json:"label"`
-	Token       string            `json:"token"`
-	Ready       bool              `json:"ready"`
-	Sequence    int64             `json:"sequence"`
-	RemainingMs int64             `json:"remainingMs"`
-	Practice    bool              `json:"practice,omitempty"`
-	Actors      []CombatActorView `json:"actors"`
+	ID             string            `json:"id"`
+	Label          string            `json:"label"`
+	Token          string            `json:"token"`
+	Ready          bool              `json:"ready"`
+	Sequence       int64             `json:"sequence"`
+	RemainingMs    int64             `json:"remainingMs"`
+	Practice       bool              `json:"practice,omitempty"`
+	Actors         []CombatActorView `json:"actors"`
+	Wave           int               `json:"wave,omitempty"`
+	WaveCount      int               `json:"waveCount,omitempty"`
+	WaveLabel      string            `json:"waveLabel,omitempty"`
+	BossTag        string            `json:"bossTag,omitempty"`
+	Defeated       int               `json:"defeated,omitempty"`
+	TotalOpponents int               `json:"totalOpponents,omitempty"`
+	Intro          bool              `json:"intro,omitempty"`
 }
 type combatFighter struct {
 	CombatActorView
@@ -78,6 +96,7 @@ type combatFighter struct {
 	invulnerableUntil float64
 	nextAttack        float64
 	damagedAt         float64
+	damageScale       float64
 }
 type combatAttempt struct {
 	definition                              combatDefinition
@@ -91,6 +110,9 @@ type combatAttempt struct {
 	result                                  string
 	queuedAction                            *combatAction
 	queuedUntil                             float64
+	wave, defeated, totalOpponents          int
+	waveReadyAt, introUntil                 float64
+	waveCleared                             bool
 }
 
 func newCombat(id string) (*combatAttempt, error) {
@@ -113,8 +135,8 @@ func newCombat(id string) (*combatAttempt, error) {
 			return nil, err
 		}
 		a := &combatAttempt{definition: def, token: hex.EncodeToString(nonce[:])}
-		for i, s := range def.Actors {
-			a.fighters = append(a.fighters, &combatFighter{CombatActorView: CombatActorView{Tag: s.Tag, X: s.X, Y: s.Y, Z: s.Z, Health: s.Health, MaxHealth: s.Health, Pose: "stance"}, nextAttack: float64(i) * .25})
+		if err := a.initializeRoster(); err != nil {
+			return nil, err
 		}
 		a.separate()
 		// Publish a useful initial stance before the first intent advances AI.
@@ -124,7 +146,9 @@ func newCombat(id string) (*combatAttempt, error) {
 			player.Yaw = facing(player, target)
 		}
 		for _, opponent := range a.fighters[1:] {
-			opponent.Yaw = facing(opponent, player)
+			if target := a.nearest(opponent); target != nil {
+				opponent.Yaw = facing(opponent, target)
+			}
 		}
 		return a, nil
 	}
@@ -189,6 +213,9 @@ func (a *combatAttempt) startQueuedAction() {
 	if a.queuedAction == nil {
 		return
 	}
+	if a.elapsed < a.introUntil {
+		return
+	}
 	if a.elapsed > a.queuedUntil {
 		a.queuedAction = nil
 		return
@@ -221,8 +248,8 @@ func facing(a, b *combatFighter) float64   { return math.Atan2(b.X-a.X, b.Z-a.Z)
 func (a *combatAttempt) nearest(p *combatFighter) *combatFighter {
 	var target *combatFighter
 	best := math.Inf(1)
-	for _, f := range a.fighters[1:] {
-		if f.Health > 0 && distance(p, f) < best {
+	for _, f := range a.fighters {
+		if f.Health > 0 && !f.Inactive && combatOpponents(p, f) && distance(p, f) < best {
 			target = f
 			best = distance(p, f)
 		}
@@ -241,6 +268,9 @@ func (a *combatAttempt) step(dt float64) {
 		// A real knockout may have a story consequence. A missed heartbeat or
 		// timeout is only failure and must never impersonate an earned defeat.
 		a.result = "defeated"
+		return
+	}
+	if a.advanceWaves() {
 		return
 	}
 	target := a.nearest(p)
@@ -270,63 +300,10 @@ func (a *combatAttempt) step(dt float64) {
 			}
 		}
 	}
-	ordered := append([]*combatFighter(nil), a.fighters[1:]...)
-	sort.SliceStable(ordered, func(i, j int) bool { return distance(p, ordered[i]) < distance(p, ordered[j]) })
-	attackers := 0
-	engaged := make(map[*combatFighter]bool, a.definition.MaxAttackers)
-	for _, f := range ordered {
-		f.Moving = false
-		f.Guard = false
-		if f.Health <= 0 {
-			continue
-		}
-		f.Yaw = facing(f, p)
-		if f.action != nil {
-			attackers++
-			engaged[f] = true
-		}
-	}
-	for _, f := range ordered {
-		if f.Health > 0 && !engaged[f] && len(engaged) < a.definition.MaxAttackers {
-			engaged[f] = true
-		}
-	}
-	waitingDistance := 0.0
-	for _, action := range a.definition.Actions {
-		waitingDistance = math.Max(waitingDistance, action.Range+combatBodySpacing)
-	}
-	for _, f := range ordered {
-		if f.Health <= 0 || f.action != nil || a.elapsed < f.stunnedUntil {
-			continue
-		}
-		d := distance(f, p)
-		if !engaged[f] {
-			// The attack limit must also bound close engagement. Otherwise all
-			// waiting fighters crowd the player, block the actual attacker and
-			// redirect nearest-target attacks into a surrounding body wall.
-			// Keep them visible/collidable while reserving room for active turns.
-			if d < waitingDistance {
-				step := math.Min(waitingDistance-d, a.definition.EnemySpeed*dt)
-				f.X -= math.Sin(f.Yaw) * step
-				f.Z -= math.Cos(f.Yaw) * step
-				f.Moving = true
-			}
-			continue
-		}
-		if d > 1.1 {
-			speed := a.definition.EnemySpeed * dt
-			f.X += math.Sin(f.Yaw) * speed
-			f.Z += math.Cos(f.Yaw) * speed
-			f.Moving = true
-		}
-		if d <= 1.25 && a.elapsed >= f.nextAttack && attackers < a.definition.MaxAttackers {
-			a.startAction(f, &a.definition.Actions[0])
-			attackers++
-		}
-	}
+	a.updateFighterAI(dt)
 	a.separate()
 	for _, f := range a.fighters {
-		if f.Health <= 0 {
+		if f.Health <= 0 || f.Inactive {
 			f.Pose = "defeated"
 			f.Moving = false
 			f.action = nil
@@ -346,12 +323,8 @@ func (a *combatAttempt) step(dt float64) {
 		}
 		if !f.struck && a.elapsed >= f.started+float64(f.action.StartupMs)/1000 {
 			f.struck = true
-			victims := []*combatFighter{p}
-			if f == p {
-				victims = a.fighters[1:]
-			}
-			for _, v := range victims {
-				if v.Health <= 0 || a.elapsed < v.invulnerableUntil || distance(f, v) > f.action.Range {
+			for _, v := range a.fighters {
+				if v.Health <= 0 || v.Inactive || !combatOpponents(f, v) || a.elapsed < v.invulnerableUntil || distance(f, v) > f.action.Range {
 					continue
 				}
 				angle := math.Abs(math.Atan2(math.Sin(facing(f, v)-f.Yaw), math.Cos(facing(f, v)-f.Yaw)))
@@ -359,12 +332,15 @@ func (a *combatAttempt) step(dt float64) {
 					continue
 				}
 				damage := f.action.Damage
+				if f.damageScale > 0 {
+					damage = int(math.Round(float64(damage) * f.damageScale))
+				}
 				if v.Guard && f.action.Input != "throw" {
 					damage = f.action.GuardDamage
 				}
 				v.invulnerableUntil = a.elapsed + 4.0/30 // Same brief post-hit grace as the existing practice core.
 				minimumHealth := 0
-				if a.definition.PracticeDurationMs > 0 {
+				if a.definition.PracticeDurationMs > 0 || v.Team == "ally" {
 					minimumHealth = 1
 				}
 				v.Health = max(minimumHealth, v.Health-damage)
@@ -377,6 +353,9 @@ func (a *combatAttempt) step(dt float64) {
 					v.started = a.elapsed
 				}
 				if v.Health == 0 {
+					if !combatFriendly(v) {
+						a.defeated++
+					}
 					v.Pose = "defeated"
 					v.action = nil
 				} else if damage > 0 {
@@ -397,6 +376,8 @@ func (a *combatAttempt) step(dt float64) {
 	a.startQueuedAction()
 	if p.Health <= 0 {
 		a.result = "defeated"
+	} else if len(a.definition.Waves) > 0 {
+		a.advanceWaves()
 	} else if a.nearest(p) == nil {
 		a.result = "success"
 	}
@@ -445,6 +426,15 @@ func (a *combatAttempt) separate() {
 }
 func (a *combatAttempt) view(now time.Time) *CombatView {
 	v := &CombatView{ID: a.definition.ID, Label: a.definition.Label, Token: a.token, Ready: a.ready, Sequence: a.sequence, RemainingMs: a.definition.TimeoutMs}
+	if len(a.definition.Waves) > 0 {
+		v.Wave = a.wave + 1
+		v.WaveCount = len(a.definition.Waves)
+		v.WaveLabel = a.definition.Waves[a.wave].Label
+		v.BossTag = a.definition.Waves[a.wave].BossTag
+		v.Defeated = a.defeated
+		v.TotalOpponents = a.totalOpponents
+		v.Intro = a.elapsed < a.introUntil
+	}
 	if a.definition.PracticeDurationMs > 0 {
 		v.Practice = true
 		v.RemainingMs = a.definition.PracticeDurationMs
