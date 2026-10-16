@@ -11,6 +11,11 @@ import (
 
 func init() {
 	for _, transition := range scriptcontent.StoryTimeTransitions() {
+		// Only menu waits are independently callable. Chapter clock transitions
+		// belong to their Yarn event and may share its slug after normalization.
+		if !strings.HasPrefix(transition.ID, "s1.wait.") {
+			continue
+		}
 		catalog = append(catalog, catalogEntry{name: transition.ID, build: func() store.OfficialYarnImport {
 			gate := `play_mode() != "story" || !opening_completed()`
 			if !transition.NextDay {

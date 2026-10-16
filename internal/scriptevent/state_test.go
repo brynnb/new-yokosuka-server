@@ -59,6 +59,32 @@ func TestPersonalMinuteRecordUsesExactAuthoritativeClock(t *testing.T) {
 	}
 }
 
+func TestPersonalActorPresenceUsesSavedFlagsWithoutMutatingAnotherView(t *testing.T) {
+	facts := WorldFacts{ActorPresence: map[string]bool{"TOM_": true, "TOMH": true}}
+	a := eventState{CharacterScriptState: store.CharacterScriptState{PlayMode: store.StoryMode, Flags: map[string]bool{"story.s1.tom-farewell.completed": true}}, facts: facts}
+	b := eventState{CharacterScriptState: store.CharacterScriptState{PlayMode: store.StoryMode, Flags: map[string]bool{}}, facts: facts}
+	query := func(state *eventState, actor string) string {
+		t.Helper()
+		v, err := state.resolveQuery(scriptruntime.Event{Name: "actor_present", Arguments: []scriptcontent.CompiledArgument{staticEventArgument("string", actor)}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return v.Value
+	}
+	if query(&a, "TOM_") != "false" || query(&b, "TOM_") != "true" || query(&a, "TOMH") != "true" || !facts.ActorPresence["TOM_"] {
+		t.Fatal("personal absence leaked or wrong actor hidden")
+	}
+	a.PlayMode = store.FreeRoamMode
+	if query(&a, "TOM_") != "true" {
+		t.Fatal("free roam hid Tom")
+	}
+	a.PlayMode = store.StoryMode
+	a.Flags = map[string]bool{}
+	if query(&a, "TOM_") != "true" {
+		t.Fatal("changed viewer did not restore Tom")
+	}
+}
+
 func TestEventStateIncrementProgressStagesExactDelta(t *testing.T) {
 	state := eventState{CharacterScriptState: store.CharacterScriptState{
 		Progress: map[string]float64{"native.counter": 2},

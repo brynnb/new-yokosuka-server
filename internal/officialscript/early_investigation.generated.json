@@ -1,5 +1,91 @@
 [
   {
+    "Slug": "story-s1-tom-lesson",
+    "Title": "Tom's optional Tornado Kick lesson",
+    "Description": "GameSpot p63 forward-forward-A-A. Original offer, acceptance, double-kick demonstration, success and refusal alternatives selected in Yarn, not a playlist. Actual server challenge and acknowledged original winning motion/conclusion grant mastery; explicitly declining/stopping saves only declined decision. Two-step sublesson condensed; held original end-of-demo tableau, two-second windows and four-second winning fragment are adaptations. No money, item, time, farewell or future fight result.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "original-lesson-films-and-motion",
+        "locator": "disc3/SCENE/03/MFSY/M0W1.PKS",
+        "sha256": "339c4c542124a89434144981f88a7068f474a678d84ca6558baece6627c6eda1"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.yada-dismissal.completed\") || flag_set(\"story.s1.tom-lesson.completed\") || (game_hour() < 11.5 || game_hour() >= 24) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.tom-lesson\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Have lunch with Tom\n    <<jump Offer>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: Offer\n---\n<<start_activity \"s1.mfsy.tom-lesson-offer.scene\">>\n-> Learn the Tornado Kick\n    <<jump Learn>>\n-> No thanks\n    <<jump Decline>>\n===\ntitle: Learn\n---\n<<start_activity \"s1.mfsy.tom-lesson-accept.scene\">>\n<<start_activity \"s1.mfsy.tom-lesson-demo.scene\">>\n<<jump Practice>>\n===\ntitle: Practice\n---\n<<play_sequence \"s1.mfsy.tom-practice.start\">>\n<<start_challenge \"s1.mfsy.tornado-kick\">>\n<<play_sequence \"s1.mfsy.tom-practice.finish\">>\n<<if challenge_result(\"s1.mfsy.tornado-kick\") == \"success\">>\n<<play_sequence \"s1.mfsy.tom-practice-kick.start\">>\n<<play_sequence \"s1.mfsy.tom-practice-kick.finish\">>\n<<start_activity \"s1.mfsy.tom-lesson-success.scene\">>\n<<set_flag \"story.s1.tornado-kick.learned\">>\n<<set_flag \"notebook.s1.tornado-kick\">>\n<<set_flag \"story.s1.tom-lesson.completed\">>\n<<complete>>\n<<else>>\n-> Try again\n    <<jump Practice>>\n-> Stop practicing\n    <<jump Stop>>\n<<endif>>\n===\ntitle: Decline\n---\n<<start_activity \"s1.mfsy.tom-lesson-decline.scene\">>\n<<jump Declined>>\n===\ntitle: Stop\n---\n<<start_activity \"s1.mfsy.tom-lesson-stop.scene\">>\n<<jump Declined>>\n===\ntitle: Declined\n---\n<<set_flag \"story.s1.tom-lesson.declined\">>\n<<set_flag \"story.s1.tom-lesson.completed\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 994
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 11.5,
+          "flags": {
+            "story.s1.yada-dismissal.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.tom-lesson": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-tom-farewell",
+    "Title": "Goodbye to Tom",
+    "Description": "Original standalone farewellB follows either independently learned or explicitly declined optional lesson; combined mastery/farewellA is not used. One original missing English voice remains unavailable. Acknowledgement independently saves farewell/notebook and advances early saves to22:00 without rewinding late ones. Personal ambient Tom is hidden from this character only. No invented mastery, money, inventory, plane or battle outcome.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "original-standalone-farewell",
+        "locator": "disc3/SCENE/03/MFSY/M0W1.PKS#SEQDATAB.AUTH",
+        "sha256": "339c4c542124a89434144981f88a7068f474a678d84ca6558baece6627c6eda1"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.tom-lesson.completed\") || flag_set(\"story.s1.tom-farewell.completed\") || !actor_in_bounds(\"AKIR\", \"s1.mfsy.tom-farewell\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Say goodbye to Tom\n    <<jump Farewell>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: Farewell\n---\n<<start_activity \"s1.mfsy.tom-farewell.scene\">>\n<<if game_hour() < 22>>\n<<advance_story_time \"s1.final.night\">>\n<<endif>>\n<<set_flag \"story.s1.tom-farewell.completed\">>\n<<set_flag \"notebook.s1.tom-farewell\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 995
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.tom-lesson.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.tom-farewell": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-final-meditation",
     "Title": "Meditate before the final day",
     "Description": "GameSpot p63 morning dojo meditation and automatic10:15 harbor arrival. Original MSOU scene, Iwao, sword/scabbard and available effects. Authored entry choice and prop/model associations. Only acknowledged presentation saves meditation and Tom approach; clock advances to10:15 only if earlier, preserving late personal saves without rewind/day jump. No lunch, dismissal, training, combat, money or item result.",

@@ -2,7 +2,10 @@ package officialscript
 
 import (
 	"fmt"
+	"strings"
 	"testing"
+
+	"github.com/brynnb/new-yokosuka-server/internal/scriptcontent"
 )
 
 func TestCatalogNamesResolveUniqueDefinitions(t *testing.T) {
@@ -36,5 +39,20 @@ func TestCatalogNamesResolveUniqueDefinitions(t *testing.T) {
 	}
 	if _, found := Lookup("all"); found {
 		t.Fatal("all is a CLI selector, not a built-in definition")
+	}
+}
+
+func TestOnlyMenuTimeTransitionsBecomeStandaloneWaitScripts(t *testing.T) {
+	for _, transition := range scriptcontent.StoryTimeTransitions() {
+		definition, found := Lookup(transition.ID)
+		if !strings.HasPrefix(transition.ID, "s1.wait.") {
+			if found {
+				t.Fatalf("private chapter transition %s became a public wait", transition.ID)
+			}
+			continue
+		}
+		if !found || len(definition.Triggers) != 1 || definition.Triggers[0].Kind != "activity" || definition.Triggers[0].Activity != transition.ID {
+			t.Fatalf("menu wait %s has no matching standalone script", transition.ID)
+		}
 	}
 }

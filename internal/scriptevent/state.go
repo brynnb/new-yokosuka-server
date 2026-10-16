@@ -110,6 +110,9 @@ func (state *eventState) resolveQuery(event scriptruntime.Event) (scriptruntime.
 		if err != nil {
 			return scriptruntime.Value{}, err
 		}
+		if !storyActorPresent(actor, state.PlayMode, state.Flags) {
+			return boolValue(false), nil
+		}
 		value, known := state.facts.ActorPresence[actor]
 		if !known {
 			return scriptruntime.Value{}, fmt.Errorf("actor presence for %q was not supplied by the authoritative world", actor)

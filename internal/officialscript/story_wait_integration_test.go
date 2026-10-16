@@ -65,6 +65,7 @@ func TestStoryWaitingRealSettlementAndStaleCheckpoint(t *testing.T) {
 		expected   time.Time
 	}{
 		{"s1.wait.late-morning", 8.5, time.Date(1986, 12, 3, 10, 0, 0, 0, time.UTC)},
+		{"s1.wait.lunch", 10, time.Date(1986, 12, 3, 11, 30, 0, 0, time.UTC)},
 		{"s1.wait.afternoon", 10, time.Date(1986, 12, 3, 13, 0, 0, 0, time.UTC)},
 		{"s1.wait.two-pm", 13, time.Date(1986, 12, 3, 14, 0, 0, 0, time.UTC)},
 		{"s1.wait.evening", 14, time.Date(1986, 12, 3, 19, 0, 0, 0, time.UTC)},
@@ -135,7 +136,9 @@ func TestStoryWaitingRealSettlementAndStaleCheckpoint(t *testing.T) {
 			}
 		}
 		if id != "s1.wait.morning" {
-			hour = float64(target.expected.Hour())
+			// WorldFacts.GameHour includes minutes:11:00 is not an already
+			// reached11:30 target. Preserve the settled clock in this fixture.
+			hour = float64(target.expected.Hour()) + float64(target.expected.Minute())/60
 			repeat, err := engine.Start(ctx, account.ID, character.ID, selector, facts)
 			if err != nil {
 				t.Fatal(err)
