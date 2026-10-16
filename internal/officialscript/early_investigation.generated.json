@@ -1,5 +1,134 @@
 [
   {
+    "Slug": "story-s1-final-meditation",
+    "Title": "Meditate before the final day",
+    "Description": "GameSpot p63 morning dojo meditation and automatic10:15 harbor arrival. Original MSOU scene, Iwao, sword/scabbard and available effects. Authored entry choice and prop/model associations. Only acknowledged presentation saves meditation and Tom approach; clock advances to10:15 only if earlier, preserving late personal saves without rewind/day jump. No lunch, dismissal, training, combat, money or item result.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "original-dojo-meditation",
+        "locator": "disc3/SCENE/03/JHD0/MSOU.PKS",
+        "sha256": "92d841582c87eda667d2f377bbbc3cadbb2618fa4a414651bcee72182a8d14ec"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 JHD0 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.final-morning.completed\") || flag_set(\"story.s1.final-meditation.completed\") || !actor_in_bounds(\"AKIR\", \"s1.jhd0.final-meditation\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Meditate\n    <<jump Present>>\n-> Not yet\n    <<complete>>\n===\ntitle: Present\n---\n<<start_activity \"s1.jhd0.final-meditation.scene\">>\n// The original transfer happens around10:15. Late personal saves keep their\n// current date/time instead of rewinding or waiting a whole extra day.\n<<if game_hour() < 10.25>>\n<<advance_story_time \"s1.final.harbor-morning\">>\n<<endif>>\n<<travel_story \"s1.final.tom-invitation\">>\n<<set_flag \"story.s1.final-meditation.completed\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "JHD0",
+        "priority": 900
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JHD0",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.final-morning.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.jhd0.final-meditation": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-tom-lunch-invitation",
+    "Title": "Tom's lunch invitation",
+    "Description": "Original713-frame Tom invitation with seven English voices. Guide p63 automatic walk to Alpha follows invitation. Independent notebook/milestone and tested exterior Alpha arrival, no clock jump, payment, dismissal or farewell result. Late personal saves remain eligible.",
+    "Summary": "Original noninteractive presentation; completion or explicit skip settles the personal milestone/notebook through Yarn. Cancellation or preparation failure settles nothing.",
+    "NativeSources": [
+      {
+        "role": "original-lunch-invitation",
+        "locator": "disc3/SCENE/03/MFSY/TOMOGORI.PKS",
+        "sha256": "cce64a24b1d50d80efd0e008a7e714b6811e5c7db4063df0e043d2de840dcc09"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.final-meditation.completed\") || flag_set(\"story.s1.tom-lunch-invitation.completed\") || !actor_in_bounds(\"AKIR\", \"s1.mfsy.tom-lunch-invitation\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Talk with Tom\n    <<jump Present>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: Present\n---\n<<start_activity \"s1.mfsy.tom-lunch-invitation.scene\">>\n<<travel_story \"s1.final.alpha-entrance\">>\n<<set_flag \"story.s1.tom-lunch-invitation.completed\">>\n<<set_flag \"notebook.s1.tom-lunch-promise\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 980
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.final-meditation.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.tom-lunch-invitation": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-yada-dismissal",
+    "Title": "Dismissed from Alpha Trading",
+    "Description": "Original1720-frame dismissal, fourteen English voices, existing Yada body and original temporary Alpha room. Guide p63. Acknowledgement saves only independent dismissal/notebook; no severance, wages, inventory, personal time change, lunch/training/farewell or future victory. Cancel/preparation failure remains retryable at the exterior approach.",
+    "Summary": "Original noninteractive presentation; completion or explicit skip settles the personal milestone/notebook through Yarn. Cancellation or preparation failure settles nothing.",
+    "NativeSources": [
+      {
+        "role": "original-alpha-dismissal",
+        "locator": "disc3/SCENE/03/MFSY/MARU_KUB.PKS",
+        "sha256": "ffc7a9549dca0d9fe6f683f7884e8239a511bfc74f5d8cac7281962674552cb5"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.tom-lunch-invitation.completed\") || flag_set(\"story.s1.yada-dismissal.completed\") || !actor_in_bounds(\"AKIR\", \"s1.mfsy.yada-dismissal\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Speak with Yada\n    <<jump Present>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: Present\n---\n<<start_activity \"s1.mfsy.yada-dismissal.scene\">>\n<<set_flag \"story.s1.yada-dismissal.completed\">>\n<<set_flag \"notebook.s1.yada-dismissal\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 990
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.tom-lunch-invitation.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.yada-dismissal": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-nozomi-home-entry",
     "Title": "Take Nozomi home",
     "Description": "Reward-free confirmed transfer after the acknowledged hostage deal. Original first ride-home AKIR pose supplies the cinematic-world arrival. Repeatable admission does not itself take Nozomi home or advance time.",
