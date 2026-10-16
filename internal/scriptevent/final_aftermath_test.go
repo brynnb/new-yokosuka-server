@@ -18,6 +18,7 @@ func TestFinalAftermathSavesEachAcknowledgedStepWithoutFutureOutcomes(t *testing
 		{"terry-interrogation", "MFBT", "seventy-man", []float64{22}},
 		{"gui-after-battle", "MFBT", "terry-interrogation", []float64{4, 5.35, 22}},
 		{"departure-rest", "JOMO", "gui-after-battle", []float64{5.35, 8.5, 12}},
+		{"family-departure", "JOMO", "departure-rest", []float64{8.5, 23.5}},
 	} {
 		t.Run(stage.slug, func(t *testing.T) {
 			ctx, compiled, compiler := compileHarborStory(t, stage.slug)
@@ -173,6 +174,14 @@ func TestFinalAftermathSavesEachAcknowledgedStepWithoutFutureOutcomes(t *testing
 								return
 							}
 							advance(scriptruntime.Continue())
+						case "family-departure":
+							command("start_activity", "s1.jomo.family-departure.scene")
+							if scenario == "cancel-ending" {
+								advance(scriptruntime.Cancel())
+								pending()
+								return
+							}
+							advance(scriptruntime.Continue())
 						}
 						if y.RuntimeEvent.Type != "complete" {
 							t.Fatal("missing independent ending", y)
@@ -181,6 +190,9 @@ func TestFinalAftermathSavesEachAcknowledgedStepWithoutFutureOutcomes(t *testing
 						switch stage.slug {
 						case "terry-interrogation":
 							expected["set_flag:notebook.s1.lan-di-hong-kong"] = ""
+						case "family-departure":
+							expected["set_flag:notebook.s1.family-departure"] = ""
+							expected["travel_story:s1.harbor.bus-arrival"] = ""
 						case "gui-after-battle":
 							target := time.Date(1986, 12, 31, 5, 21, 0, 0, time.UTC)
 							if hour >= 5.35 {
