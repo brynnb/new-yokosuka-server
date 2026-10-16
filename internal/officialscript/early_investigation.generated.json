@@ -1,5 +1,135 @@
 [
   {
+    "Slug": "story-s1-nozomi-home-entry",
+    "Title": "Take Nozomi home",
+    "Description": "Reward-free confirmed transfer after the acknowledged hostage deal. Original first ride-home AKIR pose supplies the cinematic-world arrival. Repeatable admission does not itself take Nozomi home or advance time.",
+    "Summary": "Repeatable, reward-free room travel with authored unvoiced confirmation. The existing server transaction saves one reviewed destination and idempotent notebook/milestones; leave or cancellation does not travel.",
+    "NativeSources": [
+      {
+        "role": "original-ride-home-films",
+        "locator": "disc3/SCENE/03/NBIK/MAPINFO.BIN",
+        "sha256": "9acf1bacb3ac4f5533d00b709482dfc8848d9c39fcdfa23ce45e1900f0d06e31"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 TERY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.nozomi-rescue.completed\") || flag_set(\"story.s1.nozomi-home.completed\") || !actor_in_bounds(\"AKIR\", \"s1.tery.nozomi-home-entry\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Take Nozomi home\n    <<jump Present>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: Present\n---\n\n<<travel_story \"s1.nozomi.ride-home-start\">>\n<<set_flag \"story.s1.nozomi-home-entry.completed\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "TERY",
+        "priority": 990
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "TERY",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.nozomi-rescue.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.tery.nozomi-home-entry": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-nozomi-home",
+    "Title": "Nozomi's ride home",
+    "Description": "GameSpot p63 ride home,05:56 arrival,then sleep. Shared exact-activity player presents all23 original TRCKs in authored adjacent-file order, original paired motion/voices/vehicles and original CDDA track5. Playlist/music cue/layer choices are adaptations, not recovered controller. Only acknowledged natural ending or supported skip atomically saves next05:56, established bedside arrival and own notebook/receipt. No final morning, money, items or future victory. Cancel/preparation failure/reconnect retry without losing rescue.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "original-ride-home-films",
+        "locator": "disc3/SCENE/03/NBIK/MAPINFO.BIN",
+        "sha256": "9acf1bacb3ac4f5533d00b709482dfc8848d9c39fcdfa23ce45e1900f0d06e31"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 NBIK AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.nozomi-ride.completed\") || !flag_set(\"story.s1.nozomi-rescue.completed\") || flag_set(\"story.s1.nozomi-home.completed\") || !actor_in_bounds(\"AKIR\", \"s1.nbik.nozomi-home\")>>\n    <<pass_trigger>>\n<<endif>>\n<<start_activity \"s1.nbik.nozomi-home.scene\">>\n// The original arrival is 05:56. Choose the next occurrence so late/retried\n// personal saves never rewind their calendar or become permanently ineligible.\n<<if game_hour() < 5.933333333333333>>\n<<advance_story_time \"s1.nozomi.dawn\">>\n<<else>>\n<<advance_story_time \"s1.nozomi.next-dawn\">>\n<<endif>>\n<<travel_story \"s1.home.bedroom-morning\">>\n<<set_flag \"story.s1.nozomi-home.completed\">>\n<<set_flag \"notebook.s1.nozomi-home\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "NBIK",
+        "priority": 990
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "NBIK",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.nozomi-ride.completed": true,
+            "story.s1.nozomi-rescue.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.nbik.nozomi-home": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-final-morning",
+    "Title": "Rest before the final day",
+    "Description": "GameSpot p63: save at05:56,sleep,wake07:30 before dojo meditation. Explicit bedside sleep/stay choice condenses sleeping/waking; no invented nightmare. Next-occurrence07:30 prevents late personal saves rewinding or locking out. Atomic bedside/time/own receipt only; no dojo,Tom,final-battle,money or inventory result.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "original-ride-home-films",
+        "locator": "disc3/SCENE/03/NBIK/MAPINFO.BIN",
+        "sha256": "9acf1bacb3ac4f5533d00b709482dfc8848d9c39fcdfa23ce45e1900f0d06e31"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 JOMO AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.nozomi-home.completed\") || flag_set(\"story.s1.final-morning.completed\") || !actor_in_bounds(\"AKIR\", \"s1.jomo.final-morning\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Sleep until 7:30 a.m.\n    <<jump Sleep>>\n-> Stay awake\n    <<jump Done>>\n===\ntitle: Sleep\n---\n<<if game_hour() < 7.5>>\n<<advance_story_time \"s1.final.morning\">>\n<<else>>\n<<advance_story_time \"s1.final.next-morning\">>\n<<endif>>\n<<travel_story \"s1.home.bedroom-morning\">>\n<<set_flag \"story.s1.final-morning.completed\">>\n<<jump Done>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "JOMO",
+        "priority": 990
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JOMO",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.nozomi-home.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.jomo.final-morning": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-nozomi-outside-guards",
     "Title": "Reach Nozomi — warehouse guards",
     "Description": "GameSpot pp62-63: fight the harbor guards before entering the warehouse. Explicit choice, six original distinct TERYB1 bodies and tested alley formation are authored adaptations. Only actual combat success saves this independent victory; no warehouse, rescue, money, items or calendar effects. Failure/cancel remains retryable.",

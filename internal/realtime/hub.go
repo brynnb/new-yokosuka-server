@@ -53,6 +53,7 @@ var validWorlds = map[string]struct{}{
 	"ma00":        {},
 	"ma00race":    {},
 	"nbik":        {},
+	"nbik-home":   {},
 	"tery":        {},
 	"arcade":      {},
 	"op00":        {},
