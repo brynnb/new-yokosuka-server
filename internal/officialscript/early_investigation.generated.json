@@ -1,5 +1,134 @@
 [
   {
+    "Slug": "story-s1-terry-interrogation",
+    "Title": "Terry's last attack",
+    "Description": "GameSpot p65: Terry challenges Gui Zhang after the independently won70-man battle; A QTE precedes interrogation. Original TERY0/1/2 films, motion, voices and effects; held input samples, wide shot, root/pipe choreography, two-second window and restart are authored adaptations. Two exact English voices are absent and explicitly unavailable. Cancelled or failed input saves nothing; acknowledged success alone saves the independent clue.",
+    "Summary": "Original final approach, actual server-owned A input, original outcome motions and interrogation. Independent saved Hong Kong clue after the ending; no home, gifts, Chai or departure outcome.",
+    "NativeSources": [
+      {
+        "role": "original-final-attack-and-interrogation",
+        "locator": "disc3/SCENE/03/MFBT/TERY.PKS",
+        "sha256": "108f7026e765552e93a8b3d6974d60a682aba59390cb9933b4bdfa313c9edc07"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFBT AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.seventy-man.completed\") || flag_set(\"story.s1.terry-interrogation.completed\") || !actor_in_bounds(\"AKIR\", \"s1.mfbt.terry-interrogation\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Confront Terry\n    <<jump Introduction>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: Introduction\n---\n<<start_activity \"s1.mfbt.terry-final-intro.scene\">>\n<<jump Attempt>>\n===\ntitle: Attempt\n---\n<<play_sequence \"s1.mfbt.terry-finisher-ready.start\">>\n<<start_challenge \"s1.mfbt.terry-finisher\">>\n<<play_sequence \"s1.mfbt.terry-finisher-ready.finish\">>\n<<if challenge_result(\"s1.mfbt.terry-finisher\") == \"success\">>\n<<play_sequence \"s1.mfbt.terry-finisher-win.start\">>\n<<play_sequence \"s1.mfbt.terry-finisher-win.finish\">>\n<<start_activity \"s1.mfbt.terry-final-success.scene\">>\n<<start_activity \"s1.mfbt.terry-interrogation.scene\">>\n<<set_flag \"story.s1.terry-interrogation.completed\">>\n<<set_flag \"notebook.s1.lan-di-hong-kong\">>\n<<complete>>\n<<else>>\n<<play_sequence \"s1.mfbt.terry-finisher-failure.start\">>\n<<play_sequence \"s1.mfbt.terry-finisher-failure.finish\">>\n-> Try again\n    <<jump Attempt>>\n-> Leave it for now\n    <<complete>>\n<<endif>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFBT",
+        "priority": 973
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFBT",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.seventy-man.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfbt.terry-interrogation": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-gui-after-battle",
+    "Title": "Speak with Gui Zhang after the battle",
+    "Description": "GameSpot p65 orders the Gui Zhang discussion then05:21 home arrival. Original TLYE film and MAP_TLYE geometry; confirmed cinematic relocation and automatic home travel are authored transitions. After acknowledgement, choose the next05:21 without rewinding a late save. Own milestone, calendar and established bedside destination settle atomically. Cancelling preserves the earned battle and interrogation but grants no home/rest/departure outcome.",
+    "Summary": "Original TLYE cast, camera, motion, voices, BGM106 and temporarily leased pier geometry. Separate acknowledged next05:21 home return; no departure gifts or final Chai victory.",
+    "NativeSources": [
+      {
+        "role": "original-pier-conversation-and-geometry",
+        "locator": "disc3/SCENE/03/MFBT/TLYE.PKS",
+        "sha256": "470c9c4ef3ac227ed6ed3c9ffa9328816b948dec88dcefba8a88e3f58e2896fc"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFBT AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.terry-interrogation.completed\") || flag_set(\"story.s1.gui-after-battle.completed\") || !actor_in_bounds(\"AKIR\", \"s1.mfbt.gui-after-battle\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Speak with Gui Zhang\n    <<jump Conversation>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: Conversation\n---\n<<start_activity \"s1.mfbt.gui-after-battle.scene\">>\n// Choose the next 05:21, preserving late saves rather than rewinding them.\n<<if game_hour() < 5.35>>\n<<advance_story_time \"s1.departure.dawn\">>\n<<else>>\n<<advance_story_time \"s1.departure.next-dawn\">>\n<<endif>>\n<<travel_story \"s1.home.bedroom-morning\">>\n<<set_flag \"story.s1.gui-after-battle.completed\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFBT",
+        "priority": 974
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFBT",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.terry-interrogation.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfbt.gui-after-battle": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-departure-rest",
+    "Title": "Rest before leaving Yokosuka",
+    "Description": "Guide p65:05:21 home, sleep,08:30 departure morning. Reuse tested bedside bounds and ordinary authoritative clock/travel commands. Sleep/stay choice and condensed waking are authored; no unrelated dream or fabricated native initialization. Save only own rest receipt and next08:30 bedside arrival; no money, item, training or final battle grant.",
+    "Summary": "Explicit bedside rest after the separately saved home return. Existing personal clock/destination settlement advances to the next08:30. Sleep/wake is condensed, not a film, gift or departure result.",
+    "NativeSources": [
+      {
+        "role": "original-post-battle-continuation",
+        "locator": "disc3/SCENE/03/MFBT/TLYE.PKS",
+        "sha256": "470c9c4ef3ac227ed6ed3c9ffa9328816b948dec88dcefba8a88e3f58e2896fc"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 JOMO AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.gui-after-battle.completed\") || flag_set(\"story.s1.departure-rest.completed\") || !actor_in_bounds(\"AKIR\", \"s1.jomo.departure-rest\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Sleep until 8:30 a.m.\n    <<jump Sleep>>\n-> Stay awake\n    <<jump Done>>\n===\ntitle: Sleep\n---\n<<if game_hour() < 8.5>>\n<<advance_story_time \"s1.departure.morning\">>\n<<else>>\n<<advance_story_time \"s1.departure.next-morning\">>\n<<endif>>\n<<travel_story \"s1.home.bedroom-morning\">>\n<<set_flag \"story.s1.departure-rest.completed\">>\n<<jump Done>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "JOMO",
+        "priority": 991
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JOMO",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.gui-after-battle.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.jomo.departure-rest": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-seventy-man",
     "Title": "Ryo and Gui Zhang against the Mad Angels",
     "Description": "GameSpot pp64-65 establishes70 opponents including3 bosses and Gui Zhang alongside Ryo. Original MFBT models and existing moves; authored clear-floor relocation, ten reinforcements, health/balance, ally survival and brief boss framing. Native roster, original boss entrance films and AI are not reconstructed. All70 require server-simulated knockouts before independent victory acknowledgement. Cancellation grants nothing and preserves the preceding alliance.",
