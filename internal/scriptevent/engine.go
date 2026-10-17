@@ -223,7 +223,7 @@ func (engine *Engine) Advance(
 		if result == "" {
 			return active.combatYield(now), nil
 		}
-		if err := engine.recordTrace(ctx, active, active.lastRuntimeSequence, "runtime", "combat_"+result, active.combat.view(now)); err != nil {
+		if err := engine.recordTrace(ctx, active, active.lastRuntimeSequence, "runtime", "combat_"+result, active.combat.view()); err != nil {
 			return Yield{}, engine.fail(ctx, active, "trace", err)
 		}
 		if active.state.facts.ActivityResults == nil {
@@ -257,7 +257,7 @@ func (engine *Engine) Advance(
 	if err := engine.renewEventLease(ctx, active, renewal, now); err != nil {
 		return Yield{}, err
 	}
-	if active.challenge == nil && (input.Type == "challengeReady" || input.Type == "challengeInput" || input.Type == "challengePoll" || input.Type == "challengeMove") {
+	if active.challenge == nil && (input.Type == "challengeReady" || input.Type == "challengeResult" || input.Type == "challengePoll" || input.Type == "challengeMove") {
 		return Yield{}, ErrStaleChallengeInput
 	}
 	if active.challenge != nil && input.Type != "cancel" {

@@ -64,7 +64,7 @@ func TestBikerChaseRequiresTwelveInputsAndAtomicArrival(t *testing.T) {
 			advance(scriptruntime.Select(y.Options[0].ID))
 			buttons := []string{"Left", "Right", "A", "Left", "Left", "A", "Right", "Right", "Right", "Left", "Left", "Right"}
 			var old string
-			for i, button := range buttons {
+			for i := range buttons {
 				if y.RuntimeEvent.Name != "play_sequence" {
 					t.Fatal("missing moving chase beat", i, y)
 				}
@@ -92,15 +92,15 @@ func TestBikerChaseRequiresTwelveInputsAndAtomicArrival(t *testing.T) {
 					}
 				}
 				advance(scriptruntime.Input{Type: "challengeReady", ChallengeToken: token})
-				if y.Challenge.Button != button {
-					t.Fatal("wrong walkthrough button", i, y.Challenge)
+				if !y.Challenge.Ready {
+					t.Fatal("client attempt not ready", y.Challenge)
 				}
 				if i == 11 && (scenario == "wrong-last" || scenario == "timeout-last") {
 					if scenario == "wrong-last" {
-						advance(scriptruntime.Input{Type: "challengeInput", ChallengeToken: token, Button: "Down"})
+						advance(scriptruntime.Input{Type: "challengeResult", ChallengeToken: token, ChallengeOutcome: "failure"})
 					} else {
 						now = now.Add(3 * time.Second)
-						advance(scriptruntime.Input{Type: "challengePoll", ChallengeToken: token})
+						advance(scriptruntime.Input{Type: "challengeResult", ChallengeToken: token, ChallengeOutcome: "failure"})
 					}
 					advance(scriptruntime.Continue())
 					advance(scriptruntime.Continue())
@@ -112,14 +112,14 @@ func TestBikerChaseRequiresTwelveInputsAndAtomicArrival(t *testing.T) {
 					if y.Challenge == nil || y.Challenge.Token == token || y.Challenge.Ready {
 						t.Fatal("retry did not start a fresh first beat", y)
 					}
-					advance(scriptruntime.Input{Type: "challengeInput", ChallengeToken: token, Button: "Left"})
+					advance(scriptruntime.Input{Type: "challengeResult", ChallengeToken: token, ChallengeOutcome: "failure"})
 					if y.Challenge.Ready {
 						t.Fatal("old input answered retry")
 					}
 					advance(scriptruntime.Cancel())
 					return
 				}
-				advance(scriptruntime.Input{Type: "challengeInput", ChallengeToken: token, Button: button})
+				advance(scriptruntime.Input{Type: "challengeResult", ChallengeToken: token, ChallengeOutcome: "success"})
 				old = token
 				if len(repo.completed) > 0 {
 					t.Fatal("chase settled before final presentation cleanup")
@@ -205,7 +205,7 @@ func TestCharlieNeedsBothActualVictoriesBeforeOriginalInterrogation(t *testing.T
 				advance(scriptruntime.Input{Type: "combatReady", CombatToken: token})
 				if (wave == 0 && scenario == "first-timeout") || (wave == 1 && scenario == "second-timeout") {
 					now = now.Add(5 * time.Minute)
-					advance(scriptruntime.Continue())
+					advance(scriptruntime.Input{Type: "combatResult", CombatToken: token, Combat: &scriptruntime.CombatResult{Outcome: "failure"}})
 				} else {
 					outcome := "success"
 					if scenario == "defeat" {

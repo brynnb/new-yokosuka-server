@@ -35,16 +35,16 @@ type functionDefinition struct {
 }
 
 type Input struct {
-	Type           string            `json:"type"`
-	QueryID        *int              `json:"queryId,omitempty"`
-	OptionID       *int              `json:"optionId,omitempty"`
-	Value          *Value            `json:"value,omitempty"`
-	ChallengeToken string            `json:"challengeToken,omitempty"`
-	Button         string            `json:"button,omitempty"`
-	CombatToken    string            `json:"combatToken,omitempty"`
-	Combat         *CombatResult     `json:"combat,omitempty"`
-	Navigation     *NavigationIntent `json:"navigation,omitempty"`
-	Driving        *DrivingIntent    `json:"driving,omitempty"`
+	Type             string            `json:"type"`
+	QueryID          *int              `json:"queryId,omitempty"`
+	OptionID         *int              `json:"optionId,omitempty"`
+	Value            *Value            `json:"value,omitempty"`
+	ChallengeToken   string            `json:"challengeToken,omitempty"`
+	ChallengeOutcome string            `json:"challengeOutcome,omitempty"`
+	CombatToken      string            `json:"combatToken,omitempty"`
+	Combat           *CombatResult     `json:"combat,omitempty"`
+	Navigation       *NavigationIntent `json:"navigation,omitempty"`
+	Driving          *DrivingIntent    `json:"driving,omitempty"`
 }
 
 type DrivingIntent struct {

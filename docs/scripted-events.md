@@ -119,15 +119,19 @@ Each character may have at most one active script event. The server owns the
 run lease, selected script/version, current node, variables, choices, effects,
 trace, and per-character story state. Supported advance actions are
 `continue`, `select`, and `cancel`; option selection includes an option ID.
-Registered timed challenges also accept `challenge_ready`, `challenge_input`
-and `challenge_poll`, carrying the current prompt token. The shared closed
-button vocabulary is A/B and Left/Right/Up/Down in `challenges.json`; the client
-uses the identical projected catalog for keyboard/touch presentation.
-Timestamps and a browser-reported success boolean are never accepted. The server
-checks order and its own response deadlines, then supplies `challenge_result`
-to the current Yarn run. Stale tokens do not answer a new prompt. A failed or
-cancelled challenge cannot settle the success branch. The alley definition's
-two-second timing and strict restart policy are explicit adaptations.
+Personal cinematic QTEs and move lessons accept `challenge_ready`,
+`challenge_poll`, and `challenge_result`, carrying the current attempt token.
+The result includes `challengeOutcome: "success" | "failure"`. The browser owns
+prompt timing, button order, simultaneous inputs and move-completion detection;
+it sends no per-button traffic. Old `challenge_input` requests are rejected.
+Ready/poll replies contain ID/label/token/kind/readiness, not a deadline or next
+button. The server verifies ownership, current attempt, readiness and allowed
+outcome, then supplies `challenge_result` to Yarn. Stale tokens cannot finish a
+new attempt, and Continue/film skip cannot win. Results are intentionally trusted.
+Current QTE windows are authored two-second adaptations, not native timings.
+The two `kind: "training"` lessons use the client's regular combat controls and
+actual moves, with nonlethal instructors and no time limit. Other challenge kinds
+(navigation, driving and forklift work/races) retain their existing protocols.
 
 Personal Story combat is client-simulated and intentionally trusts the player's
 reported outcome. The browser uses the same complete combat engine as Practice:
@@ -139,13 +143,14 @@ None of those mechanics run on this server.
 actions are `combat_ready`, `combat_poll` (a five-second client keepalive), and
 `combat_result` with `combat: {"outcome":"success"}`. Allowed outcomes are
 `success`, `defeated`, `failure`, or `practiced`, constrained per encounter.
-The yield contains only ID, label, token, readiness and remaining time.
-Preparation is capped at two minutes; readiness starts the encounter's total
-deadline, which duplicate readiness cannot extend. No movement/attack stream
+The yield contains only ID, label, token and readiness.
+Preparation is capped at two minutes; the browser owns gameplay duration too,
+so a delayed network packet cannot turn a completed fight into a timeout.
+No movement/attack stream
 or server-side pose snapshots remain. Old `combat_input` requests are rejected.
 
 The server still checks account/character/run ownership, the current attempt,
-readiness, allowed outcome, lease and total deadline. Ordinary Continue or film
+readiness, allowed outcome and the durable run lease. Ordinary Continue or film
 skip cannot win. A modified client can submit an allowed outcome early: this is
 an accepted personal-Story trust policy, not an anti-cheat boundary. Friendly
 practice remains nonlethal on the client and reports `practiced`, not victory.

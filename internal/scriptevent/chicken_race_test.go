@@ -122,9 +122,9 @@ func TestChickenRaceRequiresWinningInputsAndAcknowledgedEnding(t *testing.T) {
 			if scenario == "wrong-retry" || scenario == "timeout-retry" {
 				if scenario == "timeout-retry" {
 					now = now.Add(3 * time.Second)
-					advance(scriptruntime.Input{Type: "challengePoll", ChallengeToken: token})
+					advance(scriptruntime.Input{Type: "challengeResult", ChallengeToken: token, ChallengeOutcome: "failure"})
 				} else {
-					advance(scriptruntime.Input{Type: "challengeInput", ChallengeToken: token, Button: "B"})
+					advance(scriptruntime.Input{Type: "challengeResult", ChallengeToken: token, ChallengeOutcome: "failure"})
 				}
 				if y.RuntimeEvent.Name != "play_sequence" {
 					t.Fatal("failure did not release tableau", y)
@@ -143,20 +143,7 @@ func TestChickenRaceRequiresWinningInputsAndAcknowledgedEnding(t *testing.T) {
 				}
 				advance(scriptruntime.Input{Type: "challengeReady", ChallengeToken: y.Challenge.Token})
 			}
-			for index, button := range []string{"A", "Down", "Left", "Right"} {
-				if y.Challenge.Index != index || y.Challenge.Button != button {
-					t.Fatal("wrong winning order", y)
-				}
-				old := y.Challenge.Token
-				advance(scriptruntime.Input{Type: "challengeInput", ChallengeToken: old, Button: button})
-				assertUnsettled()
-				if index == 0 {
-					advance(scriptruntime.Input{Type: "challengeInput", ChallengeToken: old, Button: "Down"})
-					if y.Challenge.Index != 1 {
-						t.Fatal("stale token advanced prompt")
-					}
-				}
-			}
+			advance(scriptruntime.Input{Type: "challengeResult", ChallengeToken: y.Challenge.Token, ChallengeOutcome: "success"})
 			if y.RuntimeEvent.Type != "line" {
 				t.Fatal("missing outcome caption", y)
 			}

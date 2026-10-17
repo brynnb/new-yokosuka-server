@@ -184,7 +184,7 @@ func TestGaoRescueRequiresFightAndQTEBeforeAtomicClue(t *testing.T) {
 		}
 		y = advance(y, scriptruntime.Input{Type: "challengeReady", ChallengeToken: y.Challenge.Token})
 		oldToken := y.Challenge.Token
-		y = advance(y, scriptruntime.Input{Type: "challengeInput", ChallengeToken: oldToken, Button: "B"})
+		y = advance(y, scriptruntime.Input{Type: "challengeResult", ChallengeToken: oldToken, ChallengeOutcome: "failure"})
 		y = drain(y)
 		kind(y, "options")
 		assertSaved(false)
@@ -197,12 +197,12 @@ func TestGaoRescueRequiresFightAndQTEBeforeAtomicClue(t *testing.T) {
 		// Stale input while a newer prompt is open is deliberately ignored,
 		// not a fatal transport error. It must preserve that exact prompt.
 		currentToken := y.Challenge.Token
-		y = advance(y, scriptruntime.Input{Type: "challengeInput", ChallengeToken: oldToken, Button: "A"})
-		if y.Challenge == nil || y.Challenge.Token != currentToken || y.Challenge.Ready || y.Challenge.Index != 0 {
+		y = advance(y, scriptruntime.Input{Type: "challengeResult", ChallengeToken: oldToken, ChallengeOutcome: "success"})
+		if y.Challenge == nil || y.Challenge.Token != currentToken || y.Challenge.Ready {
 			t.Fatal("stale QTE input advanced the retry")
 		}
 		y = advance(y, scriptruntime.Input{Type: "challengeReady", ChallengeToken: y.Challenge.Token})
-		y = advance(y, scriptruntime.Input{Type: "challengeInput", ChallengeToken: y.Challenge.Token, Button: "A"})
+		y = advance(y, scriptruntime.Input{Type: "challengeResult", ChallengeToken: y.Challenge.Token, ChallengeOutcome: "success"})
 		kind(y, "command")
 		assertSaved(false)
 		if finish {

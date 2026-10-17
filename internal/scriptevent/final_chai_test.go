@@ -99,7 +99,7 @@ func TestFinalChaiRequiresRealVictoryAndIndependentQuestioning(t *testing.T) {
 			}
 			if scenario == "timeout-retry" {
 				now = now.Add(241 * time.Second)
-				advance(scriptruntime.Continue())
+				advance(scriptruntime.Input{Type: "combatResult", CombatToken: token, Combat: &scriptruntime.CombatResult{Outcome: "failure"}})
 				pending()
 				choose(0)
 				if y.Combat == nil || y.Combat.Token == token || y.Combat.Ready {
@@ -253,9 +253,9 @@ func TestFinalChaiCounterRequiresFourInputsAndAcknowledgedWaterEnding(t *testing
 			if scenario == "wrong-retry" || scenario == "expiry-retry" || scenario == "leave" {
 				if scenario == "expiry-retry" {
 					now = now.Add(3 * time.Second)
-					advance(scriptruntime.Input{Type: "challengePoll", ChallengeToken: token})
+					advance(scriptruntime.Input{Type: "challengeResult", ChallengeToken: token, ChallengeOutcome: "failure"})
 				} else {
-					advance(scriptruntime.Input{Type: "challengeInput", ChallengeToken: token, Button: "Left"})
+					advance(scriptruntime.Input{Type: "challengeResult", ChallengeToken: token, ChallengeOutcome: "failure"})
 				}
 				ack("play_sequence", "s1.mend.chai-counter-ready.finish")
 				if scenario == "leave" {
@@ -270,20 +270,7 @@ func TestFinalChaiCounterRequiresFourInputsAndAcknowledgedWaterEnding(t *testing
 				}
 				advance(scriptruntime.Input{Type: "challengeReady", ChallengeToken: y.Challenge.Token})
 			}
-			for index, button := range []string{"Down", "A", "A", "B"} {
-				if y.Challenge == nil || y.Challenge.Index != index || y.Challenge.Button != button {
-					t.Fatal("wrong winning order", y)
-				}
-				old := y.Challenge.Token
-				advance(scriptruntime.Input{Type: "challengeInput", ChallengeToken: old, Button: button})
-				pending()
-				if index == 1 {
-					advance(scriptruntime.Input{Type: "challengeInput", ChallengeToken: old, Button: "A"})
-					if y.Challenge.Index != 2 {
-						t.Fatal("stale repeated A advanced")
-					}
-				}
-			}
+			advance(scriptruntime.Input{Type: "challengeResult", ChallengeToken: y.Challenge.Token, ChallengeOutcome: "success"})
 			ack("play_sequence", "s1.mend.chai-counter-ready.finish")
 			if scenario == "cancel-win" {
 				advance(scriptruntime.Cancel())

@@ -109,7 +109,7 @@ func testMorningRaceDay(t *testing.T, day string) {
 				t.Fatal("vehicle lease did not start")
 			}
 			advance(scriptruntime.Continue())
-			advance(scriptruntime.Input{Type: "challengeInput", ChallengeToken: token, Button: "A"})
+			advance(scriptruntime.Input{Type: "challengeInput", ChallengeToken: token})
 			if y.Challenge == nil || len(repo.completed) > 0 {
 				t.Fatal("acknowledging input won race")
 			}

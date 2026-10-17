@@ -9,7 +9,7 @@ import (
 	"github.com/brynnb/new-yokosuka-server/internal/store"
 )
 
-func TestTomLessonRequiresActualInputAndAnIndependentAcknowledgedDecision(t *testing.T) {
+func TestTomLessonRequiresClientTrainingResultAndAnIndependentAcknowledgedDecision(t *testing.T) {
 	ctx, compiled, compiler := compileHarborStory(t, "tom-lesson")
 	for _, scenario := range []string{"missing-prerequisite", "wrong-hours", "wrong-bounds", "free-roam", "opening-incomplete", "already-complete", "leave", "cancel-offer", "decline", "cancel-demo", "cancel-ready", "wrong-retry", "timeout-retry", "stop", "cancel-ending", "success"} {
 		t.Run(scenario, func(t *testing.T) {
@@ -62,12 +62,7 @@ func TestTomLessonRequiresActualInputAndAnIndependentAcknowledgedDecision(t *tes
 					t.Fatal("wrong original branch", part, y)
 				}
 			}
-			sequence := func(name string) {
-				t.Helper()
-				if y.RuntimeEvent.Name != "play_sequence" || *y.RuntimeEvent.Arguments[0].Value != name {
-					t.Fatal("wrong practice ownership", name, y)
-				}
-			}
+
 			selectOption := func(index int) {
 				t.Helper()
 				if y.RuntimeEvent.Type != "options" || len(y.Options) != 2 {
@@ -105,8 +100,6 @@ func TestTomLessonRequiresActualInputAndAnIndependentAcknowledgedDecision(t *tes
 					return
 				}
 				advance(scriptruntime.Continue())
-				sequence("s1.mfsy.tom-practice.start")
-				advance(scriptruntime.Continue())
 				if y.Challenge == nil || y.Challenge.Ready {
 					t.Fatal("missing challenge readiness", y)
 				}
@@ -120,12 +113,10 @@ func TestTomLessonRequiresActualInputAndAnIndependentAcknowledgedDecision(t *tes
 				if scenario == "wrong-retry" || scenario == "timeout-retry" || scenario == "stop" {
 					if scenario == "timeout-retry" {
 						now = now.Add(3 * time.Second)
-						advance(scriptruntime.Input{Type: "challengePoll", ChallengeToken: token})
+						advance(scriptruntime.Input{Type: "challengeResult", ChallengeToken: token, ChallengeOutcome: "failure"})
 					} else {
-						advance(scriptruntime.Input{Type: "challengeInput", ChallengeToken: token, Button: "B"})
+						advance(scriptruntime.Input{Type: "challengeResult", ChallengeToken: token, ChallengeOutcome: "failure"})
 					}
-					sequence("s1.mfsy.tom-practice.finish")
-					advance(scriptruntime.Continue())
 					unsettled()
 					if scenario == "stop" {
 						selectOption(1)
@@ -133,8 +124,6 @@ func TestTomLessonRequiresActualInputAndAnIndependentAcknowledgedDecision(t *tes
 						advance(scriptruntime.Continue())
 					} else {
 						selectOption(0)
-						sequence("s1.mfsy.tom-practice.start")
-						advance(scriptruntime.Continue())
 						if y.Challenge.Token == token {
 							t.Fatal("retry reused token")
 						}
@@ -142,25 +131,8 @@ func TestTomLessonRequiresActualInputAndAnIndependentAcknowledgedDecision(t *tes
 					}
 				}
 				if !declined {
-					for index, button := range []string{"Up", "Up", "A", "A"} {
-						if y.Challenge == nil || y.Challenge.Index != index || y.Challenge.Button != button {
-							t.Fatal("wrong winning input", index, y)
-						}
-						old := y.Challenge.Token
-						advance(scriptruntime.Input{Type: "challengeInput", ChallengeToken: old, Button: button})
-						unsettled()
-						if index == 0 {
-							advance(scriptruntime.Input{Type: "challengeInput", ChallengeToken: old, Button: "A"})
-							if y.Challenge.Index != 1 {
-								t.Fatal("stale input advanced")
-							}
-						}
-					}
-					for _, name := range []string{"s1.mfsy.tom-practice.finish", "s1.mfsy.tom-practice-kick.start", "s1.mfsy.tom-practice-kick.finish"} {
-						sequence(name)
-						advance(scriptruntime.Continue())
-						unsettled()
-					}
+					advance(scriptruntime.Input{Type: "challengeResult", ChallengeToken: y.Challenge.Token, ChallengeOutcome: "success"})
+
 					activity("success")
 					if scenario == "cancel-ending" {
 						advance(scriptruntime.Cancel())

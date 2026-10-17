@@ -217,6 +217,9 @@ func (h *Hub) HandleScriptEventAdvance(client *Client, request protocol.ScriptEv
 		return h.rejectScriptEvent(client, request.RequestID, request.RunID, "invalid_request", "Invalid script event response.")
 	}
 	var input scriptruntime.Input
+	if request.ChallengeOutcome != "" && request.Action != "challenge_result" {
+		return h.rejectScriptEvent(client, request.RequestID, request.RunID, "invalid_request", "Unexpected challenge result.")
+	}
 	if (request.Combat != nil || request.CombatToken != "") && request.Action != "combat_ready" && request.Action != "combat_poll" && request.Action != "combat_result" {
 		return h.rejectScriptEvent(client, request.RequestID, request.RunID, "invalid_request", "Unexpected combat response.")
 	}
@@ -240,12 +243,12 @@ func (h *Hub) HandleScriptEventAdvance(client *Client, request protocol.ScriptEv
 		}
 		kind := map[string]string{"combat_ready": "combatReady", "combat_poll": "combatPoll", "combat_result": "combatResult"}[request.Action]
 		input = scriptruntime.Input{Type: kind, CombatToken: request.CombatToken, Combat: request.Combat}
-	case "challenge_ready", "challenge_input", "challenge_poll":
-		if request.OptionID != nil || len(request.ChallengeToken) != 32 || request.Action == "challenge_input" && !scriptevent.ValidChallengeButton(request.Button) || request.Action != "challenge_input" && request.Button != "" {
+	case "challenge_ready", "challenge_result", "challenge_poll":
+		if request.OptionID != nil || len(request.ChallengeToken) != 32 || request.Button != "" || request.Action == "challenge_result" && request.ChallengeOutcome != "success" && request.ChallengeOutcome != "failure" {
 			return h.rejectScriptEvent(client, request.RequestID, request.RunID, "invalid_request", "Invalid challenge response.")
 		}
-		kind := map[string]string{"challenge_ready": "challengeReady", "challenge_input": "challengeInput", "challenge_poll": "challengePoll"}[request.Action]
-		input = scriptruntime.Input{Type: kind, ChallengeToken: request.ChallengeToken, Button: request.Button}
+		kind := map[string]string{"challenge_ready": "challengeReady", "challenge_result": "challengeResult", "challenge_poll": "challengePoll"}[request.Action]
+		input = scriptruntime.Input{Type: kind, ChallengeToken: request.ChallengeToken, ChallengeOutcome: request.ChallengeOutcome}
 	case "continue":
 		if request.OptionID != nil {
 			return h.rejectScriptEvent(client, request.RequestID, request.RunID, "invalid_request", "Continue does not accept an option.")

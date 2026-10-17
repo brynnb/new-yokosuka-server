@@ -32,17 +32,16 @@ func TestCombatContractOwnsResultsNotSimulation(t *testing.T) {
 			if _, err = a.respond(scriptruntime.Input{Type: "combatReady", CombatToken: a.token}, now); err != nil {
 				t.Fatal(err)
 			}
-			started := a.started
 			a.respond(scriptruntime.Input{Type: "combatReady", CombatToken: a.token}, now.Add(time.Second))
-			if a.started != started {
-				t.Fatal("duplicate readiness extended attempt")
+			if !a.ready || a.token != finish.CombatToken {
+				t.Fatal("duplicate readiness changed attempt")
 			}
 			got, err := a.respond(finish, now.Add(10*time.Second))
 			if err != nil || got != outcome {
 				t.Fatal(def.ID, outcome, got, err)
 			}
-			b, _ := json.Marshal(a.view(now))
-			for _, field := range []string{"actors", "health", "wave", "sequence"} {
+			b, _ := json.Marshal(a.view())
+			for _, field := range []string{"actors", "health", "wave", "sequence", "remainingMs"} {
 				if strings.Contains(string(b), `"`+field+`"`) {
 					t.Fatal("simulation leaked into server contract", string(b))
 				}
@@ -71,8 +70,8 @@ func TestCombatResultPolicyExpiryAndKeepalive(t *testing.T) {
 	if other.ready {
 		t.Fatal("old token readied another attempt")
 	}
-	if result, err := a.respond(scriptruntime.Input{Type: "combatResult", CombatToken: a.token, Combat: &scriptruntime.CombatResult{Outcome: "practiced"}}, now.Add(5*time.Minute)); err != nil || result != "failure" {
-		t.Fatal("expired result accepted", result, err)
+	if result, err := a.respond(scriptruntime.Input{Type: "combatResult", CombatToken: a.token, Combat: &scriptruntime.CombatResult{Outcome: "practiced"}}, now.Add(5*time.Minute)); err != nil || result != "practiced" {
+		t.Fatal("server re-timed the client's result", result, err)
 	}
 	if result, _ := other.respond(scriptruntime.Input{Type: "combatReady", CombatToken: other.token}, now.Add(3*time.Minute)); result != "failure" {
 		t.Fatal("unbounded preparation")

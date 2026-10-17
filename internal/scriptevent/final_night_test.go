@@ -113,7 +113,7 @@ func TestFinalNightStepsRequireIndependentAcknowledgedOutcomes(t *testing.T) {
 						advance(scriptruntime.Input{Type: "combatReady", CombatToken: token})
 						if scenario == "retry" {
 							now = now.Add(5 * time.Minute)
-							advance(scriptruntime.Continue())
+							advance(scriptruntime.Input{Type: "combatResult", CombatToken: token, Combat: &scriptruntime.CombatResult{Outcome: "failure"}})
 							pending()
 							choose(0)
 							if y.Combat == nil || y.Combat.Token == token {
@@ -143,11 +143,11 @@ func TestFinalNightStepsRequireIndependentAcknowledgedOutcomes(t *testing.T) {
 							return
 						}
 						advance(scriptruntime.Input{Type: "challengeReady", ChallengeToken: token})
-						if y.Challenge.Button != "Right" {
-							t.Fatal("ready challenge does not require Right", y.Challenge)
+						if !y.Challenge.Ready {
+							t.Fatal("client attempt not ready", y.Challenge)
 						}
 						if scenario == "retry" {
-							advance(scriptruntime.Input{Type: "challengeInput", ChallengeToken: token, Button: "Left"})
+							advance(scriptruntime.Input{Type: "challengeResult", ChallengeToken: token, ChallengeOutcome: "failure"})
 							ack("play_sequence", "s1.mfbt.pipe-ready.finish")
 							choose(0)
 							ack("play_sequence", "s1.mfbt.pipe-ready.start")
@@ -157,14 +157,14 @@ func TestFinalNightStepsRequireIndependentAcknowledgedOutcomes(t *testing.T) {
 							token = y.Challenge.Token
 							advance(scriptruntime.Input{Type: "challengeReady", ChallengeToken: token})
 							now = now.Add(3 * time.Second)
-							advance(scriptruntime.Input{Type: "challengePoll", ChallengeToken: token})
+							advance(scriptruntime.Input{Type: "challengeResult", ChallengeToken: token, ChallengeOutcome: "failure"})
 							ack("play_sequence", "s1.mfbt.pipe-ready.finish")
 							choose(0)
 							ack("play_sequence", "s1.mfbt.pipe-ready.start")
 							token = y.Challenge.Token
 							advance(scriptruntime.Input{Type: "challengeReady", ChallengeToken: token})
 						}
-						advance(scriptruntime.Input{Type: "challengeInput", ChallengeToken: token, Button: "Right"})
+						advance(scriptruntime.Input{Type: "challengeResult", ChallengeToken: token, ChallengeOutcome: "success"})
 						ack("play_sequence", "s1.mfbt.pipe-ready.finish")
 						ack("play_sequence", "s1.mfbt.pipe-counter.start")
 						ack("play_sequence", "s1.mfbt.pipe-counter.finish")

@@ -84,7 +84,7 @@ func testMarkRescue(t *testing.T, part string) {
 			lastFight := y.Combat
 			if ending == "timeout-retry" {
 				now = now.Add(5 * time.Minute)
-				advance(scriptruntime.Continue())
+				advance(scriptruntime.Input{Type: "combatResult", CombatToken: token, Combat: &scriptruntime.CombatResult{Outcome: "failure"}})
 			} else {
 				outcome := "success"
 				if ending == "defeat-retry" {
@@ -760,7 +760,7 @@ func TestSecondWorkdayWavesNeedBothVictoriesAndAcknowledgedClue(t *testing.T) {
 			if ending == "timeout-second" {
 				advance(scriptruntime.Input{Type: "combatReady", CombatToken: secondToken})
 				now = now.Add(5 * time.Minute)
-				advance(scriptruntime.Continue())
+				advance(scriptruntime.Input{Type: "combatResult", CombatToken: secondToken, Combat: &scriptruntime.CombatResult{Outcome: "failure"}})
 				if y.RuntimeEvent.Type != "options" || len(repo.completed) > 0 {
 					t.Fatal("failed second wave settled", y)
 				}

@@ -106,7 +106,7 @@ func TestJimmyChaseRequiresAllInputsAndCaptureAcknowledgement(t *testing.T) {
 			command("start_activity", "s1.d000.jimmy-knock.scene")
 			y = advance(scriptruntime.Continue())
 			var oldToken string
-			for i, button := range buttons {
+			for i := range buttons {
 				command("play_sequence", fmtBeat(i+1, "start"))
 				if ending == "cancel-running" {
 					advance(scriptruntime.Cancel())
@@ -133,15 +133,15 @@ func TestJimmyChaseRequiresAllInputsAndCaptureAcknowledgement(t *testing.T) {
 					}
 				}
 				y = advance(scriptruntime.Input{Type: "challengeReady", ChallengeToken: token})
-				if y.Challenge.Button != button {
-					t.Fatal("wrong original button order", i, y.Challenge)
+				if !y.Challenge.Ready {
+					t.Fatal("client attempt not ready", y.Challenge)
 				}
 				if ending == "wrong" || ending == "timeout-retry" {
 					if ending == "wrong" {
-						y = advance(scriptruntime.Input{Type: "challengeInput", ChallengeToken: token, Button: "Down"})
+						y = advance(scriptruntime.Input{Type: "challengeResult", ChallengeToken: token, ChallengeOutcome: "failure"})
 					} else {
 						now = now.Add(3 * time.Second)
-						y = advance(scriptruntime.Input{Type: "challengePoll", ChallengeToken: token})
+						y = advance(scriptruntime.Input{Type: "challengeResult", ChallengeToken: token, ChallengeOutcome: "failure"})
 					}
 					command("play_sequence", fmtBeat(i+1, "finish"))
 					y = advance(scriptruntime.Continue())
@@ -164,7 +164,7 @@ func TestJimmyChaseRequiresAllInputsAndCaptureAcknowledgement(t *testing.T) {
 					if y.Challenge == nil || y.Challenge.Token == token {
 						t.Fatal("retry reused failed challenge")
 					}
-					y = advance(scriptruntime.Input{Type: "challengeInput", ChallengeToken: token, Button: "Left"})
+					y = advance(scriptruntime.Input{Type: "challengeResult", ChallengeToken: token, ChallengeOutcome: "failure"})
 					if y.Challenge == nil || y.Challenge.Ready {
 						t.Fatal("failed token answered retry")
 					}
@@ -174,7 +174,7 @@ func TestJimmyChaseRequiresAllInputsAndCaptureAcknowledgement(t *testing.T) {
 					}
 					return
 				}
-				y = advance(scriptruntime.Input{Type: "challengeInput", ChallengeToken: token, Button: button})
+				y = advance(scriptruntime.Input{Type: "challengeResult", ChallengeToken: token, ChallengeOutcome: "success"})
 				oldToken = token
 			}
 			command("play_sequence", fmtBeat(13, "finish"))
@@ -206,7 +206,7 @@ func TestJimmyChaseRequiresAllInputsAndCaptureAcknowledgement(t *testing.T) {
 			if !flags || !travel {
 				t.Fatal("wrong capture settlement", repo.completed)
 			}
-			if _, e = engine.Advance(ctx, 1, 2, 91, scriptruntime.Input{Type: "challengeInput", ChallengeToken: oldToken, Button: "A"}); e == nil {
+			if _, e = engine.Advance(ctx, 1, 2, 91, scriptruntime.Input{Type: "challengeResult", ChallengeToken: oldToken, ChallengeOutcome: "failure"}); e == nil {
 				t.Fatal("late input reentered completed chase")
 			}
 		})

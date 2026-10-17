@@ -189,10 +189,7 @@ func TestHarborWarehouseInvestigationAndNighttimeEntry(t *testing.T) {
 		if step.challenge {
 			prompt := drain(retry, "challenge")
 			prompt = advance(prompt, scriptruntime.Input{Type: "challengeReady", ChallengeToken: prompt.Challenge.Token})
-			if prompt.Challenge.Button != "Right" {
-				t.Fatal("wrong original flashlight button", prompt.Challenge)
-			}
-			wrong := advance(prompt, scriptruntime.Input{Type: "challengeInput", ChallengeToken: prompt.Challenge.Token, Button: "Left"})
+			wrong := advance(prompt, scriptruntime.Input{Type: "challengeResult", ChallengeToken: prompt.Challenge.Token, ChallengeOutcome: "failure"})
 			options := drain(wrong, "options")
 			assertYield(t, advance(options, scriptruntime.Select(options.Options[1].ID)), "complete", "")
 			unchanged()
@@ -200,13 +197,13 @@ func TestHarborWarehouseInvestigationAndNighttimeEntry(t *testing.T) {
 			// must finish; cancellation at this point remains retryable.
 			prompt = drain(start(), "challenge")
 			prompt = advance(prompt, scriptruntime.Input{Type: "challengeReady", ChallengeToken: prompt.Challenge.Token})
-			caught := advance(prompt, scriptruntime.Input{Type: "challengeInput", ChallengeToken: prompt.Challenge.Token, Button: "Right"})
+			caught := advance(prompt, scriptruntime.Input{Type: "challengeResult", ChallengeToken: prompt.Challenge.Token, ChallengeOutcome: "success"})
 			unchanged()
 			advance(caught, scriptruntime.Cancel())
 			unchanged()
 			prompt = drain(start(), "challenge")
 			prompt = advance(prompt, scriptruntime.Input{Type: "challengeReady", ChallengeToken: prompt.Challenge.Token})
-			retry = advance(prompt, scriptruntime.Input{Type: "challengeInput", ChallengeToken: prompt.Challenge.Token, Button: "Right"})
+			retry = advance(prompt, scriptruntime.Input{Type: "challengeResult", ChallengeToken: prompt.Challenge.Token, ChallengeOutcome: "success"})
 		}
 		settled := drain(retry, "complete")
 		if !settled.State.Flags[step.flag] {

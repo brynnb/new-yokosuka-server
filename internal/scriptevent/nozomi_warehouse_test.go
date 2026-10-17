@@ -99,7 +99,7 @@ func TestNozomiWarehouseBattlesAndDealSettleIndependently(t *testing.T) {
 						advance(scriptruntime.Input{Type: "combatReady", CombatToken: token})
 						if scenario == "interrupted-retry" {
 							now = now.Add(5 * time.Minute)
-							advance(scriptruntime.Continue())
+							advance(scriptruntime.Input{Type: "combatResult", CombatToken: token, Combat: &scriptruntime.CombatResult{Outcome: "failure"}})
 							if y.RuntimeEvent.Type != "options" || len(repo.completed) != 0 {
 								t.Fatal("interruption won", y)
 							}

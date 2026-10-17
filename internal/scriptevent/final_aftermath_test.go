@@ -116,7 +116,7 @@ func TestFinalAftermathSavesEachAcknowledgedStepWithoutFutureOutcomes(t *testing
 						case "terry-interrogation":
 							ack("start_activity", "s1.mfbt.terry-final-intro.scene")
 							ack("play_sequence", "s1.mfbt.terry-finisher-ready.start")
-							if y.Challenge == nil || y.Challenge.Button != "" || y.Challenge.Ready {
+							if y.Challenge == nil || y.Challenge.Ready {
 								t.Fatal("missing unready challenge", y.Challenge)
 							}
 							token := y.Challenge.Token
@@ -126,16 +126,16 @@ func TestFinalAftermathSavesEachAcknowledgedStepWithoutFutureOutcomes(t *testing
 								t.Fatal("film won/readied the A input")
 							}
 							advance(scriptruntime.Input{Type: "challengeReady", ChallengeToken: token})
-							if y.Challenge.Button != "A" {
-								t.Fatal("wrong final input", y.Challenge)
+							if !y.Challenge.Ready {
+								t.Fatal("client attempt not ready", y.Challenge)
 							}
 							if scenario == "retry" {
 								for _, miss := range []string{"wrong", "expired"} {
 									if miss == "wrong" {
-										advance(scriptruntime.Input{Type: "challengeInput", ChallengeToken: token, Button: "B"})
+										advance(scriptruntime.Input{Type: "challengeResult", ChallengeToken: token, ChallengeOutcome: "failure"})
 									} else {
 										now = now.Add(3 * time.Second)
-										advance(scriptruntime.Input{Type: "challengePoll", ChallengeToken: token})
+										advance(scriptruntime.Input{Type: "challengeResult", ChallengeToken: token, ChallengeOutcome: "failure"})
 									}
 									ack("play_sequence", "s1.mfbt.terry-finisher-ready.finish")
 									ack("play_sequence", "s1.mfbt.terry-finisher-failure.start")
@@ -154,7 +154,7 @@ func TestFinalAftermathSavesEachAcknowledgedStepWithoutFutureOutcomes(t *testing
 									advance(scriptruntime.Input{Type: "challengeReady", ChallengeToken: token})
 								}
 							}
-							advance(scriptruntime.Input{Type: "challengeInput", ChallengeToken: token, Button: "A"})
+							advance(scriptruntime.Input{Type: "challengeResult", ChallengeToken: token, ChallengeOutcome: "success"})
 							ack("play_sequence", "s1.mfbt.terry-finisher-ready.finish")
 							ack("play_sequence", "s1.mfbt.terry-finisher-win.start")
 							ack("play_sequence", "s1.mfbt.terry-finisher-win.finish")

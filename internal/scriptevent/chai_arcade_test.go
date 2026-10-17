@@ -102,7 +102,7 @@ func TestChaiChapterRequiresRealOutcomeAndEndingAcknowledgement(t *testing.T) {
 			}
 			if ending == "timeout" || ending == "timeout-retry" {
 				now = now.Add(5 * time.Minute)
-				y = advance(scriptruntime.Continue())
+				y = advance(scriptruntime.Input{Type: "combatResult", CombatToken: token, Combat: &scriptruntime.CombatResult{Outcome: "failure"}})
 			} else {
 				win := ending == "win" || ending == "cancel-win"
 				outcome := "defeated"

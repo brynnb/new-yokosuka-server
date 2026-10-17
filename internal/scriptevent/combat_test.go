@@ -72,7 +72,7 @@ func TestCombatYarnBoundaryRequiresVictoryAndRejectsLateInputs(t *testing.T) {
 			view = advance(scriptruntime.Input{Type: "combatReady", CombatToken: view.Combat.Token})
 			if ending == "timeout" {
 				now = now.Add(5 * time.Minute)
-				view = advance(scriptruntime.Continue())
+				view = advance(scriptruntime.Input{Type: "combatResult", CombatToken: view.Combat.Token, Combat: &scriptruntime.CombatResult{Outcome: "failure"}})
 			} else {
 				view = advance(scriptruntime.Input{Type: "combatResult", CombatToken: view.Combat.Token, Combat: &scriptruntime.CombatResult{Outcome: "success"}})
 			}

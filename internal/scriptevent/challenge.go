@@ -35,33 +35,36 @@ type challengeDefinition struct {
 	Label    string              `json:"label"`
 	Buttons  []string            `json:"buttons"`
 	WindowMs int64               `json:"windowMs"`
+	Steps    []challengeStep     `json:"steps,omitempty"`
 	Kind     string              `json:"kind,omitempty"`
 	Delivery *DeliveryDefinition `json:"delivery,omitempty"`
 	Race     *RaceDefinition     `json:"race,omitempty"`
 }
 
+// Authoring metadata only; the browser executes these windows/chords. Keeping
+// validation here does not make receipt time part of the gameplay decision.
+type challengeStep struct {
+	Buttons  []string `json:"buttons"`
+	WindowMs int64    `json:"windowMs"`
+}
+
 type ChallengePrompt struct {
-	ID           string          `json:"id"`
-	Label        string          `json:"label"`
-	Token        string          `json:"token"`
-	Button       string          `json:"button,omitempty"`
-	Index        int             `json:"index"`
-	Count        int             `json:"count"`
-	Ready        bool            `json:"ready"`
-	DeadlineMs   int64           `json:"deadlineMs,omitempty"`
-	ServerTimeMs int64           `json:"serverTimeMs"`
-	Navigation   *NavigationView `json:"navigation,omitempty"`
-	Delivery     *DeliveryView   `json:"delivery,omitempty"`
-	Race         *RaceView       `json:"race,omitempty"`
-	Driving      *DrivingView    `json:"driving,omitempty"`
+	ID         string          `json:"id"`
+	Label      string          `json:"label"`
+	Token      string          `json:"token"`
+	Count      int             `json:"count,omitempty"`
+	Ready      bool            `json:"ready"`
+	Kind       string          `json:"kind,omitempty"`
+	Navigation *NavigationView `json:"navigation,omitempty"`
+	Delivery   *DeliveryView   `json:"delivery,omitempty"`
+	Race       *RaceView       `json:"race,omitempty"`
+	Driving    *DrivingView    `json:"driving,omitempty"`
 }
 
 type challengeAttempt struct {
 	definition challengeDefinition
-	index      int
 	ready      bool
 	token      string
-	deadline   time.Time
 	navigation *navigationAttempt
 	delivery   *deliveryAttempt
 	race       *raceAttempt
@@ -79,12 +82,24 @@ func newChallenge(id string) (*challengeAttempt, error) {
 		if definition.ID != id {
 			continue
 		}
-		if definition.Kind != "navigation" && definition.Kind != "delivery" && definition.Kind != "race" && definition.Kind != "driving" && (len(definition.Buttons) == 0 || definition.WindowMs <= 0) {
+		if definition.Kind != "navigation" && definition.Kind != "delivery" && definition.Kind != "race" && definition.Kind != "driving" && definition.Kind != "training" && len(definition.Steps) == 0 && (len(definition.Buttons) == 0 || definition.WindowMs <= 0) {
 			return nil, fmt.Errorf("invalid challenge %s", id)
 		}
 		for _, button := range definition.Buttons {
 			if !ValidChallengeButton(button) {
 				return nil, fmt.Errorf("unknown challenge button %q", button)
+			}
+		}
+		for _, step := range definition.Steps {
+			if len(step.Buttons) == 0 || step.WindowMs <= 0 {
+				return nil, fmt.Errorf("invalid QTE step in %s", id)
+			}
+			seen := map[string]bool{}
+			for _, button := range step.Buttons {
+				if seen[button] || !ValidChallengeButton(button) {
+					return nil, fmt.Errorf("invalid QTE chord in %s", id)
+				}
+				seen[button] = true
 			}
 		}
 		attempt := &challengeAttempt{definition: definition}
@@ -139,7 +154,7 @@ func (a *challengeAttempt) nextToken() error {
 }
 
 func (a *challengeAttempt) prompt(now time.Time) *ChallengePrompt {
-	view := &ChallengePrompt{ID: a.definition.ID, Label: a.definition.Label, Token: a.token, Index: a.index, Count: len(a.definition.Buttons), Ready: a.ready, ServerTimeMs: now.UnixMilli()}
+	view := &ChallengePrompt{ID: a.definition.ID, Label: a.definition.Label, Token: a.token, Kind: a.definition.Kind, Ready: a.ready}
 	if a.driving != nil {
 		view.Ready = a.driving.ready
 		view.Count = len(a.driving.definition.Checkpoints)
@@ -166,10 +181,6 @@ func (a *challengeAttempt) prompt(now time.Time) *ChallengePrompt {
 		view.Navigation = a.navigation.view(now)
 		return view
 	}
-	if a.ready {
-		view.Button = a.definition.Buttons[a.index]
-		view.DeadlineMs = a.deadline.UnixMilli()
-	}
 	return view
 }
 
@@ -192,7 +203,7 @@ func (a *challengeAttempt) respondInput(input scriptruntime.Input, now time.Time
 	if input.Type == "challengeMove" {
 		return "", ErrInvalidNavigationInput
 	}
-	return a.respond(input.Type, input.ChallengeToken, input.Button, now)
+	return a.respond(input.Type, input.ChallengeToken, input.ChallengeOutcome, now)
 }
 
 func (a *challengeAttempt) close() {
@@ -207,9 +218,10 @@ func (a *challengeAttempt) close() {
 	}
 }
 
-// Only server receipt time decides a response window. An old prompt token is
-// a harmless retry/stale callback; it cannot answer a newer prompt.
-func (a *challengeAttempt) respond(kind, token, button string, now time.Time) (string, error) {
+// Personal QTEs and move lessons are intentionally trusted client activities.
+// Receipt time is not reaction time. The enclosing event lease still bounds
+// abandoned sessions and settlement still checks the account and exact attempt.
+func (a *challengeAttempt) respond(kind, token, outcome string, _ time.Time) (string, error) {
 	if token != a.token {
 		return "", nil
 	}
@@ -218,33 +230,21 @@ func (a *challengeAttempt) respond(kind, token, button string, now time.Time) (s
 			return "", nil
 		}
 		a.ready = true
-		a.deadline = now.Add(time.Duration(a.definition.WindowMs) * time.Millisecond)
 		return "", nil
 	}
 	if kind == "challengeReady" {
 		return "", nil
 	}
-	if now.After(a.deadline) {
-		return "failure", nil
-	}
 	if kind == "challengePoll" {
 		return "", nil
 	}
-	if kind != "challengeInput" {
+	if kind == "continue" {
 		return "", nil
 	}
-	if button != a.definition.Buttons[a.index] {
-		return "failure", nil
+	if kind != "challengeResult" || (outcome != "success" && outcome != "failure") {
+		return "", errors.New("invalid client challenge result")
 	}
-	a.index++
-	if a.index == len(a.definition.Buttons) {
-		return "success", nil
-	}
-	if err := a.nextToken(); err != nil {
-		return "", err
-	}
-	a.deadline = now.Add(time.Duration(a.definition.WindowMs) * time.Millisecond)
-	return "", nil
+	return outcome, nil
 }
 
 func (active *activeEvent) challengeYield(now time.Time) Yield {

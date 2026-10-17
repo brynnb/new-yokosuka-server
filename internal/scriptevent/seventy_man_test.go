@@ -77,8 +77,8 @@ func TestSeventyManYarnOwnsOnlyIndependentAcknowledgedVictory(t *testing.T) {
 			pending()
 			advance(scriptruntime.Input{Type: "combatReady", CombatToken: token})
 			if scenario == "timeout-retry" {
-				now = now.Add(time.Duration(y.Combat.RemainingMs+1) * time.Millisecond)
-				advance(scriptruntime.Continue())
+				now = now.Add(20 * time.Minute)
+				advance(scriptruntime.Input{Type: "combatResult", CombatToken: token, Combat: &scriptruntime.CombatResult{Outcome: "failure"}})
 				pending()
 				choose(0)
 				if y.Combat == nil || y.Combat.Token == token {

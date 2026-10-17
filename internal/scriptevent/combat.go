@@ -23,21 +23,19 @@ var ErrStaleCombatInput = errors.New("combat response has no matching attempt")
 
 type combatDefinition struct {
 	ID, Label string
-	TimeoutMs int64
 	Outcomes  []string
 }
 type CombatView struct {
-	ID          string `json:"id"`
-	Label       string `json:"label"`
-	Token       string `json:"token"`
-	Ready       bool   `json:"ready"`
-	RemainingMs int64  `json:"remainingMs"`
+	ID    string `json:"id"`
+	Label string `json:"label"`
+	Token string `json:"token"`
+	Ready bool   `json:"ready"`
 }
 type combatAttempt struct {
-	definition                  combatDefinition
-	token                       string
-	ready                       bool
-	created, started, lastRenew time.Time
+	definition         combatDefinition
+	token              string
+	ready              bool
+	created, lastRenew time.Time
 }
 
 func newCombat(id string) (*combatAttempt, error) {
@@ -55,7 +53,7 @@ func newCombat(id string) (*combatAttempt, error) {
 		if def.ID != id {
 			continue
 		}
-		if def.TimeoutMs <= 0 || def.TimeoutMs > 3600000 || len(def.Outcomes) == 0 {
+		if len(def.Outcomes) == 0 {
 			return nil, fmt.Errorf("invalid combat contract %s", id)
 		}
 		var nonce [16]byte
@@ -73,9 +71,6 @@ func (a *combatAttempt) respond(input scriptruntime.Input, now time.Time) (strin
 	// Ordinary dialogue acknowledgements cannot finish a fight. Preserve the
 	// generic event continuation contract, including its bounded expiry.
 	if input.Type == "continue" {
-		if a.ready && now.Sub(a.started).Milliseconds() > a.definition.TimeoutMs {
-			return "failure", nil
-		}
 		return "", nil
 	}
 	if input.CombatToken != a.token {
@@ -91,27 +86,24 @@ func (a *combatAttempt) respond(input scriptruntime.Input, now time.Time) (strin
 	} else if input.Combat != nil {
 		return "", ErrInvalidCombatInput
 	}
-	if a.ready && now.Sub(a.started).Milliseconds() > a.definition.TimeoutMs || !a.ready && now.Sub(a.created) > 2*time.Minute {
+	// The gameplay timer belongs to the browser too. The durable event lease
+	// bounds abandoned sessions; a delayed final packet is not a lost fight.
+	if !a.ready && now.Sub(a.created) > 2*time.Minute {
 		return "failure", nil
 	}
 	if input.Type == "combatReady" && !a.ready {
 		a.ready = true
-		a.started = now
 	}
 	if input.Type == "combatResult" {
 		return input.Combat.Outcome, nil
 	}
 	return "", nil
 }
-func (a *combatAttempt) view(now time.Time) *CombatView {
-	remaining := a.definition.TimeoutMs
-	if a.ready {
-		remaining = max(0, remaining-now.Sub(a.started).Milliseconds())
-	}
-	return &CombatView{ID: a.definition.ID, Label: a.definition.Label, Token: a.token, Ready: a.ready, RemainingMs: remaining}
+func (a *combatAttempt) view() *CombatView {
+	return &CombatView{ID: a.definition.ID, Label: a.definition.Label, Token: a.token, Ready: a.ready}
 }
 func (active *activeEvent) combatYield(now time.Time) Yield {
 	y := active.yield(scriptruntime.Event{Type: "combat", Sequence: active.lastRuntimeSequence, Name: "start_combat"})
-	y.Combat = active.combat.view(now)
+	y.Combat = active.combat.view()
 	return y
 }

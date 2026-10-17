@@ -108,7 +108,7 @@ func TestForkliftTrainingUsesObservedDeliveriesAndAtomicYarnSettlement(t *testin
 				t.Fatal("ready did not start delivery lease")
 			}
 			advance(scriptruntime.Continue())
-			advance(scriptruntime.Input{Type: "challengeInput", ChallengeToken: token, Button: "A"})
+			advance(scriptruntime.Input{Type: "challengeInput", ChallengeToken: token})
 			if len(repo.completed) > 0 || y.Challenge == nil {
 				t.Fatal("client acknowledgement won training")
 			}

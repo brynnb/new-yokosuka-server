@@ -113,7 +113,7 @@ func TestHeartbeatsBarRealChallengeAndSettlement(t *testing.T) {
 			}
 			y = advance(y, scriptruntime.Input{Type: "challengeReady", ChallengeToken: y.Challenge.Token})
 			if outcome == "wrong" {
-				y = advance(y, scriptruntime.Input{Type: "challengeInput", ChallengeToken: y.Challenge.Token, Button: "A"})
+				y = advance(y, scriptruntime.Input{Type: "challengeResult", ChallengeToken: y.Challenge.Token, ChallengeOutcome: "failure"})
 				assertYield(t, y, "command", "play_sequence")
 				y = advance(y, scriptruntime.Continue())
 				if len(y.Options) != 2 {
@@ -122,12 +122,7 @@ func TestHeartbeatsBarRealChallengeAndSettlement(t *testing.T) {
 				y = advance(y, scriptruntime.Select(y.Options[1].ID))
 				assertYield(t, y, "complete", "")
 			} else {
-				for i, button := range []string{"B", "A", "B", "A"} {
-					if y.Challenge == nil || y.Challenge.Index != i || y.Challenge.Button != button {
-						t.Fatal("wrong prompt order")
-					}
-					y = advance(y, scriptruntime.Input{Type: "challengeInput", ChallengeToken: y.Challenge.Token, Button: button})
-				}
+				y = advance(y, scriptruntime.Input{Type: "challengeResult", ChallengeToken: y.Challenge.Token, ChallengeOutcome: "success"})
 				if y.RuntimeEvent.Type != "line" {
 					t.Fatal("winning did not reach original clue dialogue")
 				}

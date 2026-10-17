@@ -4,7 +4,6 @@
     {
       "id": "s1.mend.final-chai",
       "label": "Defeat Chai at the harbor",
-      "timeoutMs": 240000,
       "outcomes": [
         "success",
         "defeated",
@@ -14,7 +13,6 @@
     {
       "id": "s1.mfbt.seventy-man",
       "label": "Ryo and Gui Zhang against the Mad Angels",
-      "timeoutMs": 900000,
       "outcomes": [
         "success",
         "defeated",
@@ -24,7 +22,6 @@
     {
       "id": "s1.mfbt.final-spar",
       "label": "Spar with Gui Zhang",
-      "timeoutMs": 120000,
       "outcomes": [
         "practiced",
         "failure"
@@ -33,7 +30,6 @@
     {
       "id": "s1.mfsy.nozomi-guards",
       "label": "Get past the warehouse guards",
-      "timeoutMs": 180000,
       "outcomes": [
         "success",
         "defeated",
@@ -43,7 +39,6 @@
     {
       "id": "s1.tery.nozomi-guards",
       "label": "Clear the warehouse",
-      "timeoutMs": 180000,
       "outcomes": [
         "success",
         "defeated",
@@ -53,7 +48,6 @@
     {
       "id": "s1.mfsy.biker-thugs",
       "label": "Get past the five bikers",
-      "timeoutMs": 180000,
       "outcomes": [
         "success",
         "defeated",
@@ -63,7 +57,6 @@
     {
       "id": "s1.mfsy.charlie-harbor",
       "label": "Face Charlie",
-      "timeoutMs": 180000,
       "outcomes": [
         "success",
         "defeated",
@@ -73,7 +66,6 @@
     {
       "id": "s1.mfsy.mark-after-work",
       "label": "Protect Mark at Warehouse No. 17",
-      "timeoutMs": 180000,
       "outcomes": [
         "success",
         "defeated",
@@ -83,7 +75,6 @@
     {
       "id": "s1.mfsy.workday-two-wave-one",
       "label": "Warehouse ambush — first wave",
-      "timeoutMs": 180000,
       "outcomes": [
         "success",
         "defeated",
@@ -93,7 +84,6 @@
     {
       "id": "s1.mfsy.workday-two-wave-two",
       "label": "Warehouse ambush — second wave",
-      "timeoutMs": 180000,
       "outcomes": [
         "success",
         "defeated",
@@ -103,7 +93,6 @@
     {
       "id": "s1.mfsy.workday-one-attack",
       "label": "Get past the attackers",
-      "timeoutMs": 180000,
       "outcomes": [
         "success",
         "defeated",
@@ -113,7 +102,6 @@
     {
       "id": "s1.mfsy.mark-lunch",
       "label": "Protect Mark",
-      "timeoutMs": 180000,
       "outcomes": [
         "success",
         "defeated",
@@ -123,7 +111,6 @@
     {
       "id": "s1.dgct.chai-arcade",
       "label": "Face Chai",
-      "timeoutMs": 180000,
       "outcomes": [
         "success",
         "defeated",
@@ -133,7 +120,6 @@
     {
       "id": "s1.jd00.gui-zhang-first",
       "label": "Face Gui Zhang",
-      "timeoutMs": 120000,
       "outcomes": [
         "practiced",
         "failure"
@@ -142,7 +128,6 @@
     {
       "id": "s1.jd00.gao-rescue",
       "label": "Save Gao Wen",
-      "timeoutMs": 180000,
       "outcomes": [
         "success",
         "defeated",
@@ -152,7 +137,6 @@
     {
       "id": "s1.d000.parking-lot",
       "label": "Escape the ambush",
-      "timeoutMs": 180000,
       "outcomes": [
         "success",
         "defeated",
@@ -162,7 +146,6 @@
     {
       "id": "s1.jhd0.fuku-practice",
       "label": "Practice with Fuku-san",
-      "timeoutMs": 120000,
       "outcomes": [
         "practiced",
         "failure"

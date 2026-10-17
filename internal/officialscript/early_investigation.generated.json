@@ -282,7 +282,7 @@
         "sha256": "393506f002d2a7360856b4af44e918c8df2c55166bec93a18d657136eb0509c2"
       }
     ],
-    "SourceText": "title: Start\ntags: adaptation story disc3 MEND AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.departure-harbor.completed\") || flag_set(\"story.s1.swallow-flip.completed\") || !actor_in_bounds(\"AKIR\", \"s1.mend.swallow-flip\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Learn from Master Chen\n    <<jump Demonstration>>\n-> Not yet\n    <<complete>>\n===\ntitle: Demonstration\n---\n<<start_activity \"s1.mend.swallow-intro.scene\">>\n<<start_activity \"s1.mend.swallow-demo.scene\">>\n<<jump Practice>>\n===\ntitle: Practice\n---\n<<play_sequence \"s1.mend.swallow-ready.start\">>\n<<start_challenge \"s1.mend.swallow-flip\">>\n<<play_sequence \"s1.mend.swallow-ready.finish\">>\n<<if challenge_result(\"s1.mend.swallow-flip\") == \"success\">>\n<<start_activity \"s1.mend.swallow-flip.scene\">>\n<<start_activity \"s1.mend.swallow-praise.scene\">>\n-> Practice again\n    <<jump Practice>>\n-> I'm ready to go\n    <<jump Finish>>\n<<else>>\n-> Try again\n    <<jump Practice>>\n-> Stop for now\n    <<complete>>\n<<endif>>\n===\ntitle: Finish\n---\n<<start_activity \"s1.mend.swallow-exit.scene\">>\n<<set_flag \"story.s1.swallow-flip.completed\">>\n<<set_flag \"story.s1.swallow-flip.learned\">>\n<<set_flag \"notebook.s1.swallow-flip\">>\n<<complete>>\n\n===\n",
+    "SourceText": "title: Start\ntags: adaptation story disc3 MEND AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.departure-harbor.completed\") || flag_set(\"story.s1.swallow-flip.completed\") || !actor_in_bounds(\"AKIR\", \"s1.mend.swallow-flip\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Learn from Master Chen\n    <<jump Demonstration>>\n-> Not yet\n    <<complete>>\n===\ntitle: Demonstration\n---\n<<start_activity \"s1.mend.swallow-intro.scene\">>\n<<start_activity \"s1.mend.swallow-demo.scene\">>\n<<jump Practice>>\n===\ntitle: Practice\n---\n<<start_challenge \"s1.mend.swallow-flip\">>\n<<if challenge_result(\"s1.mend.swallow-flip\") == \"success\">>\n<<start_activity \"s1.mend.swallow-praise.scene\">>\n-> Practice again\n    <<jump Practice>>\n-> I'm ready to go\n    <<jump Finish>>\n<<else>>\n-> Try again\n    <<jump Practice>>\n-> Stop for now\n    <<complete>>\n<<endif>>\n===\ntitle: Finish\n---\n<<start_activity \"s1.mend.swallow-exit.scene\">>\n<<set_flag \"story.s1.swallow-flip.completed\">>\n<<set_flag \"story.s1.swallow-flip.learned\">>\n<<set_flag \"notebook.s1.swallow-flip\">>\n<<complete>>\n\n===\n",
     "Triggers": [
       {
         "nodeId": "Start",
@@ -689,7 +689,7 @@
         "sha256": "339c4c542124a89434144981f88a7068f474a678d84ca6558baece6627c6eda1"
       }
     ],
-    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.yada-dismissal.completed\") || flag_set(\"story.s1.tom-lesson.completed\") || (game_hour() < 11.5 || game_hour() >= 24) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.tom-lesson\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Have lunch with Tom\n    <<jump Offer>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: Offer\n---\n<<start_activity \"s1.mfsy.tom-lesson-offer.scene\">>\n-> Learn the Tornado Kick\n    <<jump Learn>>\n-> No thanks\n    <<jump Decline>>\n===\ntitle: Learn\n---\n<<start_activity \"s1.mfsy.tom-lesson-accept.scene\">>\n<<start_activity \"s1.mfsy.tom-lesson-demo.scene\">>\n<<jump Practice>>\n===\ntitle: Practice\n---\n<<play_sequence \"s1.mfsy.tom-practice.start\">>\n<<start_challenge \"s1.mfsy.tornado-kick\">>\n<<play_sequence \"s1.mfsy.tom-practice.finish\">>\n<<if challenge_result(\"s1.mfsy.tornado-kick\") == \"success\">>\n<<play_sequence \"s1.mfsy.tom-practice-kick.start\">>\n<<play_sequence \"s1.mfsy.tom-practice-kick.finish\">>\n<<start_activity \"s1.mfsy.tom-lesson-success.scene\">>\n<<set_flag \"story.s1.tornado-kick.learned\">>\n<<set_flag \"notebook.s1.tornado-kick\">>\n<<set_flag \"story.s1.tom-lesson.completed\">>\n<<complete>>\n<<else>>\n-> Try again\n    <<jump Practice>>\n-> Stop practicing\n    <<jump Stop>>\n<<endif>>\n===\ntitle: Decline\n---\n<<start_activity \"s1.mfsy.tom-lesson-decline.scene\">>\n<<jump Declined>>\n===\ntitle: Stop\n---\n<<start_activity \"s1.mfsy.tom-lesson-stop.scene\">>\n<<jump Declined>>\n===\ntitle: Declined\n---\n<<set_flag \"story.s1.tom-lesson.declined\">>\n<<set_flag \"story.s1.tom-lesson.completed\">>\n<<complete>>\n\n===\n",
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.yada-dismissal.completed\") || flag_set(\"story.s1.tom-lesson.completed\") || (game_hour() < 11.5 || game_hour() >= 24) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.tom-lesson\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Have lunch with Tom\n    <<jump Offer>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: Offer\n---\n<<start_activity \"s1.mfsy.tom-lesson-offer.scene\">>\n-> Learn the Tornado Kick\n    <<jump Learn>>\n-> No thanks\n    <<jump Decline>>\n===\ntitle: Learn\n---\n<<start_activity \"s1.mfsy.tom-lesson-accept.scene\">>\n<<start_activity \"s1.mfsy.tom-lesson-demo.scene\">>\n<<jump Practice>>\n===\ntitle: Practice\n---\n<<start_challenge \"s1.mfsy.tornado-kick\">>\n<<if challenge_result(\"s1.mfsy.tornado-kick\") == \"success\">>\n<<start_activity \"s1.mfsy.tom-lesson-success.scene\">>\n<<set_flag \"story.s1.tornado-kick.learned\">>\n<<set_flag \"notebook.s1.tornado-kick\">>\n<<set_flag \"story.s1.tom-lesson.completed\">>\n<<complete>>\n<<else>>\n-> Try again\n    <<jump Practice>>\n-> Stop practicing\n    <<jump Stop>>\n<<endif>>\n===\ntitle: Decline\n---\n<<start_activity \"s1.mfsy.tom-lesson-decline.scene\">>\n<<jump Declined>>\n===\ntitle: Stop\n---\n<<start_activity \"s1.mfsy.tom-lesson-stop.scene\">>\n<<jump Declined>>\n===\ntitle: Declined\n---\n<<set_flag \"story.s1.tom-lesson.declined\">>\n<<set_flag \"story.s1.tom-lesson.completed\">>\n<<complete>>\n\n===\n",
     "Triggers": [
       {
         "nodeId": "Start",
@@ -2820,7 +2820,7 @@
     "Slug": "story-s1-mark-after-work-rescue",
     "Title": "Warehouse No. 17 — Mark's brother",
     "Description": "GameSpot p56: after payday, find Mark attacked at Warehouse17, win the fight, learn about his missing brother and the MadAngels/ChiYouMen deal. Original BOKOMARK introduction, aftermath and explanation with 01MKB audio. Approach/hours and five-fighter roster from the visible cast are authored, not native controller gates/roster. Shared basic combat and explicit source-qualified model associations; original film completion cannot win. Acknowledged victory plus both endings atomically save the brother/deal notes, chapter completion and its day. Cancellation remains retryable, no second salary/item/time jump.",
-    "Summary": "Original introduction, server-controlled fight, original clue dialogue. No movie-completion victory or currency/item reward.",
+    "Summary": "Original introduction, client-simulated fight, original clue dialogue. No movie-completion victory or currency/item reward.",
     "NativeSources": [
       {
         "role": "original-mark-rescue-and-brother-explanation",
@@ -3596,7 +3596,7 @@
     "Slug": "story-s1-forklift-training",
     "Title": "Mark — forklift practice",
     "Description": "GameSpot pp50-51: Mark teaches driving and crate handling before the first workday. Existing original forklift/crate assets and Havok driving; three server-validated lifted/carry/stable-drop deliveries in an authored outdoor loading pad. This condenses the original Warehouse No.3 interior practice until 5pm. No pay, quota bonus, native flag or free movement acknowledgement can count as success. Explicit choice, cancellation/retry and atomic saved 5pm/training-day/notebook. Original instruction film already played during hiring; no invented voices.",
-    "Summary": "Personal voiced encounter; explicit server-validated QTE before clue settlement. Authored staging; no item or currency reward.",
+    "Summary": "Personal voiced encounter; explicit client-timed QTE result before clue settlement. Authored staging; no item or currency reward.",
     "NativeSources": [
       {
         "role": "original-instruction-context",
@@ -3868,7 +3868,7 @@
     "Slug": "story-s1-chai-arcade",
     "Title": "You Arcade — Chai and the Hong Kong ticket",
     "Description": "GameSpot pp46-47: noon arcade ambush; both actual victory and knockout continue toward Asia Travel, but defeat sends Ryo home to rest until the next day. Original A0172 introduction/victory and A0172A Fuku rescue with exact cast/voices/cameras. Real server-controlled combat distinguishes knockout from timeout/network failure; the latter cannot advance the story. Original introduction ending poses and shared basic fighting rules; combat balance, forgiving later-noon admission, fixed cabinet, omitted ticket/finger callbacks and condensed offscreen rest are declared adaptations. No refund, new ticket, item deletion or native flag guess. Outcome, notebook and any loss date/destination settle together after their ending is acknowledged.",
-    "Summary": "Original introduction, server-controlled fight, original clue dialogue. No movie-completion victory or currency/item reward.",
+    "Summary": "Original introduction, client-simulated fight, original clue dialogue. No movie-completion victory or currency/item reward.",
     "NativeSources": [
       {
         "role": "original-arcade-cinematics",
@@ -5473,7 +5473,7 @@
     "Slug": "story-s1-gui-zhang-street",
     "Title": "Gui Zhang — the bodyguard",
     "Description": "GameSpot guide printed p37: after Bunkado, encounter Gui Zhang on the way home, fight briefly without losing, then hear his bodyguard explanation and see an eavesdropper. Original KSBT cast/body/camera/voices; actual server-timed nonlethal combat between movies. Approach volume, basic AI and music-start timing are authored. No room-controller prerequisite, item/yen/HP reward or calendar jump. Cancellation saves no bodyguard milestone.",
-    "Summary": "Original introduction, server-controlled fight, original clue dialogue. No movie-completion victory or currency/item reward.",
+    "Summary": "Original introduction, client-simulated fight, original clue dialogue. No movie-completion victory or currency/item reward.",
     "NativeSources": [
       {
         "role": "dialogue",
@@ -5796,7 +5796,7 @@
     "Slug": "story-s1-old-district-night-entry",
     "Title": "Old Warehouse District — catch the flashlight",
     "Description": "Guide printed p34 establishes nighttime Right QTE before patrolling guards. Original head-bump/catch motions and flashlight model; close-up gate placement, held prompt and right-hand cue are authored. Success settles entry at original MKSG CHRS default entry 0 inside the district, not entry 2 beside the closed compound exit. Stealth/Master Chen remain separate outcomes. Daytime advice is optional.",
-    "Summary": "Personal voiced encounter; explicit server-validated QTE before clue settlement. Authored staging; no item or currency reward.",
+    "Summary": "Personal voiced encounter; explicit client-timed QTE result before clue settlement. Authored staging; no item or currency reward.",
     "NativeSources": [
       {
         "role": "dialogue",
@@ -5979,7 +5979,7 @@
     "Slug": "story-s1-goro-harbor-encounter",
     "Title": "Goro's first harbor encounter",
     "Description": "Original E1046 identifies Goro and Nagashima as blackmailers and Murai as victim. Original MGQB clips and current character inventory models; authored phone-booth placement/cameras and condensed dialogue. Walkthrough printed p31 corroborates Left/A/B and warehouse directions. Three server-validated inputs gate the winning paired motion and notebook; original DYNAMICS branching is not reconstructed.",
-    "Summary": "Personal voiced encounter; explicit server-validated QTE before clue settlement. Authored staging; no item or currency reward.",
+    "Summary": "Personal voiced encounter; explicit client-timed QTE result before clue settlement. Authored staging; no item or currency reward.",
     "NativeSources": [
       {
         "role": "dialogue",
@@ -6286,7 +6286,7 @@
     "Slug": "story-s1-gao-rescue",
     "Title": "Gao Wen — Charlie's broken promise",
     "Description": "Walkthrough-guided encounter after the Chinese-letter/gate sequence: original E1049 voices, KOJI cast/ball/motions, real three-opponent fight then server-validated A QTE. Daytime availability on later dates, roadside staging around the existing Sakuragaoka entry, held introduction and simplified kick/ball choreography are explicit adaptations. Lost fight retries the fight; lost QTE retries only the hostage attempt. Cancelled aftermath saves no clue. No reward, native-flag guess or public NPC mutation.",
-    "Summary": "Original introduction, server-controlled fight, original clue dialogue. No movie-completion victory or currency/item reward.",
+    "Summary": "Original introduction, client-simulated fight, original clue dialogue. No movie-completion victory or currency/item reward.",
     "NativeSources": [
       {
         "role": "dialogue",
@@ -6428,7 +6428,7 @@
     "Slug": "story-s1-cartel-dojo",
     "Title": "Fuku-san — practice before the cartel meeting",
     "Description": "GameSpot 2000 guide's next-day dojo spar, Fuku conversation and Ine-san invitation. Reuses KAKG slot 2/3 voices, motion and cameras after real server-timed nonlethal practice. Thirty-second duration, generic basic combat and walking into the dojo instead of a forced wake-up teleport are adaptations. The preceding meditation is not recreated. Completing movies cannot complete the practice; cancellation saves no invitation.",
-    "Summary": "Original introduction, server-controlled fight, original clue dialogue. No movie-completion victory or currency/item reward.",
+    "Summary": "Original introduction, client-simulated fight, original clue dialogue. No movie-completion victory or currency/item reward.",
     "NativeSources": [
       {
         "role": "dialogue",
@@ -6575,7 +6575,7 @@
     "Slug": "story-s1-charlie-tattoo-confrontation",
     "Title": "Charlie — the cartel appointment",
     "Description": "Original TATQ A0136A/A0136 dialogue and QTE.PKS body assets. Walkthrough-backed later-than-ambush day, 14:00 opening, Left/A QTE and next-day 15:00 appointment. First-night artist visit is optional when arriving on a later day. Held cast/camera staging and prompt timing are authored; knife/curtain/throw choreography is not recreated. Failure retries the encounter; only a real server-validated challenge followed by complete conversation settles the appointment.",
-    "Summary": "Personal voiced encounter; explicit server-validated QTE before clue settlement. Authored staging; no item or currency reward.",
+    "Summary": "Personal voiced encounter; explicit client-timed QTE result before clue settlement. Authored staging; no item or currency reward.",
     "NativeSources": [
       {
         "role": "dialogue",
@@ -6750,7 +6750,7 @@
     "Slug": "story-s1-parking-lot-ambush",
     "Title": "Charlie's gang — the parking-lot ambush",
     "Description": "Original DRAUTH introductions and E1068 voice/subtitle pairs. Walkthrough-backed five-opponent fight, nighttime Suzume Park-side approach, and later-than-bar-brawl day. Authored arena/health/basic combat rules and interrogation camera/standing pose are approximations. Failure retries only the fight; successful settlement leaves the player at the approach rather than reproducing the original parking-lot exit. Older prototype saves missing the bar date explicitly record a conservative dating baseline and require another night.",
-    "Summary": "Original introduction, server-controlled fight, original clue dialogue. No movie-completion victory or currency/item reward.",
+    "Summary": "Original introduction, client-simulated fight, original clue dialogue. No movie-completion victory or currency/item reward.",
     "NativeSources": [
       {
         "role": "dialogue",
@@ -7085,7 +7085,7 @@
     "Slug": "story-s1-heartbeats-bar",
     "Title": "Heartbeats — the bar fight and Charlie lead",
     "Description": "Original E1030 SRF subtitles and matched STR voices. Winning B,A,B,A order: GameSpot Dreamcast guide https://www.digitpress.com/library/manuals/dreamcast/shenmue_guide.pdf. Condensed line order, held standing poses, fixed camera, two-second windows and strict retry are authored approximations, not native QTE choreography. Remain in the bar on exit; original forced ejection is deferred.",
-    "Summary": "Personal voiced encounter; explicit server-validated QTE before clue settlement. Authored staging; no item or currency reward.",
+    "Summary": "Personal voiced encounter; explicit client-timed QTE result before clue settlement. Authored staging; no item or currency reward.",
     "NativeSources": [
       {
         "role": "dialogue",

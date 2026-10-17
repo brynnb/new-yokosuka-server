@@ -121,28 +121,21 @@ func TestFirstGoroEncounterRequiresRealQTEBeforeWarehouseClue(t *testing.T) {
 	unchanged()
 	wrong := until(start(), "challenge")
 	wrong = advance(wrong, scriptruntime.Input{Type: "challengeReady", ChallengeToken: wrong.Challenge.Token})
-	wrong = advance(wrong, scriptruntime.Input{Type: "challengeInput", ChallengeToken: wrong.Challenge.Token, Button: "Right"})
+	wrong = advance(wrong, scriptruntime.Input{Type: "challengeResult", ChallengeToken: wrong.Challenge.Token, ChallengeOutcome: "failure"})
 	wrong = until(wrong, "options")
 	assertYield(t, advance(wrong, scriptruntime.Select(wrong.Options[1].ID)), "complete", "")
 	unchanged()
 	partial := until(start(), "challenge")
-	for _, button := range []string{"Left", "A"} {
-		partial = advance(partial, scriptruntime.Input{Type: "challengeReady", ChallengeToken: partial.Challenge.Token})
-		partial = advance(partial, scriptruntime.Input{Type: "challengeInput", ChallengeToken: partial.Challenge.Token, Button: button})
-	}
+	partial = advance(partial, scriptruntime.Input{Type: "challengeReady", ChallengeToken: partial.Challenge.Token})
+	partial = advance(partial, scriptruntime.Input{Type: "challengePoll", ChallengeToken: partial.Challenge.Token})
 	advance(partial, scriptruntime.Cancel())
 	unchanged()
 	success := until(start(), "challenge")
 	if _, e := engine.Advance(ctx, account.ID, character.ID, partial.RunID, scriptruntime.Input{Type: "challengeReady", ChallengeToken: partial.Challenge.Token}); e == nil {
 		t.Fatal("stale challenge response accepted")
 	}
-	for _, button := range []string{"Left", "A", "B"} {
-		success = advance(success, scriptruntime.Input{Type: "challengeReady", ChallengeToken: success.Challenge.Token})
-		if success.Challenge.Button != button {
-			t.Fatal("wrong original button order", success.Challenge)
-		}
-		success = advance(success, scriptruntime.Input{Type: "challengeInput", ChallengeToken: success.Challenge.Token, Button: button})
-	}
+	success = advance(success, scriptruntime.Input{Type: "challengeReady", ChallengeToken: success.Challenge.Token})
+	success = advance(success, scriptruntime.Input{Type: "challengeResult", ChallengeToken: success.Challenge.Token, ChallengeOutcome: "success"})
 	// Real success yields presentation, not an immediate clue/reward. Completion
 	// must still acknowledge the winning motion and the original directions.
 	unchanged()

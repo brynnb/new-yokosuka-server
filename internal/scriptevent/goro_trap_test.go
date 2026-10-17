@@ -66,9 +66,9 @@ func TestGoroTrapRequiresNineRealInputsAndAcknowledgedEnding(t *testing.T) {
 				empty()
 				return
 			}
-			buttons := []string{"B", "A", "B", "A", "A", "B", "Left", "Down", "A"}
+			buttons := []string{"B", "A", "B", "A", "A", "B", "Left/Down/A"}
 			var prior string
-			for i, button := range buttons {
+			for i := range buttons {
 				for attempts := 0; y.Challenge == nil && attempts < 12; attempts++ {
 					if y.RuntimeEvent.Name == "start_activity" {
 						t.Fatal("film bypassed QTE", i)
@@ -93,15 +93,15 @@ func TestGoroTrapRequiresNineRealInputsAndAcknowledgedEnding(t *testing.T) {
 					}
 					advance(scriptruntime.Input{Type: "challengeReady", ChallengeToken: token})
 				}
-				if y.Challenge.Button != button {
-					t.Fatal("wrong walkthrough input", i, y.Challenge)
+				if !y.Challenge.Ready {
+					t.Fatal("client attempt not ready", y.Challenge)
 				}
-				if i == 8 && (scenario == "wrong-last" || scenario == "timeout-last") {
+				if i == 6 && (scenario == "wrong-last" || scenario == "timeout-last") {
 					if scenario == "wrong-last" {
-						advance(scriptruntime.Input{Type: "challengeInput", ChallengeToken: token, Button: "Right"})
+						advance(scriptruntime.Input{Type: "challengeResult", ChallengeToken: token, ChallengeOutcome: "failure"})
 					} else {
 						now = now.Add(3 * time.Second)
-						advance(scriptruntime.Input{Type: "challengePoll", ChallengeToken: token})
+						advance(scriptruntime.Input{Type: "challengeResult", ChallengeToken: token, ChallengeOutcome: "failure"})
 					}
 					failureMotion := false
 					for a := 0; y.RuntimeEvent.Type != "options" && a < 8; a++ {
@@ -129,7 +129,7 @@ func TestGoroTrapRequiresNineRealInputsAndAcknowledgedEnding(t *testing.T) {
 					empty()
 					return
 				}
-				advance(scriptruntime.Input{Type: "challengeInput", ChallengeToken: token, Button: button})
+				advance(scriptruntime.Input{Type: "challengeResult", ChallengeToken: token, ChallengeOutcome: "success"})
 				empty()
 				prior = token
 				if i == 0 && scenario == "cancel-motion" {

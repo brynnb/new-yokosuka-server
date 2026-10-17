@@ -847,16 +847,13 @@ func TestMirrorSearchSettlesOnlyAfterCompletedEvents(t *testing.T) {
 	}
 	wrong := drainReturn(beginMeeting(), "challenge")
 	wrong = advance(wrong, scriptruntime.Input{Type: "challengeReady", ChallengeToken: wrong.Challenge.Token})
-	wrong = advance(wrong, scriptruntime.Input{Type: "challengeInput", ChallengeToken: wrong.Challenge.Token, Button: "Right"})
+	wrong = advance(wrong, scriptruntime.Input{Type: "challengeResult", ChallengeToken: wrong.Challenge.Token, ChallengeOutcome: "failure"})
 	wrong = drainReturn(wrong, "options")
 	advance(wrong, scriptruntime.Select(wrong.Options[1].ID))
 	meetingUnchanged()
 	win := drainReturn(beginMeeting(), "challenge")
 	win = advance(win, scriptruntime.Input{Type: "challengeReady", ChallengeToken: win.Challenge.Token})
-	if win.Challenge.Button != "Left" {
-		t.Fatal("wrong mirror input", win.Challenge)
-	}
-	win = advance(win, scriptruntime.Input{Type: "challengeInput", ChallengeToken: win.Challenge.Token, Button: "Left"})
+	win = advance(win, scriptruntime.Input{Type: "challengeResult", ChallengeToken: win.Challenge.Token, ChallengeOutcome: "success"})
 	meetingUnchanged()
 	win = drainReturn(win, "complete")
 	meetingAfter, e := db.CharacterState(ctx, account.ID, character.ID)

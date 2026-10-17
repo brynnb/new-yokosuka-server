@@ -95,15 +95,15 @@ func TestSailorChaseRequiresChosenRouteAndAcknowledgedOriginalEnding(t *testing.
 					}
 				}
 				advance(scriptruntime.Input{Type: "challengeReady", ChallengeToken: token})
-				if y.Challenge.Button != button {
-					t.Fatal("wrong route button", button, y.Challenge)
+				if !y.Challenge.Ready {
+					t.Fatal("client attempt not ready", y.Challenge)
 				}
 				if last && (scenario == "wrong-last" || scenario == "timeout-last") {
 					if scenario == "wrong-last" {
-						advance(scriptruntime.Input{Type: "challengeInput", ChallengeToken: token, Button: "Down"})
+						advance(scriptruntime.Input{Type: "challengeResult", ChallengeToken: token, ChallengeOutcome: "failure"})
 					} else {
 						now = now.Add(3 * time.Second)
-						advance(scriptruntime.Input{Type: "challengePoll", ChallengeToken: token})
+						advance(scriptruntime.Input{Type: "challengeResult", ChallengeToken: token, ChallengeOutcome: "failure"})
 					}
 					advance(scriptruntime.Continue())
 					advance(scriptruntime.Continue())
@@ -117,7 +117,7 @@ func TestSailorChaseRequiresChosenRouteAndAcknowledgedOriginalEnding(t *testing.
 					advance(scriptruntime.Cancel())
 					return false
 				}
-				advance(scriptruntime.Input{Type: "challengeInput", ChallengeToken: token, Button: button})
+				advance(scriptruntime.Input{Type: "challengeResult", ChallengeToken: token, ChallengeOutcome: "success"})
 				previous = token
 				if len(repo.completed) != 0 {
 					t.Fatal("input awarded clue before interrogation")

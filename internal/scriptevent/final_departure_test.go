@@ -9,9 +9,9 @@ import (
 	"github.com/brynnb/new-yokosuka-server/internal/store"
 )
 
-func TestSwallowFlipRequiresActualPunchInputAndAcknowledgedExit(t *testing.T) {
+func TestSwallowFlipRequiresClientTrainingResultAndAcknowledgedExit(t *testing.T) {
 	ctx, compiled, compiler := compileHarborStory(t, "swallow-flip")
-	for _, scenario := range []string{"missing-arrival", "free-roam", "not-opened", "wrong-bounds", "completed", "decline", "cancel-intro", "cancel-demo", "cancel-ready", "wrong-retry", "expired-retry", "stop", "cancel-flip", "cancel-praise", "cancel-exit", "practice-again", "success"} {
+	for _, scenario := range []string{"missing-arrival", "free-roam", "not-opened", "wrong-bounds", "completed", "decline", "cancel-intro", "cancel-demo", "cancel-ready", "wrong-retry", "expired-retry", "stop", "cancel-praise", "cancel-exit", "practice-again", "success"} {
 		t.Run(scenario, func(t *testing.T) {
 			mode := store.StoryMode
 			if scenario == "free-roam" {
@@ -92,7 +92,7 @@ func TestSwallowFlipRequiresActualPunchInputAndAcknowledgedExit(t *testing.T) {
 			}
 			start := func() {
 				t.Helper()
-				ack("play_sequence", "s1.mend.swallow-ready.start")
+
 				if y.Challenge == nil || y.Challenge.Ready {
 					t.Fatal("missing readiness", y)
 				}
@@ -113,11 +113,11 @@ func TestSwallowFlipRequiresActualPunchInputAndAcknowledgedExit(t *testing.T) {
 			if scenario == "wrong-retry" || scenario == "expired-retry" || scenario == "stop" {
 				if scenario == "expired-retry" {
 					now = now.Add(3 * time.Second)
-					advance(scriptruntime.Input{Type: "challengePoll", ChallengeToken: token})
+					advance(scriptruntime.Input{Type: "challengeResult", ChallengeToken: token, ChallengeOutcome: "failure"})
 				} else {
-					advance(scriptruntime.Input{Type: "challengeInput", ChallengeToken: token, Button: "B"})
+					advance(scriptruntime.Input{Type: "challengeResult", ChallengeToken: token, ChallengeOutcome: "failure"})
 				}
-				ack("play_sequence", "s1.mend.swallow-ready.finish")
+
 				if scenario == "stop" {
 					choose(1)
 					pending()
@@ -132,24 +132,11 @@ func TestSwallowFlipRequiresActualPunchInputAndAcknowledgedExit(t *testing.T) {
 			}
 			win := func() {
 				t.Helper()
-				for i, button := range []string{"Down", "X", "A"} {
-					if y.Challenge == nil || y.Challenge.Index != i || y.Challenge.Button != button {
-						t.Fatal("incorrect winning order", y)
-					}
-					old := y.Challenge.Token
-					advance(scriptruntime.Input{Type: "challengeInput", ChallengeToken: old, Button: button})
-					pending()
-					if i == 0 {
-						advance(scriptruntime.Input{Type: "challengeInput", ChallengeToken: old, Button: "X"})
-						if y.Challenge.Index != 1 {
-							t.Fatal("stale input advanced")
-						}
-					}
-				}
-				ack("play_sequence", "s1.mend.swallow-ready.finish")
+				advance(scriptruntime.Input{Type: "challengeResult", ChallengeToken: y.Challenge.Token, ChallengeOutcome: "success"})
+
 			}
 			win()
-			if !activity("flip") || !activity("praise") {
+			if !activity("praise") {
 				return
 			}
 			if scenario == "practice-again" {
@@ -157,7 +144,7 @@ func TestSwallowFlipRequiresActualPunchInputAndAcknowledgedExit(t *testing.T) {
 				start()
 				advance(scriptruntime.Input{Type: "challengeReady", ChallengeToken: y.Challenge.Token})
 				win()
-				if !activity("flip") || !activity("praise") {
+				if !activity("praise") {
 					return
 				}
 			}
