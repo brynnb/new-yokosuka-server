@@ -81,7 +81,7 @@ func TestNozomiWarehouseBattlesAndDealSettleIndependently(t *testing.T) {
 						return
 					}
 					if stage.count > 0 {
-						if y.Combat == nil || y.Combat.Ready || len(y.Combat.Actors) != stage.count {
+						if y.Combat == nil || y.Combat.Ready {
 							t.Fatal("missing original-body fight", y)
 						}
 						token := y.Combat.Token
@@ -98,7 +98,7 @@ func TestNozomiWarehouseBattlesAndDealSettleIndependently(t *testing.T) {
 						}
 						advance(scriptruntime.Input{Type: "combatReady", CombatToken: token})
 						if scenario == "interrupted-retry" {
-							now = now.Add(4 * time.Second)
+							now = now.Add(5 * time.Minute)
 							advance(scriptruntime.Continue())
 							if y.RuntimeEvent.Type != "options" || len(repo.completed) != 0 {
 								t.Fatal("interruption won", y)
@@ -107,17 +107,14 @@ func TestNozomiWarehouseBattlesAndDealSettleIndependently(t *testing.T) {
 							if y.Combat == nil || y.Combat.Ready || y.Combat.Token == token {
 								t.Fatal("stale retry", y)
 							}
-							advance(scriptruntime.Input{Type: "combatInput", CombatToken: token, Combat: &scriptruntime.CombatIntent{Sequence: 1, Action: "hand"}})
+							advance(scriptruntime.Input{Type: "combatPoll", CombatToken: token})
 							if y.Combat.Ready {
 								t.Fatal("old token acquired retry")
 							}
 							advance(scriptruntime.Cancel())
 							return
 						}
-						for seq := int64(1); seq < 1700 && y.Combat != nil; seq++ {
-							now = now.Add(100 * time.Millisecond)
-							advance(scriptruntime.Input{Type: "combatInput", CombatToken: token, Combat: &scriptruntime.CombatIntent{Sequence: seq, Guard: true, Action: "hand"}})
-						}
+						advance(scriptruntime.Input{Type: "combatResult", CombatToken: y.Combat.Token, Combat: &scriptruntime.CombatResult{Outcome: "success"}})
 					} else {
 						for i, part := range []string{"intro", "deal", "coda"} {
 							if y.RuntimeEvent.Name != "start_activity" || *y.RuntimeEvent.Arguments[0].Value != "s1.tery.nozomi-rescue-"+part+".scene" || len(repo.completed) != 0 {

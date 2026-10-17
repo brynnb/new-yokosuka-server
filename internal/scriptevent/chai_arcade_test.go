@@ -3,7 +3,6 @@ package scriptevent
 import (
 	"context"
 	"encoding/json"
-	"math"
 	"os"
 	"testing"
 	"time"
@@ -102,25 +101,15 @@ func TestChaiChapterRequiresRealOutcomeAndEndingAcknowledgement(t *testing.T) {
 				return
 			}
 			if ending == "timeout" || ending == "timeout-retry" {
-				now = now.Add(4 * time.Second)
+				now = now.Add(5 * time.Minute)
 				y = advance(scriptruntime.Continue())
 			} else {
 				win := ending == "win" || ending == "cancel-win"
-				for seq := int64(1); seq < 1700 && y.Combat != nil; seq++ {
-					now = now.Add(100 * time.Millisecond)
-					intent := &scriptruntime.CombatIntent{Sequence: seq}
-					if win {
-						intent.Guard = true
-						intent.Action = "leg"
-						p, e := y.Combat.Actors[0], y.Combat.Actors[1]
-						d := math.Hypot(p.X-e.X, p.Z-e.Z)
-						if d < .9 {
-							intent.MoveX = (p.X - e.X) / math.Max(.01, d)
-							intent.MoveZ = (p.Z - e.Z) / math.Max(.01, d)
-						}
-					}
-					y = advance(scriptruntime.Input{Type: "combatInput", CombatToken: token, Combat: intent})
+				outcome := "defeated"
+				if win {
+					outcome = "success"
 				}
+				y = advance(scriptruntime.Input{Type: "combatResult", CombatToken: token, Combat: &scriptruntime.CombatResult{Outcome: outcome}})
 			}
 			if len(repo.completed) > 0 {
 				t.Fatal("fight or movie implicitly settled")
@@ -192,7 +181,7 @@ func TestChaiChapterRequiresRealOutcomeAndEndingAcknowledgement(t *testing.T) {
 			if !flags["story.s1.chai-arcade.completed"] || !flags["notebook.s1.chai-asia-travel"] || flags["story.s1.chai-arcade.lost"] != lost || flags["story.s1.chai-arcade.won"] == lost || clock != map[bool]int{true: 1, false: 0}[lost] || travel != clock {
 				t.Fatal("wrong chapter settlement", flags, clock, travel)
 			}
-			if _, err = engine.Advance(ctx, 1, 2, 91, scriptruntime.Input{Type: "combatInput", CombatToken: token}); err == nil {
+			if _, err = engine.Advance(ctx, 1, 2, 91, scriptruntime.Input{Type: "combatResult", CombatToken: token, Combat: &scriptruntime.CombatResult{Outcome: "success"}}); err == nil {
 				t.Fatal("late combat input reentered settled chapter")
 			}
 		})

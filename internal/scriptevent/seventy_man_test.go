@@ -66,7 +66,7 @@ func TestSeventyManYarnOwnsOnlyIndependentAcknowledgedVictory(t *testing.T) {
 				return
 			}
 			choose(0)
-			if y.Combat == nil || y.Combat.TotalOpponents != 70 {
+			if y.Combat == nil || y.Combat.ID != "s1.mfbt.seventy-man" {
 				t.Fatal("missing actual battle", y)
 			}
 			token := y.Combat.Token
@@ -77,7 +77,7 @@ func TestSeventyManYarnOwnsOnlyIndependentAcknowledgedVictory(t *testing.T) {
 			pending()
 			advance(scriptruntime.Input{Type: "combatReady", CombatToken: token})
 			if scenario == "timeout-retry" {
-				now = now.Add(4 * time.Second)
+				now = now.Add(time.Duration(y.Combat.RemainingMs+1) * time.Millisecond)
 				advance(scriptruntime.Continue())
 				pending()
 				choose(0)
@@ -92,17 +92,13 @@ func TestSeventyManYarnOwnsOnlyIndependentAcknowledgedVictory(t *testing.T) {
 				token = next
 				advance(scriptruntime.Input{Type: "combatReady", CombatToken: token})
 			}
-			for seq := int64(1); seq < 9000 && y.Combat != nil; seq++ {
-				v := y.Combat
+			if scenario == "cancel-partial" {
+				advance(scriptruntime.Input{Type: "combatPoll", CombatToken: token})
+				advance(scriptruntime.Cancel())
 				pending()
-				if scenario == "cancel-partial" && v.Defeated >= 8 {
-					advance(scriptruntime.Cancel())
-					pending()
-					return
-				}
-				now = now.Add(100 * time.Millisecond)
-				advance(scriptruntime.Input{Type: "combatInput", CombatToken: token, Combat: seventyCombatIntent(v, seq)})
+				return
 			}
+			advance(scriptruntime.Input{Type: "combatResult", CombatToken: token, Combat: &scriptruntime.CombatResult{Outcome: "success"}})
 			if y.RuntimeEvent.Name != "play_sequence" || *y.RuntimeEvent.Arguments[0].Value != "s1.mfbt.seventy-man-victory.start" {
 				t.Fatal("fight did not reach independent ending", y)
 			}
@@ -125,7 +121,7 @@ func TestSeventyManYarnOwnsOnlyIndependentAcknowledgedVictory(t *testing.T) {
 			if y.RuntimeEvent.Type != "complete" || len(repo.completed) != 1 || repo.completed[0].Name != "set_flag" || *repo.completed[0].Arguments[0].Value != "story.s1.seventy-man.completed" {
 				t.Fatal("wrong or future outcome", y, repo.completed)
 			}
-			if _, err = engine.Advance(ctx, 1, 2, 91, scriptruntime.Input{Type: "combatInput", CombatToken: token, Combat: seventyCombatIntent(&CombatView{Actors: []CombatActorView{{Tag: "AKIR"}}}, 9001)}); err == nil {
+			if _, err = engine.Advance(ctx, 1, 2, 91, scriptruntime.Input{Type: "combatResult", CombatToken: token, Combat: &scriptruntime.CombatResult{Outcome: "success"}}); err == nil {
 				t.Fatal("late input reentered settled event")
 			}
 		})

@@ -129,38 +129,38 @@ to the current Yarn run. Stale tokens do not answer a new prompt. A failed or
 cancelled challenge cannot settle the success branch. The alley definition's
 two-second timing and strict restart policy are explicit adaptations.
 
-Registered combat also accepts `combat_ready` and `combat_input`, with the
-current fight token. Input contains a monotonically increasing sequence,
-bounded movement direction (`moveX`, `moveZ`), guard/sprint state and one of
-hand/leg/throw. Clients never submit positions, health, damage, elapsed time or
-victory. `start_combat` selects the embedded closed catalog in
-`internal/scriptevent/combats.json`; `combat_result` reads that run's computed
-success/failure. Readiness starts the timer only after assets are prepared.
-Duplicate inputs cannot repeat an attack or refresh liveness; stale attempt
-tokens cannot prepare a newer fight. A three-second missing-input timeout or
-the catalog's total limit fails the attempt. Continue/skip cannot win.
+Personal Story combat is client-simulated and intentionally trusts the player's
+reported outcome. The browser uses the same complete combat engine as Practice:
+movement, targeting, move combinations, hits, health, AI and reinforcements.
+None of those mechanics run on this server.
 
-A catalog entry can instead declare `practiceDurationMs` for friendly practice.
-It uses the same intent/simulation/lease boundary, keeps both fighters alive,
-and returns `practiced` after the server's active duration. This is not a combat
-victory. The dojo event checks that distinct result before its original
-conversations; cancelling those conversations still commits no invitation.
-The separate house event grants `chinese_letter` and its notebook flag together
-through ordinary transactional `give_item`/`set_flag` effects.
+`start_combat` selects an authorized encounter from
+`internal/scriptevent/combats.json` and issues a random attempt token. The wire
+actions are `combat_ready`, `combat_poll` (a five-second client keepalive), and
+`combat_result` with `combat: {"outcome":"success"}`. Allowed outcomes are
+`success`, `defeated`, `failure`, or `practiced`, constrained per encounter.
+The yield contains only ID, label, token, readiness and remaining time.
+Preparation is capped at two minutes; readiness starts the encounter's total
+deadline, which duplicate readiness cannot extend. No movement/attack stream
+or server-side pose snapshots remain. Old `combat_input` requests are rejected.
 
-Simulation is ephemeral within the existing script lease. Combat snapshots
-return private poses/health to that player; only terminal fight outcomes enter
-the durable trace. Lease renewal is bounded to roughly once per second, not one
-database write per input. Losing/retrying does not modify persistent character
-HP. Victory alone does not commit a clue: the enclosing Yarn conversation must
-reach its normal atomic settlement. Disconnect/cancel discards the unfinished
-fight; committed progress is recovered through the ordinary save path.
+The server still checks account/character/run ownership, the current attempt,
+readiness, allowed outcome, lease and total deadline. Ordinary Continue or film
+skip cannot win. A modified client can submit an allowed outcome early: this is
+an accepted personal-Story trust policy, not an anti-cheat boundary. Friendly
+practice remains nonlethal on the client and reports `practiced`, not victory.
+Results stay provisional until the enclosing Yarn event settles its effects
+atomically. Disconnect/cancel loses the unfinished attempt, not saved progress;
+stale/duplicate results cannot reward another attempt or replay settlement.
+Fight-local HP does not overwrite persistent character HP.
 
-The parking-lot adaptation uses original cast/positions and shared basic move
-rules, with deliberately authored health, speed, arena and restart behavior.
-It is not the original full free-battle engine. The client's
-`tools/scripting/build_story_combat.mjs` is the canonical catalog producer;
-client/server contract checks require the same generated catalog.
+`tools/scripting/build_story_combat.mjs` in the client repository generates
+client formations and the small server result contract; contract checks compare
+that projection, not duplicated mechanics. No schema migration is required.
+Ship these client/server protocol changes together. This trust policy is not
+intended for PvP: authentication, player identity, shared persistence and future
+cross-player hit/outcome validation belong on the server; no speculative PvP
+system or shared-enemy AI is implemented here.
 
 Client presentation begins only after a server yield. The client may render a
 line, choices, movement, or other declared events, but it does not decide

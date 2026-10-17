@@ -14,8 +14,8 @@ import (
 )
 
 // Exercise the actual generated import, compiler, event engine and SQL store.
-// The injected server clock only speeds simulation; the client still supplies
-// intents rather than a health value or fabricated success result.
+// Gameplay outcomes are client-trusted; the server still gates the attempt,
+// owns cancellation and settles story progress once after acknowledgement.
 func TestParkingLotAmbushPostgresSettlement(t *testing.T) {
 	url, path := os.Getenv("NEW_YOKOSUKA_TEST_DATABASE_URL"), os.Getenv("NEW_YOKOSUKA_YARN_COMPILER")
 	if url == "" || path == "" {
@@ -172,7 +172,7 @@ func TestParkingLotAmbushPostgresSettlement(t *testing.T) {
 	y = advance(y, scriptruntime.Input{Type: "combatReady", CombatToken: y.Combat.Token})
 	y = advance(y, scriptruntime.Continue())
 	assertType(y, "combat")
-	now = now.Add(4 * time.Second)
+	now = now.Add(5 * time.Minute)
 	y = advance(y, scriptruntime.Continue())
 	assertType(y, "options")
 	assertType(advance(y, scriptruntime.Select(y.Options[1].ID)), "complete")
@@ -182,16 +182,7 @@ func TestParkingLotAmbushPostgresSettlement(t *testing.T) {
 		y = toFight()
 		token := y.Combat.Token
 		y = advance(y, scriptruntime.Input{Type: "combatReady", CombatToken: token})
-		lastAction := now.Add(-time.Second)
-		for seq := int64(1); seq < 1700 && y.Combat != nil; seq++ {
-			now = now.Add(100 * time.Millisecond)
-			intent := &scriptruntime.CombatIntent{Sequence: seq, Guard: true}
-			if now.Sub(lastAction) >= 250*time.Millisecond {
-				intent.Action = "leg"
-				lastAction = now
-			}
-			y = advance(y, scriptruntime.Input{Type: "combatInput", CombatToken: token, Combat: intent})
-		}
+		y = advance(y, scriptruntime.Input{Type: "combatResult", CombatToken: y.Combat.Token, Combat: &scriptruntime.CombatResult{Outcome: "success"}})
 		assertType(y, "command") // Won, start the interrogation.
 		y = advance(y, scriptruntime.Continue())
 		assertType(y, "options")
@@ -207,7 +198,7 @@ func TestParkingLotAmbushPostgresSettlement(t *testing.T) {
 		}
 		assertType(y, "complete")
 		assertSaved(true)
-		if _, err = engine.Advance(ctx, account.ID, character.ID, y.RunID, scriptruntime.Input{Type: "combatInput", CombatToken: token}); err == nil {
+		if _, err = engine.Advance(ctx, account.ID, character.ID, y.RunID, scriptruntime.Input{Type: "combatResult", CombatToken: token, Combat: &scriptruntime.CombatResult{Outcome: "success"}}); err == nil {
 			t.Fatal("late input reopened a settled fight")
 		}
 	}

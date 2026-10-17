@@ -217,6 +217,9 @@ func (h *Hub) HandleScriptEventAdvance(client *Client, request protocol.ScriptEv
 		return h.rejectScriptEvent(client, request.RequestID, request.RunID, "invalid_request", "Invalid script event response.")
 	}
 	var input scriptruntime.Input
+	if (request.Combat != nil || request.CombatToken != "") && request.Action != "combat_ready" && request.Action != "combat_poll" && request.Action != "combat_result" {
+		return h.rejectScriptEvent(client, request.RequestID, request.RunID, "invalid_request", "Unexpected combat response.")
+	}
 	if request.Navigation != nil && request.Action != "challenge_move" {
 		return h.rejectScriptEvent(client, request.RequestID, request.RunID, "invalid_request", "Unexpected navigation intent.")
 	}
@@ -231,14 +234,11 @@ func (h *Hub) HandleScriptEventAdvance(client *Client, request protocol.ScriptEv
 			return h.rejectScriptEvent(client, request.RequestID, request.RunID, "invalid_request", "Invalid movement intent.")
 		}
 		input = scriptruntime.Input{Type: "challengeMove", ChallengeToken: request.ChallengeToken, Navigation: request.Navigation, Driving: request.Driving}
-	case "combat_ready", "combat_input":
-		if len(request.CombatToken) != 32 || request.OptionID != nil || request.ChallengeToken != "" || request.Button != "" || request.Action == "combat_input" && !scriptevent.ValidateCombatIntent(request.Combat) || request.Action == "combat_ready" && request.Combat != nil {
+	case "combat_ready", "combat_poll", "combat_result":
+		if len(request.CombatToken) != 32 || request.OptionID != nil || request.ChallengeToken != "" || request.Button != "" || request.Action == "combat_result" && !scriptevent.ValidateCombatResult(request.Combat) || request.Action != "combat_result" && request.Combat != nil {
 			return h.rejectScriptEvent(client, request.RequestID, request.RunID, "invalid_request", "Invalid combat intent.")
 		}
-		kind := "combatReady"
-		if request.Action == "combat_input" {
-			kind = "combatInput"
-		}
+		kind := map[string]string{"combat_ready": "combatReady", "combat_poll": "combatPoll", "combat_result": "combatResult"}[request.Action]
 		input = scriptruntime.Input{Type: kind, CombatToken: request.CombatToken, Combat: request.Combat}
 	case "challenge_ready", "challenge_input", "challenge_poll":
 		if request.OptionID != nil || len(request.ChallengeToken) != 32 || request.Action == "challenge_input" && !scriptevent.ValidChallengeButton(request.Button) || request.Action != "challenge_input" && request.Button != "" {

@@ -162,7 +162,7 @@ func TestNavigationRequestAcceptsOnlyBoundedIntentForCurrentRun(t *testing.T) {
 			case "wrong_run":
 				request.RunID = 42
 			case "mixed_combat":
-				request.Combat = &scriptruntime.CombatIntent{}
+				request.Combat = &scriptruntime.CombatResult{}
 			}
 			hub.HandleScriptEventAdvance(client, request)
 			if kind == "valid" {
@@ -177,6 +177,47 @@ func TestNavigationRequestAcceptsOnlyBoundedIntentForCurrentRun(t *testing.T) {
 			var rejected protocol.ScriptEventRejected
 			if err := json.Unmarshal(<-client.send, &rejected); err != nil || rejected.Code != "invalid_request" {
 				t.Fatal("invalid request not rejected", err, rejected)
+			}
+		})
+	}
+}
+
+func TestCombatRequestsCarryOnlyCurrentAttemptLifecycleOrResult(t *testing.T) {
+	for _, kind := range []string{"ready", "poll", "result", "old_input", "missing", "unknown_result", "mixed_navigation", "mixed_driving", "wrong_run", "wrong_action", "ready_with_result"} {
+		t.Run(kind, func(t *testing.T) {
+			engine := &fakeScriptEventEngine{advance: scriptevent.Yield{RunID: 41, RuntimeEvent: scriptruntime.Event{Type: "combat"}}}
+			hub, client := scriptEventTestHub(t, engine)
+			client.setScriptRun(41)
+			r := protocol.ScriptEventAdvanceRequest{RequestID: "combat_1", RunID: 41, Action: "combat_result", CombatToken: strings.Repeat("a", 32), Combat: &scriptruntime.CombatResult{Outcome: "success"}}
+			switch kind {
+			case "ready", "poll":
+				r.Action = "combat_" + kind
+				r.Combat = nil
+			case "old_input":
+				r.Action = "combat_input"
+			case "missing":
+				r.Combat = nil
+			case "unknown_result":
+				r.Combat.Outcome = "anything"
+			case "mixed_navigation":
+				r.Navigation = &scriptruntime.NavigationIntent{Sequence: 1}
+			case "mixed_driving":
+				r.Driving = &scriptruntime.DrivingIntent{Sequence: 1}
+			case "wrong_run":
+				r.RunID = 42
+			case "wrong_action":
+				r.Action = "continue"
+			case "ready_with_result":
+				r.Action = "combat_ready"
+			}
+			hub.HandleScriptEventAdvance(client, r)
+			if kind == "ready" || kind == "poll" || kind == "result" {
+				want := map[string]string{"ready": "combatReady", "poll": "combatPoll", "result": "combatResult"}[kind]
+				if engine.input.Type != want || engine.input.CombatToken != r.CombatToken {
+					t.Fatal("combat request not forwarded", engine.input)
+				}
+			} else if engine.input.Type != "" {
+				t.Fatal("invalid combat request reached engine", engine.input)
 			}
 		})
 	}
@@ -201,7 +242,7 @@ func TestDrivingRequestAcceptsOnlyOneBoundedIntentForCurrentRun(t *testing.T) {
 			case "mixed_navigation":
 				r.Navigation = &scriptruntime.NavigationIntent{Sequence: 1}
 			case "mixed_combat":
-				r.Combat = &scriptruntime.CombatIntent{Sequence: 1}
+				r.Combat = &scriptruntime.CombatResult{Outcome: "success"}
 			}
 			hub.HandleScriptEventAdvance(client, r)
 			if kind == "valid" {

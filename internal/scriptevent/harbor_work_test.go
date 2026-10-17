@@ -3,7 +3,6 @@ package scriptevent
 import (
 	"context"
 	"encoding/json"
-	"math"
 	"os"
 	"strings"
 	"testing"
@@ -22,9 +21,9 @@ func TestMarkRescuesRequireActualVictoryAndAcknowledgedAftermath(t *testing.T) {
 
 func testMarkRescue(t *testing.T, part string) {
 	t.Helper()
-	prefix, required, bounds, yen, hourStart, dateDay, cast := "mark-"+part, "story.s1.workday-one-morning.completed", "s1.mfsy.mark-lunch", 9636, 12.0, 26, 4
+	prefix, required, bounds, yen, hourStart, dateDay := "mark-"+part, "story.s1.workday-one-morning.completed", "s1.mfsy.mark-lunch", 9636, 12.0, 26
 	if part == "after-work" {
-		required, bounds, yen, hourStart, dateDay, cast = "story.s1.workday-two-payday.completed", "s1.mfsy.mark-after-work", 15036, 17, 27, 6
+		required, bounds, yen, hourStart, dateDay = "story.s1.workday-two-payday.completed", "s1.mfsy.mark-after-work", 15036, 17, 27
 	}
 	ctx, compiled, compilerPath := compileHarborStory(t, prefix+"-rescue")
 	endings := []string{"success", "cancel-intro", "cancel-ending", "timeout-retry", "defeat-retry", "missing-prerequisite", "before-hours", "already-complete"}
@@ -77,55 +76,21 @@ func testMarkRescue(t *testing.T, part string) {
 				return
 			}
 			advance(scriptruntime.Continue())
-			if y.Combat == nil || len(y.Combat.Actors) != cast || y.Combat.Ready {
+			if y.Combat == nil || y.Combat.Ready {
 				t.Fatal("film replaced three-opponent fight", y)
 			}
 			token := y.Combat.Token
 			advance(scriptruntime.Input{Type: "combatReady", CombatToken: token})
 			lastFight := y.Combat
 			if ending == "timeout-retry" {
-				now = now.Add(4 * time.Second)
+				now = now.Add(5 * time.Minute)
 				advance(scriptruntime.Continue())
 			} else {
-				for seq := int64(1); seq < 1700 && y.Combat != nil; seq++ {
-					lastFight = y.Combat
-					now = now.Add(100 * time.Millisecond)
-					intent := &scriptruntime.CombatIntent{Sequence: seq}
-					if ending != "defeat-retry" {
-						intent.Guard = true
-						intent.Action = "leg"
-						if part == "after-work" {
-							intent.Action = "hand"
-						}
-						// Back toward the clear edge before attacking, so the three
-						// opponents approach from one side rather than surrounding Ryo.
-						if seq < 11 && part == "lunch" {
-							intent.Action = ""
-							intent.MoveZ = -1
-							intent.Sprint = true
-						}
-						p := y.Combat.Actors[0]
-						var target *CombatActorView
-						for i := 1; i < len(y.Combat.Actors); i++ {
-							e := &y.Combat.Actors[i]
-							if e.Health > 0 && (target == nil || math.Hypot(e.X-p.X, e.Z-p.Z) < math.Hypot(target.X-p.X, target.Z-p.Z)) {
-								target = e
-							}
-						}
-						if target != nil && seq >= 11 && part == "lunch" {
-							d := math.Hypot(target.X-p.X, target.Z-p.Z)
-							if d < .9 {
-								intent.MoveX = (p.X - target.X) / math.Max(.01, d)
-								intent.MoveZ = (p.Z - target.Z) / math.Max(.01, d)
-							}
-							if d > 1.4 {
-								intent.MoveX = (target.X - p.X) / d
-								intent.MoveZ = (target.Z - p.Z) / d
-							}
-						}
-					}
-					advance(scriptruntime.Input{Type: "combatInput", CombatToken: token, Combat: intent})
+				outcome := "success"
+				if ending == "defeat-retry" {
+					outcome = "defeated"
 				}
+				advance(scriptruntime.Input{Type: "combatResult", CombatToken: token, Combat: &scriptruntime.CombatResult{Outcome: outcome}})
 			}
 			if len(repo.completed) > 0 {
 				t.Fatal("fight bypassed acknowledged ending")
@@ -706,35 +671,6 @@ func testLaterMorningBoarding(t *testing.T, day string) {
 	}
 }
 
-func TestWorkdayWavesAllowDefensiveInputsAcrossRealisticNetworkCadences(t *testing.T) {
-	for _, wave := range []string{"one", "two"} {
-		for _, ms := range []int{100, 117, 133, 150} {
-			a, err := newCombat("s1.mfsy.workday-two-wave-" + wave)
-			if err != nil {
-				t.Fatal(err)
-			}
-			now := time.Unix(1000, 0)
-			a.respond(scriptruntime.Input{Type: "combatReady", CombatToken: a.token}, now)
-			result := ""
-			for seq := int64(1); seq < 1700 && result == ""; seq++ {
-				now = now.Add(time.Duration(ms) * time.Millisecond)
-				intent := &scriptruntime.CombatIntent{Sequence: seq}
-				if seq > 4 {
-					intent.Guard = true
-					intent.Action = "hand"
-				}
-				result, err = a.respond(scriptruntime.Input{Type: "combatInput", CombatToken: a.token, Combat: intent}, now)
-				if err != nil {
-					t.Fatal(err)
-				}
-			}
-			if result != "success" {
-				t.Fatalf("wave %s at %dms: %s (health %d)", wave, ms, result, a.fighters[0].Health)
-			}
-		}
-	}
-}
-
 func TestSecondWorkdayWavesNeedBothVictoriesAndAcknowledgedClue(t *testing.T) {
 	ctx, compiled, compilerPath := compileHarborStory(t, "workday-two-attack")
 	for _, ending := range []string{"success", "missing-quota", "decline", "cancel-first", "cancel-between", "cancel-second", "timeout-second", "cancel-ending"} {
@@ -784,7 +720,7 @@ func TestSecondWorkdayWavesNeedBothVictoriesAndAcknowledgedClue(t *testing.T) {
 				return
 			}
 			advance(scriptruntime.Select(y.Options[0].ID))
-			if y.Combat == nil || len(y.Combat.Actors) != 6 {
+			if y.Combat == nil || y.Combat.ID != "s1.mfsy.workday-two-wave-one" {
 				t.Fatal("not five actual opponents", y)
 			}
 			firstToken := y.Combat.Token
@@ -797,14 +733,8 @@ func TestSecondWorkdayWavesNeedBothVictoriesAndAcknowledgedClue(t *testing.T) {
 				token := y.Combat.Token
 				advance(scriptruntime.Input{Type: "combatReady", CombatToken: token})
 				var last *CombatView
-				for seq := int64(1); seq < 1700 && y.Combat != nil; seq++ {
-					now = now.Add(100 * time.Millisecond)
-					last = y.Combat
-					// Use ordinary guard/jab inputs: the faster jab can interrupt a
-					// crowded exchange where repeatedly winding up a kick loses.
-					intent := &scriptruntime.CombatIntent{Sequence: seq, Guard: true, Action: "hand"}
-					advance(scriptruntime.Input{Type: "combatInput", CombatToken: token, Combat: intent})
-				}
+				last = y.Combat
+				advance(scriptruntime.Input{Type: "combatResult", CombatToken: token, Combat: &scriptruntime.CombatResult{Outcome: "success"}})
 				if y.RuntimeEvent.Type != "line" || len(repo.completed) > 0 {
 					t.Fatal("real fight failed or settled without caption", y, repo.completed, last)
 				}
@@ -815,11 +745,11 @@ func TestSecondWorkdayWavesNeedBothVictoriesAndAcknowledgedClue(t *testing.T) {
 				return
 			}
 			advance(scriptruntime.Continue())
-			if y.Combat == nil || len(y.Combat.Actors) != 5 || y.Combat.Token == firstToken || y.Combat.Actors[0].Health != 100 {
+			if y.Combat == nil || y.Combat.ID != "s1.mfsy.workday-two-wave-two" || y.Combat.Token == firstToken {
 				t.Fatal("second wave did not start fresh with four opponents/full health", y)
 			}
 			secondToken := y.Combat.Token
-			advance(scriptruntime.Input{Type: "combatInput", CombatToken: firstToken, Combat: &scriptruntime.CombatIntent{Sequence: 999, Action: "leg"}})
+			advance(scriptruntime.Input{Type: "combatResult", CombatToken: firstToken, Combat: &scriptruntime.CombatResult{Outcome: "success"}})
 			if y.Combat == nil || y.Combat.Token != secondToken || y.Combat.Ready {
 				t.Fatal("stale first wave input affected the second", y)
 			}
@@ -829,13 +759,13 @@ func TestSecondWorkdayWavesNeedBothVictoriesAndAcknowledgedClue(t *testing.T) {
 			}
 			if ending == "timeout-second" {
 				advance(scriptruntime.Input{Type: "combatReady", CombatToken: secondToken})
-				now = now.Add(4 * time.Second)
+				now = now.Add(5 * time.Minute)
 				advance(scriptruntime.Continue())
 				if y.RuntimeEvent.Type != "options" || len(repo.completed) > 0 {
 					t.Fatal("failed second wave settled", y)
 				}
 				advance(scriptruntime.Select(y.Options[0].ID))
-				if y.Combat == nil || len(y.Combat.Actors) != 5 || y.Combat.Token == secondToken {
+				if y.Combat == nil || y.Combat.ID != "s1.mfsy.workday-two-wave-two" || y.Combat.Token == secondToken {
 					t.Fatal("retry lost second-wave state", y)
 				}
 				cancel()

@@ -141,10 +141,7 @@ func TestDojoPracticeAndChineseLetterConnectedSettlement(t *testing.T) {
 				t.Fatal("cross-character practice advance")
 			}
 			y = advance(y, scriptruntime.Input{Type: "combatReady", CombatToken: y.Combat.Token})
-			for seq := int64(1); seq <= 305 && y.Combat != nil; seq++ {
-				now = now.Add(100 * time.Millisecond)
-				y = advance(y, scriptruntime.Input{Type: "combatInput", CombatToken: y.Combat.Token, Combat: &scriptruntime.CombatIntent{Sequence: seq, Action: "leg"}})
-			}
+			y = advance(y, scriptruntime.Input{Type: "combatResult", CombatToken: y.Combat.Token, Combat: &scriptruntime.CombatResult{Outcome: "practiced"}})
 			assertType(y, "command")
 			if ending == "cancel-after-practice" {
 				advance(y, scriptruntime.Cancel())
@@ -320,7 +317,7 @@ func TestDojoPracticeAndChineseLetterConnectedSettlement(t *testing.T) {
 		}
 		y = advance(y, scriptruntime.Continue())
 		assertType(y, "combat")
-		if y.Combat.ID != "s1.jd00.gui-zhang-first" || !y.Combat.Practice {
+		if y.Combat.ID != "s1.jd00.gui-zhang-first" {
 			t.Fatal("wrong nonlethal encounter", y.Combat)
 		}
 		// Unrelated movie acknowledgements are ignored, returning the pending
@@ -343,8 +340,8 @@ func TestDojoPracticeAndChineseLetterConnectedSettlement(t *testing.T) {
 		}
 		if ending == "interrupted" {
 			oldToken := y.Combat.Token
-			now = now.Add(4 * time.Second)
-			y = advance(y, scriptruntime.Input{Type: "combatInput", CombatToken: y.Combat.Token, Combat: &scriptruntime.CombatIntent{Sequence: 1}})
+			now = now.Add(5 * time.Minute)
+			y = advance(y, scriptruntime.Input{Type: "combatPoll", CombatToken: y.Combat.Token})
 			assertType(y, "options")
 			if len(y.Options) != 2 {
 				t.Fatal("missing interrupted retry/leave choice", y)
@@ -362,10 +359,7 @@ func TestDojoPracticeAndChineseLetterConnectedSettlement(t *testing.T) {
 			guiUnchanged()
 			continue
 		}
-		for seq := int64(1); seq <= 305 && y.Combat != nil; seq++ {
-			now = now.Add(100 * time.Millisecond)
-			y = advance(y, scriptruntime.Input{Type: "combatInput", CombatToken: y.Combat.Token, Combat: &scriptruntime.CombatIntent{Sequence: seq, Action: "leg"}})
-		}
+		y = advance(y, scriptruntime.Input{Type: "combatResult", CombatToken: y.Combat.Token, Combat: &scriptruntime.CombatResult{Outcome: "practiced"}})
 		assertType(y, "command")
 		if y.RuntimeEvent.Name != "start_activity" || *y.RuntimeEvent.Arguments[0].Value != "s1.jd00.gui-zhang.bodyguard" {
 			t.Fatal("missing original post-combat scene", y.RuntimeEvent)

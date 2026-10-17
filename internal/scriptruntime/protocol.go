@@ -42,7 +42,7 @@ type Input struct {
 	ChallengeToken string            `json:"challengeToken,omitempty"`
 	Button         string            `json:"button,omitempty"`
 	CombatToken    string            `json:"combatToken,omitempty"`
-	Combat         *CombatIntent     `json:"combat,omitempty"`
+	Combat         *CombatResult     `json:"combat,omitempty"`
 	Navigation     *NavigationIntent `json:"navigation,omitempty"`
 	Driving        *DrivingIntent    `json:"driving,omitempty"`
 }
@@ -63,13 +63,8 @@ type NavigationIntent struct {
 	Use      bool    `json:"use"`
 }
 
-type CombatIntent struct {
-	Sequence int64   `json:"sequence"`
-	MoveX    float64 `json:"moveX"`
-	MoveZ    float64 `json:"moveZ"`
-	Guard    bool    `json:"guard"`
-	Sprint   bool    `json:"sprint"`
-	Action   string  `json:"action,omitempty"`
+type CombatResult struct {
+	Outcome string `json:"outcome"`
 }
 
 type Event struct {

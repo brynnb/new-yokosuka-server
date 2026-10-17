@@ -96,7 +96,7 @@ func TestFinalNightStepsRequireIndependentAcknowledgedOutcomes(t *testing.T) {
 						advance(scriptruntime.Continue())
 					case "final-spar":
 						ack("start_activity", "s1.mfbt.final-confrontation.scene")
-						if y.Combat == nil || !y.Combat.Practice || len(y.Combat.Actors) != 2 {
+						if y.Combat == nil || y.Combat.ID != "s1.mfbt.final-spar" {
 							t.Fatal("not original nonlethal spar", y)
 						}
 						token := y.Combat.Token
@@ -112,7 +112,7 @@ func TestFinalNightStepsRequireIndependentAcknowledgedOutcomes(t *testing.T) {
 						}
 						advance(scriptruntime.Input{Type: "combatReady", CombatToken: token})
 						if scenario == "retry" {
-							now = now.Add(4 * time.Second)
+							now = now.Add(5 * time.Minute)
 							advance(scriptruntime.Continue())
 							pending()
 							choose(0)
@@ -122,11 +122,7 @@ func TestFinalNightStepsRequireIndependentAcknowledgedOutcomes(t *testing.T) {
 							token = y.Combat.Token
 							advance(scriptruntime.Input{Type: "combatReady", CombatToken: token})
 						}
-						for seq := int64(1); seq < 350 && y.Combat != nil; seq++ {
-							now = now.Add(100 * time.Millisecond)
-							advance(scriptruntime.Input{Type: "combatInput", CombatToken: token, Combat: &scriptruntime.CombatIntent{Sequence: seq, Guard: true, Action: "hand"}})
-							pending()
-						}
+						advance(scriptruntime.Input{Type: "combatResult", CombatToken: y.Combat.Token, Combat: &scriptruntime.CombatResult{Outcome: "practiced"}})
 						command("play_sequence", "s1.mfbt.mutual-collapse.start")
 						if scenario == "cancel-ending" {
 							advance(scriptruntime.Cancel())

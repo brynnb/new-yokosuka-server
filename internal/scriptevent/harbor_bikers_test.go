@@ -197,25 +197,21 @@ func TestCharlieNeedsBothActualVictoriesBeforeOriginalInterrogation(t *testing.T
 				return
 			}
 			advance(scriptruntime.Select(y.Options[0].ID))
-			for wave, count := range []int{6, 2} {
-				if y.Combat == nil || len(y.Combat.Actors) != count || y.Combat.Ready {
+			for wave, fight := range []string{"s1.mfsy.biker-thugs", "s1.mfsy.charlie-harbor"} {
+				if y.Combat == nil || y.Combat.ID != fight || y.Combat.Ready {
 					t.Fatal("wrong fight or film-completion victory", wave, y)
 				}
 				token := y.Combat.Token
 				advance(scriptruntime.Input{Type: "combatReady", CombatToken: token})
 				if (wave == 0 && scenario == "first-timeout") || (wave == 1 && scenario == "second-timeout") {
-					now = now.Add(4 * time.Second)
+					now = now.Add(5 * time.Minute)
 					advance(scriptruntime.Continue())
 				} else {
-					for seq := int64(1); seq < 1700 && y.Combat != nil; seq++ {
-						now = now.Add(100 * time.Millisecond)
-						intent := &scriptruntime.CombatIntent{Sequence: seq}
-						if scenario != "defeat" {
-							intent.Guard = true
-							intent.Action = "hand"
-						}
-						advance(scriptruntime.Input{Type: "combatInput", CombatToken: token, Combat: intent})
+					outcome := "success"
+					if scenario == "defeat" {
+						outcome = "defeated"
 					}
+					advance(scriptruntime.Input{Type: "combatResult", CombatToken: token, Combat: &scriptruntime.CombatResult{Outcome: outcome}})
 				}
 				if len(repo.completed) > 0 {
 					t.Fatal("fight implicitly granted clue")
@@ -225,7 +221,7 @@ func TestCharlieNeedsBothActualVictoriesBeforeOriginalInterrogation(t *testing.T
 						t.Fatal("failed fight missing retry", y)
 					}
 					advance(scriptruntime.Select(y.Options[0].ID))
-					if y.Combat == nil || y.Combat.Token == token || len(y.Combat.Actors) != count {
+					if y.Combat == nil || y.Combat.Token == token || y.Combat.ID != fight {
 						t.Fatal("retry skipped/reused fight", y)
 					}
 					advance(scriptruntime.Cancel())

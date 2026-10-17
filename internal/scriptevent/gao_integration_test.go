@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"math"
 	"os"
 	"testing"
 	"time"
@@ -161,8 +160,8 @@ func TestGaoRescueRequiresFightAndQTEBeforeAtomicClue(t *testing.T) {
 		t.Fatal("movie acknowledgement started combat")
 	}
 	y = advance(y, scriptruntime.Input{Type: "combatReady", CombatToken: y.Combat.Token})
-	now = now.Add(4 * time.Second)
-	y = advance(y, scriptruntime.Input{Type: "combatInput", CombatToken: y.Combat.Token, Combat: &scriptruntime.CombatIntent{Sequence: 1}})
+	now = now.Add(5 * time.Minute)
+	y = advance(y, scriptruntime.Input{Type: "combatPoll", CombatToken: y.Combat.Token})
 	kind(y, "options")
 	y = advance(y, scriptruntime.Select(y.Options[1].ID))
 	kind(y, "complete")
@@ -171,26 +170,7 @@ func TestGaoRescueRequiresFightAndQTEBeforeAtomicClue(t *testing.T) {
 		t.Helper()
 		kind(y, "combat")
 		y = advance(y, scriptruntime.Input{Type: "combatReady", CombatToken: y.Combat.Token})
-		for seq := int64(1); seq < 1700 && y.Combat != nil; seq++ {
-			view := y.Combat
-			p := view.Actors[0]
-			intent := &scriptruntime.CombatIntent{Sequence: seq, Guard: true, Action: "leg"}
-			closest := math.Inf(1)
-			var target CombatActorView
-			for _, enemy := range view.Actors[1:] {
-				d := math.Hypot(p.X-enemy.X, p.Z-enemy.Z)
-				if enemy.Health > 0 && d < closest {
-					closest = d
-					target = enemy
-				}
-			}
-			if closest < .9 {
-				intent.MoveX = (p.X - target.X) / math.Max(.01, closest)
-				intent.MoveZ = (p.Z - target.Z) / math.Max(.01, closest)
-			}
-			now = now.Add(100 * time.Millisecond)
-			y = advance(y, scriptruntime.Input{Type: "combatInput", CombatToken: view.Token, Combat: intent})
-		}
+		y = advance(y, scriptruntime.Input{Type: "combatResult", CombatToken: y.Combat.Token, Combat: &scriptruntime.CombatResult{Outcome: "success"}})
 		y = drain(y)
 		kind(y, "challenge")
 		assertSaved(false)

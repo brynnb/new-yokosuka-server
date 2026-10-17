@@ -211,7 +211,7 @@ func (engine *Engine) Advance(
 		now = engine.now()
 	}
 	if active.combat != nil && input.Type != "cancel" {
-		// Input snapshots are frequent, but durable lease renewal is bounded.
+		// Client combat sends lifecycle messages and sparse lease keepalives.
 		// Settlement still validates the exact lease/mode/revision transactionally.
 		if err := engine.renewEventLease(ctx, active, &active.combat.lastRenew, now); err != nil {
 			return Yield{}, err
@@ -234,7 +234,7 @@ func (engine *Engine) Advance(
 		continued := scriptruntime.Continue()
 		return engine.pump(ctx, active, &continued)
 	}
-	if active.combat == nil && (input.Type == "combatReady" || input.Type == "combatInput") {
+	if active.combat == nil && (input.Type == "combatReady" || input.Type == "combatPoll" || input.Type == "combatResult") {
 		return Yield{}, ErrStaleCombatInput
 	}
 	navigation := active.challenge != nil && active.challenge.navigation != nil && input.Type != "cancel"
@@ -355,6 +355,7 @@ func (engine *Engine) pump(ctx context.Context, active *activeEvent, input *scri
 					now = engine.now()
 				}
 				attempt.lastRenew = now
+				attempt.created = now
 				active.combat = attempt
 				active.visibleYielded = true
 				return active.combatYield(now), nil

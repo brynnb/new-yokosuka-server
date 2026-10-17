@@ -163,7 +163,7 @@ type ScriptEventAdvanceRequest struct {
 	ChallengeToken string                          `json:"challengeToken,omitempty"`
 	Button         string                          `json:"button,omitempty"`
 	CombatToken    string                          `json:"combatToken,omitempty"`
-	Combat         *scriptruntime.CombatIntent     `json:"combat,omitempty"`
+	Combat         *scriptruntime.CombatResult     `json:"combat,omitempty"`
 	Navigation     *scriptruntime.NavigationIntent `json:"navigation,omitempty"`
 	Driving        *scriptruntime.DrivingIntent    `json:"driving,omitempty"`
 }
