@@ -167,13 +167,17 @@ func TestParkingLotAmbushPostgresSettlement(t *testing.T) {
 	advance(y, scriptruntime.Cancel())
 	assertSaved(false)
 
-	// A timeout offers retry/leave but no clue. Normal Continue cannot win.
+	// The client owns combat timing. Elapsed server time and Continue cannot
+	// finish a fight; only the client's failure result offers retry/leave.
 	y = toFight()
 	y = advance(y, scriptruntime.Input{Type: "combatReady", CombatToken: y.Combat.Token})
 	y = advance(y, scriptruntime.Continue())
 	assertType(y, "combat")
 	now = now.Add(5 * time.Minute)
 	y = advance(y, scriptruntime.Continue())
+	assertType(y, "combat")
+	assertSaved(false)
+	y = advance(y, scriptruntime.Input{Type: "combatResult", CombatToken: y.Combat.Token, Combat: &scriptruntime.CombatResult{Outcome: "failure"}})
 	assertType(y, "options")
 	assertType(advance(y, scriptruntime.Select(y.Options[1].ID)), "complete")
 	assertSaved(false)

@@ -129,7 +129,7 @@ button. The server verifies ownership, current attempt, readiness and allowed
 outcome, then supplies `challenge_result` to Yarn. Stale tokens cannot finish a
 new attempt, and Continue/film skip cannot win. Results are intentionally trusted.
 Current QTE windows are authored two-second adaptations, not native timings.
-The two `kind: "training"` lessons use the client's regular combat controls and
+The `kind: "training"` lessons use the client's regular combat controls and
 actual moves, with nonlethal instructors and no time limit. Other challenge kinds
 (navigation, driving and forklift work/races) retain their existing protocols.
 

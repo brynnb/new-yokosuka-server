@@ -342,6 +342,9 @@ func TestDojoPracticeAndChineseLetterConnectedSettlement(t *testing.T) {
 			oldToken := y.Combat.Token
 			now = now.Add(5 * time.Minute)
 			y = advance(y, scriptruntime.Input{Type: "combatPoll", CombatToken: y.Combat.Token})
+			assertType(y, "combat")
+			guiUnchanged()
+			y = advance(y, scriptruntime.Input{Type: "combatResult", CombatToken: y.Combat.Token, Combat: &scriptruntime.CombatResult{Outcome: "failure"}})
 			assertType(y, "options")
 			if len(y.Options) != 2 {
 				t.Fatal("missing interrupted retry/leave choice", y)
