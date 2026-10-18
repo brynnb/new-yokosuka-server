@@ -17,6 +17,7 @@ func TestMigrationSetStartsFromSingleBaseline(t *testing.T) {
 		}
 	}
 	want := []string{"001_baseline.sql", "002_chat_moderation.sql", "003_arcade_leaderboards.sql", "004_capsule_collection.sql", "005_capsule_native_pools.sql", "006_personal_play_modes.sql", "007_script_native_state.sql", "008_story_items.sql", "009_story_mirror_items.sql", "010_story_dojo_items.sql", "011_story_basement_items.sql", "012_story_travel_flyers.sql", "013_story_introduction_letter.sql", "014_story_nozomi_amulet.sql"}
+	want = append(want, "015_story_move_scrolls.sql")
 	if len(migrations) != len(want) {
 		t.Fatalf("migration set = %v, want %v", migrations, want)
 	}

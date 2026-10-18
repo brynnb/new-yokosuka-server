@@ -1,0 +1,48 @@
+[
+  {
+    "itemKey": "scroll_twin_blades",
+    "moveId": "twinBlades",
+    "flag": "story.s1.twin-blades.learned"
+  },
+  {
+    "itemKey": "scroll_shadow_reaper",
+    "moveId": "shadowReaper",
+    "flag": "story.s1.shadow-reaper.learned"
+  },
+  {
+    "itemKey": "scroll_stab_armor",
+    "moveId": "stabArmor",
+    "flag": "story.s1.stab-armor.learned",
+    "requiredFlag": "story.s1.stab-armor.translated"
+  },
+  {
+    "itemKey": "scroll_rising_flash",
+    "moveId": "risingFlash",
+    "flag": "story.s1.rising-flash.learned"
+  },
+  {
+    "itemKey": "scroll_mud_spider",
+    "moveId": "mudSpider",
+    "flag": "story.s1.mud-spider.learned"
+  },
+  {
+    "itemKey": "scroll_crawl_cyclone",
+    "moveId": "crawlCyclone",
+    "flag": "story.s1.crawl-cyclone.learned"
+  },
+  {
+    "itemKey": "scroll_twin_swallow_leap",
+    "moveId": "twinSwallowLeap",
+    "flag": "story.s1.twin-swallow-leap.learned"
+  },
+  {
+    "itemKey": "scroll_tiger_storm",
+    "moveId": "tigerStorm",
+    "flag": "story.s1.tiger-storm.learned"
+  },
+  {
+    "itemKey": "scroll_arm_break_fire",
+    "moveId": "armBreakFire",
+    "flag": "story.s1.arm-break-fire.learned"
+  }
+]

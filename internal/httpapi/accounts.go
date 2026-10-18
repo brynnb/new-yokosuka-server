@@ -438,10 +438,35 @@ func (h *AccountHandler) Character(response http.ResponseWriter, request *http.R
 	}
 	if len(parts) == 2 && parts[1] == "use-item" && request.Method == http.MethodPost {
 		var body struct {
-			ItemKey string `json:"itemKey"`
+			ItemKey      string `json:"itemKey"`
+			ModeRevision *int64 `json:"modeRevision,omitempty"`
 		}
 		if err := decodeBody(response, request, &body); err != nil {
 			writeError(response, http.StatusBadRequest, err.Error())
+			return
+		}
+		if store.IsMoveScroll(body.ItemKey) {
+			if body.ModeRevision == nil {
+				writeError(response, http.StatusBadRequest, "modeRevision is required")
+				return
+			}
+			err := h.store.ReadMoveScroll(ctx, account.ID, characterID, *body.ModeRevision, body.ItemKey)
+			switch {
+			case errors.Is(err, store.ErrForbidden):
+				writeError(response, http.StatusConflict, "Read move scrolls in Story mode after the opening.")
+			case errors.Is(err, store.ErrScrollTranslation):
+				writeError(response, http.StatusConflict, err.Error())
+			case errors.Is(err, store.ErrRevisionConflict):
+				writeError(response, http.StatusConflict, "Play mode changed. Reopen inventory.")
+			case errors.Is(err, store.ErrScriptEventActive):
+				writeError(response, http.StatusConflict, "Finish the current Story interaction first.")
+			case errors.Is(err, store.ErrInsufficient):
+				writeError(response, http.StatusConflict, "Scroll unavailable.")
+			case err != nil:
+				writeError(response, http.StatusInternalServerError, "Scroll learning failed.")
+			default:
+				h.writeCharacterState(response, ctx, account.ID, characterID)
+			}
 			return
 		}
 		if _, _, err := h.store.UseHealingItem(ctx, characterID, body.ItemKey); err != nil {
