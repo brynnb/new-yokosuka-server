@@ -186,7 +186,7 @@ func TestEarlyInvestigationConnectedSettlement(t *testing.T) {
 				t.Fatal(e)
 			}
 			firstCommand := "look_at_actor"
-			if route.name == "first-tattoo-visit" {
+			if route.name == "first-tattoo-visit" || route.name == "yong-wu-liu-referral" {
 				firstCommand = "play_sequence"
 			}
 			assertYield(t, current, "command", firstCommand)
