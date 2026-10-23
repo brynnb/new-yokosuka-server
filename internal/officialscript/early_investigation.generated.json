@@ -3776,7 +3776,7 @@
   {
     "Slug": "story-s1-jimmy-chase",
     "Title": "Asia Travel — catch Jimmy",
-    "Description": "GameSpot pp47-48: knock at closed Asia, chase Left Right Left Right Left Right A Left Left Right Left Right A, capture then interrogation. Original opening/capture/escape cast, cameras, body motion and voices. Running corridor comes from original MTRI civilian road waypoints, not native Jimmy DYNAMICS; generic running and two-second held input beats are adaptations. Capture film uses an explicitly authored original vehicle choice; door references remain virtual. No ticket/refund or native flag guess. All thirteen actual inputs and acknowledged capture required before saved office return.",
+    "Description": "GameSpot pp47-48: knock at closed Asia, chase Left Right Left Right Left Right A Left Left Right Left Right A, capture then interrogation. Original opening/capture/escape cast, cameras, body motion and voices. Running corridor comes from original MTRI civilian road waypoints, not native Jimmy DYNAMICS; generic running and two-second held input beats are adaptations. Capture and escape use CARO101G from the original CTERBASE CHRT CAR_ binding; door references remain virtual. No ticket/refund or native flag guess. All thirteen actual inputs and acknowledged capture required before saved office return.",
     "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
     "NativeSources": [
       {
