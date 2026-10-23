@@ -106,7 +106,7 @@ func TestCharlieParlorDirectionalChallengeAndSettlement(t *testing.T) {
 	facts.ActorPresence["HORS"] = true
 	for _, ending := range []string{"cancel-prepare", "wrong", "cancel-after-win", "success"} {
 		y := start()
-		assertYield(t, y, "command", "play_sequence")
+		assertYield(t, y, "command", "start_activity")
 		if ending == "cancel-prepare" {
 			advance(y, scriptruntime.Cancel())
 		} else {
