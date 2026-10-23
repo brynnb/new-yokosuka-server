@@ -132,7 +132,13 @@ func TestCharlieParlorDirectionalChallengeAndSettlement(t *testing.T) {
 				assertYield(t, y, "complete", "")
 			} else {
 				y = advance(y, scriptruntime.Input{Type: "challengeResult", ChallengeToken: y.Challenge.Token, ChallengeOutcome: "success"})
-				assertYield(t, y, "line", "")
+				assertYield(t, y, "command", "play_sequence") // Release prompt staging before borrowing the film.
+				y = advance(y, scriptruntime.Continue())
+				assertYield(t, y, "command", "start_activity")
+				pending, readErr := db.CharacterForAccount(ctx, account.ID, character.ID)
+				if readErr != nil || pending.StoryFlags["notebook.s1.charlie-cartel-appointment"] {
+					t.Fatal("winning the QTE must not settle an unfinished aftermath")
+				}
 				if ending == "cancel-after-win" {
 					advance(y, scriptruntime.Cancel())
 				} else {
