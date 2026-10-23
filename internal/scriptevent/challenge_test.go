@@ -13,7 +13,7 @@ import (
 )
 
 func TestClientChallengeOwnsTimingAndResult(t *testing.T) {
-	for _, id := range []string{"s1.heartbeats.alley", "s1.mend.swallow-flip", "s1.mfsy.tornado-kick"} {
+	for _, id := range []string{"s1.heartbeats.alley.defend", "s1.mend.swallow-flip", "s1.mfsy.tornado-kick"} {
 		a, err := newChallenge(id)
 		if err != nil {
 			t.Fatal(err)
@@ -66,8 +66,8 @@ func TestChallengeEngineSettlesClientResultOnceAfterReadiness(t *testing.T) {
 	}
 	compiled, err := compiler.Compile(ctx, "challenge-test.yarn", `title: Start
 ---
-<<start_challenge "s1.heartbeats.alley">>
-<<if challenge_result("s1.heartbeats.alley") == "success">>
+<<start_challenge "s1.heartbeats.alley.defend">>
+<<if challenge_result("s1.heartbeats.alley.defend") == "success">>
 <<set_flag "story.challenge-won">>
 <<endif>>
 <<complete>>

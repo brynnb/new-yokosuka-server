@@ -2,8 +2,10 @@ package officialscript
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"os"
+	"reflect"
 	"testing"
 	"time"
 
@@ -12,6 +14,72 @@ import (
 	"github.com/brynnb/new-yokosuka-server/internal/scriptruntime"
 	"github.com/brynnb/new-yokosuka-server/internal/store"
 )
+
+// Compile and execute the real Yarn branches. This checks scene/input ordering
+// and staged effects, not rendered motion or durable database settlement.
+func TestHeartbeatsAlleySeparatesMotionFromChallengeOutcome(t *testing.T) {
+	path := os.Getenv("NEW_YOKOSUKA_YARN_COMPILER")
+	if path == "" {
+		t.Skip("Yarn compiler required")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	compiler, err := scriptcontent.NewProcessCompiler(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	definition := heartbeatsAlley()
+	compiled, err := compiler.Compile(ctx, "heartbeats-alley.yarn", definition.SourceText)
+	if err != nil || !compiled.Valid {
+		t.Fatal(err, compiled.Diagnostics)
+	}
+	bridge, err := scriptruntime.NewBridge(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	runner, err := scriptevent.NewPreviewRunner(bridge)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, row := range []struct {
+		name, first, second string
+		won                 bool
+		scenes              []string
+	}{
+		{"first miss", "failure", "success", false, []string{"prompt.start", "failure.start", "failure.finish"}},
+		{"second miss", "success", "failure", false, []string{"prompt.start", "success.start", "success.finish"}},
+		{"both correct", "success", "success", true, []string{"prompt.start", "success.start", "success.finish"}},
+	} {
+		t.Run(row.name, func(t *testing.T) {
+			var fixture scriptevent.PreviewFixture
+			if err := json.Unmarshal(definition.TestFixtures[0].Fixture, &fixture); err != nil {
+				t.Fatal(err)
+			}
+			fixture.ActivityResults = map[string]string{"s1.heartbeats.alley.defend": row.first, "s1.heartbeats.alley.finish": row.second}
+			fixture.OptionSelections = []int{1} // Leave after a failed attempt.
+			result, err := runner.Preview(ctx, scriptevent.PreviewRequest{Program: compiled.Program, StartNode: "Start", Lines: compiled.Lines, Fixture: fixture})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if result.Outcome != "complete" || result.State.Flags["story.s1.heartbeats-alley.completed"] != row.won {
+				t.Fatalf("wrong outcome: %+v", result)
+			}
+			var scenes []string
+			for _, step := range result.Steps {
+				if step.Event.Name == "play_sequence" {
+					scenes = append(scenes, *step.Event.Arguments[0].Value)
+				}
+			}
+			want := make([]string, len(row.scenes))
+			for i, suffix := range row.scenes {
+				want[i] = "s1.heartbeats.alley.defense." + suffix
+			}
+			if !reflect.DeepEqual(scenes, want) {
+				t.Fatalf("scene lifecycle %v; want %v", scenes, want)
+			}
+		})
+	}
+}
 
 func TestHeartbeatsBarRealChallengeAndSettlement(t *testing.T) {
 	url, path := os.Getenv("NEW_YOKOSUKA_TEST_DATABASE_URL"), os.Getenv("NEW_YOKOSUKA_YARN_COMPILER")
