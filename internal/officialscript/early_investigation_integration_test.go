@@ -60,6 +60,13 @@ func TestEarlyInvestigationConnectedSettlement(t *testing.T) {
 	if _, err = db.CompleteOpening(ctx, account.ID, other.ID, 0); err != nil {
 		t.Fatal(err)
 	}
+	branch, err := db.CreateCharacter(ctx, account.ID, "Branch"+suffix, "ryo", "dobuita", -12, 0, 38, 0, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = db.CompleteOpening(ctx, account.ID, branch.ID, 0); err != nil {
+		t.Fatal(err)
+	}
 	// This focused conversation suite supplies earlier encounter outcomes.
 	// Opening/dojo and the bar challenge each have separate real-boundary tests;
 	// the browser continuation earns the Charlie and ambush prerequisites first.
@@ -72,6 +79,25 @@ func TestEarlyInvestigationConnectedSettlement(t *testing.T) {
 	hour := 10.0
 	date := scriptevent.CalendarDate{Year: 1986, Month: 12, Day: 4}
 	facts := scriptevent.WorldFacts{GameHour: &hour, GameDate: &date}
+	selectors := map[string]scriptcontent.TriggerSelector{}
+	completeBranch := func(name, actor string) {
+		t.Helper()
+		branchFacts := scriptevent.WorldFacts{GameHour: &hour, GameDate: &date, ActorPresence: map[string]bool{actor: true}}
+		current, err := engine.Start(ctx, account.ID, branch.ID, selectors[name], branchFacts)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for i := 0; i < 100 && current.RuntimeEvent.Type != "complete"; i++ {
+			if current.RuntimeEvent.Type != "line" && current.RuntimeEvent.Type != "command" {
+				t.Fatalf("unexpected %s branch event: %+v", name, current)
+			}
+			current, err = engine.Advance(ctx, account.ID, branch.ID, current.RunID, scriptruntime.Continue())
+			if err != nil {
+				t.Fatal(err)
+			}
+		}
+		assertYield(t, current, "complete", "")
+	}
 	routes := []struct {
 		name, flag   string
 		participants []string
@@ -121,6 +147,7 @@ func TestEarlyInvestigationConnectedSettlement(t *testing.T) {
 		}(detail.ID)
 		trigger := definition.Triggers[0]
 		selector := scriptcontent.TriggerSelector{Kind: trigger.Kind, Area: trigger.Area, Actor: trigger.Actor}
+		selectors[route.name] = selector
 		primaryActor := trigger.Actor
 		if primaryActor == "" {
 			if len(fixture.ActorPresence) != 1 {
@@ -163,6 +190,46 @@ func TestEarlyInvestigationConnectedSettlement(t *testing.T) {
 			t.Fatal(e)
 		}
 		assertYield(t, ineligible, "declined", "pass_trigger")
+		if route.name == "nozomi-black-car" {
+			// A second playthrough can ask Nozomi before hearing Yamagishi's
+			// lead, but not before the first dojo investigation is unlocked.
+			beforeDojo, e := engine.Start(ctx, account.ID, branch.ID, selector, facts)
+			if e != nil {
+				t.Fatal(e)
+			}
+			assertYield(t, beforeDojo, "declined", "pass_trigger")
+			if _, e = db.DB().ExecContext(ctx, "INSERT INTO character_story_flags(character_id,key,value) VALUES($1,'story.s1.first-dojo.completed',true)", branch.ID); e != nil {
+				t.Fatal(e)
+			}
+			cancelled, e := engine.Start(ctx, account.ID, branch.ID, selector, facts)
+			if e != nil {
+				t.Fatal(e)
+			}
+			assertYield(t, cancelled, "command", "look_at_actor")
+			if _, e = engine.Advance(ctx, account.ID, branch.ID, cancelled.RunID, scriptruntime.Cancel()); e != nil {
+				t.Fatal(e)
+			}
+			unchanged, e := db.CharacterForAccount(ctx, account.ID, branch.ID)
+			if e != nil || unchanged.StoryFlags["notebook.s1.tom-witness"] {
+				t.Fatalf("cancelled Nozomi branch changed progress: %v", e)
+			}
+			completeBranch("nozomi-black-car", "HRSK")
+			savedBranch, e := db.CharacterForAccount(ctx, account.ID, branch.ID)
+			if e != nil || !savedBranch.StoryFlags["notebook.s1.tom-witness"] || savedBranch.StoryFlags["story.s1.yamagishi-black-car.completed"] {
+				t.Fatalf("Nozomi-first clue did not settle independently: %v", e)
+			}
+		}
+		if route.name == "tom-black-car" {
+			// Tom's authored lines name Nozomi, so retain that dependency.
+			// The other lead remains playable later, in the opposite order.
+			completeBranch("tom-black-car", "TOM_")
+			completeBranch("sumiya-witness", "SUMI")
+			completeBranch("yamagishi-black-car", "YAMA")
+			savedBranch, e := db.CharacterForAccount(ctx, account.ID, branch.ID)
+			if e != nil || !savedBranch.StoryFlags["notebook.s1.chinese-community"] || !savedBranch.StoryFlags["notebook.s1.dobuita-black-car"] || !savedBranch.StoryFlags["notebook.s1.tom-witness"] || savedBranch.Yen != branch.Yen {
+				t.Fatalf("out-of-order leads did not persist together: %v", e)
+			}
+		}
 		if route.closing != 0 {
 			hour = route.closing
 			closed, e := engine.Start(ctx, account.ID, character.ID, selector, facts)

@@ -63,6 +63,18 @@ func TestFukuTravelAdviceExcludesDoorOpeningAlignment(t *testing.T) {
 	}
 }
 
+func TestPostChenHallDoesNotOverlapBedsideSleep(t *testing.T) {
+	for _, p := range []struct {
+		z             float64
+		hall, bedtime bool
+	}{{3.48, true, false}, {4.1, false, true}} {
+		bounds := AuthoritativeActorBounds("interior", "JOMO", "AKIR", -17.6, 0, p.z, 0)["AKIR"]
+		if bounds["s1.jomo.post-chen-home"] != p.hall || bounds["s1.jomo.hong-kong-savings"] != p.bedtime {
+			t.Fatalf("unexpected hall/bedside bounds at z=%v: %+v", p.z, bounds)
+		}
+	}
+}
+
 func TestStoryQueriesUsePinnedCharacterAndAuthoritativeDate(t *testing.T) {
 	date := CalendarDate{Year: 1986, Month: 12, Day: 3}
 	state := eventState{CharacterScriptState: store.CharacterScriptState{PlayMode: store.StoryMode, OpeningCompleted: true}, facts: WorldFacts{GameDate: &date}}
