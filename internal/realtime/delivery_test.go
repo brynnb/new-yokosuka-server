@@ -172,12 +172,43 @@ func TestDeliveryMovementBudgetCannotBeFarmedByPacketFlood(t *testing.T) {
 	now := time.Now()
 	last := now
 	budget := 1.0
+	recovering := false
 	for i := 0; i < 1000; i++ {
-		if storyMovementAllowed([3]float64{0, 0, 0}, [3]float64{2, 0, 0}, &last, &budget, now, 12) {
+		if storyMovementAllowed([3]float64{0, 0, 0}, [3]float64{2, 0, 0}, &last, &budget, &recovering, now, 12) {
 			t.Fatal("rejected packets created movement budget")
 		}
 	}
-	if !storyMovementAllowed([3]float64{0, 0, 0}, [3]float64{1.5, 0, 0}, &last, &budget, now.Add(time.Second), 12) {
+	if !storyMovementAllowed([3]float64{0, 0, 0}, [3]float64{1.5, 0, 0}, &last, &budget, &recovering, now.Add(time.Second), 12) {
 		t.Fatal("normal elapsed time did not replenish capped budget")
+	}
+}
+
+func TestStoryVehicleMovementRecoversAfterDelayedObservation(t *testing.T) {
+	start := time.Now()
+	last, budget := start, 1.0
+	recovering := false
+	from, reported := [3]float64{0, 0, 0}, [3]float64{4, 0, 0}
+	// A delayed or dropped observation can put a legitimate vehicle beyond
+	// the two-metre jitter allowance. Rejected packets cannot create time,
+	// but genuinely elapsed time must eventually allow the server to catch up.
+	for i := 0; i < 1000; i++ {
+		if storyMovementAllowed(from, reported, &last, &budget, &recovering, start, 12) {
+			t.Fatal("same-instant packets manufactured catch-up time")
+		}
+	}
+	for step := 1; step < 5; step++ {
+		if storyMovementAllowed(from, reported, &last, &budget, &recovering, start.Add(time.Duration(step)*50*time.Millisecond), 12) {
+			t.Fatal("vehicle caught up faster than the movement rate allows")
+		}
+	}
+	if !storyMovementAllowed(from, reported, &last, &budget, &recovering, start.Add(250*time.Millisecond), 12) {
+		t.Fatal("delayed vehicle remained permanently out of sync")
+	}
+	// A successfully observed idle vehicle must not store an unlimited budget.
+	if !storyMovementAllowed(reported, reported, &last, &budget, &recovering, start.Add(time.Minute), 12) {
+		t.Fatal("stationary observation was rejected")
+	}
+	if storyMovementAllowed(reported, [3]float64{10, 0, 0}, &last, &budget, &recovering, start.Add(time.Minute), 12) {
+		t.Fatal("idle time permitted an immediate teleport")
 	}
 }

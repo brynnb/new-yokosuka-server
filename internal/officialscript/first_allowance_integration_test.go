@@ -191,10 +191,20 @@ func TestFirstAllowanceRealYarnAndPostgresSettlement(t *testing.T) {
 		}
 		assertYield(t, current, "command", "start_activity")
 		current, e = engine.Advance(ctx, account.ID, character.ID, current.RunID, scriptruntime.Continue())
+		if e != nil {
+			t.Fatal(e)
+		}
+		assertYield(t, current, "command", "play_sequence")
+		current, e = engine.Advance(ctx, account.ID, character.ID, current.RunID, scriptruntime.Continue())
 		if e != nil || current.RuntimeEvent.Type != "options" || len(current.Options) != 2 {
 			t.Fatalf("food choices: %+v %v", current, e)
 		}
 		current, e = engine.Advance(ctx, account.ID, character.ID, current.RunID, scriptruntime.Select(current.Options[choice].ID))
+		if e != nil {
+			t.Fatal(e)
+		}
+		assertYield(t, current, "command", "play_sequence")
+		current, e = engine.Advance(ctx, account.ID, character.ID, current.RunID, scriptruntime.Continue())
 		if e != nil {
 			t.Fatal(e)
 		}
@@ -241,10 +251,20 @@ func TestFirstAllowanceRealYarnAndPostgresSettlement(t *testing.T) {
 		t.Fatal(err)
 	}
 	current, err = engine.Advance(ctx, account.ID, other.ID, current.RunID, scriptruntime.Continue())
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertYield(t, current, "command", "play_sequence")
+	current, err = engine.Advance(ctx, account.ID, other.ID, current.RunID, scriptruntime.Continue())
 	if err != nil || len(current.Options) != 2 {
 		t.Fatalf("tofu choices: %+v %v", current, err)
 	}
 	current, err = engine.Advance(ctx, account.ID, other.ID, current.RunID, scriptruntime.Select(current.Options[1].ID))
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertYield(t, current, "command", "play_sequence")
+	current, err = engine.Advance(ctx, account.ID, other.ID, current.RunID, scriptruntime.Continue())
 	if err != nil {
 		t.Fatal(err)
 	}

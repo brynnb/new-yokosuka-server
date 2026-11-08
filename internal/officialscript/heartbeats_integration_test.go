@@ -47,8 +47,8 @@ func TestHeartbeatsAlleySeparatesMotionFromChallengeOutcome(t *testing.T) {
 		scenes              []string
 	}{
 		{"first miss", "failure", "success", false, []string{"prompt.start", "failure.start", "failure.finish"}},
-		{"second miss", "success", "failure", false, []string{"prompt.start", "success.start", "success.finish"}},
-		{"both correct", "success", "success", true, []string{"prompt.start", "success.start", "success.finish"}},
+		{"second miss", "success", "failure", false, []string{"prompt.start", "success.start", "second-setup.start", "second-prompt.start", "second-failure.start", "second-failure.finish"}},
+		{"both correct", "success", "success", true, []string{"prompt.start", "success.start", "second-setup.start", "second-prompt.start", "second-success.start", "second-success.finish"}},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			var fixture scriptevent.PreviewFixture

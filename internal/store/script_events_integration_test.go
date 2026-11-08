@@ -158,6 +158,260 @@ func TestPostgresScriptEventTransactionLifecycle(t *testing.T) {
 	if _, err := database.CompleteScriptEvent(ctx, cancelled.RunID, cancelled.LeaseToken, cancelled.State.Revision, nil); !errors.Is(err, ErrScriptEventEnded) {
 		t.Fatalf("cancelled completion err=%v, want ErrScriptEventEnded", err)
 	}
+	t.Run("abandoned owner recovery", func(t *testing.T) {
+		other, err := Open(ctx, databaseURL)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = other.Close() })
+		old, err := other.StartPublishedScriptEvent(ctx, account.ID, character.ID, selector)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := database.StartPublishedScriptEvent(ctx, account.ID, character.ID, selector); !errors.Is(err, ErrScriptEventActive) {
+			t.Fatalf("live owner was displaced: %v", err)
+		}
+		if _, err := database.RenewScriptEvent(ctx, old.RunID, old.LeaseToken); !errors.Is(err, ErrScriptEventEnded) {
+			t.Fatalf("different owner renewed event: %v", err)
+		}
+		if _, err := database.CompleteScriptEvent(ctx, old.RunID, old.LeaseToken, old.State.Revision, nil); !errors.Is(err, ErrScriptEventEnded) {
+			t.Fatalf("different owner settled event: %v", err)
+		}
+		if _, err := other.RenewScriptEvent(ctx, old.RunID, old.LeaseToken); err != nil {
+			t.Fatalf("live owner lost its event: %v", err)
+		}
+		if _, err := database.StartPublishedScriptEvent(ctx, account.ID+999999, character.ID, selector); !errors.Is(err, ErrNotFound) {
+			t.Fatalf("other account accessed event: %v", err)
+		}
+		if err := other.Close(); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := database.StartPublishedScriptEvent(ctx, account.ID+999999, character.ID, selector); !errors.Is(err, ErrNotFound) {
+			t.Fatalf("other account reclaimed abandoned event: %v", err)
+		}
+		replacement, err := database.StartPublishedScriptEvent(ctx, account.ID, character.ID, selector)
+		if err != nil {
+			t.Fatalf("abandoned event not reclaimed: %v", err)
+		}
+		var status string
+		if err := database.db.QueryRowContext(ctx, `SELECT status FROM script_event_runs WHERE id=$1`, old.RunID).Scan(&status); err != nil || status != "expired" {
+			t.Fatalf("old event status=%q err=%v", status, err)
+		}
+		if _, err := database.CompleteScriptEvent(ctx, old.RunID, old.LeaseToken, old.State.Revision, []ScriptEffect{{Sequence: 1, Name: "grant_yen", Arguments: []scriptcontent.CompiledArgument{staticArgument("number", "500"), staticArgument("string", "stale")}}}); !errors.Is(err, ErrScriptEventEnded) {
+			t.Fatalf("abandoned event could settle: %v", err)
+		}
+		if err := database.CancelScriptEvent(ctx, replacement.RunID, replacement.LeaseToken); err != nil {
+			t.Fatal(err)
+		}
+		var currentYen int64
+		if err := database.db.QueryRowContext(ctx, `SELECT yen FROM characters WHERE id=$1`, character.ID).Scan(&currentYen); err != nil || currentYen != 1900 {
+			t.Fatalf("abandoned event changed money: yen=%d err=%v", currentYen, err)
+		}
+	})
+	t.Run("lost owner lock fails closed", func(t *testing.T) {
+		other, err := Open(ctx, databaseURL)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = other.Close() })
+		old, err := other.StartPublishedScriptEvent(ctx, account.ID, character.ID, selector)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var unlocked bool
+		if err := other.scriptOwnerConn.QueryRowContext(ctx, `SELECT pg_advisory_unlock($1::integer,$2::integer)`, scriptOwnerNamespace, other.scriptOwnerKey).Scan(&unlocked); err != nil || !unlocked {
+			t.Fatalf("simulate lost owner lock: unlocked=%v err=%v", unlocked, err)
+		}
+		if _, err := other.RenewScriptEvent(ctx, old.RunID, old.LeaseToken); err == nil {
+			t.Fatal("owner without a lock renewed its event")
+		}
+		if _, err := other.CompleteScriptEvent(ctx, old.RunID, old.LeaseToken, old.State.Revision, nil); err == nil {
+			t.Fatal("owner without a lock settled its event")
+		}
+		replacement, err := database.StartPublishedScriptEvent(ctx, account.ID, character.ID, selector)
+		if err != nil {
+			t.Fatalf("lost owner not reclaimed: %v", err)
+		}
+		if err := database.CancelScriptEvent(ctx, replacement.RunID, replacement.LeaseToken); err != nil {
+			t.Fatal(err)
+		}
+	})
+	t.Run("terminated owner session releases orphan", func(t *testing.T) {
+		other, err := Open(ctx, databaseURL)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = other.Close() })
+		old, err := other.StartPublishedScriptEvent(ctx, account.ID, character.ID, selector)
+		if err != nil {
+			t.Fatal(err)
+		}
+		// Terminate only this test Store's exact dedicated backend, simulating
+		// abrupt process/session loss without touching other connections.
+		var pid int
+		if err := other.scriptOwnerConn.QueryRowContext(ctx, `SELECT pg_backend_pid()`).Scan(&pid); err != nil {
+			t.Fatal(err)
+		}
+		var terminated bool
+		if err := database.db.QueryRowContext(ctx, `SELECT pg_terminate_backend($1)`, pid).Scan(&terminated); err != nil || !terminated {
+			t.Fatalf("terminate test owner backend: terminated=%v err=%v", terminated, err)
+		}
+		if _, err := other.RenewScriptEvent(ctx, old.RunID, old.LeaseToken); err == nil {
+			t.Fatal("terminated owner renewed its event")
+		}
+		replacement, err := database.StartPublishedScriptEvent(ctx, account.ID, character.ID, selector)
+		if err != nil {
+			t.Fatalf("terminated owner not reclaimed: %v", err)
+		}
+		if _, err := database.CompleteScriptEvent(ctx, old.RunID, old.LeaseToken, old.State.Revision, nil); !errors.Is(err, ErrScriptEventEnded) {
+			t.Fatalf("orphan settled: %v", err)
+		}
+		if err := database.CancelScriptEvent(ctx, replacement.RunID, replacement.LeaseToken); err != nil {
+			t.Fatal(err)
+		}
+	})
+	t.Run("concurrent recovery admits one event", func(t *testing.T) {
+		orphan, err := Open(ctx, databaseURL)
+		if err != nil {
+			t.Fatal(err)
+		}
+		old, err := orphan.StartPublishedScriptEvent(ctx, account.ID, character.ID, selector)
+		if err != nil {
+			_ = orphan.Close()
+			t.Fatal(err)
+		}
+		if err := orphan.Close(); err != nil {
+			t.Fatal(err)
+		}
+		competitor, err := Open(ctx, databaseURL)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = competitor.Close() })
+		type attempt struct {
+			event PublishedScriptEvent
+			store *Store
+			err   error
+		}
+		results := make(chan attempt, 2)
+		start := make(chan struct{})
+		for _, candidate := range []*Store{database, competitor} {
+			go func(candidate *Store) {
+				<-start
+				event, err := candidate.StartPublishedScriptEvent(ctx, account.ID, character.ID, selector)
+				results <- attempt{event, candidate, err}
+			}(candidate)
+		}
+		close(start)
+		a, b := <-results, <-results
+		var winner *attempt
+		for _, result := range []*attempt{&a, &b} {
+			if result.err == nil {
+				if winner != nil {
+					t.Fatal("both servers started an event")
+				}
+				winner = result
+			} else if !errors.Is(result.err, ErrScriptEventActive) {
+				t.Fatalf("unexpected recovery error: %v", result.err)
+			}
+		}
+		if winner == nil {
+			t.Fatal("neither server recovered the event")
+		}
+		if _, err := database.CompleteScriptEvent(ctx, old.RunID, old.LeaseToken, old.State.Revision, nil); !errors.Is(err, ErrScriptEventEnded) {
+			t.Fatalf("orphan settled: %v", err)
+		}
+		if err := winner.store.CancelScriptEvent(ctx, winner.event.RunID, winner.event.LeaseToken); err != nil {
+			t.Fatal(err)
+		}
+	})
+	t.Run("legacy event keeps its time lease", func(t *testing.T) {
+		legacy, err := database.StartPublishedScriptEvent(ctx, account.ID, character.ID, selector)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := database.db.ExecContext(ctx, `UPDATE script_event_runs SET owner_lock_key=NULL WHERE id=$1`, legacy.RunID); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := database.StartPublishedScriptEvent(ctx, account.ID, character.ID, selector); !errors.Is(err, ErrScriptEventActive) {
+			t.Fatalf("legacy event displaced before expiry: %v", err)
+		}
+		if err := database.CancelScriptEvent(ctx, legacy.RunID, legacy.LeaseToken); err != nil {
+			t.Fatal(err)
+		}
+	})
+	for _, action := range []string{"dialogue", "mode", "opening", "scroll"} {
+		t.Run("abandoned owner before "+action, func(t *testing.T) {
+			fresh, err := database.CreateCharacter(ctx, account.ID, fmt.Sprintf("Recover%d", time.Now().UnixNano()), "ryo", "D000", 0, 0, 0, 0, 20)
+			if err != nil {
+				t.Fatal(err)
+			}
+			t.Cleanup(func() {
+				if _, err := database.db.ExecContext(ctx, `DELETE FROM characters WHERE id=$1`, fresh.ID); err != nil {
+					t.Error(err)
+				}
+			})
+			if action == "scroll" {
+				fresh, err = database.CompleteOpening(ctx, account.ID, fresh.ID, fresh.ModeRevision)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if _, err := database.db.ExecContext(ctx, `INSERT INTO character_inventory(character_id,item_key,quantity) VALUES($1,'scroll_twin_blades',1)`, fresh.ID); err != nil {
+					t.Fatal(err)
+				}
+			}
+			snapshot, err := database.DialogueState(ctx, account.ID, fresh.ID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			other, err := Open(ctx, databaseURL)
+			if err != nil {
+				t.Fatal(err)
+			}
+			t.Cleanup(func() { _ = other.Close() })
+			event, err := other.StartPublishedScriptEvent(ctx, account.ID, fresh.ID, selector)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if action == "dialogue" {
+				if _, err := database.db.ExecContext(ctx, `UPDATE script_event_runs SET native_dialogue_revision=$2 WHERE id=$1`, event.RunID, snapshot.Revision); err != nil {
+					t.Fatal(err)
+				}
+			}
+			run := func() error {
+				switch action {
+				case "dialogue":
+					_, err := database.SaveDialogueState(ctx, account.ID, fresh.ID, snapshot)
+					return err
+				case "mode":
+					_, err := database.ChangePlayMode(ctx, account.ID, fresh.ID, FreeRoamMode, fresh.ModeRevision)
+					return err
+				case "opening":
+					_, err := database.CompleteOpening(ctx, account.ID, fresh.ID, fresh.ModeRevision)
+					return err
+				default:
+					return database.ReadMoveScroll(ctx, account.ID, fresh.ID, fresh.ModeRevision, "scroll_twin_blades")
+				}
+			}
+			want := ErrScriptEventActive
+			if action == "mode" || action == "opening" {
+				want = ErrModeBusy
+			}
+			if err := run(); !errors.Is(err, want) {
+				t.Fatalf("live owner err=%v, want %v", err, want)
+			}
+			if err := other.Close(); err != nil {
+				t.Fatal(err)
+			}
+			if err := run(); err != nil {
+				t.Fatalf("after owner loss: %v", err)
+			}
+			var status string
+			if err := database.db.QueryRowContext(ctx, `SELECT status FROM script_event_runs WHERE id=$1`, event.RunID).Scan(&status); err != nil || status != "expired" {
+				t.Fatalf("event status=%q err=%v", status, err)
+			}
+		})
+	}
 	if _, err := database.StartPublishedScriptEvent(ctx, account.ID, character.ID,
 		scriptcontent.TriggerSelector{Kind: "talk", Area: "D000", Actor: "INE_"}); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("inexact trigger err=%v, want ErrNotFound", err)

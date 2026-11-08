@@ -99,6 +99,9 @@ func (s *Store) SaveDialogueState(
 		}
 		return dialoguestate.Snapshot{}, err
 	}
+	if err := expireAbandonedScriptEvent(ctx, tx, characterID); err != nil {
+		return dialoguestate.Snapshot{}, err
+	}
 	// A native-consuming event owns the snapshot until settlement/cancel/expiry.
 	// Blocking the save (rather than merging bytes) preserves the predicates the
 	// server evaluated and prevents a presentation save from undoing its effects.

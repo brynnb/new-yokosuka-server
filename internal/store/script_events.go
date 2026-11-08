@@ -159,6 +159,10 @@ func (s *Store) StartPublishedScriptEventExcluding(
 	if err != nil {
 		return PublishedScriptEvent{}, err
 	}
+	ownerKey, err := s.scriptEventOwner(ctx)
+	if err != nil {
+		return PublishedScriptEvent{}, err
+	}
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return PublishedScriptEvent{}, err
@@ -178,10 +182,7 @@ func (s *Store) StartPublishedScriptEventExcluding(
 		return PublishedScriptEvent{}, err
 	}
 	state.PlayMode = mode
-	if _, err := tx.ExecContext(ctx, `
-		UPDATE script_event_runs
-		SET status='expired', finished_at=now(), updated_at=now()
-		WHERE character_id=$1 AND status='active' AND lease_expires_at <= now()`, characterID); err != nil {
+	if err := expireAbandonedScriptEvent(ctx, tx, characterID); err != nil {
 		return PublishedScriptEvent{}, err
 	}
 	excluded := make(map[int64]bool, len(excludedVersionIDs))
@@ -228,10 +229,10 @@ func (s *Store) StartPublishedScriptEventExcluding(
 	err = tx.QueryRowContext(ctx, `
 		INSERT INTO script_event_runs (
 			character_id,version_id,entry_node,trigger_kind,lease_token,
-			lease_expires_at,state_revision,native_dialogue_revision
-		) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+			lease_expires_at,state_revision,native_dialogue_revision,owner_lock_key
+		) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
 		RETURNING id`, characterID, candidate.versionID, candidate.entryNode,
-		selector.Kind, token, expires, state.Revision, nativeRevision).Scan(&runID)
+		selector.Kind, token, expires, state.Revision, nativeRevision, ownerKey).Scan(&runID)
 	if isUniqueViolation(err) {
 		return PublishedScriptEvent{}, ErrScriptEventActive
 	}
@@ -301,12 +302,16 @@ func loadCharacterScriptState(ctx context.Context, tx *sql.Tx, characterID int64
 }
 
 func (s *Store) RenewScriptEvent(ctx context.Context, runID int64, token string) (time.Time, error) {
+	ownerKey, err := s.scriptEventOwner(ctx)
+	if err != nil {
+		return time.Time{}, err
+	}
 	expires := time.Now().UTC().Add(ScriptEventLeaseDuration)
 	var saved time.Time
-	err := s.db.QueryRowContext(ctx, `
+	err = s.db.QueryRowContext(ctx, `
 		UPDATE script_event_runs SET lease_expires_at=$3,updated_at=now()
-		WHERE id=$1 AND lease_token=$2 AND status='active' AND lease_expires_at > now()
-		RETURNING lease_expires_at`, runID, token, expires).Scan(&saved)
+		WHERE id=$1 AND lease_token=$2 AND status='active' AND lease_expires_at > now() AND owner_lock_key=$4
+		RETURNING lease_expires_at`, runID, token, expires, ownerKey).Scan(&saved)
 	if errors.Is(err, sql.ErrNoRows) {
 		return time.Time{}, ErrScriptEventEnded
 	}
@@ -407,6 +412,10 @@ func (s *Store) finishScriptEvent(
 	if status != "completed" && status != "passed" {
 		return 0, errors.New("invalid script event terminal status")
 	}
+	ownerKey, err := s.scriptEventOwner(ctx)
+	if err != nil {
+		return 0, err
+	}
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return 0, err
@@ -434,8 +443,8 @@ func (s *Store) finishScriptEvent(
 		FROM script_event_runs run
 		JOIN character_script_state state ON state.character_id=run.character_id
 		WHERE run.id=$1 AND run.lease_token=$2 AND run.status='active'
-		  AND run.lease_expires_at > now() AND run.state_revision=$3
-		FOR UPDATE OF run,state`, runID, token, expectedRevision).Scan(&characterID, &revision, &nativeRevision)
+		  AND run.lease_expires_at > now() AND run.state_revision=$3 AND run.owner_lock_key=$4
+		FOR UPDATE OF run,state`, runID, token, expectedRevision, ownerKey).Scan(&characterID, &revision, &nativeRevision)
 	if errors.Is(err, sql.ErrNoRows) {
 		return 0, ErrScriptEventEnded
 	}

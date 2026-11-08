@@ -69,6 +69,9 @@ func (s *Store) ReadMoveScroll(ctx context.Context, accountID, characterID, mode
 	if mode != StoryMode || !opening {
 		return ErrForbidden
 	}
+	if err := expireAbandonedScriptEvent(ctx, tx, characterID); err != nil {
+		return err
+	}
 	var busy, owned, learned, translated bool
 	err = tx.QueryRowContext(ctx, `SELECT
 		EXISTS(SELECT 1 FROM script_event_runs WHERE character_id=$1 AND status='active' AND lease_expires_at>now()),

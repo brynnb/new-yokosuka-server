@@ -72,6 +72,9 @@ func (s *Store) ChangePlayMode(ctx context.Context, accountID, characterID int64
 	if current.ModeRevision != expected {
 		return Character{}, ErrRevisionConflict
 	}
+	if err := expireAbandonedScriptEvent(ctx, tx, characterID); err != nil {
+		return Character{}, err
+	}
 	// Script settlements lock this same state row. Never switch a live lease
 	// or restore old revision numbers underneath a pending settlement.
 	if _, err = tx.ExecContext(ctx, "INSERT INTO character_script_state(character_id) VALUES ($1) ON CONFLICT DO NOTHING", characterID); err != nil {
@@ -173,6 +176,9 @@ func (s *Store) CompleteOpening(ctx context.Context, accountID, characterID, rev
 	// A lost acknowledgement must not replay the clock or arrival after gameplay.
 	if character.OpeningCompleted {
 		return character, tx.Commit()
+	}
+	if err := expireAbandonedScriptEvent(ctx, tx, characterID); err != nil {
+		return Character{}, err
 	}
 	var busy bool
 	if err = tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM script_event_runs WHERE character_id=$1 AND status='active' AND lease_expires_at>now())", characterID).Scan(&busy); err != nil {

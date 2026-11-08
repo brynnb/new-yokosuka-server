@@ -22,10 +22,13 @@ tags: adaptation story disc1 JU00
     <<pass_trigger>>
 <<endif>>
 <<start_activity "s1.ju00.first-kitten.introduction">>
+<<play_sequence "s1.ju00.first-kitten.choice.start">>
 -> Dried fish
+    <<play_sequence "s1.ju00.first-kitten.choice.finish">>
     <<start_activity "s1.ju00.first-kitten.fish">>
     <<set_flag "notebook.s1.yamagishi-witness">>
 -> Tofu
+    <<play_sequence "s1.ju00.first-kitten.choice.finish">>
     <<start_activity "s1.ju00.first-kitten.tofu">>
 <<set_flag "story.s1.first-kitten.completed">>
 <<set_flag "notebook.s1.black-car">>

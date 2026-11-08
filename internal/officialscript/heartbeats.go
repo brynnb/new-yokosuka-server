@@ -9,7 +9,7 @@ import (
 func heartbeatsAlley() store.OfficialYarnImport {
 	hour := 19.0
 	return store.OfficialYarnImport{Slug: "story-s1-heartbeats-alley", Title: "Heartbeats — the alley encounter",
-		Description: "Original YQ14 introduction, beer and paired first-defense motions; locally timed B,A prompts with saved outcomes. Defensive placement and timing are authored; Smith's second exchange and native recovery branching remain incomplete.",
+		Description: "Original YQ14 introduction, beer and defensive motions; locally timed B,A prompts with saved outcomes. The second exchange reuses the first paired motion as an approximation; native recovery branching remains incomplete.",
 		Summary:     "Approach Heartbeats after 19:00. The player must pass a timed challenge; movie completion or skip cannot grant entry progress. Failure offers a retry or departure.",
 		NativeSources: []store.NativeSourceReference{
 			{Role: "scene-package", Locator: "disc1/SCENE/01/D000/YQ14.PKS#SEQDATA1.AUTH,SEQDATA2.AUTH", Hash: "78080bd152e5fd49afc311dc721ceee8383f8fec19e453a8e915376b5d702a1e"},
@@ -37,12 +37,17 @@ title: Attempt
 <<jump Retry>>
 <<endif>>
 <<play_sequence "s1.heartbeats.alley.defense.success.start">>
+<<play_sequence "s1.heartbeats.alley.defense.second-setup.start">>
+<<play_sequence "s1.heartbeats.alley.defense.second-prompt.start">>
 <<start_challenge "s1.heartbeats.alley.finish">>
-<<play_sequence "s1.heartbeats.alley.defense.success.finish">>
 <<if challenge_result("s1.heartbeats.alley.finish") == "success">>
+<<play_sequence "s1.heartbeats.alley.defense.second-success.start">>
+<<play_sequence "s1.heartbeats.alley.defense.second-success.finish">>
 <<set_flag "story.s1.heartbeats-alley.completed">>
 <<complete>>
 <<else>>
+<<play_sequence "s1.heartbeats.alley.defense.second-failure.start">>
+<<play_sequence "s1.heartbeats.alley.defense.second-failure.finish">>
 <<jump Retry>>
 <<endif>>
 ===

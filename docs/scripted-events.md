@@ -119,6 +119,18 @@ Each character may have at most one active script event. The server owns the
 run lease, selected script/version, current node, variables, choices, effects,
 trace, and per-character story state. Supported advance actions are
 `continue`, `select`, and `cancel`; option selection includes an option ID.
+Each running server also owns a PostgreSQL session advisory lock, shared by its
+events. On a new attempt the character row is locked before checking whether
+the prior event's owner lock still exists. An abandoned owner-tagged run is
+expired without committing its staged effects; a live owner is never displaced.
+The ordinary five-minute lease remains the boundary for legacy, untagged runs.
+The same recovery check precedes dialogue saves, mode changes, opening
+settlement and move-scroll use, so those operations do not wait on an orphan.
+Renewal and settlement require the original owner and fail closed if its lock
+is lost; the server process must be restarted to acquire a fresh owner session
+if its dedicated connection itself fails. This requires a direct PostgreSQL connection or session pooling; a
+transaction-pooling proxy cannot preserve session advisory locks. Migration 016
+adds the nullable owner key and must be applied before this server version runs.
 Personal cinematic QTEs and move lessons accept `challenge_ready`,
 `challenge_poll`, and `challenge_result`, carrying the current attempt token.
 The result includes `challengeOutcome: "success" | "failure"`. The browser owns

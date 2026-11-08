@@ -19,6 +19,7 @@ type storyVehicleLease struct {
 	playerID, token, vehicleID, worldID         string
 	deadline, expires, lastVehicle              time.Time
 	vehicleBudget                               float64
+	vehicleRecovering                           bool
 }
 
 func (s *storyVehicleLease) matches(account, character, run int64) bool {
@@ -84,16 +85,28 @@ func (h *Hub) createStoryVehicleLocked(account, character, run int64, token, wor
 	return s, v, nil
 }
 
-// Fixed jitter ceiling: extra packets cannot manufacture teleport allowance.
-func storyMovementAllowed(previous, next [3]float64, last *time.Time, budget *float64, now time.Time, speed float64) bool {
-	dt := max(0, now.Sub(*last).Seconds())
-	*last = now
-	*budget = math.Min(2, *budget+dt*speed)
+// Successful observations retain only the fixed jitter allowance. After a
+// rejection, accumulate only real elapsed time until the reported pose is
+// reachable at the permitted speed; otherwise a lost or delayed update more
+// than two metres away can never be accepted, even after minutes of driving.
+// Rejected packet floods cannot create time or earn additional allowance.
+func storyMovementAllowed(previous, next [3]float64, last *time.Time, budget *float64, recovering *bool, now time.Time, speed float64) bool {
 	distance := math.Sqrt(math.Pow(next[0]-previous[0], 2) + math.Pow(next[1]-previous[1], 2) + math.Pow(next[2]-previous[2], 2))
-	if math.IsNaN(distance) || math.IsInf(distance, 0) || distance > *budget {
+	if math.IsNaN(distance) || math.IsInf(distance, 0) {
 		return false
 	}
-	*budget -= distance
+	dt := max(0, now.Sub(*last).Seconds())
+	*last = now
+	*budget += dt * speed
+	if !*recovering {
+		*budget = math.Min(2, *budget)
+	}
+	if distance > *budget {
+		*recovering = true
+		return false
+	}
+	*budget = math.Min(2, *budget-distance)
+	*recovering = false
 	return true
 }
 
@@ -109,7 +122,7 @@ func (h *Hub) allowStoryVehicleLocked(client *Client, id string, x, y, z float64
 	if race := h.races[s.token]; race != nil && (race.startsAt.IsZero() || now.Before(race.startsAt)) && math.Hypot(x-p.X, z-p.Z) > .25 {
 		return false
 	}
-	return storyMovementAllowed([3]float64{p.X, p.Y, p.Z}, [3]float64{x, y, z}, &s.lastVehicle, &s.vehicleBudget, now, 12)
+	return storyMovementAllowed([3]float64{p.X, p.Y, p.Z}, [3]float64{x, y, z}, &s.lastVehicle, &s.vehicleBudget, &s.vehicleRecovering, now, 12)
 }
 
 func (h *Hub) scheduleStoryVehicleExpiry(token string) {

@@ -17,6 +17,7 @@ type deliverySession struct {
 	definition                      scriptevent.DeliveryDefinition
 	lastCargo, carriedAt, settledAt time.Time
 	cargoBudget                     float64
+	cargoRecovering                 bool
 	delivered                       int
 	lifted                          bool
 	result                          string
@@ -58,6 +59,7 @@ func (h *Hub) spawnDeliveryCargoLocked(s *deliverySession, now time.Time) protoc
 	s.cargoID = fmt.Sprintf("cargo-story-%s-%d", s.token[:12], s.delivered)
 	s.lastCargo = now
 	s.cargoBudget = 1
+	s.cargoRecovering = false
 	s.carriedAt = time.Time{}
 	s.settledAt = time.Time{}
 	s.lifted = false
@@ -89,7 +91,7 @@ func (h *Hub) allowDeliveryCargoLocked(client *Client, previous protocol.CargoSt
 	if !ok || presence.state.VehicleID == nil || *presence.state.VehicleID != s.vehicleID || h.forkliftOwners[s.vehicleID] != client.id {
 		return false
 	}
-	if !storyMovementAllowed([3]float64{previous.X, previous.Y, previous.Z}, [3]float64{message.X, message.Y, message.Z}, &s.lastCargo, &s.cargoBudget, now, 14) {
+	if !storyMovementAllowed([3]float64{previous.X, previous.Y, previous.Z}, [3]float64{message.X, message.Y, message.Z}, &s.lastCargo, &s.cargoBudget, &s.cargoRecovering, now, 14) {
 		return false
 	}
 	near := math.Hypot(message.X-v.X, message.Z-v.Z) < 6 && math.Abs(message.Y-v.Y) < 5

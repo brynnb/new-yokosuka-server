@@ -11,6 +11,7 @@ import (
 	"io/fs"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/brynnb/new-yokosuka-server/internal/scriptcontent"
@@ -37,8 +38,11 @@ const MaxCharactersPerAccount = 8
 var migrationFiles embed.FS
 
 type Store struct {
-	db             *sql.DB
-	scriptCompiler scriptcontent.Compiler
+	db              *sql.DB
+	scriptCompiler  scriptcontent.Compiler
+	scriptOwnerMu   sync.Mutex
+	scriptOwnerConn *sql.Conn
+	scriptOwnerKey  int32
 }
 
 func (s *Store) SetScriptCompiler(compiler scriptcontent.Compiler) {
@@ -75,6 +79,17 @@ func (s *Store) Close() error {
 	if s == nil || s.db == nil {
 		return nil
 	}
+	s.scriptOwnerMu.Lock()
+	if s.scriptOwnerConn != nil {
+		// A sql.Conn is returned to the pool on Close: release the session lock
+		// before returning it so the old owner cannot appear alive forever.
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		_, _ = s.scriptOwnerConn.ExecContext(ctx, `SELECT pg_advisory_unlock($1::integer,$2::integer)`, scriptOwnerNamespace, s.scriptOwnerKey)
+		cancel()
+		_ = s.scriptOwnerConn.Close()
+		s.scriptOwnerConn = nil
+	}
+	s.scriptOwnerMu.Unlock()
 	return s.db.Close()
 }
 

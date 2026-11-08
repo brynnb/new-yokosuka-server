@@ -1574,7 +1574,7 @@
   {
     "Slug": "story-s1-warning-letter",
     "Title": "Alpha Trading — Gui Zhang's warning letter",
-    "Description": "GameSpot p60 after fifth payday: Yada gives GuiZhang's warning, then Ryo goes to MasterChen. Original MAPINFO resource block explicitly names01CAUA/BGM119/A1_CAV/MARU_LET/seqdata3. Use original46.68s AUTH, bank18, Alpha room,13voices,21effects and music. Original paper meshes retained but detailed hand/paper callbacks not reconstructed. Region at tested Alpha entrance is authored; acknowledged natural ending or explicit skip saves letter milestone/notebook only. No new salary, inventory reward, clock jump, Chen outcome or completed fifth day.",
+    "Description": "GameSpot p60 after fifth payday: Yada gives GuiZhang's warning, then Ryo goes to MasterChen. Original MAPINFO resource block explicitly names01CAUA/BGM119/A1_CAV/MARU_LET/seqdata3. Use original46.68s AUTH, bank18, Alpha room,13voices,21effects and music. Original CHRT and AUTH-clock coroutine supply envelope, paper, handover, articulated paper and available hand poses; gaze remains incomplete. Region at tested Alpha entrance is authored; acknowledged natural ending or explicit skip saves letter milestone/notebook only. No new salary, inventory reward, clock jump, Chen outcome or completed fifth day.",
     "Summary": "Original noninteractive presentation; completion or explicit skip settles the personal milestone/notebook through Yarn. Cancellation or preparation failure settles nothing.",
     "NativeSources": [
       {
@@ -2680,7 +2680,7 @@
   {
     "Slug": "story-s1-nozomi-photos",
     "Title": "Lunch break — Nozomi and Eri's photographs",
-    "Description": "GameSpot p57: Eri takes two photos during third-day lunch; player chooses one, then learns Nozomi is going to Canada. Original 01PHO films end/start at the choice. Both authored choice branches reuse the same original continuation; native prop/model branching is not recovered. Chosen identity saves as a private flag after acknowledgement, not an invented alternate voice. Inventory photo art is unimplemented. Approach/hours, prop-role pairing and omitted flash planes are declared adaptations. No money, items or time jump.",
+    "Description": "GameSpot p57: Eri takes two photos during third-day lunch; player chooses one, then learns Nozomi is going to Canada. Original 01PHO films end/start at the choice. Both authored choice branches reuse the same original continuation; native prop/model branching is not recovered. Chosen identity saves as a private flag after acknowledgement, not an invented alternate voice. Inventory photo art is unimplemented. Approach/hours, footage-matched prop pairing and photo-development timing are declared adaptations. No money, items or time jump.",
     "Summary": "Original picture-taking and Canada/keepsake films with a real apart/together choice between them. Final acknowledgement saves only this character's choice/notebook/meeting. No inventory-photo art, money or calendar change.",
     "NativeSources": [
       {
@@ -3776,7 +3776,7 @@
   {
     "Slug": "story-s1-jimmy-chase",
     "Title": "Asia Travel — catch Jimmy",
-    "Description": "GameSpot pp47-48: knock at closed Asia, chase Left Right Left Right Left Right A Left Left Right Left Right A, capture then interrogation. Original opening/capture/escape cast, cameras, body motion and voices. Running corridor comes from original MTRI civilian road waypoints, not native Jimmy DYNAMICS; generic running and two-second held input beats are adaptations. Capture and escape use CARO101G from the original CTERBASE CHRT CAR_ binding; door references remain virtual. No ticket/refund or native flag guess. All thirteen actual inputs and acknowledged capture required before saved office return.",
+    "Description": "GameSpot pp47-48: knock at closed Asia, chase Left Right Left Right Left Right A Left Left Right Left Right A, capture then interrogation. Original opening/capture/escape cast, cameras, body motion and voices. Running corridor comes from original MTRI civilian road waypoints, not native Jimmy DYNAMICS; generic running and two-second held input beats are adaptations. Capture and escape use CARO101G from the original CTERBASE CHRT CAR_ binding. The original CTERST CHRT resolves the opening's DOR1 and DOR2 models; the separately placed exploration door is hidden only while the scene owns them. No ticket/refund or native flag guess. All thirteen actual inputs and acknowledged capture required before saved office return.",
     "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
     "NativeSources": [
       {
