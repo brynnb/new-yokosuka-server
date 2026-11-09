@@ -160,7 +160,7 @@ func testMarkRescue(t *testing.T, part string) {
 
 func TestNozomiPhotographsSaveChoiceOnlyAfterTheOriginalContinuation(t *testing.T) {
 	ctx, compiled, compilerPath := compileHarborStory(t, "nozomi-photos")
-	for _, scenario := range []string{"apart", "together", "cancel-intro", "cancel-ending", "missing-morning", "before-lunch", "free-roam", "already-complete"} {
+	for _, scenario := range []string{"apart", "together", "cancel-intro", "cancel-ending", "cancel-ending-together", "missing-morning", "before-lunch", "free-roam", "already-complete"} {
 		t.Run(scenario, func(t *testing.T) {
 			mode := store.StoryMode
 			if scenario == "free-roam" {
@@ -212,14 +212,18 @@ func TestNozomiPhotographsSaveChoiceOnlyAfterTheOriginalContinuation(t *testing.
 				t.Fatal("missing real photo choice", y)
 			}
 			choice := 0
-			if scenario == "together" {
+			if scenario == "together" || scenario == "cancel-ending-together" {
 				choice = 1
 			}
 			advance(scriptruntime.Select(y.Options[choice].ID))
-			if y.RuntimeEvent.Name != "start_activity" || *y.RuntimeEvent.Arguments[0].Value != "s1.mfsy.nozomi-photo-ending.scene" || len(repo.completed) > 0 {
+			ending := "s1.mfsy.nozomi-photo-ending-apart.scene"
+			if choice == 1 {
+				ending = "s1.mfsy.nozomi-photo-ending-together.scene"
+			}
+			if y.RuntimeEvent.Name != "start_activity" || *y.RuntimeEvent.Arguments[0].Value != ending || len(repo.completed) > 0 {
 				t.Fatal("choice bypassed original continuation", y)
 			}
-			if scenario == "cancel-ending" {
+			if scenario == "cancel-ending" || scenario == "cancel-ending-together" {
 				advance(scriptruntime.Cancel())
 				if len(repo.completed) > 0 {
 					t.Fatal("cancelled continuation saved a choice")

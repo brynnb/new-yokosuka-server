@@ -88,7 +88,7 @@ func TestOptionalMoveLessonsAndScrollEvents(t *testing.T) {
 				}
 			}
 			tr := def.Triggers[0]
-			selector := scriptcontent.TriggerSelector{Kind: tr.Kind, Area: tr.Area, Actor: tr.Actor}
+			selector := scriptcontent.TriggerSelector{Kind: tr.Kind, Area: tr.Area, Actor: tr.Actor, Object: tr.Object}
 			facts := scriptevent.WorldFacts{GameHour: fixture.GameHour, ActorPresence: fixture.ActorPresence, ActorBounds: fixture.ActorBounds}
 			start := func() scriptevent.Yield {
 				t.Helper()

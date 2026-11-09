@@ -13,7 +13,7 @@ import (
 	"github.com/brynnb/new-yokosuka-server/internal/store"
 )
 
-func TestChickenRaceRequiresWinningInputsAndAcknowledgedEnding(t *testing.T) {
+func TestChickenRaceSettlesOnlyAfterAcknowledgedOutcome(t *testing.T) {
 	compilerPath := os.Getenv("NEW_YOKOSUKA_YARN_COMPILER")
 	if compilerPath == "" {
 		t.Skip("Yarn compiler required")
@@ -42,7 +42,7 @@ func TestChickenRaceRequiresWinningInputsAndAcknowledgedEnding(t *testing.T) {
 	if err != nil || !compiled.Valid {
 		t.Fatal(err, compiled.Diagnostics)
 	}
-	for _, scenario := range []string{"missing-training", "wrong-hours", "wrong-bounds", "free-roam", "already-complete", "decline", "cancel-intro", "cancel-ready", "cancel-ending", "wrong-retry", "timeout-retry", "success"} {
+	for _, scenario := range []string{"missing-training", "wrong-hours", "wrong-bounds", "free-roam", "already-complete", "decline", "cancel-intro", "cancel-ready", "cancel-ending", "cancel-draw", "cancel-loss", "success", "draw", "loss"} {
 		t.Run(scenario, func(t *testing.T) {
 			done := "story.s1.chicken-race.completed"
 			state := store.CharacterScriptState{PlayMode: store.StoryMode, OpeningCompleted: true, Yen: 9636,
@@ -119,43 +119,43 @@ func TestChickenRaceRequiresWinningInputsAndAcknowledgedEnding(t *testing.T) {
 			advance(scriptruntime.Input{Type: "challengeReady", ChallengeToken: token})
 			advance(scriptruntime.Continue())
 			assertUnsettled()
-			if scenario == "wrong-retry" || scenario == "timeout-retry" {
-				if scenario == "timeout-retry" {
-					now = now.Add(3 * time.Second)
-					advance(scriptruntime.Input{Type: "challengeResult", ChallengeToken: token, ChallengeOutcome: "failure"})
-				} else {
-					advance(scriptruntime.Input{Type: "challengeResult", ChallengeToken: token, ChallengeOutcome: "failure"})
-				}
-				if y.RuntimeEvent.Name != "play_sequence" {
-					t.Fatal("failure did not release tableau", y)
-				}
-				advance(scriptruntime.Continue())
-				advance(scriptruntime.Continue())
-				if y.RuntimeEvent.Type != "options" {
-					t.Fatal("no race retry", y)
-				}
-				assertUnsettled()
-				advance(scriptruntime.Select(y.Options[0].ID))
-				advance(scriptruntime.Continue())
-				advance(scriptruntime.Continue())
-				if y.Challenge.Token == token {
-					t.Fatal("retry reused old token")
-				}
-				advance(scriptruntime.Input{Type: "challengeReady", ChallengeToken: y.Challenge.Token})
+			outcome, lines, notebook, resultFlag := "success", 3, "notebook.s1.chicken-race", ""
+			if scenario == "draw" || scenario == "cancel-draw" {
+				outcome, lines, notebook, resultFlag = "partial", 5, "notebook.s1.chicken-race.draw", "story.s1.chicken-race.draw"
 			}
-			advance(scriptruntime.Input{Type: "challengeResult", ChallengeToken: y.Challenge.Token, ChallengeOutcome: "success"})
+			if scenario == "loss" || scenario == "cancel-loss" {
+				outcome, lines, notebook, resultFlag = "failure", 4, "notebook.s1.chicken-race.loss", "story.s1.chicken-race.loss"
+			}
+			advance(scriptruntime.Input{Type: "challengeResult", ChallengeToken: y.Challenge.Token, ChallengeOutcome: outcome})
+			if y.RuntimeEvent.Name != "play_sequence" || *y.RuntimeEvent.Arguments[0].Value != "s1.mfsy.chicken-race.finish" {
+				t.Fatal("missing riding-stage cleanup", y)
+			}
+			advance(scriptruntime.Continue())
+			if y.RuntimeEvent.Name != "play_sequence" || *y.RuntimeEvent.Arguments[0].Value != "s1.mfsy.chicken-race-aftermath.start" {
+				t.Fatal("missing victory staging", y)
+			}
+			advance(scriptruntime.Continue())
 			if y.RuntimeEvent.Type != "line" {
-				t.Fatal("missing outcome caption", y)
+				t.Fatal("missing original outcome dialogue", y)
 			}
-			if scenario == "cancel-ending" {
+			if scenario == "cancel-ending" || scenario == "cancel-draw" || scenario == "cancel-loss" {
 				advance(scriptruntime.Cancel())
 				assertUnsettled()
 				return
 			}
+			for i := 0; i < lines; i++ {
+				advance(scriptruntime.Continue())
+				assertUnsettled()
+			}
+			if y.RuntimeEvent.Name != "play_sequence" || *y.RuntimeEvent.Arguments[0].Value != "s1.mfsy.chicken-race-aftermath.finish" {
+				t.Fatal("missing victory-stage cleanup", y)
+			}
 			advance(scriptruntime.Continue())
-			assertUnsettled()
-			advance(scriptruntime.Continue())
-			if y.RuntimeEvent.Type != "complete" || len(repo.completed) != 3 {
+			expectedEffects := 3
+			if resultFlag != "" {
+				expectedEffects++
+			}
+			if y.RuntimeEvent.Type != "complete" || len(repo.completed) != expectedEffects {
 				t.Fatal("wrong atomic race outcome", y, repo.completed)
 			}
 			flags := map[string]bool{}
@@ -171,8 +171,13 @@ func TestChickenRaceRequiresWinningInputsAndAcknowledgedEnding(t *testing.T) {
 					recorded = *effect.Arguments[0].Value == "story.s1.chicken-race.day" && *effect.Arguments[1].Value == strconv.FormatInt(time.Date(1986, 12, 25, 0, 0, 0, 0, time.UTC).Unix()/86400, 10)
 				}
 			}
-			if !flags[done] || !flags["notebook.s1.chicken-race"] || !recorded {
+			if !flags[done] || !flags[notebook] || (resultFlag != "" && !flags[resultFlag]) || !recorded {
 				t.Fatal("wrong saved race milestone, notebook or day", repo.completed)
+			}
+			for _, other := range []string{"notebook.s1.chicken-race", "notebook.s1.chicken-race.draw", "notebook.s1.chicken-race.loss"} {
+				if other != notebook && flags[other] {
+					t.Fatal("conflicting race outcomes", repo.completed)
+				}
 			}
 		})
 	}

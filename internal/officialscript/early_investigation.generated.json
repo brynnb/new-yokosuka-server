@@ -1,5 +1,1389 @@
 [
   {
+    "Slug": "story-s1-harbor-bus-arrival-film",
+    "Title": "Arrive at New Yokosuka Harbor",
+    "Description": "Original YBUSFLY arrival, moving cast and vehicles, camera and A1_BUSNO sound. The source owner selects between original alternatives; the less-populated D variant is an adaptation. An authored pending receipt and harbor arrival bounds resume playback after the saved bus journey; exact branch conditions and native control timing are not reconstructed.",
+    "Summary": "The bus reaches New Yokosuka Harbor and Ryo steps out.",
+    "NativeSources": [
+      {
+        "role": "original-harbor-arrival",
+        "locator": "disc2/SCENE/02/MFSY/YBUSFLY.PKS#SEQDATAD.AUTH",
+        "sha256": "2fe8137b1c39f1d636ca07bd697f85bc9439cb198c7bbd659001e5fe919bff30"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.harbor-arrival-film.pending\") || flag_set(\"story.s1.harbor-arrival-film.completed\") || !actor_in_bounds(\"AKIR\", \"s1.mfsy.harbor-bus-arrival\")>>\n    <<pass_trigger>>\n<<endif>>\n<<start_activity \"s1.mfsy.harbor-bus-arrival.scene\">>\n<<set_flag \"story.s1.harbor-arrival-film.completed\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 911
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.harbor-arrival-film.pending": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.harbor-bus-arrival": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-friends-bar-lead",
+    "Title": "Friends are waiting at home",
+    "Description": "Original SA1018 voices in DBYO controller 0x1ab44's order, followed by its original JOMO map transition. Private cast, held poses, camera, home arrival and personal eligibility are authored approximations. The home visit remains independently available.",
+    "Summary": "At Bar Yokosuka, Akemi tells Ryo that Fuku called and his friends are waiting at home.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc2/data/SCENE/02/STREAM/SA1018.AFS#AKIR/friends-bar-lead",
+        "sha256": "325085b66d5551c12767813e8a63d0695aab4b8e71fd0a9497924947eb7ac377"
+      },
+      {
+        "role": "original-bar-controller",
+        "locator": "disc2/SCENE/02/DBYO/MAPINFO.BIN#0x1ab44",
+        "sha256": "0175b8e5871759838f9304199824f1aa44f595116de73b85be352612229b5e15"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 DBYO AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.nozomi-park-tears.completed\") || flag_set(\"story.s1.friends-visit.completed\") || flag_set(\"story.s1.friends-bar-lead.completed\") || (game_hour() < 19 || game_hour() >= 23.5) || !actor_in_bounds(\"AKIR\", \"s1.dbyo.friends-lead\") || (progress_value(\"story.s1.nozomi-park-tears.day\") > 0 && game_day() <= progress_value(\"story.s1.nozomi-park-tears.day\"))>>\n    <<pass_trigger>>\n<<endif>>\n<<play_sequence \"s1.dbyo.friends-lead.start\">>\nAkemi Sato: Hello there. #voice:SA1018B001 #speaker:AKMI #lip:srf1:AAEABAYABQ0ABAgABQYAAQgABBAABRAABAgAAAIA\nAkemi Sato: Hiya, Ryo. #voice:SA1018B002 #speaker:AKMI #lip:srf1:AAEABQ8ABA8AAQUABA4ABQ0AAwYAAQQAAAoA\nAkemi Sato: Fuku-san called here for you,[br/]maybe he's looking for you. #voice:SA1018B003 #speaker:AKMI #lip:srf1:BAUAAQYAAAQABAYAAgQABAUABQQAAQgAAAQABQcAAQQABQcABAsABQQABAYAAAYABQQABAwAAgcAAQYABA8AAgwAAAQAAQ4AAAYAAgMAAQcAAAUAAwUABQYABA4AAgYAAAoA\nTeruhiko Saijo: Ha, ha...that was just[br/]an excuse to talk to Akemi! #voice:SA1018C001 #speaker:SAJO #lip:srf1:AAEABAoABQYABAQABQ4ABAYABQ0ABAQAAgcABAYAAgYABA0AAggAAAUABAUABQQABAQAAgcAAA0AAgQAAAUABAQABQYABAUAAgQABQQABAYAAgQABAcAAQUAAhEAAAgA\nAkemi Sato: Get out! It's not like that...hic. #voice:SA1018B004 #speaker:AKMI #lip:srf1:AgMABBYABREABAMAAgUABAcAAgQABAcAAQQABQsABAQAAQUABQcABAUAAgQAAQUABAQABQYABAgAAgYAAAcABAwAAgYAAA4A\nAkemi Sato: I've had it with men. #voice:SA1018B005 #speaker:AKMI #lip:srf1:BQYABBEABQ8ABAkAAgYAAAgAAQcABAQABQ4ABAYAAQQABQYABAgAAAEA\nYoko Minato: Quit lying girl! #voice:SA1018D001 #speaker:YOKO #lip:srf1:BQkAAQUABQQABAcAAgUAAQgABQwABAoAAQUAAwQABAkAAQoAAwgAAgcAAAEA\nRyo Hazuki: So what did Fuku-san want? #voice:SA1018A001 #speaker:AKIR #lip:srf1:AAEAAgYAAwkAAQcAAAoAAQQAAwcAAgUABAQAAgQABAYAAQcAAgYABQYAAw4AAgUAAAEA\nAkemi Sato: Oh yeah, #voice:SA1018B006 #speaker:AKMI #lip:srf1:AgEAAQgABAwABREAAQQAAAUA\nAkemi Sato: He said friends of yours[br/]are waiting at your house. #voice:SA1018B007 #speaker:AKMI #lip:srf1:BAQAAgcABAkABQQABAQAAQUABAgABQQABAUAAQcABA0AAQ0ABAQABQUAAQgABCcABREAAQUABAQAAgkAAAEA\nRyo Hazuki: Probably Naoyuki...[br/]I'm on my way. #voice:SA1018A002 #speaker:AKIR #lip:srf1:BQYAAwUAAREABQUAAwMABAUAAQQAAAQABAkAAgYAADMABQgAAw4ABQQAAQYABQYABAYAAAcA\nRyo Hazuki: I need to get home. #voice:SA1018A003 #speaker:AKIR #lip:srf1:BQQAAQYABAUAAgUABAUABQQAAwkAAgcAAAEA\n<<play_sequence \"s1.dbyo.friends-lead.finish\">>\n<<travel_story \"s1.home.friends-visit\">>\n<<set_flag \"story.s1.friends-bar-lead.completed\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "DBYO",
+        "priority": 260
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "DBYO",
+          "gameHour": 19,
+          "flags": {
+            "story.s1.nozomi-park-tears.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "progress": {
+            "story.s1.nozomi-park-tears.day": 6180
+          },
+          "actorBounds": {
+            "AKIR": {
+              "s1.dbyo.friends-lead": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-friends-visit",
+    "Title": "A visit from old friends",
+    "Description": "Original 01FRE films, camera, movement, character animation and English audio. Naoyuki and Ichiro's displayed bodies are byte-identical to the original HOUMON scene archive. The preceding SA1018 bar lead is separately implemented. This independent home approach, confirmation, calendar gate and return position are authored approximations; the original native selector remains unreconstructed. An absent saved park day is tolerated for older saves.",
+    "Summary": "Naoyuki and Ichiro visit Ryo at home because they are worried about him.",
+    "NativeSources": [
+      {
+        "role": "original-friends-films",
+        "locator": "disc2/SCENE/02/JOMO/MAPINFO.BIN#TRCK/0xbd138,0xbe744",
+        "sha256": "6a4e6e8d8e71aa450fef6922ebe0036776a94cb498710a562e4418a9338037fe"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 JOMO AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.nozomi-park-tears.completed\") || flag_set(\"story.s1.friends-visit.completed\") || (game_hour() < 19 || game_hour() >= 23.5) || !actor_in_bounds(\"AKIR\", \"s1.jomo.friends-visit\") || (progress_value(\"story.s1.nozomi-park-tears.day\") > 0 && game_day() <= progress_value(\"story.s1.nozomi-park-tears.day\"))>>\n    <<pass_trigger>>\n<<endif>>\n-> Visit with your friends\n    <<jump Present>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: Present\n---\n<<start_activity \"s1.jomo.friends-visit-arrival.scene\">>\n<<start_activity \"s1.jomo.friends-visit-departure.scene\">>\n<<set_flag \"story.s1.friends-visit.completed\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "JOMO",
+        "priority": 260
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JOMO",
+          "gameHour": 19,
+          "flags": {
+            "story.s1.nozomi-park-tears.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "progress": {
+            "story.s1.nozomi-park-tears.day": 6180
+          },
+          "actorBounds": {
+            "AKIR": {
+              "s1.jomo.friends-visit": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-eri-nozomi-park",
+    "Title": "Eri is worried about Nozomi",
+    "Description": "Original F1227 Eri/Ryo voices and native Eri model. Contemporary guides place Eri near You Arcade after December 25 and 7 p.m. The mirror prerequisite, automatic approach, exact location, held poses, camera, once-only personal receipt and notebook are authored; native day and conversation selectors are not decoded. The lead is optional and does not gate Nozomi's separately triggered park visit.",
+    "Summary": "Eri tells Ryo that Nozomi is upset at Sakura Park.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "HUMANS.AFS#TJMA/eri-nozomi-park",
+        "sha256": "c61b53f0784442505e491a2bba7dc8f608495922f69acfb253be8c10492570a7"
+      },
+      {
+        "role": "original-eri-conversation",
+        "locator": "disc1/SCENE/01/STREAM/HUMANS.AFS#F1227",
+        "sha256": "c61b53f0784442505e491a2bba7dc8f608495922f69acfb253be8c10492570a7"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 D000 TJMA\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.master-chen-mirror.completed\") || flag_set(\"story.s1.nozomi-park-tears.completed\") || flag_set(\"story.s1.eri-nozomi-lead.completed\") || (game_hour() < 19 || game_hour() >= 23) || !actor_in_bounds(\"AKIR\", \"s1.d000.eri-nozomi-lead\") || game_day() < 6203>>\n    <<pass_trigger>>\n<<endif>>\n<<play_sequence \"s1.d000.eri-nozomi-lead.start\">>\nEri Tajima: Ah, Ryo. #voice:F1227B145 #speaker:TJMA #lip:srf1:BQMAAQQABQoABAYAABAABAYABQYAAwQABQoAAwQABQQABAEAAAEA\nRyo Hazuki: What's up, Eri? #voice:F1227A075 #speaker:AKIR #lip:srf1:AgMAAQQABAQABQYABA4AAQUAAAMA\nEri Tajima: There's something wrong with Nozomi. #voice:F1227B146 #speaker:TJMA #lip:srf1:BAYABQYAAgQAAAUABQkABAQABQcABAUAAQQABQsAAwcAAgQABAQABQgAAgUABQQAAwQAAQUAAgoAAQQAAAMA\nRyo Hazuki: Something wrong? #voice:F1227A077 #speaker:AKIR #lip:srf1:AA0ABAQAAwQABQoAAwQAAQQAAAIA\nEri Tajima: Yeah... #voice:F1227B147 #speaker:TJMA #lip:srf1:AgQABA0ABQsAAwgAAgIAAAEA\nEri Tajima: She's at Sakuragaoka Park[br/]right now, but... #voice:F1227B148 #speaker:TJMA #lip:srf1:AAEAAhEABAYAAgYABQoABAQABQQABAQABQQAAQQABQ0ABAUABRsABAQAAgQABQcAAgcABAUABQ0AAwUAAgQABQsABAQAAAEA\nEri Tajima: She seemed really down, so... #voice:F1227B149 #speaker:TJMA #lip:srf1:AhsABAoAAQUABAQABQgABAQAAg4ABRIAAwcAAgQAAAQABQoAAQYAAAUA\nEri Tajima: can you go and talk to her? #voice:F1227B150 #speaker:TJMA #lip:srf1:AAEAAgQABAkABQoAAwkABQQABAQAAgoABQgABAUAAgUABAcABQsABAQAAgMAAAEA\n<<play_sequence \"s1.d000.eri-nozomi-lead.finish\">>\n<<set_flag \"story.s1.eri-nozomi-lead.completed\">>\n<<set_flag \"notebook.s1.eri-nozomi-park\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "D000",
+        "priority": 260
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "D000",
+          "gameHour": 19,
+          "flags": {
+            "story.s1.master-chen-mirror.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-26",
+          "actorBounds": {
+            "AKIR": {
+              "s1.d000.eri-nozomi-lead": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-nozomi-park-tears",
+    "Title": "Nozomi at Sakura Park",
+    "Description": "Original DNOZ films, source Nozomi model, scenery, face, hands, voices and BGM068. Guides agree on an evening after December 25; one describes a prior park confession and Phoenix Mirror requirement while another claims an alternative route. This approximation requires the Chen mirror meeting, but does not lock out players who missed the first conversation. Personal date, 23:30 ending, reachable park region and confirmation are authored gates; exact native selection and aftermath remain unresolved.",
+    "Summary": "Find Nozomi upset at Sakura Park and spend the evening with her.",
+    "NativeSources": [
+      {
+        "role": "original-first-film",
+        "locator": "disc1/SCENE/01/DNOZ/SEQDATA2.BIN",
+        "sha256": "210cf85c321ba1e7265ae05af47ff402abb259b698fabc29d19bec0b71ee1d5e"
+      },
+      {
+        "role": "original-second-film",
+        "locator": "disc1/SCENE/01/DNOZ/SEQDATA3.BIN",
+        "sha256": "ce0cc17dae8d19f50c39141a7d313ed9cb5c06640ba617623b2550b06152139f"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 JD00 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.master-chen-mirror.completed\") || flag_set(\"story.s1.nozomi-park-tears.completed\") || (game_hour() < 19 || game_hour() >= 23) || !actor_in_bounds(\"AKIR\", \"s1.jd00.nozomi-park-tears\") || game_day() < 6203>>\n    <<pass_trigger>>\n<<endif>>\n-> Talk with Nozomi\n    <<jump Present>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: Present\n---\n<<start_activity \"s1.jd00.nozomi-park-tears-1.scene\">>\n<<start_activity \"s1.jd00.nozomi-park-tears-2.scene\">>\n<<advance_story_time \"s1.nozomi.park-end\">>\n<<record_game_day \"story.s1.nozomi-park-tears.day\">>\n<<set_flag \"story.s1.nozomi-park-tears.completed\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "JD00",
+        "priority": 260
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JD00",
+          "gameHour": 19,
+          "flags": {
+            "story.s1.master-chen-mirror.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-26",
+          "actorBounds": {
+            "AKIR": {
+              "s1.jd00.nozomi-park-tears": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-nozomi-park-confession",
+    "Title": "Nozomi's park invitation",
+    "Description": "Original 01SKIA home telephone film and two DNOZ park films, original cast, cameras, hands, speech and soundtrack. The guide places the call around 7 p.m. after contacting Chen, before the handguard, and the ending at 11:30 p.m. The approach, explicit answer choice and broader evening window are authored. Park geometry is privately leased without changing the persistent world; Ryo returns to the home telephone, an approximation of the original curfew handoff. Cancelling before completion saves no progress or clock change.",
+    "Summary": "Answer Nozomi's call and meet her in Sakura Park.",
+    "NativeSources": [
+      {
+        "role": "original-telephone-film",
+        "locator": "disc1/SCENE/01/JOMO/MAPINFO.BIN#TRCK/0xbd5c8",
+        "sha256": "4af865fbb62a06e917d6625149f4bcf77fa6a6bba19b08b8433440f96712a2b9"
+      },
+      {
+        "role": "original-park-first-film",
+        "locator": "disc1/SCENE/01/DNOZ/SEQDATA4.BIN",
+        "sha256": "2cb6480b7585a4006d55c778b6fea01e1b821e329346f6d5cdecbe7578887d2b"
+      },
+      {
+        "role": "original-park-second-film",
+        "locator": "disc1/SCENE/01/DNOZ/SEQDATA5.BIN",
+        "sha256": "da6f69a9a4d4fd576dae55353cab272975e99e411da87c0cae2f80dd420b2032"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 JOMO AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.master-chen-phone.completed\") || flag_set(\"story.s1.bunkado-handguard.completed\") || flag_set(\"story.s1.nozomi-park-confession.completed\") || (game_hour() < 19 || game_hour() >= 23) || !actor_in_bounds(\"AKIR\", \"s1.jomo.nozomi-park-call\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Answer the phone\n    <<start_activity \"s1.jomo.nozomi-park-call.scene\">>\n    <<start_activity \"s1.jomo.nozomi-park-confession-1.scene\">>\n    <<start_activity \"s1.jomo.nozomi-park-confession-2.scene\">>\n    <<jump Commit>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: Commit\n---\n<<advance_story_time \"s1.nozomi.park-end\">>\n<<record_game_day \"story.s1.nozomi-park-confession.day\">>\n<<set_flag \"story.s1.nozomi-park-confession.completed\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "JOMO",
+        "priority": 265
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JOMO",
+          "gameHour": 19,
+          "flags": {
+            "story.s1.master-chen-phone.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "actorBounds": {
+            "AKIR": {
+              "s1.jomo.nozomi-park-call": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-yamanose-football",
+    "Title": "The children's football game",
+    "Description": "Original JQSO character motions, ball model and E1014A English voices. The walkthrough identifies a daytime A-button catch on a later day. Road trigger, exact timing, staging, camera, ball path and simplified dialogue order are authored; the native DYNAMICS controller and weather gate are not decoded. The optional event does not block kitten naming or older saves. The outcome is saved only after the conversation finishes.",
+    "Summary": "Help the children by catching the football, or see the different outcome if Ryo misses it.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc1/data/SCENE/01/STREAM/E1014A.AFS#AKIR/yamanose-football",
+        "sha256": "465421694a9958fc3130e814385df295941d8f339ee0411ba2b571504a14838c"
+      },
+      {
+        "role": "original-football-event",
+        "locator": "disc1/SCENE/01/JU00/JQSO.PKS#DYNAMICS.DYNM,M_01113.MOTN,FBB0201G.CHRM",
+        "sha256": "956fd7b8441f3538c3a99a59aae840f522dc8238089ba202fc15d98d0b3db87f"
+      },
+      {
+        "role": "original-event-voice-binding",
+        "locator": "disc1/SCENE/01/JU00/MAPINFO.BIN#0x52424",
+        "sha256": "3887bbf6e00eb152f7cca34d23841cc743ee7345a2db6b7d27e8303f6274924d"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 JU00 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.first-kitten.completed\") || flag_set(\"story.s1.kitten-adopted.completed\") || flag_set(\"story.s1.football.completed\") || (game_hour() < 8.5 || game_hour() >= 19) || !actor_in_bounds(\"AKIR\", \"s1.ju00.football\") || (progress_value(\"story.s1.first-kitten.day\") > 0 && game_day() <= progress_value(\"story.s1.first-kitten.day\"))>>\n    <<pass_trigger>>\n<<endif>>\n<<play_sequence \"s1.ju00.football-intro.start\">>\nKota Mitsui: Get ready Yasuo! #voice:E1014AB001 #speaker:KOTA #lip:srf1:AgMABAcAAgQABAYAAgoABAUABQYABAQABQUABAQABQwAAwQAAgMAAAEA\nYasuo Ito: OK, Kota. #voice:E1014AC001 #speaker:YASU #lip:srf1:AwgAAgQABAcAAgQAAwkAAgQABA0AAwQAAgMAAAEA\nYasuo Ito: Ryo, watch out! #voice:E1014AC015 #speaker:YASU #lip:srf1:AgUAAwUAAQ0ABAsAAwYAAgMAAAEA\n<<play_sequence \"s1.ju00.football-intro.finish\">>\n<<play_sequence \"s1.ju00.football-prompt.start\">>\n<<start_challenge \"s1.ju00.football\">>\n<<play_sequence \"s1.ju00.football-prompt.finish\">>\n<<if challenge_result(\"s1.ju00.football\") == \"success\">>\n<<play_sequence \"s1.ju00.football-catch.start\">>\nKota Mitsui: I'm sorry! #voice:E1014AB003 #speaker:KOTA #lip:srf1:BQUABAcAAgcABQgAAwQABAYAAggAAAQA\nRyo Hazuki: Yeah. #voice:E1014AA002 #speaker:AKIR #lip:srf1:AQQABAQAAwcABQQABAUAAAEA\nRyo Hazuki: But be careful when playing in[br/]the road. #voice:E1014AA003 #speaker:AKIR #lip:srf1:AQcAAwUABAMAAgYAAAwAAQgAAAQABAYABQUABAQAAwwAAQUAAgQABQQABAUAAQQABAgAAwUABQYAAwYABAQAAgUAAAEA\nKota Mitsui: OK. #voice:E1014AB004 #speaker:KOTA #lip:srf1:AgMAAwQABQQABAYAAgQABA8AAgYAAAUA\n<<play_sequence \"s1.ju00.football-catch.finish\">>\n<<set_flag \"story.s1.football.caught\">>\n<<else>>\n<<play_sequence \"s1.ju00.football-miss.start\">>\nRyo Hazuki: I'm OK, but Kayoko? #voice:E1014AA008 #speaker:AKIR #lip:srf1:BQUAAwcAAgQABAkAAQkAAAUABAQABQcAAQQAAAQAAw0AAgIAAAEA\nRyo Hazuki: Sorry. Are you OK? #voice:E1014AA004 #speaker:AKIR #lip:srf1:AAMAAgkAAAQABQoAAgQAAwkABQQABAcABQYABAoAAwQAAgQABBQAAggAAAEA\nYasuo Ito: Kayoko, don't cry...[br/]I'll give you my candy. #voice:E1014AC009 #speaker:YASU #lip:srf1:AAQABQUABAoAAQUAAAQAAQsAAAYAAQsAAAYABAQAAQwABQQABAQAAgYAAA0AAQwAAgQABAQAAgUAAQUABAUAAgwABAYAAQQAAg0AAAYA\nKayoko Ito: I wanna go home. #voice:E1014AD006 #speaker:KAYO #lip:srf1:AAMABQUAAQYABQcABAQAAgYABAQABQkAAQQABR0AAwUAAQkABQYABAQAAAEA\nYasuo Ito: Wait Kayoko! Wait up! #voice:E1014AC014 #speaker:YASU #lip:srf1:AAMAARUABQQAAggAAAcABQUAAgUAAAYAAQwAAAYAAQQAAAUAAQ0ABAQAAgQABAQABQkABAgABQcAAwYAAgYAAAgA\n<<play_sequence \"s1.ju00.football-miss.finish\">>\n<<set_flag \"story.s1.football.missed\">>\n<<endif>>\n<<set_flag \"story.s1.football.completed\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "JU00",
+        "priority": 260
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JU00",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.first-kitten.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "progress": {
+            "story.s1.first-kitten.day": 6180
+          },
+          "actorBounds": {
+            "AKIR": {
+              "s1.ju00.football": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-yamamoto-request",
+    "Title": "Help Kame find the Yamamotos",
+    "Description": "Original E1044 voices in the MAPINFO-recorded order; original player/Kame positions and camera 6003. Held poses, selectable trigger bounds, prerequisite and subsequent personal park placement are approximations; detailed motion and native weather/date gates remain unverified.",
+    "Summary": "Meet Kame on the Sakuragaoka street and offer to find the Yamamoto house.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc1/data/SCENE/01/STREAM/E1044.AFS#KAME/yamamoto-request",
+        "sha256": "72cf8bdb9eda9e74afeedb649166e63963d01d150beacc01717dd0cdd999b2e2"
+      },
+      {
+        "role": "original-encounter-controller",
+        "locator": "disc1/SCENE/01/JD00/MAPINFO.BIN#0x613c0",
+        "sha256": "8582ed57e13593d7622d24216ef8f93e5393b13fffd2132f70500f9e6ce2a43b"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 JD00 KAME\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.first-dojo.completed\") || flag_set(\"story.s1.yamamoto-request.completed\") || !actor_in_bounds(\"AKIR\", \"s1.jd00.yamamoto-request\")>>\n    <<pass_trigger>>\n<<endif>>\n<<play_sequence \"s1.jd00.yamamoto-request.start\">>\nKame Shibukawa: Excuse me. #voice:E1044B001 #speaker:KAME #lip:srf1:BBIAAg4ABAYAAQcAAgYAAQkAAgYABAQAAggAAwYAAAEA\nRyo Hazuki: Yes? #voice:E1044A001 #speaker:AKIR #lip:srf1:AgUABAcABQMAAQcAAgQAAAUA\nKame Shibukawa: What's this nameplate say? #voice:E1044B002 #speaker:KAME #lip:srf1:AQQAAwcABAUAAgYAAAgABAsAAgUAAQgABAgAAgQAAQUAAAQABAUAAwQABAoAAgYAAAUABQUABAUAAQUAAAMA\nRyo Hazuki: It says Tajima. #voice:E1044A002 #speaker:AKIR #lip:srf1:BAUAAgkABAcAAQYAAgQAAAQABQQAAQcAAgUAAQYABQYAAwUAAgMAAAEA\nKame Shibukawa: Does it? #voice:E1044B003 #speaker:KAME #lip:srf1:AgMABAUABQkAAQgAAAQABA8AAgkABAUAAgEAAAEA\nKame Shibukawa: I'm trying to find the Yamamotos'[br/]house, but see my eyesight is bad, so... #voice:E1044B004 #speaker:KAME #lip:srf1:AgIABQQABAcAAQUAAAQAAgUABAMABQsABAYAAwcAAgoABAYABQkABAQAAQcAAAUAAgQABQYAAQYABQMAAQcAAwUAAQQAAAcABQUAAQcABA4ABQoAAQcAAgYABAQAAgYAAAsABAQAAQQABAsAAgQAAQcABQgABAQABQsABAwAAgQABAsAAgQABAUAAgQAAAcABAUABQQABAYABQcAAQUAAAsABQYAAQQAAwkAAgEAAAEA\nRyo Hazuki: Don't worry. I'll look for it. #voice:E1044A004 #speaker:AKIR #lip:srf1:AgMAAwQAAQUAAwQABQgABAQAAgYAABoABQUAAQYAAwUAAggAAwYABQUABAIAAAEA\nRyo Hazuki: Wait for me in that park up ahead. #voice:E1044A005 #speaker:AKIR #lip:srf1:AAUABAYAAgcAAQcABAQAAgQABAkABQYABAQABQsABAYAAAUABQQABAsAAgQAAAEA\nKame Shibukawa: You're so kind.[br/]Thank you so much. #voice:E1044B006 #speaker:KAME #lip:srf1:AggABAQAAQYABAUAAgkABQ4AAwcAAgUABAcABRAABAsAAQYAAwYAAgYAACEABA8AAwUAAgcABAcAAQcAAAsABQwAAQQAAwcAAQUABQ0ABAYAAAQAAgkAAAgA\n<<play_sequence \"s1.jd00.yamamoto-request.finish\">>\n<<set_flag \"story.s1.yamamoto-request.completed\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "JD00",
+        "priority": 250
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JD00",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.first-dojo.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.jd00.yamamoto-request": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-yamamoto-nameplate",
+    "Title": "Find the Yamamoto nameplate",
+    "Description": "Original E1044 discovery voice and YAMN house binding. The small selectable patch on the existing wall, reach and saved receipt are authored; no extra geometry or native inspection controller is claimed.",
+    "Summary": "Inspect the original Yamamoto nameplate beside the park.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc1/data/SCENE/01/STREAM/E1044.AFS#AKIR/yamamoto-nameplate",
+        "sha256": "72cf8bdb9eda9e74afeedb649166e63963d01d150beacc01717dd0cdd999b2e2"
+      },
+      {
+        "role": "original-house-binding",
+        "locator": "disc1/SCENE/01/JD00/JD00.PKF#CHARA.CHRT/YAMN",
+        "sha256": "4cd7f4c4ca955b9d73abc6677d0eed59e5e0a448f0dd25cc19c7b62cbfd8f7c9"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 JD00 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.yamamoto-request.completed\") || flag_set(\"story.s1.yamamoto-nameplate.completed\") || !actor_in_bounds(\"AKIR\", \"s1.jd00.yamamoto-nameplate\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: Yamamoto. That's it.[br/]Guess I'll go get that lady. #voice:E1044A011 #speaker:AKIR #lip:srf1:AgcABQYAAxEAAgkAAQMAAwgABQQABAYAACwABAcAAgYABAYAAgYAADYABAcABQUAAQ8AAAQABQYAAQUABBEAAgQAAAEA\n<<set_flag \"story.s1.yamamoto-nameplate.completed\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "use",
+        "area": "JD00",
+        "object": "YAMN",
+        "priority": 250
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JD00",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.yamamoto-request.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.jd00.yamamoto-nameplate": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-yamamoto-escort",
+    "Title": "Take Kame to the Yamamoto house",
+    "Description": "Original E1044 confirmation and thanks; original park callback establishes her swing location. The waiting pose, walking route, camera, travel receipt and no time cutoff are authored approximations; no reward or native escort controller is claimed.",
+    "Summary": "Return to Kame in Sakura Park and guide her to the house.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc1/data/SCENE/01/STREAM/E1044.AFS#KAME/yamamoto-escort",
+        "sha256": "72cf8bdb9eda9e74afeedb649166e63963d01d150beacc01717dd0cdd999b2e2"
+      },
+      {
+        "role": "original-park-controller",
+        "locator": "disc1/SCENE/01/JD00/MAPINFO.BIN#0x5f2ac",
+        "sha256": "8582ed57e13593d7622d24216ef8f93e5393b13fffd2132f70500f9e6ce2a43b"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 JD00 KAME\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.yamamoto-request.completed\") || !flag_set(\"story.s1.yamamoto-nameplate.completed\") || flag_set(\"story.s1.yamamoto-escort.completed\") || !actor_in_bounds(\"AKIR\", \"s1.jd00.yamamoto-park\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: Ma'am. I found it. #voice:E1044A012 #speaker:AKIR #lip:srf1:AgEABAgABQQAAwQAAQQAAA0ABQcABAQABQcAAQoAAAMA\nKame Shibukawa: Did you? Thank you so very much. #voice:E1044B007 #speaker:KAME #lip:srf1:AgYABAgAAg4ABAgAARQAACgAAwQABAUAAwgAAggABA8AAgUABAQABQUAAwgAAQQAAAUABQQABAcABQQABAoAAQkABQwABAYAAAQAAggAAAYA\n<<play_sequence \"s1.jd00.yamamoto-escort.start\">>\nRyo Hazuki: This is it. #voice:E1044A013 #speaker:AKIR #lip:srf1:BAQAAgwABAcAAgEAAAEA\nKame Shibukawa: Thank you for taking the[br/]time to help me young man. #voice:E1044B008 #speaker:KAME #lip:srf1:BQMABAkAAQUAAAUAAgYAAQgAAAcABQgABA8AAgUAAAQAAgYAAwYAAQcABAYAAgUABAYABQgABAUAAQcAAAUABAsAAgUABQQAAwYAAgcAAQ0AAgcABAQABQgAAwYAAQQABAQABQ4AAQgAAAIA\nRyo Hazuki: I have to go now. #voice:E1044A014 #speaker:AKIR #lip:srf1:AAEABQ8ABAUAAQcABQUABAMABQcAAwQAAgIAAAEA\nKame Shibukawa: There're so few helpful[br/]young people these days. #voice:E1044B009 #speaker:KAME #lip:srf1:AQUABAYAAQoAAgcAAAUAAQYAAwYAAQQAAAoAAgUABAQAAQoABAoAAgQAAQUAAAwAAwQAAQgAAgkABQUAAQcAAwYAAgYAAAUAAgcAAAYAAwgAAQUAAAQAAgkAAAwABA8AAgYABAgAAgYAAAkA\n<<play_sequence \"s1.jd00.yamamoto-escort.finish\">>\n<<travel_story \"s1.yamamoto.house\">>\n<<set_flag \"story.s1.yamamoto-escort.completed\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "talk",
+        "area": "JD00",
+        "actor": "KAME",
+        "priority": 255
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JD00",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.yamamoto-request.completed": true,
+            "story.s1.yamamoto-nameplate.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.jd00.yamamoto-park": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-yamamoto-wait",
+    "Title": "Kame waits in Sakura Park",
+    "Description": "Original E1044 dialogue; repeatable selection and fixed Story waiting placement are authored.",
+    "Summary": "Kame reminds Ryo about the Yamamoto house while she waits.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc1/data/SCENE/01/STREAM/E1044.AFS#KAME/yamamoto-wait",
+        "sha256": "72cf8bdb9eda9e74afeedb649166e63963d01d150beacc01717dd0cdd999b2e2"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 JD00 KAME\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.yamamoto-request.completed\") || flag_set(\"story.s1.yamamoto-nameplate.completed\") || flag_set(\"story.s1.yamamoto-escort.completed\") || !actor_in_bounds(\"AKIR\", \"s1.jd00.yamamoto-park\")>>\n    <<pass_trigger>>\n<<endif>>\n<<look_at_actor \"KAME\" \"AKIR\">>\nKame Shibukawa: Have you found it? #voice:E1044B010 #speaker:KAME #lip:srf1:AAMABAcABQUABAQAAQUAAggAAQQABAwABRIAAQYAAAMABAcAAQQAAAoA\nKame Shibukawa: The Yamamotos' house? #voice:E1044B011 #speaker:KAME #lip:srf1:AAMAAgkABAMABQUAAQYABQQAAQgABQgAAQQAAAcABQkAAQYABAYAAgQABQoAAQQAAA8A\nRyo Hazuki: No. Not yet. #voice:E1044A015 #speaker:AKIR #lip:srf1:AgEABAQABQgAAwcAAgQABQgABAwABQcABAMAAAIA\nRyo Hazuki: Wait here a bit longer, please. #voice:E1044A016 #speaker:AKIR #lip:srf1:AQUABAYAAgUABAcAAgUABAUAAgYABQYAAQkAAAYABAcAAQQAAAcA\nKame Shibukawa: I thought it was around here... #voice:E1044B012 #speaker:KAME #lip:srf1:BQYABAkAAgYAAAYABRIABAcAAgYAAAQAAwcABQYABAQAAQQAAAkAAQoABAcABQYAAQQAAAwAAQUABQUABAYABQUAAQQAAAUA\nKame Shibukawa: I'm sorry to trouble you. #voice:E1044B013 #speaker:KAME #lip:srf1:BQMABAYAAQQABAwAAgUABRAABAQAAgUAAAUABAUAAg8ABQgABAUAAQkAAgkABAQAAQoAAAQA\n<<clear_actor_look \"KAME\">>\n\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "talk",
+        "area": "JD00",
+        "actor": "KAME",
+        "priority": 245
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JD00",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.yamamoto-request.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.jd00.yamamoto-park": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-dojo-friendship-memory",
+    "Title": "Treasure your friends",
+    "Description": "Original HIHY film, voices, camera and character models. Banner pick, player reach, post-dojo prerequisite and once-only receipt are authored approximations; exact native eligibility is not recovered.",
+    "Summary": "Examine the dojo's principles to remember Iwao's lesson about friendship.",
+    "NativeSources": [
+      {
+        "role": "original-dojo-memory",
+        "locator": "disc1/SCENE/01/JHD0/HIHY.PKS#SEQDATA5.AUTH",
+        "sha256": "6fee93fbde9d7f778b776ba2dfe2d1487e333d1cc72110cc9a23e0929481a705"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 JHD0 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.first-dojo.completed\") || flag_set(\"story.s1.dojo-friendship-memory.completed\") || !actor_in_bounds(\"AKIR\", \"s1.jhd0.dojo-friendship-memory\")>>\n    <<pass_trigger>>\n<<endif>>\n// The original film has no persistent side effects; completing it records\n// this Story character's receipt. Cancellation leaves the event available.\n<<start_activity \"s1.jhd0.dojo-friendship-memory.scene\">>\n<<set_flag \"story.s1.dojo-friendship-memory.completed\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "use",
+        "area": "JHD0",
+        "object": "GART",
+        "priority": 250
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JHD0",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.first-dojo.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.jhd0.dojo-friendship-memory": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-cherry-memory",
+    "Title": "Training beneath the cherry tree",
+    "Description": "Original SAKR film, camera, actors, voices, scenery and native hand callback. The reachable grounds region, first-allowance prerequisite and once-only Story gate are authored approximations; the original eligibility and cutoff remain unresolved.",
+    "Summary": "Approach the cherry tree near the dojo to remember training with Iwao.",
+    "NativeSources": [
+      {
+        "role": "original-cherry-tree-memory",
+        "locator": "disc1/SCENE/01/YD01/SAKR.PKS#SEQDATA0.AUTH",
+        "sha256": "dbe1067dd36caa78e75afd9343af2cbd052efdc60eca3096116d371a0c2ef57d"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 JHD0 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.first-allowance.completed\") || flag_set(\"story.s1.cherry-memory.completed\") || !actor_in_bounds(\"AKIR\", \"s1.jhd0.cherry-memory\")>>\n    <<pass_trigger>>\n<<endif>>\n// The original film is presentation only; acknowledge completion before the\n// personal receipt is committed, so cancel/skip failures remain retryable.\n<<start_activity \"s1.jhd0.cherry-memory.scene\">>\n<<set_flag \"story.s1.cherry-memory.completed\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "JHD0",
+        "priority": 245
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JHD0",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.first-allowance.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.jhd0.cherry-memory": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-childhood-meal",
+    "Title": "A meal with Father",
+    "Description": "Original A0122 timeline, voices, character and meal models, hand poses and recovered hand-held props. The table interaction, reach and once-only progress gate are authored approximations; native conditions and head-gaze targets remain unresolved.",
+    "Summary": "Examine the family dining table to remember a meal with Iwao.",
+    "NativeSources": [
+      {
+        "role": "original-room-and-scene",
+        "locator": "disc1/SCENE/01/JOMO/MAPINFO.BIN#TRCK/0x9d7cc",
+        "sha256": "4af865fbb62a06e917d6625149f4bcf77fa6a6bba19b08b8433440f96712a2b9"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 JOMO AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || flag_set(\"story.s1.childhood-meal.completed\") || !actor_in_bounds(\"AKIR\", \"s1.jomo.childhood-meal\")>>\n    <<pass_trigger>>\n<<endif>>\n// Viewing the original film is presentation only. The Story receipt settles\n// only after it completes, so leaving or cancelling remains safe to retry.\n<<start_activity \"s1.jomo.childhood-meal.scene\">>\n<<set_flag \"story.s1.childhood-meal.completed\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "use",
+        "area": "JOMO",
+        "object": "sykj",
+        "priority": 250
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JOMO",
+          "gameHour": 10,
+          "flags": {},
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.jomo.childhood-meal": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-iwao-farewell-letter",
+    "Title": "Iwao's farewell letter",
+    "Description": "Original 01LET English voices and subtitles. JOMO function 0x8421c's recorded dialogue region lists B006 then B001 through B005. TEGA is the captured original desk letter; reach, dialogue presentation, repeat policy and read receipt are authored. The exact native progression cutoff and paper/hand choreography remain unresolved.",
+    "Summary": "Examine the original letter on Iwao's desk and hear his original farewell. The reading can be repeated; only completing it records that it was read.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc1/data/SCENE/01/STREAM/01LET.AFS#AKIR/iwao-farewell-letter",
+        "sha256": "33cf5a1117487f81ae2ef438ecf589b7e28a83433279cb830607f3edc33db7e5"
+      },
+      {
+        "role": "original-room-and-letter",
+        "locator": "disc1/SCENE/01/JOMO/MAPINFO.BIN#0x8421c",
+        "sha256": "4af865fbb62a06e917d6625149f4bcf77fa6a6bba19b08b8433440f96712a2b9"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 JOMO AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !actor_in_bounds(\"AKIR\", \"s1.jomo.iwao-farewell-letter\")>>\n    <<pass_trigger>>\n<<endif>>\n// The JOMO native dialogue region lists these original Iwao recordings in\n// this order. The visible room remains the player's; no cinematic actor or\n// physical paper handoff is inferred from those audio references.\nIwao Hazuki: Dear Ryo... #voice:01LETB006 #speaker:IWAO #lip:srf1:AQQAAggABAQAAQoABAgABQQAAQgABQgABAYAAAIA\nIwao Hazuki: those who follow the path of a warrior,[br/]must be ready to die #voice:01LETB001 #speaker:IWAO #lip:srf1:AQMABAQAARMAAgkAACUAAQkAAgUABQoAAwUAAQwAAAQABAQABQUAAQgAAAQAARIABQQAAQgAAgUAAEcAAQQABQoAAgcAABUAAgcAAQUABAkAAgUAAAUABAQAAQYABQ0ABAgAAAEA\nIwao Hazuki: in order to stand by their convictions. #voice:01LETB002 #speaker:IWAO #lip:srf1:AgYAAQUAAwYAAQwABAQAAgYAACsAAgQAAQQAAgcAAAUABAQABQQAARcABQcABBEAAgQABAQAAQ4AAgkAAQsAAA4A\nIwao Hazuki: Live for one's convictions, die for one's[br/]convictions. That is how I lived my life. #voice:01LETB003 #speaker:IWAO #lip:srf1:AQMAAgcAAQwAAgQAAAkAAQoABQcAAQcAAgcAAAQAAQUAAAwAAggAAQQAAAgAAgQAAGAAAQMAAAUABQQAAQYABQQABAkAAgYAABAAAQQAAwQAAQcABQYAAQUAAgQAAAQAAQcABAYAAgkAAQUAAAkAAgQAAE4ABRAABAQAAgQAACEAAg0ABQsABAQABQsABAgAAQgABAYAAQ4ABQcABAQAAQYABQYABAYAAAkA\nIwao Hazuki: Ryo, it is up to you to discover your path, #voice:01LETB004 #speaker:IWAO #lip:srf1:AQQABAkABQUAAwYAAQUAAEEAAg4ABAQAAgYAAQsAAAYAAgkABAUAAQYABQQAAQYAAFgAAgQABAwAAgcAAAUAARAAAgQAAQUAAwQAAQcAAAQABRIABAYAAAgA\nIwao Hazuki: and follow it through. #voice:01LETB005 #speaker:IWAO #lip:srf1:AgMABAYABQcAAQgAADMABQYAAQkABQYABAMAAgcABAQAAQsABQsABAIAAAEA\n<<set_flag \"story.s1.iwao-farewell-letter.read\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "use",
+        "area": "JOMO",
+        "object": "TEGA",
+        "priority": 250
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JOMO",
+          "gameHour": 10,
+          "flags": {},
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.jomo.iwao-farewell-letter": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-daily-allowance",
+    "Title": "Ine-san's daily allowance",
+    "Description": "GameSpot guide p11 and original KFUT/FUTS5OKG placement identify the envelope and cabinet. The reachable region, unvoiced caption and direct collection are authored. First allowance and subsequent collections share the saved last-paid day; missed days do not accumulate. Exact native availability after harbor employment and historical saves without a paid-day receipt remain unresolved.",
+    "Summary": "Pass the foyer shoe cabinet to collect Ine-san's 500-yen daily allowance once per personal day.",
+    "NativeSources": [
+      {
+        "role": "original-foyer-envelope",
+        "locator": "disc1/SCENE/01/JOMO/MAPINFO.BIN",
+        "sha256": "4af865fbb62a06e917d6625149f4bcf77fa6a6bba19b08b8433440f96712a2b9"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 JOMO AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.first-allowance.completed\") || !actor_in_bounds(\"AKIR\", \"s1.jomo.daily-allowance\")>>\n    <<pass_trigger>>\n<<endif>>\n// The first handover already records this same day. The calendar is personal,\n// and a saved receipt prevents duplicate payment after cancellation or reload.\n<<if progress_value(\"story.s1.allowance.last-paid-day\") >= game_day()>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: Ine-san left my allowance on the shoe cabinet. #speaker:AKIR\n<<record_game_day \"story.s1.allowance.last-paid-day\">>\n<<grant_yen 500 \"Ine-san's daily allowance\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "JOMO",
+        "priority": 200
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JOMO",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.first-allowance.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.jomo.daily-allowance": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-kitten-missing",
+    "Title": "Megumi's missing kitten",
+    "Description": "Original E1041 dialogue and name branches; JU00 MAPINFO lists the voices. The guide places the search during Hong Kong preparation. Click, progress gates, ordering and default-name handling are authored; native weather and exact eligibility are unresolved.",
+    "Summary": "Megumi asks Ryo to look for her missing kitten in Yamanose.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc2/data/SCENE/02/STREAM/E1041.AFS#MEGM/kitten-missing",
+        "sha256": "03e62416e5263752f58e43c91aba5bce17736a8dc4be51c674ef21509f276355"
+      },
+      {
+        "role": "original-missing-kitten-dialogue",
+        "locator": "disc2/SCENE/02/JU00/MAPINFO.BIN#0x4d868",
+        "sha256": "3a565890be5cf3a746119b63e8b5aac4cdc5396f8ea8ea3d0f35ba9fb79264c5"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 JU00 MEGM\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.first-kitten.completed\") || !flag_set(\"story.s1.kitten-healed.completed\") || !flag_set(\"story.s1.master-chen-mirror.completed\") || flag_set(\"story.s1.kitten-roof.completed\") || flag_set(\"story.s1.kitten-adopted.completed\") || flag_set(\"story.s1.kitten-missing.completed\") || (game_hour() < 8.5 || game_hour() >= 19) || !actor_in_bounds(\"AKIR\", \"s1.ju00.first-kitten.shrine\")>>\n    <<pass_trigger>>\n<<endif>>\n<<look_at_actor \"MEGM\" \"AKIR\">>\nRyo Hazuki: Hey, Megumi. #voice:E1041A058 #speaker:AKIR #lip:srf1:BAYAAQQAAAYABAQAAQUABAkAAgIAAAEA\n<<if flag_set(\"story.s1.kitten-name.mimi\")>>\nMegumi Mishima: Ryo, Mimi's disappeared. #voice:E1041B012 #speaker:MEGM #lip:srf1:AAEAAgQABAQAAwQAAQkAABkAAwQAAgQABAYAAwQAAggAAAoABAUAAgUABQUABBYAAwkAAgQAAAEA\nRyo Hazuki: Mimi? #voice:E1041A059 #speaker:AKIR #lip:srf1:BAYAAgYAAQMABAYAAgYAAAEA\n<<elseif flag_set(\"story.s1.kitten-name.chibi\")>>\nMegumi Mishima: Ryo, Chibi's disappeared. #voice:E1041B018 #speaker:MEGM #lip:srf1:BAQABQYAAw0AAgYAABIAAgYABAUAAgsABAQAAgcABAUAAgUAAwQAAgkABBEAAwQABAQAAgUAAAEA\nRyo Hazuki: Chibi? #voice:E1041A066 #speaker:AKIR #lip:srf1:Ag0AAA8A\n<<else>>\nMegumi Mishima: Ryo, Tama's disappeared. #voice:E1041B019 #speaker:MEGM #lip:srf1:AAEABAUABQQAAwcAAQUAABkABAQABQUAAwQABQoABBEABQUABBYABQYABAYAAgIAAAEA\nRyo Hazuki: Tama? #voice:E1041A067 #speaker:AKIR #lip:srf1:BAMABQkAAwkAAQQAAAMA\n<<if !flag_set(\"story.s1.kitten-name.tama\")>>\n<<set_flag \"story.s1.kitten-name.tama\">>\n<<set_flag \"story.s1.kitten-name.completed\">>\n<<endif>>\n<<endif>>\nMegumi Mishima: She was already gone when I came. #voice:E1041B021 #speaker:MEGM #lip:srf1:AAIAAgUABAUAAgQABQcABAUAAwgABQUABAoAAgQAAwcABQYAAwQAAgUABAcABQYABAQAAgcABA0AAQYAAAIA\nMegumi Mishima: Will she come back...? #voice:E1041B022 #speaker:MEGM #lip:srf1:AAEAAQQABAQAAwYAAgkABAQAAggABQgAAQQAAAQABAgABQkABAYAAAUA\nRyo Hazuki: I'll go find her, and you wait here, Megumi. #voice:E1041A069 #speaker:AKIR #lip:srf1:BQUAAQgAAwYAAgUABQYABAgABQcABAoAAQQAAgUAAQgABAYAAgYABAUAAwUABAUAAgQAAQgABAYAAgEAAAEA\n<<clear_actor_look \"MEGM\">>\n<<set_flag \"story.s1.kitten-missing.completed\">>\n<<set_flag \"notebook.s1.kitten-missing\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "talk",
+        "area": "JU00",
+        "actor": "MEGM",
+        "priority": 275
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JU00",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.first-kitten.completed": true,
+            "story.s1.kitten-healed.completed": true,
+            "story.s1.master-chen-mirror.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.ju00.first-kitten.shrine": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-kitten-search-wait",
+    "Title": "Megumi waits for the kitten",
+    "Description": "Original name-specific E1041 waiting voices; repeatability, direct interaction and personal gates are authored.",
+    "Summary": "Megumi asks whether Ryo has found the kitten yet.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc2/data/SCENE/02/STREAM/E1041.AFS#MEGM/kitten-search-wait",
+        "sha256": "03e62416e5263752f58e43c91aba5bce17736a8dc4be51c674ef21509f276355"
+      },
+      {
+        "role": "original-missing-kitten-dialogue",
+        "locator": "disc2/SCENE/02/JU00/MAPINFO.BIN#0x4d817",
+        "sha256": "3a565890be5cf3a746119b63e8b5aac4cdc5396f8ea8ea3d0f35ba9fb79264c5"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 JU00 MEGM\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.kitten-missing.completed\") || flag_set(\"story.s1.kitten-found.completed\") || (game_hour() < 8.5 || game_hour() >= 19) || !actor_in_bounds(\"AKIR\", \"s1.ju00.first-kitten.shrine\")>>\n    <<pass_trigger>>\n<<endif>>\n<<look_at_actor \"MEGM\" \"AKIR\">>\n<<if flag_set(\"story.s1.kitten-name.mimi\")>>\nMegumi Mishima: Ryo, didcha' find Mimi? #voice:E1041B030 #speaker:MEGM #lip:srf1:AgMABAUAAw0AAg0AAAQABAYAAgQABQcABAcAAwQABAYAAwQABAwAAgIAAAEA\n<<elseif flag_set(\"story.s1.kitten-name.chibi\")>>\nMegumi Mishima: Ryo, didcha' find Chibi? #voice:E1041B045 #speaker:MEGM #lip:srf1:AAEABAUABQQAAwoAAgkAAAQABAYAAgQABQYABAUAAggABAcAAgMABA4AAgIAAAEA\n<<else>>\nMegumi Mishima: Ryo, didcha' find Tama? #voice:E1041B046 #speaker:MEGM #lip:srf1:BAUABQQAAw0AAg0ABAQAAgYABQUABAcAAgMABRsABAIAAAEA\n<<endif>>\nRyo Hazuki: Sorry, not yet. #voice:E1041A080 #speaker:AKIR #lip:srf1:AAEAAgYABQ0ABAQABQYABAUAAQYABQYABBEAAgEAAAEA\nMegumi Mishima: OK, I'll wait some more. #voice:E1041B031 #speaker:MEGM #lip:srf1:AAEAAwgAAgcABA0AAgQAABcABQkAAwQAAQYAAgUAAAgAAwQAAQUABQoAAwQABQYABAQAAAEA\nMegumi Mishima: I'm so worried. #voice:E1041B032 #speaker:MEGM #lip:srf1:AAMABQQABAYAAgYAAAUAAwMAAQgAAAQAAQcABQQAAQYABAQAAgoABAQAAgEAAAEA\nMegumi Mishima: Ryo, tell me if you find her. #voice:E1041B033 #speaker:MEGM #lip:srf1:AgEABAQABQUAAwUAAQUAABYABAQABQwABAgAAg4AAAYABQkABBYAAAEA\n<<clear_actor_look \"MEGM\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "talk",
+        "area": "JU00",
+        "actor": "MEGM",
+        "priority": 274
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JU00",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.kitten-missing.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.ju00.first-kitten.shrine": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-kitten-found",
+    "Title": "Find Megumi's kitten",
+    "Description": "Original E1041 discovery and name-specific reunion lines; source omits E1041F008 from the inventoried English archive. The guide identifies the lower stairs and laundry. Exact placement, camera, held poses, interaction and return transition are authored approximations; no cat pickup animation or native path is claimed.",
+    "Summary": "Find the kitten near the lower Yamanose stairs and return her to Megumi with Nozomi.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc2/data/SCENE/02/STREAM/E1041.AFS#AKIR/kitten-found",
+        "sha256": "03e62416e5263752f58e43c91aba5bce17736a8dc4be51c674ef21509f276355"
+      },
+      {
+        "role": "original-kitten-reunion-dialogue",
+        "locator": "disc2/SCENE/02/JU00/MAPINFO.BIN#0x4deec",
+        "sha256": "3a565890be5cf3a746119b63e8b5aac4cdc5396f8ea8ea3d0f35ba9fb79264c5"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 JU00 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.kitten-missing.completed\") || flag_set(\"story.s1.kitten-found.completed\") || !actor_in_bounds(\"AKIR\", \"s1.ju00.kitten-search\")>>\n    <<pass_trigger>>\n<<endif>>\n<<play_sequence \"s1.ju00.kitten-found.start\">>\nRyo Hazuki: Well, there you are. #voice:E1041A168 #speaker:AKIR #lip:srf1:AgIAAwcAAQoABAgAAgUAAQcABQoABAMAAAEA\nNozomi Harasaki: Ah, there! #voice:E1041F001 #speaker:HRSK #lip:srf1:AAEAAQYABQgABBsABQUABAUAAAEA\nRyo Hazuki: Nozomi. #voice:E1041A169 #speaker:AKIR #lip:srf1:AQUAAgcAAwUAAQUABAYAAgQAAAEA\nNozomi Harasaki: Ryo, wait...were you looking for her too? #voice:E1041F002 #speaker:HRSK #lip:srf1:AQUAAgUAAQUAAwUAAQcABAsAAgYAAAoAAwMAAgoAAQoAAAQABAUAAQQAAAUAAQoABAQAAgQABQUABAoAAQoAAAUA\nRyo Hazuki: Yeah. #voice:E1041A081 #speaker:AKIR #lip:srf1:AgMABAUABQkABAYAAAEA\n<<play_sequence \"s1.ju00.kitten-found.finish\">>\n<<play_sequence \"s1.ju00.kitten-reunion.start\">>\nNozomi Harasaki: She's here, Megumi. #voice:E1041F004 #speaker:HRSK #lip:srf1:AAEABAcAAgUABAkAAQoABAUAAgUAAwQAAQUAAgsAAAUA\n<<if flag_set(\"story.s1.kitten-name.mimi\")>>\nMegumi Mishima: Mimi, Mimi! #voice:E1041B024 #speaker:MEGM #lip:srf1:AwMABAgABQQABAsAAgQABA0ABQUABAoAAgQAAAMA\n<<elseif flag_set(\"story.s1.kitten-name.chibi\")>>\nMegumi Mishima: Chibi, Chibi! #voice:E1041B026 #speaker:MEGM #lip:srf1:AAEAAgYABAUAAgMABAoAAgsABAYAAgQABAsAAgMAAAIA\n<<else>>\nMegumi Mishima: Tama, Tama! #voice:E1041B027 #speaker:MEGM #lip:srf1:BAkABREABAkABRcAAwQAAgMAAAEA\n<<endif>>\nMegumi Mishima: Where've you been...I was worried! #voice:E1041B028 #speaker:MEGM #lip:srf1:AwMABBcAAgQABAkABREAAwkAAgkAAwoABQYABAkAAgMAAAcA\nNozomi Harasaki: Great, huh? #voice:E1041F005 #speaker:HRSK #lip:srf1:BQYABAUAAgUABAgAAQ4AAAUA\nMegumi Mishima: Yup! Thanks a lot Nozomi. #voice:E1041B060 #speaker:MEGM #lip:srf1:BAwABQQABAYAABwABAkAAwQAAgYABQQAAw0ABQgABAcABQQAAwYAAgQAAwoABQUAAgkAAAIA\nNozomi Harasaki: No, not me, Ryo found her. #voice:E1041F006 #speaker:HRSK #lip:srf1:ARwAAAYAAQQAAhUAABUAAgUABAQAAQkABQQABAQABQYAAQUAAAYABAgAAQQAAAoA\nMegumi Mishima: Thanks a lot Ryo. #voice:E1041B061 #speaker:MEGM #lip:srf1:AgMABAgAAgYABQUAAwgABQoABAgAAwMABAUAAxEAAgEAAAEA\nRyo Hazuki: No problem. #voice:E1041A158 #speaker:AKIR #lip:srf1:BAgAAwYAAgQABQkAAwwAAgEAAAEA\nNozomi Harasaki: Well, I gotta go meet my friend, see ya. #voice:E1041F009 #speaker:HRSK #lip:srf1:AgEAAQoAAwUAAgYAAAUABAQAAgUABAkAAgQAAQkAAggAAQQABAYABQUABA4AAQcAABcABAQAAggABAUAAQgAAAMA\n<<play_sequence \"s1.ju00.kitten-reunion.finish\">>\n<<travel_story \"s1.yamanose.kitten-reunion\">>\n<<set_flag \"story.s1.kitten-found.completed\">>\n<<set_flag \"notebook.s1.kitten-found\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "use",
+        "area": "JU00",
+        "object": "CATM",
+        "priority": 270
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JU00",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.kitten-missing.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.ju00.kitten-search": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-kitten-nozomi",
+    "Title": "Ryo, Nozomi and the kitten",
+    "Description": "Original CATA2 film, 01MUT voices, camera and motions. JU00 MAPINFO binds the film to A1_RYODK effects and BGM018. Next-day availability, personal receipt, kitten interaction, confirmation and cutoff are authored approximations; original weather and trigger remain unverified. This is distinct from the missing-kitten search.",
+    "Summary": "Ryo spends a quiet moment with the kitten before Nozomi arrives.",
+    "NativeSources": [
+      {
+        "role": "original-shrine-film",
+        "locator": "disc2/SCENE/02/JU00/CATA2.PKS#SEQDATA0.AUTH",
+        "sha256": "5d028873e0f399c4a0d5b829dc6bfee08e397ad71b7e91d2c9c57659bf292c34"
+      },
+      {
+        "role": "original-scene-resource-binding",
+        "locator": "disc2/SCENE/02/JU00/MAPINFO.BIN#0x4d794",
+        "sha256": "3a565890be5cf3a746119b63e8b5aac4cdc5396f8ea8ea3d0f35ba9fb79264c5"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 JU00 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.first-kitten.completed\") || flag_set(\"story.s1.kitten-roof.completed\") || flag_set(\"story.s1.kitten-adopted.completed\") || flag_set(\"story.s1.kitten-nozomi.completed\") || (game_hour() < 8.5 || game_hour() >= 19) || !actor_in_bounds(\"AKIR\", \"s1.ju00.first-kitten.shrine\") || (progress_value(\"story.s1.first-kitten.day\") > 0 && game_day() <= progress_value(\"story.s1.first-kitten.day\"))>>\n    <<pass_trigger>>\n<<endif>>\n-> Spend time with the kitten\n    <<jump Present>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: Present\n---\n<<start_activity \"s1.ju00.kitten-nozomi.scene\">>\n<<set_flag \"story.s1.kitten-nozomi.completed\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "use",
+        "area": "JU00",
+        "object": "CATM",
+        "priority": 245
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JU00",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.first-kitten.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "progress": {
+            "story.s1.first-kitten.day": 6180
+          },
+          "actorBounds": {
+            "AKIR": {
+              "s1.ju00.first-kitten.shrine": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-kitten-roof",
+    "Title": "The kitten on the shrine roof",
+    "Description": "Original CATA3 films, camera, motions, 01CJP voices and CHRT medicine prop. Shotgunnova's walkthrough places the visit after Jimmy's interrogation. Healed-kitten and interrogation gates, daytime hours, choice and direct Megumi interaction are authored approximations; native weather, dates and prior missing-kitten requirements are unresolved. No adoption or item is granted.",
+    "Summary": "After the kitten recovers and Jimmy is questioned, Megumi notices the kitten on the shrine roof and Nozomi arrives with medicine.",
+    "NativeSources": [
+      {
+        "role": "original-roof-and-medicine-films",
+        "locator": "disc3/SCENE/03/JU00/CATA3.PKS#SEQDATA0.AUTH,SEQDATA1.AUTH",
+        "sha256": "087f76f8e8a8d8e2dc1dbc61cb3998bcb1f9c41eda133ee6a12667690fdb0642"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 JU00 MEGM\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.first-kitten.completed\") || !flag_set(\"story.s1.kitten-healed.completed\") || !flag_set(\"story.s1.jimmy-interrogation.completed\") || flag_set(\"story.s1.kitten-roof.completed\") || (flag_set(\"story.s1.kitten-missing.completed\") && !flag_set(\"story.s1.kitten-found.completed\")) || (game_hour() < 8.5 || game_hour() >= 19) || !actor_in_bounds(\"AKIR\", \"s1.ju00.first-kitten.shrine\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Check on the kitten\n    <<jump Present>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: Present\n---\n<<start_activity \"s1.ju00.kitten-roof.scene\">>\n<<start_activity \"s1.ju00.kitten-medicine.scene\">>\n<<record_game_day \"story.s1.kitten-roof.day\">>\n<<set_flag \"story.s1.kitten-roof.completed\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "talk",
+        "area": "JU00",
+        "actor": "MEGM",
+        "priority": 280
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JU00",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.first-kitten.completed": true,
+            "story.s1.kitten-healed.completed": true,
+            "story.s1.jimmy-interrogation.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "actorBounds": {
+            "AKIR": {
+              "s1.ju00.first-kitten.shrine": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-kitten-adoption",
+    "Title": "Megumi adopts the kitten",
+    "Description": "Original F1120 adoption branches mention Mimi, Chibi and Tama; Shotgunnova's walkthrough describes Tama as the default if naming was missed. Personal prerequisites, next-day timing, approach and direct talk are authored approximations. The accepted name or default and adoption save only when the original-voiced conversation completes; cancellation saves nothing. The shrine-only personal Megumi representation disappears after adoption, without affecting shared residents.",
+    "Summary": "Megumi shares that her mother has agreed to let her keep the kitten, using the chosen name.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "HUMANS.AFS#MEGM/kitten-adoption",
+        "sha256": "c61b53f0784442505e491a2bba7dc8f608495922f69acfb253be8c10492570a7"
+      },
+      {
+        "role": "original-megumi-adoption-dialogue",
+        "locator": "disc3/SCENE/03/STREAM/HUMANS.AFS#F1120",
+        "sha256": "c61b53f0784442505e491a2bba7dc8f608495922f69acfb253be8c10492570a7"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 JU00 MEGM\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.first-kitten.completed\") || !flag_set(\"story.s1.kitten-healed.completed\") || !flag_set(\"story.s1.kitten-roof.completed\") || !flag_set(\"story.s1.goro-job-lead.completed\") || flag_set(\"story.s1.kitten-adopted.completed\") || (game_hour() < 8.5 || game_hour() >= 19) || !actor_in_bounds(\"AKIR\", \"s1.ju00.first-kitten.shrine\") || (progress_value(\"story.s1.kitten-roof.day\") > 0 && game_day() <= progress_value(\"story.s1.kitten-roof.day\"))>>\n    <<pass_trigger>>\n<<endif>>\n<<look_at_actor \"MEGM\" \"AKIR\">>\n<<if flag_set(\"story.s1.kitten-name.mimi\")>>\nMegumi Mishima: My mommy said I can keep[br/]Mimi at our house! #voice:F1120B106 #speaker:MEGM #lip:srf1:AQQABQkABAUAAwQAAQQABQwAAQUABBEABREAAgUAAAQABAQAAwUAAg0ABAcAAgQAAwYAAgcAAwQABAwABRQABAQABQoAAwQAAQQABAgAAgYAAAEA\nRyo Hazuki: She did? That's wonderful! #voice:F1120A066 #speaker:AKIR #lip:srf1:AAEAAg4AAQQAAAQABA4AAgUABAYAAgYAAAcABAQAAgQAAQgAAwgAAQUABA0AAwsABQQABAQAAAEA\nRyo Hazuki: I trust you'll take good care of Mimi. #voice:F1120A068 #speaker:AKIR #lip:srf1:AgIABAQAAgUABQcAAQQAAgcAAQUAAAQABAUAAgYABAQAAQcABAgABQcAAQMAAAYAAwYAAQQABAcAAgQAAAEA\nMegumi Mishima: Don't worry! #voice:F1120B107 #speaker:MEGM #lip:srf1:AgIABQUAAwoAAgQAAQoABQQAAQUABAQAAgkAAAMA\nMegumi Mishima: Mimi an' I will be friends[br/]for ever and ever. #voice:F1120B108 #speaker:MEGM #lip:srf1:AwMABAkAAwYAAgQABAUAAwYABQUAAwsAAQUAAAQAAgoAAAYABQoAAwUABAYAAgQAAwgABQQABAcABRgABAYABQkABBAAAgYAAAEA\n<<elseif flag_set(\"story.s1.kitten-name.chibi\")>>\nMegumi Mishima: My mommy said I can keep[br/]Chibi at our house! #voice:F1120B115 #speaker:MEGM #lip:srf1:AAMABQcAAQcABQwAAwQABBcABQYABBQAAg8AAAkAAg0ABAQAAggABA8AAwQABQQABAUAAwQABQUAAwUAAQQABAwAAgMAAAEA\nRyo Hazuki: She did? That's wonderful! #voice:F1120A066 #speaker:AKIR #lip:srf1:AAEAAg4AAQQAAAQABA4AAgUABAYAAgYAAAcABAQAAgQAAQgAAwgAAQUABA0AAwsABQQABAQAAAEA\nRyo Hazuki: I trust you'll take good care of Chibi. #voice:F1120A071 #speaker:AKIR #lip:srf1:BQUABAQAAg0AAAUAAQUAAAUAAQYAAAQABAcAAgQABAcAAQcAAAUAAgUABBEAAgYAAAIA\nMegumi Mishima: Don't worry! #voice:F1120B107 #speaker:MEGM #lip:srf1:AgIABQUAAwoAAgQAAQoABQQAAQUABAQAAgkAAAMA\nMegumi Mishima: Chibi and I will be friends[br/]for ever and ever. #voice:F1120B116 #speaker:MEGM #lip:srf1:AgsABAsAAggABAgAAwkABQQAAwUABAcAAgMAAwUAAQUAAAQAAgcABAQAAgcABQsAAwcABAgAAgQAAwQAAQcABAoABRgABAUAAwQABAcABQQABBEAAgUAAAEA\n<<else>>\nMegumi Mishima: My mommy said I can keep[br/]Tama at our house! #voice:F1120B119 #speaker:MEGM #lip:srf1:AgEABQkAAwYABQsAAwMABBAABQ4ABAwAAwUAAgsABAUAAgcABAQAAwkAAQUABQgABAoAAwoABRYAAwgAAgUABAUAAgUAAAEA\nRyo Hazuki: She did? That's wonderful! #voice:F1120A066 #speaker:AKIR #lip:srf1:AAEAAg4AAQQAAAQABA4AAgUABAYAAgYAAAcABAQAAgQAAQgAAwgAAQUABA0AAwsABQQABAQAAAEA\nRyo Hazuki: I trust you'll take good care of Tama. #voice:F1120A072 #speaker:AKIR #lip:srf1:AgMAAAQAAggAAQUAAAQAAQgAAAYAAQUAAA0ABAcABQgABAQABQgAAwYABQgABAQAAAEA\nMegumi Mishima: Don't worry! #voice:F1120B107 #speaker:MEGM #lip:srf1:AgIABQUAAwoAAgQAAQoABQQAAQUABAQAAgkAAAMA\nMegumi Mishima: Tama and I will be friends[br/]for ever and ever. #voice:F1120B120 #speaker:MEGM #lip:srf1:BAMABRwABAUAAwYABQgAAw8AAQUAAhEABQwAAwQABAgAAgUAAQwABAcABQYABAYABQYAAwQABQcAAwQABAcAAwQABAUAAwQABAkAAgMAAAEA\n<<if !flag_set(\"story.s1.kitten-name.tama\")>>\n<<set_flag \"story.s1.kitten-name.tama\">>\n<<set_flag \"story.s1.kitten-name.completed\">>\n<<endif>>\n<<endif>>\nRyo Hazuki: That's good. See you. #voice:F1120A069 #speaker:AKIR #lip:srf1:AAIABAUAAgYAAAUABAkAAgQABAUAAgYAACkAAg4ABAQAAQYAAAcA\nMegumi Mishima: Bye-bye, Ryo. #voice:F1120B114 #speaker:MEGM #lip:srf1:BQkAAwUABQwABAwABQ8AAwYABQQABAgAAAEA\nRyo Hazuki: Bye-bye. #voice:F1120A070 #speaker:AKIR #lip:srf1:BQQAAwYABQkABAQAAgQAAAIA\n<<clear_actor_look \"MEGM\">>\n<<set_flag \"story.s1.kitten-adopted.completed\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "talk",
+        "area": "JU00",
+        "actor": "MEGM",
+        "priority": 290
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JU00",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.first-kitten.completed": true,
+            "story.s1.kitten-healed.completed": true,
+            "story.s1.kitten-roof.completed": true,
+            "story.s1.goro-job-lead.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "progress": {
+            "story.s1.kitten-roof.day": 6180
+          },
+          "actorBounds": {
+            "AKIR": {
+              "s1.ju00.first-kitten.shrine": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-kitten-after-recovery",
+    "Title": "Megumi — visit the kitten",
+    "Description": "Original F1120 dialogue and subtitles. Selection as a repeatable post-recovery check-in is authored; it does not imply adoption or any further native outcome.",
+    "Summary": "An original-voiced, reward-free conversation with Megumi after the kitten's recovery.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "HUMANS.AFS#MEGM/kitten-after-recovery",
+        "sha256": "c61b53f0784442505e491a2bba7dc8f608495922f69acfb253be8c10492570a7"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 JU00 MEGM\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.first-kitten.completed\") || !flag_set(\"story.s1.kitten-healed.completed\") || (game_hour() < 8.5 || game_hour() >= 19) || !actor_in_bounds(\"AKIR\", \"s1.ju00.first-kitten.shrine\")>>\n    <<pass_trigger>>\n<<endif>>\n<<look_at_actor \"MEGM\" \"AKIR\">>\nMegumi Mishima: Hey, Ryo... #voice:F1120B082 #speaker:MEGM #lip:srf1:BB4ABQwAAwYAAQQAAwgAAgYAAAIA\nMegumi Mishima: Look, she's sleeping. #voice:F1120B083 #speaker:MEGM #lip:srf1:AAQABAYABQ4ABAYAABUAAgwABBYAAgUAAwQABA0AAgYABAYAAgQABAQAAgQABAQAAwcAAgUAAAEA\nRyo Hazuki: I see... #voice:F1120A045 #speaker:AKIR #lip:srf1:BQYABAYAAgoAAQkABAsAAgkAAAEA\nMegumi Mishima: I'm bored... #voice:F1120B085 #speaker:MEGM #lip:srf1:AAQABQ4ABAcAAQkAAAUAAQ0AAw4ABQUAAgUABAQAAgYAAAYA\nRyo Hazuki: You have to be patient, Megumi.[br/]Cats are nocturnal animals... #voice:F1120A047 #speaker:AKIR #lip:srf1:BA8ABQQABAkAAgQABAUAAgQABAUAAhEAAAUAAwYAAgUAAQQAAwYABAkAAgYAABkABA8AAgYAAQkABQUAAwQAAgYABQcAAQQAAwgABQsAAxAAAgcAAAIA\nMegumi Mishima: Noc...Noc-tur-nal? #voice:F1120B086 #speaker:MEGM #lip:srf1:AAUAAwQABQgAAwUAAgYAACEAAQUABQUAAwYAAgYAAAkABA8ABQYAAwYABQUAAQQAAw0AAgYAAAcA\nRyo Hazuki: Unlike you, they mostly sleep during[br/]the day and do things at night. #voice:F1120A048 #speaker:AKIR #lip:srf1:BQMAAw0AAgsABAUAAQcAAAsAAQQABAYAAwkAAQUAAgUAAAYAAQQAAgcAAAUABAYAAgUAAwoAAQ0AAAYABAsAAgQAAwUABAUAAQQAAAQAAQkAAAkABQwABAgAAAEA\nMegumi Mishima: Oh...I didn't know that... #voice:F1120B087 #speaker:MEGM #lip:srf1:AAMAAxEABQQAAQoAACMABQ0ABAUAAgQABAoAAgQAAQYAAwYAAQwAAAYABA8ABQgAAwQAAgYAAAUA\n<<clear_actor_look \"MEGM\">>\n\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "talk",
+        "area": "JU00",
+        "actor": "MEGM",
+        "priority": 239
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JU00",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.first-kitten.completed": true,
+            "story.s1.kitten-healed.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.ju00.first-kitten.shrine": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-kitten-recovery",
+    "Title": "The kitten's recovery",
+    "Description": "Original CATA2 film and voices. Two daily feedings, the following-day wait and Megumi click are an authored approximation; native health and trigger predicates remain unverified. Only completed presentation saves recovery.",
+    "Summary": "After two separate days of care, revisit the shrine the next day to see the original recovery scene.",
+    "NativeSources": [
+      {
+        "role": "original-recovery-film",
+        "locator": "disc2/SCENE/02/JU00/CATA2.PKS#SEQDATA3.AUTH",
+        "sha256": "5d028873e0f399c4a0d5b829dc6bfee08e397ad71b7e91d2c9c57659bf292c34"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 JU00 MEGM\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.first-kitten.completed\") || flag_set(\"story.s1.kitten-healed.completed\") || (game_hour() < 8.5 || game_hour() >= 19) || !actor_in_bounds(\"AKIR\", \"s1.ju00.first-kitten.shrine\")>>\n    <<pass_trigger>>\n<<endif>>\n// Exact native care predicates are not recovered. The two daily feedings and\n// subsequent day are a deliberately simple playable approximation.\n<<if progress_value(\"story.s1.kitten-care.feedings\") < 2 || progress_value(\"story.s1.kitten-care.last-day\") == 0 || game_day() <= progress_value(\"story.s1.kitten-care.last-day\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Check on the kitten\n    <<jump Recovery>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: Recovery\n---\n<<start_activity \"s1.ju00.kitten-recovery.scene\">>\n<<set_flag \"story.s1.kitten-healed.completed\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "talk",
+        "area": "JU00",
+        "actor": "MEGM",
+        "priority": 270
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JU00",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.first-kitten.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.ju00.first-kitten.shrine": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-kitten-feed",
+    "Title": "Care for the kitten",
+    "Description": "Original kitchen food and kitten-care subject; the direct conversation, once-daily care rule, lines, tracked count and food consumption are authored. Acknowledgement atomically consumes only the chosen item and records care.",
+    "Summary": "Offer owned kitchen food to the kitten once per personal day.",
+    "NativeSources": [
+      {
+        "role": "original-kitchen-objects",
+        "locator": "disc1/SCENE/01/JOMO/MAPINFO.BIN",
+        "sha256": "4af865fbb62a06e917d6625149f4bcf77fa6a6bba19b08b8433440f96712a2b9"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 JU00 MEGM\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.first-kitten.completed\") || flag_set(\"story.s1.kitten-healed.completed\") || (game_hour() < 8.5 || game_hour() >= 19) || !actor_in_bounds(\"AKIR\", \"s1.ju00.first-kitten.shrine\")>>\n    <<pass_trigger>>\n<<endif>>\n// Personal, repeatable care: no food, a second visit on the same day, and\n// cancellation must all pass without consuming an item or recording care.\n<<if (!has_item(\"kitten_dried_fish\", 1) && !has_item(\"kitten_milk\", 1)) || progress_value(\"story.s1.kitten-care.last-day\") == game_day()>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: I brought something for the kitten. #speaker:AKIR\n-> Give her the dried fish <<if has_item(\"kitten_dried_fish\", 1)>>\n    <<remove_item \"kitten_dried_fish\" 1>>\n    <<jump Fed>>\n-> Give her the milk <<if has_item(\"kitten_milk\", 1)>>\n    <<remove_item \"kitten_milk\" 1>>\n    <<jump Fed>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: Fed\n---\nRyo Hazuki: Here you go. #speaker:AKIR\n<<increment_progress \"story.s1.kitten-care.feedings\" 1>>\n<<record_game_day \"story.s1.kitten-care.last-day\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "talk",
+        "area": "JU00",
+        "actor": "MEGM",
+        "priority": 260
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JU00",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.first-kitten.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.ju00.first-kitten.shrine": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-kitten-fish",
+    "Title": "Kitchen — dried fish for the kitten",
+    "Description": "Original knib kitchen placement and NIPK302G model; the choice, reusable inventory and once-only receipt are authored. No feeding or recovery is implied by pickup.",
+    "Summary": "Original object use with authored unvoiced captions and inspection staging. Explicit choice and final acknowledgement settle personal inventory/notebook through Yarn; cancellation grants nothing.",
+    "NativeSources": [
+      {
+        "role": "original-kitchen-objects",
+        "locator": "disc1/SCENE/01/JOMO/MAPINFO.BIN",
+        "sha256": "4af865fbb62a06e917d6625149f4bcf77fa6a6bba19b08b8433440f96712a2b9"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 JOMO AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.first-kitten.completed\") || flag_set(\"story.s1.kitten-fish.completed\") || !actor_in_bounds(\"AKIR\", \"s1.jomo.kitten-fish\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: There is some dried fish here. I could give it to the kitten. #speaker:AKIR\n-> Take the dried fish\n    <<jump TakeFood>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: TakeFood\n---\nRyo Hazuki: I'll bring this to the kitten. #speaker:AKIR\n<<give_item \"kitten_dried_fish\" 1>>\n<<set_flag \"story.s1.kitten-fish.completed\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "use",
+        "area": "JOMO",
+        "object": "knib",
+        "priority": 250
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JOMO",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.first-kitten.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.jomo.kitten-fish": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-kitten-milk",
+    "Title": "Kitchen — milk for the kitten",
+    "Description": "Original kmil kitchen placement and MLKS301G model; the choice, reusable inventory and once-only receipt are authored. No feeding or recovery is implied by pickup.",
+    "Summary": "Original object use with authored unvoiced captions and inspection staging. Explicit choice and final acknowledgement settle personal inventory/notebook through Yarn; cancellation grants nothing.",
+    "NativeSources": [
+      {
+        "role": "original-kitchen-objects",
+        "locator": "disc1/SCENE/01/JOMO/MAPINFO.BIN",
+        "sha256": "4af865fbb62a06e917d6625149f4bcf77fa6a6bba19b08b8433440f96712a2b9"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 JOMO AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.first-kitten.completed\") || flag_set(\"story.s1.kitten-milk.completed\") || !actor_in_bounds(\"AKIR\", \"s1.jomo.kitten-milk\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: There is some milk here. I could give it to the kitten. #speaker:AKIR\n-> Take the milk\n    <<jump TakeFood>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: TakeFood\n---\nRyo Hazuki: I'll bring this to the kitten. #speaker:AKIR\n<<give_item \"kitten_milk\" 1>>\n<<set_flag \"story.s1.kitten-milk.completed\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "use",
+        "area": "JOMO",
+        "object": "kmil",
+        "priority": 250
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JOMO",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.first-kitten.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.jomo.kitten-milk": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-kitten-check-in",
+    "Title": "Megumi — check on the kitten",
+    "Description": "Original F1120 voices and subtitles. An authored repeatable fallback gives the personal shrine resident a conversation before or after naming; it does not feed the kitten, advance recovery or establish original selection predicates. The separately implemented naming route takes priority when eligible.",
+    "Summary": "A short original-voiced check-in with Megumi while the kitten is recovering. Repeatable and reward-free.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "HUMANS.AFS#MEGM/kitten-check-in",
+        "sha256": "c61b53f0784442505e491a2bba7dc8f608495922f69acfb253be8c10492570a7"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 JU00 MEGM\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.first-kitten.completed\") || flag_set(\"story.s1.kitten-healed.completed\") || (game_hour() < 8.5 || game_hour() >= 19) || !actor_in_bounds(\"AKIR\", \"s1.ju00.first-kitten.shrine\")>>\n    <<pass_trigger>>\n<<endif>>\n<<look_at_actor \"MEGM\" \"AKIR\">>\nRyo Hazuki: Hi Megumi. #voice:F1120A001 #speaker:AKIR #lip:srf1:AAMABQoABAQAAQUABA4AAwUABAQAAQcAAAcA\nMegumi Mishima: Hiya, Ryo! #voice:F1120B001 #speaker:MEGM #lip:srf1:AAEABQ8ABAgABQQABA0AAwoABQUAAwkAAgYAAAEA\nMegumi Mishima: Ryo, do you think the kitty[br/]going to get all better? #voice:F1120B002 #speaker:MEGM #lip:srf1:BAYABQQAAwoAAQUAAwcAAgoABQUABBAAAgQABAYAAgkABAsAAgoAAQUABQUABAwAAgUABAUABQMAAwQABQkAAQUAAAQABQoAAwQABQkABAQAAgUAAAEA\nRyo Hazuki: I'm sure she's going to be fine. #voice:F1120A002 #speaker:AKIR #lip:srf1:AAEABQUAAwUAAgcAAwYAAQQAAgsAAAYAAQgAAAQABAkAAgQABQoABAgAAgUAAAEA\nMegumi Mishima: I think so, too. #voice:F1120B003 #speaker:MEGM #lip:srf1:BQYAAgYABAYAAgQABQUABAwABQUAAQUAAAYABAkAAwkAAQsAAAQA\n<<clear_actor_look \"MEGM\">>\n\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "talk",
+        "area": "JU00",
+        "actor": "MEGM",
+        "priority": 240
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JU00",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.first-kitten.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.ju00.first-kitten.shrine": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-kitten-name",
+    "Title": "Megumi — name the kitten",
+    "Description": "Original F1120 voices and SRF subtitles supply all dialogue; the walkthrough places naming on a later daytime after the football event. A personal shrine placement, direct click and flag/date gates are authored adaptations. New saves wait until the next personal day; older completed saves lack a recorded day and remain eligible. The separately implemented optional football event is deliberately not a prerequisite; the later adoption conversation defaults an unnamed kitten to Tama. Sasuke is recorded only as a rejected suggestion. Cancellation leaves all naming outcomes unset.",
+    "Summary": "Talk with Megumi beside the shrine kitten and suggest Mimi, Chibi, Tama, or Sasuke. Her original response and the personal choice save only after the conversation finishes.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "HUMANS.AFS#MEGM/kitten-name",
+        "sha256": "c61b53f0784442505e491a2bba7dc8f608495922f69acfb253be8c10492570a7"
+      },
+      {
+        "role": "original-megumi-naming-dialogue",
+        "locator": "disc3/SCENE/03/STREAM/HUMANS.AFS#F1120",
+        "sha256": "c61b53f0784442505e491a2bba7dc8f608495922f69acfb253be8c10492570a7"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 JU00 MEGM\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.first-kitten.completed\") || flag_set(\"story.s1.kitten-name.completed\") || (game_hour() < 8.5 || game_hour() >= 19) || !actor_in_bounds(\"AKIR\", \"s1.ju00.first-kitten.shrine\") || (progress_value(\"story.s1.first-kitten.day\") > 0 && game_day() <= progress_value(\"story.s1.first-kitten.day\"))>>\n    <<pass_trigger>>\n<<endif>>\n<<look_at_actor \"MEGM\" \"AKIR\">>\nRyo Hazuki: Have you named her yet? #voice:F1120A003 #speaker:AKIR #lip:srf1:BAMABQYABAYAAQQABAcAAQQABAYAAwMABAsAAQQAAAQA\nMegumi Mishima: Not yet. #voice:F1120B004 #speaker:MEGM #lip:srf1:AAEAAQUABQsABAUAAgUABAQABREABAYAAAUA\nMegumi Mishima: Ryo, do you have any ideas? #voice:F1120B005 #speaker:MEGM #lip:srf1:BAQAAxQABAQAAgcABAQAAwQABQsABAgAAwQABAQABQkABAYAAgoABAQABQgABAkAAgQAAAEA\nRyo Hazuki: Let me see... #voice:F1120A004 #speaker:AKIR #lip:srf1:AAYAAQQABQcABAQAAQYAAwMAAQYABAQAAgwABAcAAgoABAQAAgYAAAoA\n-> Mimi\n    Ryo Hazuki: How about Mimi? #voice:F1120A008 #speaker:AKIR #lip:srf1:AgIABQYAAwUABQUAAwgAAgQAAQQAAwQAAQYABAoAAgYAAAYA\n    Megumi Mishima: Oh, I get it... #voice:F1120B008 #speaker:MEGM #lip:srf1:AAEABQ0AAwUAAQQAAwQAAgYAAAYABQsABBIAAwQABAsAAggAAAEA\n    Megumi Mishima: 'Cause her ears are so cute! #voice:F1120B009 #speaker:MEGM #lip:srf1:BAMABQkABAYAAwQABAkAAgUABA8ABQQABAgABQQABAcAAgUABAQABQUAAQUAAAYABAQAAgwABAUAAwcAAgYABAUAAgQAAAEA\n    Ryo Hazuki: Uh-huh. #voice:F1120A009 #speaker:AKIR #lip:srf1:BQ4AAwUAAgQAAAEA\n    Megumi Mishima: Mimi... #voice:F1120B010 #speaker:MEGM #lip:srf1:AAEAAwcABAkAAwQABQUABAcAAgcAAAoA\n    Ryo Hazuki: Mimi... #voice:F1120A010 #speaker:AKIR #lip:srf1:AAMAAwcAAQUAAwgAAggAAAEA\n    Ryo Hazuki: It's a good name, don't you think? #voice:F1120A011 #speaker:AKIR #lip:srf1:AgMAAAQAAgUAAAQABAUAAQQABA8AAQQAAAwABAQAAQUAAgQAAAUAAwYAAQUAAAsA\n    Megumi Mishima: Uh-huh, it's cute. #voice:F1120B011 #speaker:MEGM #lip:srf1:BQgAAwUABRkABAYAAAsABA8AAgkABAUAAgQABAsAAwYABAMAAgYAAAgA\n    <<set_flag \"story.s1.kitten-name.mimi\">>\n-> Sasuke\n    Ryo Hazuki: How about Sasuke? #voice:F1120A012 #speaker:AKIR #lip:srf1:AAEABQYAAwQAAQQABQQAAwUAAgoABQcAAgQAAAcABAYAAgcAAAEA\n    Ryo Hazuki: So she'll grow up big and[br/]strong like a ninja? #voice:F1120A013 #speaker:AKIR #lip:srf1:AAEAAggAAwYAAgYAAQYAAwwAAgkABAcAAgQABAQABQYAAgQAAAUAAwcABQYAAwYAAgYABAQAAQ4ABAcABQYABAYAAAEA\n    Megumi Mishima: No way. #voice:F1120B015 #speaker:MEGM #lip:srf1:AgMABRIAAwUAAQ0AAwQABBwAAgsAAAQA\n    Megumi Mishima: That's a boy name...kitty's a girl! #voice:F1120B016 #speaker:MEGM #lip:srf1:BAMABQ0ABAgABQQAAwkAAggAAw8ABAkAAQQABAgAAggAAwQAAQQAABMAAgQABAwAAggABAYAAwkAAgYAAAcABQQAAwYABQ8AAwgABQQAAQUAAAgA\n    Ryo Hazuki: Sasuke... #voice:F1120A014 #speaker:AKIR #lip:srf1:AAEAAgQABQcAAgQAAAYABAcAAQQAAAMA\n    Megumi Mishima: No, I don't like it. #voice:F1120B017 #speaker:MEGM #lip:srf1:BAgABQ0AAwsABQQABAYABQgABA0AAwwABAQAAwYABQYABBQABQUABAcAAgYAAAEA\n    Megumi Mishima: It's not cute at all. #voice:F1120B018 #speaker:MEGM #lip:srf1:AAMABAoAAgQAAAQABQ4ABAcAAgUABA4ABQYABAQABQYAAwQABQ4AAwkAAgUAAAEA\n    Megumi Mishima: I'll think of something. #voice:F1120B019 #speaker:MEGM #lip:srf1:AAQABQgAAwYABAUAAgQABAYAAgcAAAQABA8AAgQABQYAAwQAAgUABAkABQkABAQAAgYAAAEA\n    <<set_flag \"story.s1.kitten-name.sasuke-rejected\">>\n-> Chibi\n    Ryo Hazuki: How about Chibi? #voice:F1120A015 #speaker:AKIR #lip:srf1:AAMABQYAAwYAAQQAAwgAAg4AAAQABAkAAgMAAAEA\n    Megumi Mishima: After all, she's kind of small... #voice:F1120B020 #speaker:MEGM #lip:srf1:AgIABQ0ABAQAAgQAAQUABQQAAwQABRAAAwQAAggABA4AAgUABAQABQYABBoAAQgABQYAAw8AAQgAAAUA\n    Megumi Mishima: You think it'll be OK to call her Chibi[br/]even after she's all grown up? #voice:F1120B021 #speaker:MEGM #lip:srf1:AAEAAgUABAcAAgYABBQAAgYAAwgAAg0ABQQAAwoAAgUABAgAAgcABAUAAwMAAgQABQYAAwUAAQUAAw0AAgQAAAQAAiAAAAwAAggABAYABRIABAoAAg4ABAcAAwgABQUAAQYAAAQABAQABQUAAwUABQYAAQUABRMABAcAAAEA\n    Megumi Mishima: Chibi... #voice:F1120B022 #speaker:MEGM #lip:srf1:AAEAAhIABAUAAhcAAAQA\n    Ryo Hazuki: Chibi... #voice:F1120A016 #speaker:AKIR #lip:srf1:AgYABAgAAgUAAwQAAgEAAAEA\n    <<set_flag \"story.s1.kitten-name.chibi\">>\n-> Tama\n    Ryo Hazuki: How about Tama? #voice:F1120A017 #speaker:AKIR #lip:srf1:AAQAAxQAAgYAAAUABAUABQUAAwUABQgABAUAAAEA\n    Megumi Mishima: Wow... #voice:F1120B023 #speaker:MEGM #lip:srf1:AwoABQ4ABAQAAwkAAQkAAAcA\n    Megumi Mishima: Big sis said I should[br/]name her that too. #voice:F1120B024 #speaker:MEGM #lip:srf1:AAQABAYAAgQAAAQABCUABQYAAwUAAgkABAcAAwQABAcAAQYABQgABAsABQcABAQAAgYABAwABQUAAwcAAQgAAAYA\n    Megumi Mishima: I wonder why? #voice:F1120B025 #speaker:MEGM #lip:srf1:AgMAAwUAAQUAAwkABQsABAUAAwoABQYAAwYABRAABAcAAgQAAAQA\n    Ryo Hazuki: When your sister was about your age... #voice:F1120A018 #speaker:AKIR #lip:srf1:ARMAAgYAAQQAAAQAAQsAAgUAAQcABQcABAMAAQcABQUABAkAAgkAAAUA\n    Ryo Hazuki: just like you, she kept a cat here[br/]that she called Tama. #voice:F1120A019 #speaker:AKIR #lip:srf1:AgwAAQgAAAYAAgYABAQAAQYAAAoAAgsAAA4ABAQAAgQABAYAAgUABA0AAQQABAUAAg4ABQUAAwUAAQQAAAYABAQAAwkABQcABAIAAAEA\n    Megumi Mishima: Really? I didn't know that... #voice:F1120B026 #speaker:MEGM #lip:srf1:BQkAAgYAAwQABBIAAgYAAA4ABQkABA8AAwQABAYAAQgABAUABQcABAgABQcABAkAAgMAAAEA\n    Megumi Mishima: Tama... #voice:F1120B027 #speaker:MEGM #lip:srf1:BAMABQgAAwQABQ4AAwcABQQABAUAAAEA\n    Ryo Hazuki: Tama... #voice:F1120A020 #speaker:AKIR #lip:srf1:AgEABQYAAw8ABQQABAEAAAIA\n    <<set_flag \"story.s1.kitten-name.tama\">>\n<<clear_actor_look \"MEGM\">>\n<<set_flag \"story.s1.kitten-name.completed\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "talk",
+        "area": "JU00",
+        "actor": "MEGM",
+        "priority": 250
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JU00",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.first-kitten.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "progress": {
+            "story.s1.first-kitten.day": 6180
+          },
+          "actorBounds": {
+            "AKIR": {
+              "s1.ju00.first-kitten.shrine": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-departure",
     "Title": "Sail to Hong Kong",
     "Description": "GameSpot p65 places boarding/sailing after independently earned final Chai, counter, letter and amulet. Original TRAPAUTH1 plus ENDAUTH1/7/8/9, original M_0180.MOTN and selected M_01156.BIN motions, ship/bird geometry, cameras and available effects. This is an authored selection, not all alternate films or a recovered native ending controller. BGM095 cue and fixed original ship-local epilogue checkpoint are adaptations. Cancellation/failure at any shot restores the earned dock save; only final acknowledgement atomically saves departure, notebook and ship-deck destination. No native bad-ending flags or S2 outcome.",
@@ -1480,7 +2864,7 @@
     "Slug": "story-s1-chen-warning-visit",
     "Title": "Gui Zhang's letter — visit Master Chen",
     "Description": "GameSpot p60: Ryo visits Chen after receiving GuiZhang's warning. Existing tested original MS08 entry0 is reused. Explicit visit/leave choice at Alpha and direct travel condense the original automatic commute; no second password/stealth challenge. Arrival receipt cannot complete the meeting, grant wages/items or advance the calendar. Repeatable if player leaves before completing Chen.",
-    "Summary": "Repeatable, reward-free room travel with authored unvoiced confirmation. The existing server transaction saves one reviewed destination and idempotent notebook/milestones; leave or cancellation does not travel.",
+    "Summary": "Reward-free confirmed travel after the earned warning letter. Save the existing tested warehouse arrival, not the conversation outcome. Repeatable until Chen's follow-up is completed; leave/cancel changes nothing.",
     "NativeSources": [
       {
         "role": "original-chen-scene",
@@ -2680,7 +4064,7 @@
   {
     "Slug": "story-s1-nozomi-photos",
     "Title": "Lunch break — Nozomi and Eri's photographs",
-    "Description": "GameSpot p57: Eri takes two photos during third-day lunch; player chooses one, then learns Nozomi is going to Canada. Original 01PHO films end/start at the choice. Both authored choice branches reuse the same original continuation; native prop/model branching is not recovered. Chosen identity saves as a private flag after acknowledgement, not an invented alternate voice. Inventory photo art is unimplemented. Approach/hours, footage-matched prop pairing and photo-development timing are declared adaptations. No money, items or time jump.",
+    "Description": "GameSpot p57: Eri takes two photos during third-day lunch; player chooses one, then learns Nozomi is going to Canada. Original 01PHO films end/start at the choice. Both authored choice branches reuse the original continuation, swapping the original photo models in Ryo's and Eri's hands; the native choice callback is not recovered. Chosen identity saves as a private flag after acknowledgement, not an invented alternate voice. Inventory photo art is unimplemented. Approach/hours, footage-matched prop pairing and photo-development timing are declared adaptations. No money, items or time jump.",
     "Summary": "Original picture-taking and Canada/keepsake films with a real apart/together choice between them. Final acknowledgement saves only this character's choice/notebook/meeting. No inventory-photo art, money or calendar change.",
     "NativeSources": [
       {
@@ -2689,7 +4073,7 @@
         "sha256": "c1b2ba44ca7111fb9e85237a775b253c0bcef99e7a4bbb3ed3c64e00bc46be1e"
       }
     ],
-    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-three-morning.completed\") || flag_set(\"story.s1.nozomi-photos.completed\") || (game_hour() < 12 || game_hour() >= 14) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.nozomi-photos\")>>\n    <<pass_trigger>>\n<<endif>>\n<<start_activity \"s1.mfsy.nozomi-photo-intro.scene\">>\n-> Keep the photo standing apart\n    <<set $kept_apart = true>>\n    <<jump Ending>>\n-> Keep the photo standing together\n    <<set $kept_apart = false>>\n    <<jump Ending>>\n===\ntitle: Ending\n---\n<<start_activity \"s1.mfsy.nozomi-photo-ending.scene\">>\n<<if $kept_apart>>\n<<set_flag \"story.s1.nozomi-photo.apart\">>\n<<else>>\n<<set_flag \"story.s1.nozomi-photo.together\">>\n<<endif>>\n<<set_flag \"story.s1.nozomi-photos.completed\">>\n<<set_flag \"notebook.s1.nozomi-photos\">>\n<<complete>>\n\n===\n",
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-three-morning.completed\") || flag_set(\"story.s1.nozomi-photos.completed\") || (game_hour() < 12 || game_hour() >= 14) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.nozomi-photos\")>>\n    <<pass_trigger>>\n<<endif>>\n<<start_activity \"s1.mfsy.nozomi-photo-intro.scene\">>\n-> Keep the photo standing apart\n    <<set $kept_apart = true>>\n    <<jump Ending>>\n-> Keep the photo standing together\n    <<set $kept_apart = false>>\n    <<jump Ending>>\n===\ntitle: Ending\n---\n<<if $kept_apart>>\n<<start_activity \"s1.mfsy.nozomi-photo-ending-apart.scene\">>\n<<set_flag \"story.s1.nozomi-photo.apart\">>\n<<else>>\n<<start_activity \"s1.mfsy.nozomi-photo-ending-together.scene\">>\n<<set_flag \"story.s1.nozomi-photo.together\">>\n<<endif>>\n<<set_flag \"story.s1.nozomi-photos.completed\">>\n<<set_flag \"notebook.s1.nozomi-photos\">>\n<<complete>>\n\n===\n",
     "Triggers": [
       {
         "nodeId": "Start",
@@ -3097,7 +4481,7 @@
     "Slug": "story-s1-workday-two-race-entry",
     "Title": "Second workday — morning race",
     "Description": "GameSpot pp55-56: next working day begins with the same forklift race, then eight crates to Warehouse3. Reuse existing course and ordinary driving; explicit approach/choice, forgiving morning hours and no ranking prize remain adaptations. Boarding cannot award a race or wages.",
-    "Summary": "Repeatable, reward-free room travel with authored unvoiced confirmation. The existing server transaction saves one reviewed destination and idempotent notebook/milestones; leave or cancellation does not travel.",
+    "Summary": "Second-day briefing and reward-free race-grid transfer through the existing boarding template, after a later personal date than the first payday.",
     "NativeSources": [
       {
         "role": "original-shared-gameplay-course",
@@ -3459,7 +4843,7 @@
     "Slug": "story-s1-workday-one-race-entry",
     "Title": "First workday — morning race",
     "Description": "GameSpot guide printed p53: morning forklift race before the first paid shift. Original course and ordinary forklift systems are reused. Unvoiced briefing, approach volume, forgiving morning window and repeatable race-grid transfer are authored. No wage, race result, prize or shift completion is awarded by boarding.",
-    "Summary": "Repeatable, reward-free room travel with authored unvoiced confirmation. The existing server transaction saves one reviewed destination and idempotent notebook/milestones; leave or cancellation does not travel.",
+    "Summary": "Authored morning briefing and confirmed race-grid transfer. Boarding grants no race result, wage or prize.",
     "NativeSources": [
       {
         "role": "original-gameplay-course-observation",
@@ -3551,16 +4935,21 @@
   {
     "Slug": "story-s1-chicken-race",
     "Title": "Shozo — the chicken race",
-    "Description": "GameSpot pp51-52: evening encounter after training by Hokuhoku Lunches; winning A Down Left Right. Original introduction cast/voices/motion/camera and riding/motorcycle assets. Moving QTE staging on a reviewed harbor pedestrian route, two-second windows, outcome captions and forgiving later-evening retry are adaptations; no native race course, sea-fall choreography, move reward, pay or time jump.",
-    "Summary": "Original object use with authored unvoiced captions and inspection staging. Explicit choice and final acknowledgement settle personal inventory/notebook through Yarn; cancellation grants nothing.",
+    "Description": "GameSpot pp51-52: evening encounter after training by Hokuhoku Lunches; A Down Left Right. Original introduction cast/voices/motion/camera, riding/motorcycle assets and E1070 result lines. Original result branches include win, draw and loss. Shotgunnova's walkthrough says about half the prompts can win; our two-hit win and one-hit draw are guide-informed approximations, not decoded native scoring. Moving QTE staging on a reviewed harbor pedestrian route, two-second windows and stationary outcome conversations are adaptations; no native race course, sea-fall choreography, move reward, pay or time jump.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
     "NativeSources": [
       {
+        "role": "dialogue",
+        "locator": "disc3/data/SCENE/03/STREAM/E1070.AFS#AKIR/chicken-race",
+        "sha256": "91c15d618797a8f961f348300c89b386971a07bc917ef1fd2ab7f12d2020cd3d"
+      },
+      {
         "role": "original-introduction-and-riding-assets",
-        "locator": "disc3/SCENE/03/MFSY/RACE.PKS#SEQDATA1.AUTH,M_01CRA.MOTN,M_MBQC.MOTN",
+        "locator": "disc3/SCENE/03/MFSY/RACE.PKS#SEQDATA1.AUTH,M_01CRA.MOTN,M_MBQC.MOTN,M_DEQB.MOTN",
         "sha256": "3be01b130f22a0b19f3318e0d833200c92ab8b3a488581bdabf62fcea44156a4"
       }
     ],
-    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.forklift-training.completed\") || flag_set(\"story.s1.chicken-race.completed\") || (game_hour() < 19 || game_hour() >= 23) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.chicken-race\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Help the old man\n    <<jump Attempt>>\n-> Leave it for now\n    <<jump Done>>\n===\ntitle: Attempt\n---\n<<start_activity \"s1.mfsy.chicken-race-intro.scene\">>\n<<play_sequence \"s1.mfsy.chicken-race.start\">>\n<<start_challenge \"s1.mfsy.chicken-race\">>\n<<if challenge_result(\"s1.mfsy.chicken-race\") == \"success\">>\nRyo Hazuki: The riders back down. Shozo is safe. #speaker:AKIR\n<<play_sequence \"s1.mfsy.chicken-race.finish\">>\n<<record_game_day \"story.s1.chicken-race.day\">>\n<<set_flag \"story.s1.chicken-race.completed\">>\n<<set_flag \"notebook.s1.chicken-race\">>\n<<jump Done>>\n<<else>>\n<<play_sequence \"s1.mfsy.chicken-race.finish\">>\nRyo Hazuki: The riders got the better of you. Try the chicken race again? #speaker:AKIR\n-> Try again\n    <<jump Attempt>>\n-> Leave it for now\n    <<jump Done>>\n<<endif>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.forklift-training.completed\") || flag_set(\"story.s1.chicken-race.completed\") || (game_hour() < 19 || game_hour() >= 23) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.chicken-race\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Help the old man\n    <<jump Attempt>>\n-> Leave it for now\n    <<jump Done>>\n===\ntitle: Attempt\n---\n<<start_activity \"s1.mfsy.chicken-race-intro.scene\">>\n<<play_sequence \"s1.mfsy.chicken-race.start\">>\n<<start_challenge \"s1.mfsy.chicken-race\">>\n<<play_sequence \"s1.mfsy.chicken-race.finish\">>\n<<play_sequence \"s1.mfsy.chicken-race-aftermath.start\">>\n<<if challenge_result(\"s1.mfsy.chicken-race\") == \"success\">>\nRyo Hazuki: I won! #voice:E1070A007 #speaker:AKIR #lip:srf1:BQYAAQoABQQAAwQABQYABAYAAgcAAAEA\nRyo Hazuki: Don't either of you two ever[br/]touch him again. Got it? #voice:E1070A008 #speaker:AKIR #lip:srf1:AgEAAwYAAhEABAcAAgQABAUAAgUAAQcAAAgABAcABQQAAQYAAAQABQgAAgYABA0AAgQABA8AAgUABQkABAgAAggAAAEA\nBIKA: Bastard...[br/]We'll let you go this time. #voice:E1070B016 #speaker:BIKA #lip:srf1:BQ0ABAgAAgUABREABAQAAgYAABcAAQQABQoABAQAAgQABAUAAgUABQ0ABAQAAgQAAAQABRMAAQYAAAcA\n<<set_flag \"notebook.s1.chicken-race\">>\n<<elseif challenge_result(\"s1.mfsy.chicken-race\") == \"partial\">>\nBIKA: Hmf! You made it. #voice:E1070B017 #speaker:BIKA #lip:srf1:AAcAAQYAAB0AARUABBgAAgUAAAEA\nBIKA: Seems to be your lucky day.[br/]We'll let you off this time. #voice:E1070B018 #speaker:BIKA #lip:srf1:AAYABAcAAgcAAAQABQQABAwABQUAAQkABQYABAwAAgUABBUAAgYAABIABQ4ABAgABQgAAwQAAgUABQUAAgUAAAQABQ8AAQYAAAQA\nRyo Hazuki: Don't mess with him again. #voice:E1070A009 #speaker:AKIR #lip:srf1:AgEAAwUAAQgABAkAAgcAAAQABBAAAgkABAwAAgcAAAIA\nBIKB: You'd best watch your mouth boy.[br/]This is our territory. #voice:E1070C008 #speaker:BIKB #lip:srf1:AgQAAQkAAAUABQkABAYABQgABAQAAgQAAQsABQsAAQQAAAQAAwsABQQABAoAAgYAABIABAgAAgQABAQAAgUABQ8ABAQAAgYABA8AAgQABAcABQUABAcAAgQAAAEA\nBIKA: ...and watch your back too! #voice:E1070B019 #speaker:BIKA #lip:srf1:BQQABAQABQoAAgQABQgABAYABQ0ABAYABQ0AAQsAAAUA\n<<set_flag \"story.s1.chicken-race.draw\">>\n<<set_flag \"notebook.s1.chicken-race.draw\">>\n<<else>>\nBIKA: I won! #voice:E1070B021 #speaker:BIKA #lip:srf1:BQsAAwQABRYAAQcAAAQA\nBIKA: This is our territory.[br/]You'd best watch what you say around here. #voice:E1070B022 #speaker:BIKA #lip:srf1:BAkAAgMABAkAAgQABQ8ABAsABQsABAYABQsABAUAAgYAAA8ABAkAAQkAAAMABQgAAgQAAAQAAwgABQUABAQABQYABAoAAggABQUABAUABRIABA4ABQgABAIAAAEA\nBIKB: Go home loser! #voice:E1070C009 #speaker:BIKB #lip:srf1:BAMABQcAAQQABQcAAwcAARQAAgUABAsABQgABAYAAAEA\nRyo Hazuki: Shoot...! #voice:E1070A013 #speaker:AKIR #lip:srf1:AgoAAAcA\n<<set_flag \"story.s1.chicken-race.loss\">>\n<<set_flag \"notebook.s1.chicken-race.loss\">>\n<<endif>>\n<<play_sequence \"s1.mfsy.chicken-race-aftermath.finish\">>\n<<record_game_day \"story.s1.chicken-race.day\">>\n<<set_flag \"story.s1.chicken-race.completed\">>\n<<jump Done>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
     "Triggers": [
       {
         "nodeId": "Start",
@@ -3867,7 +5256,7 @@
   {
     "Slug": "story-s1-chai-arcade",
     "Title": "You Arcade — Chai and the Hong Kong ticket",
-    "Description": "GameSpot pp46-47: noon arcade ambush; both actual victory and knockout continue toward Asia Travel, but defeat sends Ryo home to rest until the next day. Original A0172 introduction/victory and A0172A Fuku rescue with exact cast/voices/cameras. Real server-controlled combat distinguishes knockout from timeout/network failure; the latter cannot advance the story. Original introduction ending poses and shared basic fighting rules; combat balance, forgiving later-noon admission, fixed cabinet, omitted ticket/finger callbacks and condensed offscreen rest are declared adaptations. No refund, new ticket, item deletion or native flag guess. Outcome, notebook and any loss date/destination settle together after their ending is acknowledged.",
+    "Description": "GameSpot pp46-47: noon arcade ambush; both actual victory and knockout continue toward Asia Travel, but defeat sends Ryo home to rest until the next day. Original A0172 introduction/victory and A0172A Fuku rescue with exact cast/voices/cameras. Client combat distinguishes knockout from timeout/network failure; the latter cannot advance the story. Original ticket model follows Chai's hand on an authored timing and grip; exact finger/bite callbacks remain unknown. Original introduction ending poses and shared basic fighting rules; combat balance, forgiving later-noon admission, fixed cabinet and condensed offscreen rest are declared adaptations. No refund, new ticket, item deletion or native flag guess. Outcome, notebook and loss destination settle after the ending; the separately acknowledged A0173 recovery advances the personal date.",
     "Summary": "Original introduction, client-simulated fight, original clue dialogue. No movie-completion victory or currency/item reward.",
     "NativeSources": [
       {
@@ -3876,7 +5265,7 @@
         "sha256": "1a63b5c07521fc8c9f3d8c734e1ec1336ef3d7f610fce6fc16c82eb1e4d1ce91"
       }
     ],
-    "SourceText": "title: Start\ntags: adaptation story disc2 DGCT AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.jimmy-morning-call.completed\") || flag_set(\"story.s1.chai-arcade.completed\") || (game_hour() < 12 || game_hour() >= 24) || !actor_in_bounds(\"AKIR\", \"s1.dgct.chai-arcade\")>>\n    <<pass_trigger>>\n<<endif>>\n<<start_activity \"s1.dgct.chai-intro.scene\">>\n<<jump Fight>>\n===\ntitle: Fight\n---\n<<start_combat \"s1.dgct.chai-arcade\">>\n<<if combat_result(\"s1.dgct.chai-arcade\") == \"success\">>\n<<start_activity \"s1.dgct.chai-victory.scene\">>\n<<set_flag \"story.s1.chai-arcade.won\">>\n<<set_flag \"story.s1.chai-arcade.completed\">>\n<<set_flag \"notebook.s1.chai-asia-travel\">>\n<<complete>>\n<<elseif combat_result(\"s1.dgct.chai-arcade\") == \"defeated\">>\n<<start_activity \"s1.dgct.chai-rescue.scene\">>\n<<advance_story_time \"s1.wait.morning\">>\n<<travel_story \"s1.home.bedroom-morning\">>\n<<set_flag \"story.s1.chai-arcade.lost\">>\n<<set_flag \"story.s1.chai-arcade.completed\">>\n<<set_flag \"notebook.s1.chai-asia-travel\">>\n<<complete>>\n<<else>>\n-> Try again\n    <<jump Fight>>\n-> Leave it for now\n    <<jump Done>>\n<<endif>>\n\n===\ntitle: Done\n---\n<<complete>>\n===\n",
+    "SourceText": "title: Start\ntags: adaptation story disc2 DGCT AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.jimmy-morning-call.completed\") || flag_set(\"story.s1.chai-arcade.completed\") || (game_hour() < 12 || game_hour() >= 24) || !actor_in_bounds(\"AKIR\", \"s1.dgct.chai-arcade\")>>\n    <<pass_trigger>>\n<<endif>>\n<<start_activity \"s1.dgct.chai-intro.scene\">>\n<<jump Fight>>\n===\ntitle: Fight\n---\n<<start_combat \"s1.dgct.chai-arcade\">>\n<<if combat_result(\"s1.dgct.chai-arcade\") == \"success\">>\n<<start_activity \"s1.dgct.chai-victory.scene\">>\n<<set_flag \"story.s1.chai-arcade.won\">>\n<<set_flag \"story.s1.chai-arcade.completed\">>\n<<set_flag \"notebook.s1.chai-asia-travel\">>\n<<complete>>\n<<elseif combat_result(\"s1.dgct.chai-arcade\") == \"defeated\">>\n<<start_activity \"s1.dgct.chai-rescue.scene\">>\n<<travel_story \"s1.home.bedroom-morning\">>\n<<set_flag \"story.s1.chai-arcade.lost\">>\n<<set_flag \"story.s1.chai-recovery.pending\">>\n<<set_flag \"story.s1.chai-arcade.completed\">>\n<<set_flag \"notebook.s1.chai-asia-travel\">>\n<<complete>>\n<<else>>\n-> Try again\n    <<jump Fight>>\n-> Leave it for now\n    <<jump Done>>\n<<endif>>\n\n===\ntitle: Done\n---\n<<complete>>\n===\n",
     "Triggers": [
       {
         "nodeId": "Start",
@@ -3902,6 +5291,50 @@
           "actorBounds": {
             "AKIR": {
               "s1.dgct.chai-arcade": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-chai-home-recovery",
+    "Title": "Fuku-san helps Ryo recover",
+    "Description": "Original A0173 shows Fuku tending Ryo and telling him to rest. After the real arcade knockout, an authored pending receipt starts this scene at the existing bedside arrival; acknowledgement advances the personal clock to the following morning and clears the pending receipt. Cancelled playback changes neither clock nor completion. Older loss saves lack the pending receipt and do not repeat or gain an extra day.",
+    "Summary": "Original bedroom recovery after a newly acknowledged arcade knockout; rest advances only after the film.",
+    "NativeSources": [
+      {
+        "role": "original-recovery-cinematic",
+        "locator": "disc2/SCENE/02/JOMO/MAPINFO.BIN#AUTH/0xb3634/A0173",
+        "sha256": "6a4e6e8d8e71aa450fef6922ebe0036776a94cb498710a562e4418a9338037fe"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 JOMO AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.chai-recovery.pending\") || !flag_set(\"story.s1.chai-arcade.lost\") || flag_set(\"story.s1.chai-recovery.completed\") || !actor_in_bounds(\"AKIR\", \"s1.jomo.chai-home-recovery\")>>\n    <<pass_trigger>>\n<<endif>>\n<<start_activity \"s1.jomo.chai-home-recovery.scene\">>\n<<advance_story_time \"s1.wait.morning\">>\n<<clear_flag \"story.s1.chai-recovery.pending\">>\n<<set_flag \"story.s1.chai-recovery.completed\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "JOMO",
+        "priority": 345
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JOMO",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.chai-recovery.pending": true,
+            "story.s1.chai-arcade.lost": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.jomo.chai-home-recovery": true
             }
           }
         }
@@ -6038,7 +7471,7 @@
         "sha256": "9a2dfb19a2f7d134ee0b046cfaa6802861590e3918e30fa918eff6809a5be323"
       }
     ],
-    "SourceText": "title: Start\ntags: adaptation story disc1 D000 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.amihama-directory.completed\") || flag_set(\"story.s1.harbor-arrival.completed\") || !actor_in_bounds(\"AKIR\", \"s1.d000.harbor-bus\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Board the bus to Amihama\n    <<jump Present>>\n-> Stay in Dobuita\n    <<complete>>\n===\ntitle: Present\n---\n<<start_activity \"s1.d000.harbor-bus.boarding\">>\n<<travel_story \"s1.harbor.bus-arrival\">>\n<<set_flag \"story.s1.harbor-arrival.completed\">>\n<<complete>>\n===\n",
+    "SourceText": "title: Start\ntags: adaptation story disc1 D000 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.amihama-directory.completed\") || flag_set(\"story.s1.harbor-arrival.completed\") || !actor_in_bounds(\"AKIR\", \"s1.d000.harbor-bus\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Board the bus to Amihama\n    <<jump Present>>\n-> Stay in Dobuita\n    <<complete>>\n===\ntitle: Present\n---\n<<start_activity \"s1.d000.harbor-bus.boarding\">>\n<<travel_story \"s1.harbor.bus-arrival\">>\n<<set_flag \"story.s1.harbor-arrival.completed\">>\n<<set_flag \"story.s1.harbor-arrival-film.pending\">>\n<<complete>>\n===\n",
     "Triggers": [
       {
         "nodeId": "Start",
@@ -7648,7 +9081,7 @@
       {
         "role": "authored-learning-adaptation",
         "locator": "tools/scripting/story-move-learning.mjs",
-        "sha256": "eb704bca3b2b884ef62aac92ae8a79d5144de90a8c04e80845a661b0ccb55e1c"
+        "sha256": "94acb1d0dff5431ad29df5838e22be46ff40397a49ed3a1673fb23fcd2e912f6"
       }
     ],
     "SourceText": "title: Start\ntags: adaptation story disc1 JHD0 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.first-dojo.completed\") || flag_set(\"story.s1.pit-blow.completed\") || (game_hour() < 9 || game_hour() >= 19) || !actor_in_bounds(\"AKIR\", \"s1.jhd0.pit-blow\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: I can practice Pit Blow with Fuku-san here. #speaker:AKIR\n-> Practice the technique\n    <<jump Practice>>\n-> Not now\n    <<complete>>\n===\ntitle: Practice\n---\n<<start_challenge \"s1.jhd0.pit-blow\">>\n<<if challenge_result(\"s1.jhd0.pit-blow\") == \"success\">>\nRyo Hazuki: I've learned Pit Blow. #speaker:AKIR\n<<set_flag \"story.s1.pit-blow.completed\">>\n<<set_flag \"story.s1.pit-blow.learned\">>\n<<complete>>\n<<else>>\n-> Try again\n    <<jump Practice>>\n-> Leave it for now\n    <<complete>>\n<<endif>>\n\n===\n",
@@ -7691,7 +9124,7 @@
       {
         "role": "authored-learning-adaptation",
         "locator": "tools/scripting/story-move-learning.mjs",
-        "sha256": "eb704bca3b2b884ef62aac92ae8a79d5144de90a8c04e80845a661b0ccb55e1c"
+        "sha256": "94acb1d0dff5431ad29df5838e22be46ff40397a49ed3a1673fb23fcd2e912f6"
       }
     ],
     "SourceText": "title: Start\ntags: adaptation story disc1 D000 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.yamagishi-black-car.completed\") || flag_set(\"story.s1.double-blow.completed\") || (game_hour() < 10 || game_hour() >= 16.5) || !actor_in_bounds(\"AKIR\", \"s1.d000.double-blow\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: I can practice Double Blow with Yamagishi-san here. #speaker:AKIR\n-> Practice the technique\n    <<jump Practice>>\n-> Not now\n    <<complete>>\n===\ntitle: Practice\n---\n<<start_challenge \"s1.d000.double-blow\">>\n<<if challenge_result(\"s1.d000.double-blow\") == \"success\">>\nRyo Hazuki: I've learned Double Blow. #speaker:AKIR\n<<set_flag \"story.s1.double-blow.completed\">>\n<<set_flag \"story.s1.double-blow.learned\">>\n<<complete>>\n<<else>>\n-> Try again\n    <<jump Practice>>\n-> Leave it for now\n    <<complete>>\n<<endif>>\n\n===\n",
@@ -7734,7 +9167,7 @@
       {
         "role": "authored-learning-adaptation",
         "locator": "tools/scripting/story-move-learning.mjs",
-        "sha256": "eb704bca3b2b884ef62aac92ae8a79d5144de90a8c04e80845a661b0ccb55e1c"
+        "sha256": "94acb1d0dff5431ad29df5838e22be46ff40397a49ed3a1673fb23fcd2e912f6"
       }
     ],
     "SourceText": "title: Start\ntags: adaptation story disc1 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-one-payday.completed\") || flag_set(\"story.s1.swallow-dive.completed\") || (game_hour() < 17.5 || game_hour() >= 23.5) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.swallow-dive\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: I can practice Swallow Dive with Gui Zhang here. #speaker:AKIR\n-> Practice the technique\n    <<jump Practice>>\n-> Not now\n    <<complete>>\n===\ntitle: Practice\n---\n<<start_challenge \"s1.mfsy.swallow-dive\">>\n<<if challenge_result(\"s1.mfsy.swallow-dive\") == \"success\">>\nRyo Hazuki: I've learned Swallow Dive. #speaker:AKIR\n<<set_flag \"story.s1.swallow-dive.completed\">>\n<<set_flag \"story.s1.swallow-dive.learned\">>\n<<complete>>\n<<else>>\n-> Try again\n    <<jump Practice>>\n-> Leave it for now\n    <<complete>>\n<<endif>>\n\n===\n",
@@ -7777,7 +9210,7 @@
       {
         "role": "authored-learning-adaptation",
         "locator": "tools/scripting/story-move-learning.mjs",
-        "sha256": "eb704bca3b2b884ef62aac92ae8a79d5144de90a8c04e80845a661b0ccb55e1c"
+        "sha256": "94acb1d0dff5431ad29df5838e22be46ff40397a49ed3a1673fb23fcd2e912f6"
       }
     ],
     "SourceText": "title: Start\ntags: adaptation story disc1 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-one-payday.completed\") || !flag_set(\"story.s1.chicken-race.completed\") || flag_set(\"story.s1.shadow-step.completed\") || (game_hour() < 17.5 || game_hour() >= 23.5) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.shadow-step\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: I can practice Shadow Step with Shozo Mizuki here. #speaker:AKIR\n-> Practice the technique\n    <<jump Practice>>\n-> Not now\n    <<complete>>\n===\ntitle: Practice\n---\n<<start_challenge \"s1.mfsy.shadow-step\">>\n<<if challenge_result(\"s1.mfsy.shadow-step\") == \"success\">>\nRyo Hazuki: I've learned Shadow Step. #speaker:AKIR\n<<set_flag \"story.s1.shadow-step.completed\">>\n<<set_flag \"story.s1.shadow-step.learned\">>\n<<complete>>\n<<else>>\n-> Try again\n    <<jump Practice>>\n-> Leave it for now\n    <<complete>>\n<<endif>>\n\n===\n",
@@ -7821,7 +9254,7 @@
       {
         "role": "authored-learning-adaptation",
         "locator": "tools/scripting/story-move-learning.mjs",
-        "sha256": "eb704bca3b2b884ef62aac92ae8a79d5144de90a8c04e80845a661b0ccb55e1c"
+        "sha256": "94acb1d0dff5431ad29df5838e22be46ff40397a49ed3a1673fb23fcd2e912f6"
       }
     ],
     "SourceText": "title: Start\ntags: adaptation story disc1 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-two-payday.completed\") || !flag_set(\"story.s1.shadow-step.learned\") || flag_set(\"story.s1.shadow-blade.completed\") || (game_hour() < 17.5 || game_hour() >= 23.5) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.shadow-blade\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: I can practice Shadow Blade with Shozo Mizuki here. #speaker:AKIR\n-> Practice the technique\n    <<jump Practice>>\n-> Not now\n    <<complete>>\n===\ntitle: Practice\n---\n<<start_challenge \"s1.mfsy.shadow-blade\">>\n<<if challenge_result(\"s1.mfsy.shadow-blade\") == \"success\">>\nRyo Hazuki: I've learned Shadow Blade. #speaker:AKIR\n<<set_flag \"story.s1.shadow-blade.completed\">>\n<<set_flag \"story.s1.shadow-blade.learned\">>\n<<complete>>\n<<else>>\n-> Try again\n    <<jump Practice>>\n-> Leave it for now\n    <<complete>>\n<<endif>>\n\n===\n",
@@ -7865,7 +9298,7 @@
       {
         "role": "authored-learning-adaptation",
         "locator": "tools/scripting/story-move-learning.mjs",
-        "sha256": "eb704bca3b2b884ef62aac92ae8a79d5144de90a8c04e80845a661b0ccb55e1c"
+        "sha256": "94acb1d0dff5431ad29df5838e22be46ff40397a49ed3a1673fb23fcd2e912f6"
       }
     ],
     "SourceText": "title: Start\ntags: adaptation story disc1 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-four-payday.completed\") || !flag_set(\"story.s1.shadow-blade.learned\") || flag_set(\"story.s1.cross-charge.completed\") || (game_hour() < 17.5 || game_hour() >= 23.5) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.cross-charge\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: I can practice Cross Charge with Shozo Mizuki here. #speaker:AKIR\n-> Practice the technique\n    <<jump Practice>>\n-> Not now\n    <<complete>>\n===\ntitle: Practice\n---\n<<start_challenge \"s1.mfsy.cross-charge\">>\n<<if challenge_result(\"s1.mfsy.cross-charge\") == \"success\">>\nRyo Hazuki: I've learned Cross Charge. #speaker:AKIR\n<<set_flag \"story.s1.cross-charge.completed\">>\n<<set_flag \"story.s1.cross-charge.learned\">>\n<<complete>>\n<<else>>\n-> Try again\n    <<jump Practice>>\n-> Leave it for now\n    <<complete>>\n<<endif>>\n\n===\n",
@@ -7903,21 +9336,22 @@
   {
     "Slug": "story-s1-twin-blades-scroll",
     "Title": "Fuku-san's room — move scroll",
-    "Description": "Authored optional learning adaptation using the existing shared combat engine and contemporary move guides. Original character models and recovered move commands; captions, placement, offers and retry windows are authored. No per-move proficiency changes.",
+    "Description": "Authored optional learning adaptation using the existing shared combat engine and contemporary move guides. Original character models and recovered move commands; captions, placement, offers and retry windows are authored. No per-move proficiency changes. Object imk1 and its position are original JOMO placements; the correspondence to this scroll is inferred from its model and location, not a recovered native selection callback.",
     "Summary": "Optional move learning through acknowledged personal Story events. Decline/cancel does not teach or grant items.",
     "NativeSources": [
       {
         "role": "authored-learning-adaptation",
         "locator": "tools/scripting/story-move-learning.mjs",
-        "sha256": "eb704bca3b2b884ef62aac92ae8a79d5144de90a8c04e80845a661b0ccb55e1c"
+        "sha256": "94acb1d0dff5431ad29df5838e22be46ff40397a49ed3a1673fb23fcd2e912f6"
       }
     ],
     "SourceText": "title: Start\ntags: adaptation story disc1 JOMO AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || flag_set(\"story.s1.twin-blades-scroll.completed\") || !actor_in_bounds(\"AKIR\", \"s1.jomo.twin-blades-scroll\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: There is a move scroll here in Fuku-san's room. #speaker:AKIR\n-> Take the move scroll\n    <<jump Take>>\n-> Leave it here\n    <<complete>>\n===\ntitle: Take\n---\nRyo Hazuki: The Twin Blades scroll. I can read it in my inventory to learn the move. #speaker:AKIR\n<<give_item \"scroll_twin_blades\" 1>>\n<<set_flag \"story.s1.twin-blades-scroll.completed\">>\n<<complete>>\n\n===\n",
     "Triggers": [
       {
         "nodeId": "Start",
-        "kind": "enter",
+        "kind": "use",
         "area": "JOMO",
+        "object": "imk1",
         "priority": 106
       }
     ],
@@ -7944,21 +9378,22 @@
   {
     "Slug": "story-s1-shadow-reaper-scroll",
     "Title": "Hazuki residence passage — move scroll",
-    "Description": "Authored optional learning adaptation using the existing shared combat engine and contemporary move guides. Original character models and recovered move commands; captions, placement, offers and retry windows are authored. No per-move proficiency changes.",
+    "Description": "Authored optional learning adaptation using the existing shared combat engine and contemporary move guides. Original character models and recovered move commands; captions, placement, offers and retry windows are authored. No per-move proficiency changes. Object bkgu and its position are original JOMO placements; the correspondence to this scroll is inferred from its model and location, not a recovered native selection callback.",
     "Summary": "Optional move learning through acknowledged personal Story events. Decline/cancel does not teach or grant items.",
     "NativeSources": [
       {
         "role": "authored-learning-adaptation",
         "locator": "tools/scripting/story-move-learning.mjs",
-        "sha256": "eb704bca3b2b884ef62aac92ae8a79d5144de90a8c04e80845a661b0ccb55e1c"
+        "sha256": "94acb1d0dff5431ad29df5838e22be46ff40397a49ed3a1673fb23fcd2e912f6"
       }
     ],
     "SourceText": "title: Start\ntags: adaptation story disc1 JOMO AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || flag_set(\"story.s1.shadow-reaper-scroll.completed\") || !actor_in_bounds(\"AKIR\", \"s1.jomo.shadow-reaper-scroll\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: There is a move scroll here in Hazuki residence passage. #speaker:AKIR\n-> Take the move scroll\n    <<jump Take>>\n-> Leave it here\n    <<complete>>\n===\ntitle: Take\n---\nRyo Hazuki: The Shadow Reaper scroll. I can read it in my inventory to learn the move. #speaker:AKIR\n<<give_item \"scroll_shadow_reaper\" 1>>\n<<set_flag \"story.s1.shadow-reaper-scroll.completed\">>\n<<complete>>\n\n===\n",
     "Triggers": [
       {
         "nodeId": "Start",
-        "kind": "enter",
+        "kind": "use",
         "area": "JOMO",
+        "object": "bkgu",
         "priority": 107
       }
     ],
@@ -7991,7 +9426,7 @@
       {
         "role": "authored-learning-adaptation",
         "locator": "tools/scripting/story-move-learning.mjs",
-        "sha256": "eb704bca3b2b884ef62aac92ae8a79d5144de90a8c04e80845a661b0ccb55e1c"
+        "sha256": "94acb1d0dff5431ad29df5838e22be46ff40397a49ed3a1673fb23fcd2e912f6"
       }
     ],
     "SourceText": "title: Start\ntags: adaptation story disc1 YDB1 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.basement-visited\") || flag_set(\"story.s1.stab-armor-scroll.completed\") || !actor_in_bounds(\"AKIR\", \"s1.ydb1.stab-armor-scroll\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: There is a move scroll here in Hidden basement. #speaker:AKIR\n-> Take the move scroll\n    <<jump Take>>\n-> Leave it here\n    <<complete>>\n===\ntitle: Take\n---\nRyo Hazuki: This scroll is in Chinese. I should ask Master Chen to translate it. #speaker:AKIR\n<<give_item \"scroll_stab_armor\" 1>>\n<<set_flag \"story.s1.stab-armor-scroll.completed\">>\n<<complete>>\n\n===\n",
@@ -8034,7 +9469,7 @@
       {
         "role": "authored-learning-adaptation",
         "locator": "tools/scripting/story-move-learning.mjs",
-        "sha256": "eb704bca3b2b884ef62aac92ae8a79d5144de90a8c04e80845a661b0ccb55e1c"
+        "sha256": "94acb1d0dff5431ad29df5838e22be46ff40397a49ed3a1673fb23fcd2e912f6"
       }
     ],
     "SourceText": "title: Start\ntags: adaptation story disc1 MS08 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.master-chen.completed\") || !has_item(\"scroll_stab_armor\", 1) || flag_set(\"story.s1.stab-armor-translation.completed\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: This scroll is written in Chinese. Master Chen can translate it for me. #speaker:AKIR\n-> Ask Master Chen to translate the scroll\n    <<jump Translate>>\n-> Not now\n    <<complete>>\n===\ntitle: Translate\n---\nRyo Hazuki: Stab Armor. Now I can read the instructions in my inventory. #speaker:AKIR\n<<set_flag \"story.s1.stab-armor-translation.completed\">>\n<<set_flag \"story.s1.stab-armor.translated\">>\n<<complete>>\n\n===\n",
@@ -8070,12 +9505,12 @@
     "Slug": "story-s1-bunkado-move-scrolls",
     "Title": "Bunkado Antiques — move scrolls",
     "Description": "Authored optional learning adaptation using the existing shared combat engine and contemporary move guides. Original character models and recovered move commands; captions, placement, offers and retry windows are authored. No per-move proficiency changes.",
-    "Summary": "Optional scroll purchases through existing transactional yen/inventory effects. Original prices, authored captions; buying does not learn a move. Already-owned scrolls cannot be bought again.",
+    "Summary": "Optional move learning through acknowledged personal Story events. Decline/cancel does not teach or grant items.",
     "NativeSources": [
       {
         "role": "authored-learning-adaptation",
         "locator": "tools/scripting/story-move-learning.mjs",
-        "sha256": "eb704bca3b2b884ef62aac92ae8a79d5144de90a8c04e80845a661b0ccb55e1c"
+        "sha256": "94acb1d0dff5431ad29df5838e22be46ff40397a49ed3a1673fb23fcd2e912f6"
       }
     ],
     "SourceText": "title: Start\ntags: adaptation story disc1 DKTY OISI\n---\n<<if play_mode() != \"story\" || !opening_completed()>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: Bunkado sells these move scrolls. I can read them in my inventory after buying one. #speaker:AKIR\n-> Rising Flash — 500 yen <<if !has_item(\"scroll_rising_flash\", 1)>>\n    <<jump Buy0>>\n-> Mud Spider — 1000 yen <<if !has_item(\"scroll_mud_spider\", 1)>>\n    <<jump Buy1>>\n-> Crawl Cyclone — 1000 yen <<if !has_item(\"scroll_crawl_cyclone\", 1)>>\n    <<jump Buy2>>\n-> Twin Swallow Leap — 1000 yen <<if !has_item(\"scroll_twin_swallow_leap\", 1)>>\n    <<jump Buy3>>\n-> Tiger Storm — 2000 yen <<if !has_item(\"scroll_tiger_storm\", 1)>>\n    <<jump Buy4>>\n-> Arm Break Fire — 3000 yen <<if !has_item(\"scroll_arm_break_fire\", 1)>>\n    <<jump Buy5>>\n-> Leave\n    <<complete>>\n===\ntitle: Buy0\n---\n<<if yen() >= 500 && !has_item(\"scroll_rising_flash\", 1)>>\n<<spend_yen 500 \"story.s1.scroll.rising-flash\">>\n<<give_item \"scroll_rising_flash\" 1>>\nRyo Hazuki: I bought the Rising Flash scroll. #speaker:AKIR\n<<else>>\nRyo Hazuki: I need 500 yen and must not already own this scroll. #speaker:AKIR\n<<endif>>\n<<complete>>\n===\ntitle: Buy1\n---\n<<if yen() >= 1000 && !has_item(\"scroll_mud_spider\", 1)>>\n<<spend_yen 1000 \"story.s1.scroll.mud-spider\">>\n<<give_item \"scroll_mud_spider\" 1>>\nRyo Hazuki: I bought the Mud Spider scroll. #speaker:AKIR\n<<else>>\nRyo Hazuki: I need 1000 yen and must not already own this scroll. #speaker:AKIR\n<<endif>>\n<<complete>>\n===\ntitle: Buy2\n---\n<<if yen() >= 1000 && !has_item(\"scroll_crawl_cyclone\", 1)>>\n<<spend_yen 1000 \"story.s1.scroll.crawl-cyclone\">>\n<<give_item \"scroll_crawl_cyclone\" 1>>\nRyo Hazuki: I bought the Crawl Cyclone scroll. #speaker:AKIR\n<<else>>\nRyo Hazuki: I need 1000 yen and must not already own this scroll. #speaker:AKIR\n<<endif>>\n<<complete>>\n===\ntitle: Buy3\n---\n<<if yen() >= 1000 && !has_item(\"scroll_twin_swallow_leap\", 1)>>\n<<spend_yen 1000 \"story.s1.scroll.twin-swallow-leap\">>\n<<give_item \"scroll_twin_swallow_leap\" 1>>\nRyo Hazuki: I bought the Twin Swallow Leap scroll. #speaker:AKIR\n<<else>>\nRyo Hazuki: I need 1000 yen and must not already own this scroll. #speaker:AKIR\n<<endif>>\n<<complete>>\n===\ntitle: Buy4\n---\n<<if yen() >= 2000 && !has_item(\"scroll_tiger_storm\", 1)>>\n<<spend_yen 2000 \"story.s1.scroll.tiger-storm\">>\n<<give_item \"scroll_tiger_storm\" 1>>\nRyo Hazuki: I bought the Tiger Storm scroll. #speaker:AKIR\n<<else>>\nRyo Hazuki: I need 2000 yen and must not already own this scroll. #speaker:AKIR\n<<endif>>\n<<complete>>\n===\ntitle: Buy5\n---\n<<if yen() >= 3000 && !has_item(\"scroll_arm_break_fire\", 1)>>\n<<spend_yen 3000 \"story.s1.scroll.arm-break-fire\">>\n<<give_item \"scroll_arm_break_fire\" 1>>\nRyo Hazuki: I bought the Arm Break Fire scroll. #speaker:AKIR\n<<else>>\nRyo Hazuki: I need 3000 yen and must not already own this scroll. #speaker:AKIR\n<<endif>>\n<<complete>>\n===\n",

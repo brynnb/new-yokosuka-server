@@ -63,6 +63,60 @@ func (repository *memoryRepository) FailScriptEvent(_ context.Context, _ int64, 
 	return nil
 }
 
+type cancellationAwareRepository struct {
+	memoryRepository
+	cleanupDeadline bool
+}
+
+func (repository *cancellationAwareRepository) FailScriptEvent(ctx context.Context, runID int64, token, code, message string) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	_, repository.cleanupDeadline = ctx.Deadline()
+	return repository.memoryRepository.FailScriptEvent(ctx, runID, token, code, message)
+}
+
+func (repository *cancellationAwareRepository) RenewScriptEvent(ctx context.Context, _ int64, _ string) (time.Time, error) {
+	return time.Time{}, ctx.Err()
+}
+
+func TestFailedRequestReleasesDurableRunAfterItsContextExpires(t *testing.T) {
+	repository := &cancellationAwareRepository{}
+	active := &activeEvent{record: store.PublishedScriptEvent{RunID: 91, LeaseToken: "lease"}, session: &previewSession{}}
+	engine := &Engine{repository: repository, active: map[int64]*activeEvent{91: active}}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	err := engine.fail(ctx, active, "trace", context.DeadlineExceeded)
+	if !errors.Is(err, context.DeadlineExceeded) || repository.failed != "trace" || !repository.cleanupDeadline {
+		t.Fatalf("failed request was not settled with an independent deadline: err=%v failure=%q bounded=%v", err, repository.failed, repository.cleanupDeadline)
+	}
+	if len(engine.active) != 0 || len(repository.completed) != 0 {
+		t.Fatal("failed event kept its in-memory session or committed staged effects")
+	}
+}
+
+func TestExpiredStartAndLeaseRequestsAlsoReleaseTheirDurableRuns(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	t.Run("runtime start", func(t *testing.T) {
+		repository := &cancellationAwareRepository{memoryRepository: memoryRepository{record: store.PublishedScriptEvent{RunID: 91, LeaseToken: "lease"}}}
+		engine := &Engine{repository: repository, active: map[int64]*activeEvent{}, start: func(scriptruntime.StartRequest) (RuntimeSession, error) { return nil, context.DeadlineExceeded }}
+		_, err := engine.startCandidate(ctx, 1, 2, scriptcontent.TriggerSelector{}, WorldFacts{}, nil)
+		if !errors.Is(err, context.DeadlineExceeded) || repository.failed != "runtime_start" || !repository.cleanupDeadline {
+			t.Fatalf("failed startup kept its durable run: err=%v failure=%q", err, repository.failed)
+		}
+	})
+	t.Run("lease renewal", func(t *testing.T) {
+		repository := &cancellationAwareRepository{}
+		active := &activeEvent{record: store.PublishedScriptEvent{RunID: 92, LeaseToken: "lease"}, session: &previewSession{}}
+		engine := &Engine{repository: repository, active: map[int64]*activeEvent{92: active}}
+		err := engine.renewEventLease(ctx, active, nil, time.Now())
+		if !errors.Is(err, context.Canceled) || repository.failed != "lease" || !repository.cleanupDeadline || len(engine.active) != 0 {
+			t.Fatalf("failed lease renewal kept its durable run: err=%v failure=%q", err, repository.failed)
+		}
+	})
+}
+
 func (repository *memoryRepository) CompleteScriptEvent(
 	_ context.Context, _ int64, _ string, _ int64, effects []store.ScriptEffect,
 ) (int64, error) {

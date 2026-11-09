@@ -218,6 +218,10 @@ func TestFirstAllowanceRealYarnAndPostgresSettlement(t *testing.T) {
 			if e != nil || state.StoryFlags["notebook.s1.black-car"] || state.StoryFlags["notebook.s1.yamagishi-witness"] {
 				t.Fatalf("cancelled kitten settled: %v", e)
 			}
+			var recorded int
+			if e = db.DB().QueryRowContext(ctx, `SELECT count(*) FROM character_story_progress WHERE character_id=$1 AND key='story.s1.first-kitten.day'`, character.ID).Scan(&recorded); e != nil || recorded != 0 {
+				t.Fatalf("cancelled kitten recorded a day: %d %v", recorded, e)
+			}
 			continue
 		}
 		current, e = engine.Advance(ctx, account.ID, character.ID, current.RunID, scriptruntime.Continue())
@@ -225,7 +229,7 @@ func TestFirstAllowanceRealYarnAndPostgresSettlement(t *testing.T) {
 			t.Fatal(e)
 		}
 		assertYield(t, current, "complete", "")
-		if !current.State.Flags["story.s1.first-kitten.completed"] || !current.State.Flags["notebook.s1.black-car"] || !current.State.Flags["notebook.s1.yamagishi-witness"] || current.State.Yen != character.Yen+500 {
+		if !current.State.Flags["story.s1.first-kitten.completed"] || !current.State.Flags["notebook.s1.black-car"] || !current.State.Flags["notebook.s1.yamagishi-witness"] || current.State.Progress["story.s1.first-kitten.day"] != float64(time.Date(1986, 12, 3, 0, 0, 0, 0, time.UTC).Unix()/86400) || current.State.Yen != character.Yen+500 {
 			t.Fatalf("kitten settlement: %+v", current.State)
 		}
 	}

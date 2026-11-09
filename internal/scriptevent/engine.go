@@ -169,8 +169,7 @@ func (engine *Engine) startCandidate(
 	}
 	session, err := engine.start(scriptruntime.StartRequest{Program: record.Program, StartNode: record.EntryNode})
 	if err != nil {
-		_ = engine.repository.FailScriptEvent(ctx, record.RunID, record.LeaseToken, "runtime_start", err.Error())
-		return Yield{}, err
+		return Yield{}, engine.recordFailure(ctx, record, "runtime_start", err)
 	}
 	active := &activeEvent{
 		record: record, session: session,
@@ -304,9 +303,7 @@ func (engine *Engine) renewEventLease(ctx context.Context, active *activeEvent, 
 		return nil
 	}
 	if _, err := engine.repository.RenewScriptEvent(ctx, active.record.RunID, active.record.LeaseToken); err != nil {
-		engine.remove(active)
-		_ = active.session.Close()
-		return err
+		return engine.fail(ctx, active, "lease", err)
 	}
 	if lastRenew != nil {
 		*lastRenew = now
@@ -558,7 +555,17 @@ func (active *activeEvent) yield(event scriptruntime.Event) Yield {
 func (engine *Engine) fail(ctx context.Context, active *activeEvent, code string, cause error) error {
 	engine.remove(active)
 	_ = active.session.Close()
-	if err := engine.repository.FailScriptEvent(ctx, active.record.RunID, active.record.LeaseToken, code, cause.Error()); err != nil && !errors.Is(err, store.ErrScriptEventEnded) {
+	return engine.recordFailure(ctx, active.record, code, cause)
+}
+
+func (engine *Engine) recordFailure(ctx context.Context, record store.PublishedScriptEvent, code string, cause error) error {
+	// A request deadline can itself be the cause. Using that expired context
+	// here leaves the durable lease active after the in-memory session is gone,
+	// blocking retries until expiry. Failure settlement needs its own bounded
+	// cleanup deadline; it never commits the event's staged effects.
+	cleanupCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
+	defer cancel()
+	if err := engine.repository.FailScriptEvent(cleanupCtx, record.RunID, record.LeaseToken, code, cause.Error()); err != nil && !errors.Is(err, store.ErrScriptEventEnded) {
 		return fmt.Errorf("%v; record script failure: %w", cause, err)
 	}
 	return cause

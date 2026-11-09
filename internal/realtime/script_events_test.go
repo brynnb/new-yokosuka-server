@@ -183,7 +183,7 @@ func TestNavigationRequestAcceptsOnlyBoundedIntentForCurrentRun(t *testing.T) {
 }
 
 func TestChallengeRequestsCarryOnlyCurrentAttemptLifecycleOrResult(t *testing.T) {
-	for _, kind := range []string{"ready", "poll", "success", "failure", "old_input", "missing", "unknown", "mixed_navigation", "mixed_combat", "button", "wrong_run", "wrong_action", "ready_with_result"} {
+	for _, kind := range []string{"ready", "poll", "success", "partial", "failure", "old_input", "missing", "unknown", "mixed_navigation", "mixed_combat", "button", "wrong_run", "wrong_action", "ready_with_result"} {
 		t.Run(kind, func(t *testing.T) {
 			engine := &fakeScriptEventEngine{advance: scriptevent.Yield{RunID: 41, RuntimeEvent: scriptruntime.Event{Type: "challenge"}}}
 			hub, client := scriptEventTestHub(t, engine)
@@ -193,8 +193,8 @@ func TestChallengeRequestsCarryOnlyCurrentAttemptLifecycleOrResult(t *testing.T)
 			case "ready", "poll":
 				r.Action = "challenge_" + kind
 				r.ChallengeOutcome = ""
-			case "failure":
-				r.ChallengeOutcome = "failure"
+			case "failure", "partial":
+				r.ChallengeOutcome = kind
 			case "old_input":
 				r.Action = "challenge_input"
 				r.ChallengeOutcome = ""
@@ -217,8 +217,8 @@ func TestChallengeRequestsCarryOnlyCurrentAttemptLifecycleOrResult(t *testing.T)
 				r.Action = "challenge_ready"
 			}
 			hub.HandleScriptEventAdvance(client, r)
-			if kind == "ready" || kind == "poll" || kind == "success" || kind == "failure" {
-				want := map[string]string{"ready": "challengeReady", "poll": "challengePoll", "success": "challengeResult", "failure": "challengeResult"}[kind]
+			if kind == "ready" || kind == "poll" || kind == "success" || kind == "partial" || kind == "failure" {
+				want := map[string]string{"ready": "challengeReady", "poll": "challengePoll", "success": "challengeResult", "partial": "challengeResult", "failure": "challengeResult"}[kind]
 				if engine.input.Type != want || engine.input.ChallengeToken != r.ChallengeToken || engine.input.ChallengeOutcome != r.ChallengeOutcome {
 					t.Fatal("challenge request not forwarded", engine.input)
 				}

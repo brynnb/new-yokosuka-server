@@ -165,10 +165,7 @@ func TestChaiChapterRequiresRealOutcomeAndEndingAcknowledgement(t *testing.T) {
 				case "set_flag":
 					flags[*effect.Arguments[0].Value] = true
 				case "set_story_clock":
-					clock++
-					if *effect.Arguments[0].Value != "1986-12-25T08:30:00Z" {
-						t.Fatal("wrong loss recovery date", effect)
-					}
+					clock++ // Recovery advances the clock only after its own film.
 				case "travel_story":
 					travel++
 					if *effect.Arguments[0].Value != "s1.home.bedroom-morning" {
@@ -178,11 +175,76 @@ func TestChaiChapterRequiresRealOutcomeAndEndingAcknowledgement(t *testing.T) {
 					t.Fatal("unexpected chapter effect", effect)
 				}
 			}
-			if !flags["story.s1.chai-arcade.completed"] || !flags["notebook.s1.chai-asia-travel"] || flags["story.s1.chai-arcade.lost"] != lost || flags["story.s1.chai-arcade.won"] == lost || clock != map[bool]int{true: 1, false: 0}[lost] || travel != clock {
+			if !flags["story.s1.chai-arcade.completed"] || !flags["notebook.s1.chai-asia-travel"] || flags["story.s1.chai-arcade.lost"] != lost || flags["story.s1.chai-arcade.won"] == lost || flags["story.s1.chai-recovery.pending"] != lost || clock != 0 || travel != map[bool]int{true: 1, false: 0}[lost] {
 				t.Fatal("wrong chapter settlement", flags, clock, travel)
 			}
 			if _, err = engine.Advance(ctx, 1, 2, 91, scriptruntime.Input{Type: "combatResult", CombatToken: token, Combat: &scriptruntime.CombatResult{Outcome: "success"}}); err == nil {
 				t.Fatal("late combat input reentered settled chapter")
+			}
+		})
+	}
+}
+
+func TestChaiRecoveryRequiresPendingLossAndCommitsRestAfterFilm(t *testing.T) {
+	ctx, compiled, compilerPath := compileHarborStory(t, "chai-home-recovery")
+	for _, scenario := range []string{"complete", "cancel", "old-loss", "not-lost", "already-complete", "wrong-bounds", "free-roam"} {
+		t.Run(scenario, func(t *testing.T) {
+			mode := store.StoryMode
+			if scenario == "free-roam" {
+				mode = store.FreeRoamMode
+			}
+			repo := &memoryRepository{record: store.PublishedScriptEvent{RunID: 91, LeaseToken: "lease", VersionID: 34, EntryNode: "Start", Program: compiled.Program, Lines: compiled.Lines,
+				State: store.CharacterScriptState{PlayMode: mode, OpeningCompleted: true, Flags: map[string]bool{
+					"story.s1.chai-recovery.pending":   scenario != "old-loss",
+					"story.s1.chai-arcade.lost":        scenario != "not-lost",
+					"story.s1.chai-recovery.completed": scenario == "already-complete",
+				}, Progress: map[string]float64{}}}}
+			bridge, err := scriptruntime.NewBridge(compilerPath)
+			if err != nil {
+				t.Fatal(err)
+			}
+			engine, err := New(repo, bridge)
+			if err != nil {
+				t.Fatal(err)
+			}
+			hour := 16.0
+			facts := WorldFacts{GameHour: &hour, GameDate: &CalendarDate{Year: 1986, Month: 12, Day: 24}, ActorBounds: map[string]map[string]bool{"AKIR": {"s1.jomo.chai-home-recovery": scenario != "wrong-bounds"}}}
+			y, err := engine.Start(ctx, 1, 2, scriptcontent.TriggerSelector{Kind: "enter", Area: "JOMO"}, facts)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if scenario != "complete" && scenario != "cancel" {
+				if y.RuntimeEvent.Type != "declined" || len(repo.completed) != 0 {
+					t.Fatal("ineligible recovery started", y)
+				}
+				return
+			}
+			if y.RuntimeEvent.Name != "start_activity" || *y.RuntimeEvent.Arguments[0].Value != "s1.jomo.chai-home-recovery.scene" || len(repo.completed) != 0 {
+				t.Fatal("missing original recovery", y)
+			}
+			input := scriptruntime.Continue()
+			if scenario == "cancel" {
+				input = scriptruntime.Cancel()
+			}
+			y, err = engine.Advance(ctx, 1, 2, 91, input)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if scenario == "cancel" {
+				if !repo.cancelled || len(repo.completed) != 0 {
+					t.Fatal("cancelled recovery settled", y)
+				}
+				return
+			}
+			if y.RuntimeEvent.Type != "complete" || len(repo.completed) != 3 {
+				t.Fatal("wrong recovery settlement", y, repo.completed)
+			}
+			got := map[string]string{}
+			for _, effect := range repo.completed {
+				got[effect.Name] = *effect.Arguments[0].Value
+			}
+			if got["set_story_clock"] != "1986-12-25T08:30:00Z" || got["clear_flag"] != "story.s1.chai-recovery.pending" || got["set_flag"] != "story.s1.chai-recovery.completed" {
+				t.Fatal("wrong recovery effects", got)
 			}
 		})
 	}

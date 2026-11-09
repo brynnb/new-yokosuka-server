@@ -7,6 +7,7 @@ import (
 )
 
 func ju00FirstKitten() store.OfficialYarnImport {
+	date := "1986-12-03"
 	return store.OfficialYarnImport{
 		Slug: "story-s1-ju00-first-kitten", Title: "Megumi — the black car",
 		Description:   "Authored story entry using original CATA1 introduction and the player's chosen food branch. Dried fish reveals Yamagishi; tofu does not. No native room controller or inventory consumption is inferred.",
@@ -32,12 +33,13 @@ tags: adaptation story disc1 JU00
     <<start_activity "s1.ju00.first-kitten.tofu">>
 <<set_flag "story.s1.first-kitten.completed">>
 <<set_flag "notebook.s1.black-car">>
+<<record_game_day "story.s1.first-kitten.day">>
 <<complete>>
 ===
 `,
 		Triggers: []scriptcontent.Trigger{{NodeID: "Start", Kind: "enter", Area: "JU00", Priority: 100}},
 		TestFixtures: []store.OfficialScriptTestFixture{{Name: "Shrine after dojo", StartNode: "Start", Fixture: mustPreviewFixture(scriptevent.PreviewFixture{
-			PlayMode: store.StoryMode, OpeningCompleted: true, Scene: "JU00",
+			PlayMode: store.StoryMode, OpeningCompleted: true, Scene: "JU00", GameDate: &date,
 			Flags:       map[string]bool{"story.s1.first-dojo.completed": true},
 			ActorBounds: map[string]map[string]bool{"AKIR": {"s1.ju00.first-kitten.shrine": true}},
 		})}},

@@ -36,9 +36,17 @@ type challengeDefinition struct {
 	Buttons  []string            `json:"buttons"`
 	WindowMs int64               `json:"windowMs"`
 	Steps    []challengeStep     `json:"steps,omitempty"`
+	Scoring  *challengeScoring   `json:"scoring,omitempty"`
 	Kind     string              `json:"kind,omitempty"`
 	Delivery *DeliveryDefinition `json:"delivery,omitempty"`
 	Race     *RaceDefinition     `json:"race,omitempty"`
+}
+
+// Optional per-prompt scoring lets a cinematic continue after a missed cue.
+// Thresholds are authored content, not an assertion of the native rules.
+type challengeScoring struct {
+	SuccessAt int `json:"successAt"`
+	PartialAt int `json:"partialAt"`
 }
 
 // Authoring metadata only; the browser executes these windows/chords. Keeping
@@ -100,6 +108,15 @@ func newChallenge(id string) (*challengeAttempt, error) {
 					return nil, fmt.Errorf("invalid QTE chord in %s", id)
 				}
 				seen[button] = true
+			}
+		}
+		if definition.Scoring != nil {
+			count := len(definition.Steps)
+			if count == 0 {
+				count = len(definition.Buttons)
+			}
+			if definition.Kind != "" || definition.Scoring.PartialAt < 1 || definition.Scoring.SuccessAt <= definition.Scoring.PartialAt || definition.Scoring.SuccessAt > count {
+				return nil, fmt.Errorf("invalid QTE scoring in %s", id)
 			}
 		}
 		attempt := &challengeAttempt{definition: definition}
@@ -241,7 +258,7 @@ func (a *challengeAttempt) respond(kind, token, outcome string, _ time.Time) (st
 	if kind == "continue" {
 		return "", nil
 	}
-	if kind != "challengeResult" || (outcome != "success" && outcome != "failure") {
+	if kind != "challengeResult" || (outcome != "success" && outcome != "failure" && !(outcome == "partial" && a.definition.Scoring != nil)) {
 		return "", errors.New("invalid client challenge result")
 	}
 	return outcome, nil

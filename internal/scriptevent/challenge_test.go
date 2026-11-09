@@ -53,6 +53,29 @@ func TestClientChallengeOwnsTimingAndResult(t *testing.T) {
 	}
 }
 
+func TestPartialChallengeOutcomeRequiresScoredDefinition(t *testing.T) {
+	for _, test := range []struct {
+		id      string
+		partial bool
+	}{{"s1.mfsy.chicken-race", true}, {"s1.heartbeats.alley.defend", false}} {
+		a, err := newChallenge(test.id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		now := time.Unix(1000, 0)
+		if _, err := a.respond("challengeReady", a.token, "", now); err != nil {
+			t.Fatal(err)
+		}
+		result, err := a.respond("challengeResult", a.token, "partial", now)
+		if test.partial && (err != nil || result != "partial") {
+			t.Fatal(test.id, result, err)
+		}
+		if !test.partial && err == nil {
+			t.Fatal("unscored challenge accepted a partial result", test.id)
+		}
+	}
+}
+
 func TestChallengeEngineSettlesClientResultOnceAfterReadiness(t *testing.T) {
 	path := os.Getenv("NEW_YOKOSUKA_YARN_COMPILER")
 	if path == "" {

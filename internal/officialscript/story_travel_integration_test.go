@@ -87,7 +87,7 @@ func TestHarborBusSettlesDestinationAndMilestoneTogether(t *testing.T) {
 	unchanged := func() {
 		t.Helper()
 		state, e := db.CharacterState(ctx, account.ID, character.ID)
-		if e != nil || state.Character.WorldID != character.WorldID || state.Character.StoryFlags["story.s1.harbor-arrival.completed"] {
+		if e != nil || state.Character.WorldID != character.WorldID || state.Character.StoryFlags["story.s1.harbor-arrival.completed"] || state.Character.StoryFlags["story.s1.harbor-arrival-film.pending"] {
 			t.Fatal("uncommitted departure saved", e, state)
 		}
 	}
@@ -114,14 +114,14 @@ func TestHarborBusSettlesDestinationAndMilestoneTogether(t *testing.T) {
 	}
 	done := advance(retry, scriptruntime.Continue())
 	assertYield(t, done, "complete", "")
-	if done.State.Destination == nil || done.State.Destination.WorldID != "mfsy" || !done.State.Flags["story.s1.harbor-arrival.completed"] {
+	if done.State.Destination == nil || done.State.Destination.WorldID != "mfsy" || !done.State.Flags["story.s1.harbor-arrival.completed"] || !done.State.Flags["story.s1.harbor-arrival-film.pending"] {
 		t.Fatal("missing atomic arrival", done.State)
 	}
 	saved, err := db.CharacterState(ctx, account.ID, character.ID)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if saved.Character.WorldID != "mfsy" || saved.Character.X != 130.5 || saved.Character.Yen != character.Yen || saved.Character.CurrentHP != character.CurrentHP || !saved.Character.StoryFlags["story.s1.harbor-arrival.completed"] {
+	if saved.Character.WorldID != "mfsy" || saved.Character.X != 130.5 || saved.Character.Yen != character.Yen || saved.Character.CurrentHP != character.CurrentHP || !saved.Character.StoryFlags["story.s1.harbor-arrival.completed"] || !saved.Character.StoryFlags["story.s1.harbor-arrival-film.pending"] {
 		t.Fatal("bad saved arrival", saved)
 	}
 	// A source-room position writer captured before settlement must not rewind it.
