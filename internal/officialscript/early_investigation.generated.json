@@ -9081,7 +9081,7 @@
       {
         "role": "authored-learning-adaptation",
         "locator": "tools/scripting/story-move-learning.mjs",
-        "sha256": "94acb1d0dff5431ad29df5838e22be46ff40397a49ed3a1673fb23fcd2e912f6"
+        "sha256": "ab7f1707080b22f6301ce3d1b722ebd35519e04c8490bf92d8ad0219d31a93ea"
       }
     ],
     "SourceText": "title: Start\ntags: adaptation story disc1 JHD0 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.first-dojo.completed\") || flag_set(\"story.s1.pit-blow.completed\") || (game_hour() < 9 || game_hour() >= 19) || !actor_in_bounds(\"AKIR\", \"s1.jhd0.pit-blow\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: I can practice Pit Blow with Fuku-san here. #speaker:AKIR\n-> Practice the technique\n    <<jump Practice>>\n-> Not now\n    <<complete>>\n===\ntitle: Practice\n---\n<<start_challenge \"s1.jhd0.pit-blow\">>\n<<if challenge_result(\"s1.jhd0.pit-blow\") == \"success\">>\nRyo Hazuki: I've learned Pit Blow. #speaker:AKIR\n<<set_flag \"story.s1.pit-blow.completed\">>\n<<set_flag \"story.s1.pit-blow.learned\">>\n<<complete>>\n<<else>>\n-> Try again\n    <<jump Practice>>\n-> Leave it for now\n    <<complete>>\n<<endif>>\n\n===\n",
@@ -9090,7 +9090,7 @@
         "nodeId": "Start",
         "kind": "enter",
         "area": "JHD0",
-        "priority": 100
+        "priority": 50
       }
     ],
     "TestFixtures": [
@@ -9124,7 +9124,7 @@
       {
         "role": "authored-learning-adaptation",
         "locator": "tools/scripting/story-move-learning.mjs",
-        "sha256": "94acb1d0dff5431ad29df5838e22be46ff40397a49ed3a1673fb23fcd2e912f6"
+        "sha256": "ab7f1707080b22f6301ce3d1b722ebd35519e04c8490bf92d8ad0219d31a93ea"
       }
     ],
     "SourceText": "title: Start\ntags: adaptation story disc1 D000 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.yamagishi-black-car.completed\") || flag_set(\"story.s1.double-blow.completed\") || (game_hour() < 10 || game_hour() >= 16.5) || !actor_in_bounds(\"AKIR\", \"s1.d000.double-blow\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: I can practice Double Blow with Yamagishi-san here. #speaker:AKIR\n-> Practice the technique\n    <<jump Practice>>\n-> Not now\n    <<complete>>\n===\ntitle: Practice\n---\n<<start_challenge \"s1.d000.double-blow\">>\n<<if challenge_result(\"s1.d000.double-blow\") == \"success\">>\nRyo Hazuki: I've learned Double Blow. #speaker:AKIR\n<<set_flag \"story.s1.double-blow.completed\">>\n<<set_flag \"story.s1.double-blow.learned\">>\n<<complete>>\n<<else>>\n-> Try again\n    <<jump Practice>>\n-> Leave it for now\n    <<complete>>\n<<endif>>\n\n===\n",
@@ -9133,7 +9133,7 @@
         "nodeId": "Start",
         "kind": "enter",
         "area": "D000",
-        "priority": 101
+        "priority": 51
       }
     ],
     "TestFixtures": [
@@ -9167,7 +9167,7 @@
       {
         "role": "authored-learning-adaptation",
         "locator": "tools/scripting/story-move-learning.mjs",
-        "sha256": "94acb1d0dff5431ad29df5838e22be46ff40397a49ed3a1673fb23fcd2e912f6"
+        "sha256": "ab7f1707080b22f6301ce3d1b722ebd35519e04c8490bf92d8ad0219d31a93ea"
       }
     ],
     "SourceText": "title: Start\ntags: adaptation story disc1 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-one-payday.completed\") || flag_set(\"story.s1.swallow-dive.completed\") || (game_hour() < 17.5 || game_hour() >= 23.5) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.swallow-dive\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: I can practice Swallow Dive with Gui Zhang here. #speaker:AKIR\n-> Practice the technique\n    <<jump Practice>>\n-> Not now\n    <<complete>>\n===\ntitle: Practice\n---\n<<start_challenge \"s1.mfsy.swallow-dive\">>\n<<if challenge_result(\"s1.mfsy.swallow-dive\") == \"success\">>\nRyo Hazuki: I've learned Swallow Dive. #speaker:AKIR\n<<set_flag \"story.s1.swallow-dive.completed\">>\n<<set_flag \"story.s1.swallow-dive.learned\">>\n<<complete>>\n<<else>>\n-> Try again\n    <<jump Practice>>\n-> Leave it for now\n    <<complete>>\n<<endif>>\n\n===\n",
@@ -9176,7 +9176,7 @@
         "nodeId": "Start",
         "kind": "enter",
         "area": "MFSY",
-        "priority": 102
+        "priority": 52
       }
     ],
     "TestFixtures": [
@@ -9210,7 +9210,7 @@
       {
         "role": "authored-learning-adaptation",
         "locator": "tools/scripting/story-move-learning.mjs",
-        "sha256": "94acb1d0dff5431ad29df5838e22be46ff40397a49ed3a1673fb23fcd2e912f6"
+        "sha256": "ab7f1707080b22f6301ce3d1b722ebd35519e04c8490bf92d8ad0219d31a93ea"
       }
     ],
     "SourceText": "title: Start\ntags: adaptation story disc1 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-one-payday.completed\") || !flag_set(\"story.s1.chicken-race.completed\") || flag_set(\"story.s1.shadow-step.completed\") || (game_hour() < 17.5 || game_hour() >= 23.5) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.shadow-step\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: I can practice Shadow Step with Shozo Mizuki here. #speaker:AKIR\n-> Practice the technique\n    <<jump Practice>>\n-> Not now\n    <<complete>>\n===\ntitle: Practice\n---\n<<start_challenge \"s1.mfsy.shadow-step\">>\n<<if challenge_result(\"s1.mfsy.shadow-step\") == \"success\">>\nRyo Hazuki: I've learned Shadow Step. #speaker:AKIR\n<<set_flag \"story.s1.shadow-step.completed\">>\n<<set_flag \"story.s1.shadow-step.learned\">>\n<<complete>>\n<<else>>\n-> Try again\n    <<jump Practice>>\n-> Leave it for now\n    <<complete>>\n<<endif>>\n\n===\n",
@@ -9219,7 +9219,7 @@
         "nodeId": "Start",
         "kind": "enter",
         "area": "MFSY",
-        "priority": 103
+        "priority": 53
       }
     ],
     "TestFixtures": [
@@ -9254,7 +9254,7 @@
       {
         "role": "authored-learning-adaptation",
         "locator": "tools/scripting/story-move-learning.mjs",
-        "sha256": "94acb1d0dff5431ad29df5838e22be46ff40397a49ed3a1673fb23fcd2e912f6"
+        "sha256": "ab7f1707080b22f6301ce3d1b722ebd35519e04c8490bf92d8ad0219d31a93ea"
       }
     ],
     "SourceText": "title: Start\ntags: adaptation story disc1 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-two-payday.completed\") || !flag_set(\"story.s1.shadow-step.learned\") || flag_set(\"story.s1.shadow-blade.completed\") || (game_hour() < 17.5 || game_hour() >= 23.5) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.shadow-blade\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: I can practice Shadow Blade with Shozo Mizuki here. #speaker:AKIR\n-> Practice the technique\n    <<jump Practice>>\n-> Not now\n    <<complete>>\n===\ntitle: Practice\n---\n<<start_challenge \"s1.mfsy.shadow-blade\">>\n<<if challenge_result(\"s1.mfsy.shadow-blade\") == \"success\">>\nRyo Hazuki: I've learned Shadow Blade. #speaker:AKIR\n<<set_flag \"story.s1.shadow-blade.completed\">>\n<<set_flag \"story.s1.shadow-blade.learned\">>\n<<complete>>\n<<else>>\n-> Try again\n    <<jump Practice>>\n-> Leave it for now\n    <<complete>>\n<<endif>>\n\n===\n",
@@ -9263,7 +9263,7 @@
         "nodeId": "Start",
         "kind": "enter",
         "area": "MFSY",
-        "priority": 104
+        "priority": 54
       }
     ],
     "TestFixtures": [
@@ -9298,7 +9298,7 @@
       {
         "role": "authored-learning-adaptation",
         "locator": "tools/scripting/story-move-learning.mjs",
-        "sha256": "94acb1d0dff5431ad29df5838e22be46ff40397a49ed3a1673fb23fcd2e912f6"
+        "sha256": "ab7f1707080b22f6301ce3d1b722ebd35519e04c8490bf92d8ad0219d31a93ea"
       }
     ],
     "SourceText": "title: Start\ntags: adaptation story disc1 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-four-payday.completed\") || !flag_set(\"story.s1.shadow-blade.learned\") || flag_set(\"story.s1.cross-charge.completed\") || (game_hour() < 17.5 || game_hour() >= 23.5) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.cross-charge\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: I can practice Cross Charge with Shozo Mizuki here. #speaker:AKIR\n-> Practice the technique\n    <<jump Practice>>\n-> Not now\n    <<complete>>\n===\ntitle: Practice\n---\n<<start_challenge \"s1.mfsy.cross-charge\">>\n<<if challenge_result(\"s1.mfsy.cross-charge\") == \"success\">>\nRyo Hazuki: I've learned Cross Charge. #speaker:AKIR\n<<set_flag \"story.s1.cross-charge.completed\">>\n<<set_flag \"story.s1.cross-charge.learned\">>\n<<complete>>\n<<else>>\n-> Try again\n    <<jump Practice>>\n-> Leave it for now\n    <<complete>>\n<<endif>>\n\n===\n",
@@ -9307,7 +9307,7 @@
         "nodeId": "Start",
         "kind": "enter",
         "area": "MFSY",
-        "priority": 105
+        "priority": 55
       }
     ],
     "TestFixtures": [
@@ -9342,7 +9342,7 @@
       {
         "role": "authored-learning-adaptation",
         "locator": "tools/scripting/story-move-learning.mjs",
-        "sha256": "94acb1d0dff5431ad29df5838e22be46ff40397a49ed3a1673fb23fcd2e912f6"
+        "sha256": "ab7f1707080b22f6301ce3d1b722ebd35519e04c8490bf92d8ad0219d31a93ea"
       }
     ],
     "SourceText": "title: Start\ntags: adaptation story disc1 JOMO AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || flag_set(\"story.s1.twin-blades-scroll.completed\") || !actor_in_bounds(\"AKIR\", \"s1.jomo.twin-blades-scroll\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: There is a move scroll here in Fuku-san's room. #speaker:AKIR\n-> Take the move scroll\n    <<jump Take>>\n-> Leave it here\n    <<complete>>\n===\ntitle: Take\n---\nRyo Hazuki: The Twin Blades scroll. I can read it in my inventory to learn the move. #speaker:AKIR\n<<give_item \"scroll_twin_blades\" 1>>\n<<set_flag \"story.s1.twin-blades-scroll.completed\">>\n<<complete>>\n\n===\n",
@@ -9352,7 +9352,7 @@
         "kind": "use",
         "area": "JOMO",
         "object": "imk1",
-        "priority": 106
+        "priority": 56
       }
     ],
     "TestFixtures": [
@@ -9384,7 +9384,7 @@
       {
         "role": "authored-learning-adaptation",
         "locator": "tools/scripting/story-move-learning.mjs",
-        "sha256": "94acb1d0dff5431ad29df5838e22be46ff40397a49ed3a1673fb23fcd2e912f6"
+        "sha256": "ab7f1707080b22f6301ce3d1b722ebd35519e04c8490bf92d8ad0219d31a93ea"
       }
     ],
     "SourceText": "title: Start\ntags: adaptation story disc1 JOMO AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || flag_set(\"story.s1.shadow-reaper-scroll.completed\") || !actor_in_bounds(\"AKIR\", \"s1.jomo.shadow-reaper-scroll\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: There is a move scroll here in Hazuki residence passage. #speaker:AKIR\n-> Take the move scroll\n    <<jump Take>>\n-> Leave it here\n    <<complete>>\n===\ntitle: Take\n---\nRyo Hazuki: The Shadow Reaper scroll. I can read it in my inventory to learn the move. #speaker:AKIR\n<<give_item \"scroll_shadow_reaper\" 1>>\n<<set_flag \"story.s1.shadow-reaper-scroll.completed\">>\n<<complete>>\n\n===\n",
@@ -9394,7 +9394,7 @@
         "kind": "use",
         "area": "JOMO",
         "object": "bkgu",
-        "priority": 107
+        "priority": 57
       }
     ],
     "TestFixtures": [
@@ -9426,7 +9426,7 @@
       {
         "role": "authored-learning-adaptation",
         "locator": "tools/scripting/story-move-learning.mjs",
-        "sha256": "94acb1d0dff5431ad29df5838e22be46ff40397a49ed3a1673fb23fcd2e912f6"
+        "sha256": "ab7f1707080b22f6301ce3d1b722ebd35519e04c8490bf92d8ad0219d31a93ea"
       }
     ],
     "SourceText": "title: Start\ntags: adaptation story disc1 YDB1 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.basement-visited\") || flag_set(\"story.s1.stab-armor-scroll.completed\") || !actor_in_bounds(\"AKIR\", \"s1.ydb1.stab-armor-scroll\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: There is a move scroll here in Hidden basement. #speaker:AKIR\n-> Take the move scroll\n    <<jump Take>>\n-> Leave it here\n    <<complete>>\n===\ntitle: Take\n---\nRyo Hazuki: This scroll is in Chinese. I should ask Master Chen to translate it. #speaker:AKIR\n<<give_item \"scroll_stab_armor\" 1>>\n<<set_flag \"story.s1.stab-armor-scroll.completed\">>\n<<complete>>\n\n===\n",
@@ -9435,7 +9435,7 @@
         "nodeId": "Start",
         "kind": "enter",
         "area": "YDB1",
-        "priority": 108
+        "priority": 58
       }
     ],
     "TestFixtures": [
@@ -9469,7 +9469,7 @@
       {
         "role": "authored-learning-adaptation",
         "locator": "tools/scripting/story-move-learning.mjs",
-        "sha256": "94acb1d0dff5431ad29df5838e22be46ff40397a49ed3a1673fb23fcd2e912f6"
+        "sha256": "ab7f1707080b22f6301ce3d1b722ebd35519e04c8490bf92d8ad0219d31a93ea"
       }
     ],
     "SourceText": "title: Start\ntags: adaptation story disc1 MS08 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.master-chen.completed\") || !has_item(\"scroll_stab_armor\", 1) || flag_set(\"story.s1.stab-armor-translation.completed\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: This scroll is written in Chinese. Master Chen can translate it for me. #speaker:AKIR\n-> Ask Master Chen to translate the scroll\n    <<jump Translate>>\n-> Not now\n    <<complete>>\n===\ntitle: Translate\n---\nRyo Hazuki: Stab Armor. Now I can read the instructions in my inventory. #speaker:AKIR\n<<set_flag \"story.s1.stab-armor-translation.completed\">>\n<<set_flag \"story.s1.stab-armor.translated\">>\n<<complete>>\n\n===\n",
@@ -9510,7 +9510,7 @@
       {
         "role": "authored-learning-adaptation",
         "locator": "tools/scripting/story-move-learning.mjs",
-        "sha256": "94acb1d0dff5431ad29df5838e22be46ff40397a49ed3a1673fb23fcd2e912f6"
+        "sha256": "ab7f1707080b22f6301ce3d1b722ebd35519e04c8490bf92d8ad0219d31a93ea"
       }
     ],
     "SourceText": "title: Start\ntags: adaptation story disc1 DKTY OISI\n---\n<<if play_mode() != \"story\" || !opening_completed()>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: Bunkado sells these move scrolls. I can read them in my inventory after buying one. #speaker:AKIR\n-> Rising Flash — 500 yen <<if !has_item(\"scroll_rising_flash\", 1)>>\n    <<jump Buy0>>\n-> Mud Spider — 1000 yen <<if !has_item(\"scroll_mud_spider\", 1)>>\n    <<jump Buy1>>\n-> Crawl Cyclone — 1000 yen <<if !has_item(\"scroll_crawl_cyclone\", 1)>>\n    <<jump Buy2>>\n-> Twin Swallow Leap — 1000 yen <<if !has_item(\"scroll_twin_swallow_leap\", 1)>>\n    <<jump Buy3>>\n-> Tiger Storm — 2000 yen <<if !has_item(\"scroll_tiger_storm\", 1)>>\n    <<jump Buy4>>\n-> Arm Break Fire — 3000 yen <<if !has_item(\"scroll_arm_break_fire\", 1)>>\n    <<jump Buy5>>\n-> Leave\n    <<complete>>\n===\ntitle: Buy0\n---\n<<if yen() >= 500 && !has_item(\"scroll_rising_flash\", 1)>>\n<<spend_yen 500 \"story.s1.scroll.rising-flash\">>\n<<give_item \"scroll_rising_flash\" 1>>\nRyo Hazuki: I bought the Rising Flash scroll. #speaker:AKIR\n<<else>>\nRyo Hazuki: I need 500 yen and must not already own this scroll. #speaker:AKIR\n<<endif>>\n<<complete>>\n===\ntitle: Buy1\n---\n<<if yen() >= 1000 && !has_item(\"scroll_mud_spider\", 1)>>\n<<spend_yen 1000 \"story.s1.scroll.mud-spider\">>\n<<give_item \"scroll_mud_spider\" 1>>\nRyo Hazuki: I bought the Mud Spider scroll. #speaker:AKIR\n<<else>>\nRyo Hazuki: I need 1000 yen and must not already own this scroll. #speaker:AKIR\n<<endif>>\n<<complete>>\n===\ntitle: Buy2\n---\n<<if yen() >= 1000 && !has_item(\"scroll_crawl_cyclone\", 1)>>\n<<spend_yen 1000 \"story.s1.scroll.crawl-cyclone\">>\n<<give_item \"scroll_crawl_cyclone\" 1>>\nRyo Hazuki: I bought the Crawl Cyclone scroll. #speaker:AKIR\n<<else>>\nRyo Hazuki: I need 1000 yen and must not already own this scroll. #speaker:AKIR\n<<endif>>\n<<complete>>\n===\ntitle: Buy3\n---\n<<if yen() >= 1000 && !has_item(\"scroll_twin_swallow_leap\", 1)>>\n<<spend_yen 1000 \"story.s1.scroll.twin-swallow-leap\">>\n<<give_item \"scroll_twin_swallow_leap\" 1>>\nRyo Hazuki: I bought the Twin Swallow Leap scroll. #speaker:AKIR\n<<else>>\nRyo Hazuki: I need 1000 yen and must not already own this scroll. #speaker:AKIR\n<<endif>>\n<<complete>>\n===\ntitle: Buy4\n---\n<<if yen() >= 2000 && !has_item(\"scroll_tiger_storm\", 1)>>\n<<spend_yen 2000 \"story.s1.scroll.tiger-storm\">>\n<<give_item \"scroll_tiger_storm\" 1>>\nRyo Hazuki: I bought the Tiger Storm scroll. #speaker:AKIR\n<<else>>\nRyo Hazuki: I need 2000 yen and must not already own this scroll. #speaker:AKIR\n<<endif>>\n<<complete>>\n===\ntitle: Buy5\n---\n<<if yen() >= 3000 && !has_item(\"scroll_arm_break_fire\", 1)>>\n<<spend_yen 3000 \"story.s1.scroll.arm-break-fire\">>\n<<give_item \"scroll_arm_break_fire\" 1>>\nRyo Hazuki: I bought the Arm Break Fire scroll. #speaker:AKIR\n<<else>>\nRyo Hazuki: I need 3000 yen and must not already own this scroll. #speaker:AKIR\n<<endif>>\n<<complete>>\n===\n",
