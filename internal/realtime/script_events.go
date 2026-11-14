@@ -200,14 +200,47 @@ func (h *Hub) HandleScriptEventStart(client *Client, request protocol.ScriptEven
 	if npcs != nil {
 		facts.ActorPresence = npcs.ActorPresence(client.worldID())
 	}
+	accountID, characterID := client.accountID, client.characterID
 	ctx, cancel := context.WithTimeout(context.Background(), scriptEventRequestTimeout)
 	defer cancel()
-	yield, err := engine.Start(ctx, client.accountID, client.characterID, selector, facts)
+	go func() {
+		select {
+		case <-client.done:
+			cancel()
+		case <-ctx.Done():
+		}
+	}()
+	yield, err := engine.Start(ctx, accountID, characterID, selector, facts)
 	if err != nil {
 		return h.handleScriptError(client, request.RequestID, 0, err)
 	}
 	if !terminalScriptYield(yield.RuntimeEvent.Type) {
-		h.setScriptRun(client, yield.RunID)
+		// Unregister must either see this run or finish before we adopt it.
+		// Register can also replace the character before removing its old client.
+		h.mu.RLock()
+		adopted := h.clients[client.id] == client &&
+			h.activeCharacters[characterID] == client.id && ctx.Err() == nil
+		select {
+		case <-client.done:
+			adopted = false
+		default:
+		}
+		clockChanged := false
+		if adopted {
+			clockChanged = client.setScriptRun(yield.RunID)
+		}
+		h.mu.RUnlock()
+		if !adopted {
+			// Start may return a live run even after cancellation. Its cleanup
+			// needs a fresh context and must not touch a replacement client's run.
+			h.cancelScriptRun(engine, accountID, characterID, yield.RunID)
+			return false
+		}
+		if clockChanged {
+			h.sendOne(client, protocol.WorldStateEvent{
+				Header: protocol.NewHeader(protocol.TypeWorldState), WorldState: client.worldState(),
+			})
+		}
 	}
 	return h.sendScriptYield(client, request.RequestID, yield)
 }
@@ -323,12 +356,16 @@ func (h *Hub) cancelClientScript(client *Client) {
 	engine := h.scriptEvents
 	h.mu.RUnlock()
 	h.setScriptRun(client, 0)
+	h.cancelScriptRun(engine, client.accountID, client.characterID, runID)
+}
+
+func (h *Hub) cancelScriptRun(engine ScriptEventEngine, accountID, characterID, runID int64) {
 	if engine == nil {
 		return
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), scriptEventRequestTimeout)
 	defer cancel()
-	if _, err := engine.Advance(ctx, client.accountID, client.characterID, runID, scriptruntime.Cancel()); err != nil && !errors.Is(err, store.ErrNotFound) {
+	if _, err := engine.Advance(ctx, accountID, characterID, runID, scriptruntime.Cancel()); err != nil && !errors.Is(err, store.ErrNotFound) {
 		h.logf("cancel disconnected character script event %d: %v", runID, err)
 	}
 }

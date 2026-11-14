@@ -142,6 +142,7 @@ func scriptEventTestHub(t *testing.T, engine ScriptEventEngine) (*Hub, *Client) 
 		AccountID: 10, AccountType: "registered", Character: character,
 	})
 	hub.clients[client.id] = client
+	hub.activeCharacters[character.ID] = client.id
 	return hub, client
 }
 
@@ -304,6 +305,150 @@ func TestDrivingRequestAcceptsOnlyOneBoundedIntentForCurrentRun(t *testing.T) {
 			var rejected protocol.ScriptEventRejected
 			if err := json.Unmarshal(<-client.send, &rejected); err != nil || rejected.Code != "invalid_request" {
 				t.Fatal("invalid driving request not rejected", err, rejected)
+			}
+		})
+	}
+}
+
+type lateScriptCancellation struct {
+	accountID, characterID, runID int64
+	input                         scriptruntime.Input
+	contextErr                    error
+	hasDeadline                   bool
+	remaining                     time.Duration
+}
+
+type blockedScriptStartEngine struct {
+	started       chan context.Context
+	release       chan struct{}
+	cancellations chan lateScriptCancellation
+}
+
+func (engine *blockedScriptStartEngine) Start(
+	ctx context.Context, _, _ int64, _ scriptcontent.TriggerSelector, _ scriptevent.WorldFacts,
+) (scriptevent.Yield, error) {
+	engine.started <- ctx
+	<-engine.release
+	// Deliberately return a live run after cancellation, as a start that won
+	// its durable creation race can do. The hub must clean up this exact run.
+	return scriptevent.Yield{RunID: 41, RuntimeEvent: scriptruntime.Event{Type: "line"}}, nil
+}
+
+func (engine *blockedScriptStartEngine) Advance(
+	ctx context.Context, accountID, characterID, runID int64, input scriptruntime.Input,
+) (scriptevent.Yield, error) {
+	deadline, hasDeadline := ctx.Deadline()
+	engine.cancellations <- lateScriptCancellation{
+		accountID: accountID, characterID: characterID, runID: runID, input: input,
+		contextErr: ctx.Err(), hasDeadline: hasDeadline, remaining: time.Until(deadline),
+	}
+	return scriptevent.Yield{RunID: runID, RuntimeEvent: scriptruntime.Event{Type: "cancelled"}}, nil
+}
+
+func TestScriptEventStartCancelsRunAfterClientOwnershipEnds(t *testing.T) {
+	for _, ending := range []string{"unregistered", "closed", "replaced"} {
+		t.Run(ending, func(t *testing.T) {
+			engine := &blockedScriptStartEngine{
+				started: make(chan context.Context, 1), release: make(chan struct{}),
+				cancellations: make(chan lateScriptCancellation, 2),
+			}
+			defer func() {
+				select {
+				case <-engine.release:
+				default:
+					close(engine.release)
+				}
+			}()
+			hub, client := scriptEventTestHub(t, engine)
+			client.storyClock = worldstate.NewPersonalClock(store.StoryOpeningCompletedTime)
+			result := make(chan bool, 1)
+			go func() {
+				result <- hub.HandleScriptEventStart(client, protocol.ScriptEventStartRequest{
+					RequestID: "late_start", Kind: "talk", Actor: "HATO",
+				})
+			}()
+			var startContext context.Context
+			select {
+			case startContext = <-engine.started:
+			case <-time.After(5 * time.Second):
+				t.Fatal("script start did not reach the engine")
+			}
+			switch ending {
+			case "unregistered":
+				hub.Unregister(client)
+			case "closed":
+				// A writer can close done before Unregister removes membership.
+				client.close()
+			}
+			if ending != "replaced" {
+				select {
+				case <-startContext.Done():
+				case <-time.After(5 * time.Second):
+					t.Fatal("client closure did not cancel its pending script start")
+				}
+			}
+			var replacement *Client
+			var replacementClock protocol.WorldState
+			if ending != "closed" {
+				character := &store.Character{ID: 20, AccountID: 10, Name: "Ryo", WorldID: "dobuita"}
+				replacement = newClient(hub, nil, "replacement", "Ryo", ConnectionMetadata{
+					AccountID: 10, AccountType: "registered", Character: character,
+				})
+				replacement.storyClock = worldstate.NewPersonalClock(store.StoryOpeningCompletedTime)
+				replacement.setScriptRun(99)
+				replacementClock = replacement.worldState()
+				hub.mu.Lock()
+				hub.clients[replacement.id] = replacement
+				hub.activeCharacters[character.ID] = replacement.id
+				hub.mu.Unlock()
+				if ending == "replaced" {
+					// Match Register's interval: old membership and done are still
+					// live, but the character already belongs to the new client.
+					if hub.clients[client.id] != client || startContext.Err() != nil {
+						t.Fatal("replacement fixture lost the old registered start")
+					}
+					select {
+					case <-client.done:
+						t.Fatal("replacement fixture prematurely closed the old client")
+					default:
+					}
+				}
+			}
+			close(engine.release)
+			select {
+			case accepted := <-result:
+				if accepted {
+					t.Fatal("start returned a playable yield after losing its client")
+				}
+			case <-time.After(5 * time.Second):
+				t.Fatal("late start cleanup did not finish")
+			}
+			var cancellation lateScriptCancellation
+			select {
+			case cancellation = <-engine.cancellations:
+			default:
+				t.Fatal("late run was not cancelled")
+			}
+			if cancellation.accountID != 10 || cancellation.characterID != 20 || cancellation.runID != 41 || cancellation.input.Type != "cancel" {
+				t.Fatal("cleanup did not cancel the exact old run", cancellation)
+			}
+			if cancellation.contextErr != nil || !cancellation.hasDeadline || cancellation.remaining <= 0 || cancellation.remaining > scriptEventRequestTimeout {
+				t.Fatal("cleanup did not use a fresh bounded context", cancellation)
+			}
+			if client.scriptRun() != 0 || len(client.send) != 0 {
+				t.Fatal("late start retained a run or queued a stale yield/clock transition")
+			}
+			// The reader's later deferred unregister must not cancel again or
+			// alter a replacement client's already-owned run and paused clock.
+			hub.Unregister(client)
+			if len(engine.cancellations) != 0 {
+				t.Fatal("late run was cancelled more than once")
+			}
+			if replacement != nil {
+				clock := replacement.worldState()
+				if replacement.scriptRun() != 99 || !clock.Paused || clock.GameTimeMs != replacementClock.GameTimeMs {
+					t.Fatal("late cleanup changed the replacement run or clock", clock)
+				}
 			}
 		})
 	}
