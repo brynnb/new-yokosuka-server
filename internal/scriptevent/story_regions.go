@@ -49,10 +49,13 @@ var storyRegions = func() []storyRegion {
 // the presence already accepted by the server, not coordinates in the request.
 func addStoryActorBounds(result map[string]map[string]bool, worldID, area, actor string, x, y, z float64) {
 	for _, region := range storyRegions {
-		if region.Area != area || region.Actor != actor || (region.WorldID != "" && region.WorldID != worldID) {
+		if region.Area != area || region.Actor != actor {
 			continue
 		}
-		inside := true
+		// Scripts are selected by native area, which can span several browser
+		// worlds. A catalogued sibling-world region is known to be outside,
+		// rather than missing authoritative data for the candidate guard.
+		inside := region.WorldID == "" || region.WorldID == worldID
 		for axis, value := range [3]float64{x, y, z} {
 			inside = inside && value >= region.Min[axis] && value <= region.Max[axis]
 		}
