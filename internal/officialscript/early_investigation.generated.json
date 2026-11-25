@@ -1384,6 +1384,59 @@
     ]
   },
   {
+    "Slug": "story-s1-closing-credits",
+    "Title": "Closing credits",
+    "Description": "Disc 3's executable selects STAFF_S and RIM004. The earned ship departure is already saved when the roll starts. Completion or explicit skip records the credits independently and returns control on deck.",
+    "Summary": "The original English closing credits follow Ryo's voyage to Hong Kong.",
+    "NativeSources": [
+      {
+        "role": "original-staff-roll",
+        "locator": "disc3/SPRITE/STAFF_S.GZ",
+        "sha256": "5f55ab9c27c49e496462c81faf2b53fd7a7dec371a6f4fc74f2c4cf7bd54b619"
+      },
+      {
+        "role": "original-credits-controller",
+        "locator": "disc3/1ST_READ.BIN#0x16e3ac",
+        "sha256": "ca98879a97df87b668836bbfa597d38c6f9efc3fd45160208b8d5d866325f32c"
+      },
+      {
+        "role": "original-credits-music",
+        "locator": "disc3/SCENE/03/SOUND/RIM004.SND",
+        "sha256": "b462a368b2761709768d06e748a55bec515fec75b7b52f49c48d3e570f4fe2ff"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 MEND AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.departure.completed\") || flag_set(\"story.s1.closing-credits.completed\") || !actor_in_bounds(\"AKIR\", \"s1.voyage.closing-credits\")>>\n    <<pass_trigger>>\n<<endif>>\n<<start_activity \"s1.voyage.closing-credits.scene\">>\n<<set_flag \"story.s1.closing-credits.completed\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MEND",
+        "priority": 980
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MEND",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.departure.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.voyage.closing-credits": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-departure",
     "Title": "Sail to Hong Kong",
     "Description": "GameSpot p65 places boarding/sailing after independently earned final Chai, counter, letter and amulet. Original TRAPAUTH1 plus ENDAUTH1/7/8/9, original M_0180.MOTN and selected M_01156.BIN motions, ship/bird geometry, cameras and available effects. This is an authored selection, not all alternate films or a recovered native ending controller. BGM095 cue and fixed original ship-local epilogue checkpoint are adaptations. Cancellation/failure at any shot restores the earned dock save; only final acknowledgement atomically saves departure, notebook and ship-deck destination. No native bad-ending flags or S2 outcome.",
@@ -5337,6 +5390,97 @@
               "s1.jomo.chai-home-recovery": true
             }
           }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-shenhua-warning",
+    "Title": "Shenhua's warning",
+    "Description": "The JOMO sleep routine selects argument zero on March 31 when bank bit 2:181 is clear. The original BEBF branch uses slots 60, 61 and 62. Story sleeps to the following morning after playback.",
+    "Summary": "Shenhua appears to Ryo in a dream shortly before the deadline.",
+    "NativeSources": [
+      {
+        "role": "original-warning-gate",
+        "locator": "disc1/SCENE/01/JOMO/MAPINFO.BIN#0x4fa12",
+        "sha256": "4af865fbb62a06e917d6625149f4bcf77fa6a6bba19b08b8433440f96712a2b9"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 JOMO AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || flag_set(\"story.s1.departure.completed\") || flag_set(\"story.s1.bad-ending.completed\") || flag_set(\"story.s1.shenhua-warning.completed\") || native_value(\"2:181\") != 0 || (game_hour() < 20 || game_hour() >= 24) || !actor_in_bounds(\"AKIR\", \"s1.jomo.shenhua-warning\") || game_day() < 6298 || game_day() > 6298>>\n    <<pass_trigger>>\n<<endif>>\n-> Sleep\n    <<jump Present>>\n-> Stay awake\n    <<complete>>\n===\ntitle: Present\n---\n<<start_activity \"s1.jomo.shenhua-warning.scene\">>\n<<advance_story_time \"s1.wait.morning\">>\n<<travel_story \"s1.home.bedroom-morning\">>\n<<set_native_value \"2:181\" 1>>\n<<set_flag \"story.s1.shenhua-warning.completed\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "JOMO",
+        "priority": 980
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JOMO",
+          "gameHour": 20,
+          "flags": {},
+          "actorPresence": {},
+          "gameDate": "1987-03-31",
+          "actorBounds": {
+            "AKIR": {
+              "s1.jomo.shenhua-warning": true
+            }
+          },
+          "optionSelections": [
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-bad-ending",
+    "Title": "Lan Di returns",
+    "Description": "The April 15 ending follows sleep on April 14. The original 01BEDA presentation plays on its own BETD stage. After Game Over the player returns to the pre-sleep position and calendar with the ending recorded. This recovery preserves the persistent character.",
+    "Summary": "Sleeping on April 14 leads to Lan Di's return to the Hazuki grounds.",
+    "NativeSources": [
+      {
+        "role": "original-bad-ending",
+        "locator": "disc1/SCENE/01/BETD/MAPINFO.BIN",
+        "sha256": "7bbf5413690ebbb26fe9f878f8b7a1ea064f571e1adfd5f4e325c2a0ffab4c5b"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 JOMO AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || flag_set(\"story.s1.departure.completed\") || flag_set(\"story.s1.bad-ending.completed\") || (game_hour() < 20 || game_hour() >= 24) || !actor_in_bounds(\"AKIR\", \"s1.jomo.bad-ending\") || game_day() < 6312 || game_day() > 6327>>\n    <<pass_trigger>>\n<<endif>>\n-> Sleep\n    <<jump Ending>>\n-> Stay awake\n    <<complete>>\n===\ntitle: Ending\n---\n<<start_activity \"s1.jomo.bad-ending.scene\">>\n-> Return to bedroom #presentation:game-over\n    <<set_flag \"story.s1.bad-ending.completed\">>\n    <<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "JOMO",
+        "priority": 981
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JOMO",
+          "gameHour": 20,
+          "flags": {},
+          "actorPresence": {},
+          "gameDate": "1987-04-14",
+          "actorBounds": {
+            "AKIR": {
+              "s1.jomo.bad-ending": true
+            }
+          },
+          "optionSelections": [
+            0,
+            0
+          ]
         }
       }
     ]
