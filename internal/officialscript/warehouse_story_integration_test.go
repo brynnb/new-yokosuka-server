@@ -73,12 +73,12 @@ func TestHarborWarehouseInvestigationAndNighttimeEntry(t *testing.T) {
 	}{
 		{"warehouse-eight-refusal", "s1.mfsy.warehouse-eight-front", "story.s1.warehouse-eight-refusal.completed", false, false},
 		{"warehouse-eight-window", "s1.mfsy.warehouse-eight-window", "story.s1.warehouse-eight-window.completed", true, false},
-		{"warehouse-eight-overheard", "", "story.s1.warehouse-eight-overheard.completed", false, false},
+		{"warehouse-eight-overheard", "s1.ms8s.warehouse-eight-overheard", "story.s1.warehouse-eight-overheard.completed", false, false},
 		{"old-district-day-gate", "s1.mfsy.old-district-day-gate", "story.s1.old-district-day-gate.completed", false, false},
 		{"old-district-night-entry", "s1.mfsy.old-district-night-entry", "story.s1.old-district-entry.completed", false, true},
 	} {
 		if step.slug == "old-district-day-gate" {
-			// Normal exploration returns to the harbor after the invoice.
+			// From the saved harbor exit, approach the Old Warehouse District.
 			if err = db.SaveLocation(ctx, character.ID, store.Location{WorldID: "mfsy", X: 118, Y: 0, Z: -12, ModeRevision: character.ModeRevision}, 0); err != nil {
 				t.Fatal(err)
 			}
@@ -106,7 +106,8 @@ func TestHarborWarehouseInvestigationAndNighttimeEntry(t *testing.T) {
 		if step.challenge {
 			hour = 19
 		}
-		facts := scriptevent.WorldFacts{GameHour: &hour, ActorBounds: map[string]map[string]bool{"AKIR": {
+		date := scriptevent.CalendarDate{Year: 1986, Month: 12, Day: 3}
+		facts := scriptevent.WorldFacts{GameHour: &hour, GameDate: &date, ActorBounds: map[string]map[string]bool{"AKIR": {
 			"s1.mfsy.warehouse-eight-front":    false,
 			"s1.mfsy.warehouse-eight-window":   false,
 			"s1.mfsy.old-district-day-gate":    false,
@@ -215,6 +216,9 @@ func TestHarborWarehouseInvestigationAndNighttimeEntry(t *testing.T) {
 		}
 		if step.choice && (state.Character.WorldID != "ms8s" || state.Character.X != -17 || state.Character.Y != 4.275000095367432 || state.Character.Z != 152.24000549316406) {
 			t.Fatal("window arrival not atomic/exact", state)
+		}
+		if step.slug == "warehouse-eight-overheard" && (state.Character.WorldID != "mfsy" || state.Character.X != -18.5 || state.Character.Y != 3.5999999046325684 || state.Character.Z != 153.60000610351562 || !state.Character.StoryFlags["notebook.s1.old-warehouse-eight"]) {
+			t.Fatal("office exit and notebook must settle together at MFSY/5", state)
 		}
 		if step.challenge && (state.Character.WorldID != "mksg" || state.Character.X != 17 || state.Character.Y != 0 || state.Character.Z != -15) {
 			t.Fatal("compound arrival not atomic/exact", state)
