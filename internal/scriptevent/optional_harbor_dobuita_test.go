@@ -19,6 +19,7 @@ func TestOptionalEncounterOutcomes(t *testing.T) {
 		name         string
 		hour         float64
 		flags, bits  []string
+		progress     map[string]float64
 		choice       int
 		inputs       []string
 		decline      bool
@@ -26,11 +27,30 @@ func TestOptionalEncounterOutcomes(t *testing.T) {
 		skipActivity string
 		effects      []string
 	}
+	const refusal = "story.s1.warehouse-eight-refusal.completed"
+	const refusalDay = "story.s1.warehouse-eight-refusal.day"
+	goroEffects := []string{"travel_story/s1.harbor.warehouse-eight-guard-entry", "set_native_value/2:192", "set_native_value/2:240", "set_flag/story.s1.goro-guard-distraction.completed"}
 	lunchEffects := []string{"set_native_value/2:798", "set_native_value/2:799", "set_flag/story.s1.hisaka-report.completed", "set_flag/story.s1.hisaka-lunches.completed"}
 	chapters := []struct {
 		slug, area, bounds string
 		cases              []scenario
 	}{
+		{"goro-guard-distraction", "MFSY", "s1.mfsy.goro-guard-distraction", []scenario{
+			{name: "no refusal", hour: 12, decline: true},
+			{name: "guard refused but no return home", hour: 12, bits: []string{"230"}, decline: true},
+			{name: "wake flag alone", hour: 12, bits: []string{"813"}, decline: true},
+			{name: "same day after refusal", hour: 20, flags: []string{refusal}, progress: map[string]float64{refusalDay: 6181}, decline: true},
+			{name: "next day after refusal", hour: 12, flags: []string{refusal}, progress: map[string]float64{refusalDay: 6180}, effects: goroEffects},
+			{name: "undated existing refusal", hour: 12, flags: []string{refusal}, effects: goroEffects},
+			{name: "native refusal and wake", hour: 12, bits: []string{"230", "813"}, effects: goroEffects},
+			{name: "already inside", hour: 12, bits: []string{"230", "813", "240"}, decline: true},
+			{name: "old rear window save", hour: 12, flags: []string{refusal, "story.s1.warehouse-eight-window.completed"}, decline: true},
+			{name: "invoice already heard", hour: 12, flags: []string{refusal, "story.s1.warehouse-eight-overheard.completed"}, decline: true},
+			{name: "completed distraction", hour: 12, flags: []string{refusal, "story.s1.goro-guard-distraction.completed"}, decline: true},
+			{name: "not now", hour: 12, bits: []string{"230", "813"}, choice: 1},
+			{name: "cancel before introduction", hour: 12, bits: []string{"230", "813"}, cancelAt: "s1.mfsy.goro-guard-intro.start"},
+			{name: "cancel during distraction", hour: 12, bits: []string{"230", "813"}, cancelAt: "s1.mfsy.goro-guard-distraction.scene"},
+		}},
 		{"fuku-translated-letter", "JOMO", "s1.jomo.fuku-translated-letter", []scenario{
 			{name: "without letter translation", hour: 12, bits: []string{"155"}, decline: true},
 			{name: "without gate encounter", hour: 12, bits: []string{"180"}, decline: true},
@@ -128,7 +148,7 @@ func TestOptionalEncounterOutcomes(t *testing.T) {
 					for _, flag := range c.flags {
 						flags[flag] = true
 					}
-					state := store.CharacterScriptState{PlayMode: store.StoryMode, OpeningCompleted: true, Flags: flags, NativeDialogue: &snapshot}
+					state := store.CharacterScriptState{PlayMode: store.StoryMode, OpeningCompleted: true, Flags: flags, Progress: c.progress, NativeDialogue: &snapshot}
 					repo := &memoryRepository{record: store.PublishedScriptEvent{RunID: 91, LeaseToken: "lease", VersionID: 34, EntryNode: "Start", Program: compiled.Program, Lines: compiled.Lines, State: state}}
 					engine, err := New(repo, bridge)
 					if err != nil {

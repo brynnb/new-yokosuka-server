@@ -1,5 +1,168 @@
 [
   {
+    "Slug": "story-s1-warehouse-eight-office",
+    "Title": "Warehouse No. 8 — upstairs invoice",
+    "Description": "Goro leaves Ryo on the ground floor. The native upstairs approach starts director 0x27284. Its ten recorded lines, completion bit 242 and MFSY entry 5 exit follow the original. The presentation holds the first key of ECAM 1106 and condenses the actor blocking.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc2/data/SCENE/02/STREAM/E1009B.AFS#AKIR/warehouse-eight-office",
+        "sha256": "8ea1d64e2c5ee20f563d2203cb7ca506480c0de845674f7a23771ffff47b9e6a"
+      },
+      {
+        "role": "warehouse-office-director",
+        "locator": "disc2/SCENE/02/MS8S/MAPINFO.BIN#0x25f8e,0x27284,0x28146,0x2815e",
+        "sha256": "0f0914b81f40fb73e87b073d955a1b9f5c46e4b094efeabf1215e3ea16e947c2"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 MS8S AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.goro-guard-distraction.completed\") || flag_set(\"story.s1.warehouse-eight-overheard.completed\") || native_value(\"2:242\") != 0 || !actor_in_bounds(\"AKIR\", \"s1.ms8s.warehouse-eight-office\")>>\n    <<pass_trigger>>\n<<endif>>\n<<play_sequence \"s1.ms8s.warehouse-eight-office.start\">>\nRyo Hazuki: I hear voices. Is someone there? #voice:E1009BA013 #speaker:AKIR #lip:srf1:BAkAAQUAAAQAAQgAAgQAAAsAAgYAAA0AAQYAAgUAAwkABAQABQYAAwUABQQABAMAAAEA\nTomohito Niizato: Would ya' look at this invoice...[br/]The address is wrong. #voice:E1009BB001 #speaker:TMHN #lip:srf1:AgIABQYABAcAAQUABQgABAYAAAQABQYABAoAAwgABQ0ABAwAAgYAAAwAAwMABAYABQcAAwQABQgABA4AAw8ABQ4ABAQAAwMAAgQAAAEA\nTsukasa Takagi: So it is. #voice:E1009BC001 #speaker:TKSA #lip:srf1:AAgABQUAAwUABQQABBwAAgYAAAkA\nTomohito Niizato: I've asked them a million times[br/]to get it right. #voice:E1009BB002 #speaker:TMHN #lip:srf1:BQ8ABAMAAgUABQ8AAwQABBIAAwkABAUABQ4ABAUAAgYABAUAAwUABAsABQgAAwkABQkABAcAAgkAAAEA\nTsukasa Takagi: Yeah, it says right here...[br/]Old Warehouse District. #voice:E1009BC002 #speaker:TKSA #lip:srf1:AAEAAgQABAUABQYABBIABQcABAYAAgkABAQABQcABAQAAxMAAQcABRUAAwQABAQAAgUABAgAAgQAAAUABQUABAcAAgoAAAEA\nTsukasa Takagi: What are they thinking? #voice:E1009BC003 #speaker:TKSA #lip:srf1:AgIAAwYABQgAAQQABAwAAgQABAkAAQQABA0AAQUAAAQA\nTomohito Niizato: Can you call over to the[br/]Old Warehouse No. 8? #voice:E1009BB003 #speaker:TMHN #lip:srf1:BAUAAwQABAQAAgYABQoAAxcABAsABQcAAQQAAxQABRUABAYAAwwABQQABAwAAgcAAAIA\nTsukasa Takagi: OK, got it. #voice:E1009BC004 #speaker:TKSA #lip:srf1:BQMAAwUABBMABQgABAkAAgQAAAEA\nRyo Hazuki: So there's another Warehouse No. 8? #voice:E1009BA014 #speaker:AKIR #lip:srf1:AAIAAgUAAQoAAwQAAgQAAQsAAwQAAQcAAwQAAQkABREABAQAAgQAAA0AAwQABAkAAgYAAAcA\nRyo Hazuki: I'll need to find the Old[br/]Warehouse District. #voice:E1009BA017 #speaker:AKIR #lip:srf1:AgMAAwUAAQYAAgQAAAwABQUAAQgABAkAAwUAAgUAAQoABAMABQYAAwcAAgQABAQAAgkABAUAAgkAAAEA\n<<play_sequence \"s1.ms8s.warehouse-eight-office.finish\">>\n<<travel_story \"s1.harbor.warehouse-eight-office-exit\">>\n<<set_native_value \"2:242\" 1>>\n<<set_flag \"story.s1.warehouse-eight-overheard.completed\">>\n<<set_flag \"notebook.s1.old-warehouse-eight\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MS8S",
+        "priority": 216
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MS8S",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.goro-guard-distraction.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.ms8s.warehouse-eight-office": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-goro-guard-distraction",
+    "Title": "Goro distracts the Warehouse No. 8 guards",
+    "Description": "MFSY 0x24926 requires 230 and 813 with 240 clear. Home dawn sets 813 after the guard refusal while the warehouse is still inaccessible. 0x26f18 checks the approach, 0x6d9c4 plays E1081, and GKYU/SEQDATA2 supplies all eight 01GAR lines before the original MS8S entry 1. Named Story receipts support older saves.",
+    "Summary": "Original noninteractive presentation; completion or explicit skip settles the personal milestone/notebook through Yarn. Cancellation or preparation failure settles nothing.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc2/data/SCENE/02/STREAM/E1081.AFS#AKIR/goro-guard-distraction",
+        "sha256": "b3dc88967b144b030e07bf82d68b30ce0cc2bb31978d58396ecd4b5514e6a0a4"
+      },
+      {
+        "role": "stage-and-entry",
+        "locator": "disc2/SCENE/02/MFSY/MAPINFO.BIN#0x24926,0x26f18,0x6d164,0x6d8b8",
+        "sha256": "53ccad493265183650bb00aae9189be66bd2564808dfc96483dcf1944f39d988"
+      },
+      {
+        "role": "original-cinematic",
+        "locator": "disc2/SCENE/02/MFSY/GKYU.PKS#SEQDATA2.AUTH",
+        "sha256": "03694e6a4fbbe42d3f20679361c695665be0d92c4fb90e14905ed334cc66a2b0"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || flag_set(\"story.s1.warehouse-eight-window.completed\") || flag_set(\"story.s1.warehouse-eight-overheard.completed\") || flag_set(\"story.s1.goro-guard-distraction.completed\") || native_value(\"2:240\") != 0 || !actor_in_bounds(\"AKIR\", \"s1.mfsy.goro-guard-distraction\") || (progress_value(\"story.s1.warehouse-eight-refusal.day\") > 0 && game_day() <= progress_value(\"story.s1.warehouse-eight-refusal.day\"))>>\n    <<pass_trigger>>\n<<endif>>\n<<if native_value(\"2:230\") == 0 && !flag_set(\"story.s1.warehouse-eight-refusal.completed\")>>\n<<pass_trigger>>\n<<endif>>\n<<if native_value(\"2:813\") == 0 && !flag_set(\"story.s1.warehouse-eight-refusal.completed\")>>\n<<pass_trigger>>\n<<endif>>\n-> Ask Goro for help\n    <<jump DistractGuards>>\n-> Not now\n    <<complete>>\n===\ntitle: DistractGuards\n---\n<<play_sequence \"s1.mfsy.goro-guard-intro.start\">>\n<<play_sequence \"s1.mfsy.goro-guard-intro.cue-e1081b001\">>\nGoro Mihashi: Hey Bro,[br/]What's up? #voice:E1081B001 #speaker:GORO #lip:srf1:BAcAAhkABAYABRwAAxoABAQAAgYABQsABAYAAgQABSYABAQAAAEA\n<<play_sequence \"s1.mfsy.goro-guard-intro.cue-e1081a001\">>\nRyo Hazuki: Not much, Goro...not much. #voice:E1081A001 #speaker:AKIR #lip:srf1:BAkABQgAAQYAAwQABQgABAQAAwgABQQAAwcAAgYAABUABAUABQkAAwYABQYABAYAAAwA\n<<play_sequence \"s1.mfsy.goro-guard-intro.cue-e1081b002\">>\nGoro Mihashi: If anything's bothering you,[br/]just tell your old pal Goro! #voice:E1081B002 #speaker:GORO #lip:srf1:AgQABAUAAggABAQABQUABAcAAQMABAgAAgQABAoAAgQAAQcAAwQABQkAARAAAgYAAQcAAAcABAcAAgQAAAQABQcABAoABQsABAkABQgAAwUAAgQABRIABAQAAwwAAQQAAAUA\n<<play_sequence \"s1.mfsy.goro-guard-intro.cue-e1081a002\">>\nRyo Hazuki: Well, I got a question for you. #voice:E1081A002 #speaker:AKIR #lip:srf1:AwUABQUAAwgAAQQAADEABQcABAQAAgUAAwYABQQABAYAAAYABQgAAgQAAAUABAgAAgUAAwYABAgAAgUAAAEA\n<<play_sequence \"s1.mfsy.goro-guard-intro.finish\">>\n<<start_activity \"s1.mfsy.goro-guard-distraction.scene\">>\n<<travel_story \"s1.harbor.warehouse-eight-guard-entry\">>\n<<set_native_value \"2:192\" 1>>\n<<set_native_value \"2:240\" 1>>\n<<set_flag \"story.s1.goro-guard-distraction.completed\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 325
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.warehouse-eight-refusal.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "progress": {
+            "story.s1.warehouse-eight-refusal.day": 6180
+          },
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.goro-guard-distraction": true
+            }
+          },
+          "optionSelections": [
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-yamagishi-mirror",
+    "Title": "Show Yamagishi the Phoenix Mirror",
+    "Description": "Target YAMA in the original park rectangle 08:30–18:59. The original INYO owner uses STEP 16.x through 18.x or 19.1; legacy Story saves use mirror ownership and the arcade outcome as boundary receipts. The credited original actors, cup, mirror grips, camera, soundtrack and English dialogue play in Sakuragaoka. Settlement retains the item and saves 817 once.",
+    "Summary": "Original noninteractive presentation; completion or explicit skip settles the personal milestone/notebook through Yarn. Cancellation or preparation failure settles nothing.",
+    "NativeSources": [
+      {
+        "role": "source-approach-and-one-time-receipt",
+        "locator": "disc2/SCENE/02/JD00/MAPINFO.BIN#0x5a33e,0x5dbdc,0x5dc20",
+        "sha256": "218dbd969148b157828e374d256cfd874e712069f7936b01c94b9eea906d178d"
+      },
+      {
+        "role": "original-archive",
+        "locator": "disc2/SCENE/02/JD00/INYO.PKS#SEQDATA7.AUTH,M_01INY.MOTN",
+        "sha256": "f99998a03194dbcc2fa7ccb83499f73ffe33532865795eef2b9a8ed460960638"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 JD00 YAMA\n---\n<<if play_mode() != \"story\" || !opening_completed() || !actor_present(\"YAMA\") || flag_set(\"story.s1.chai-arcade.completed\") || flag_set(\"story.s1.jimmy-interrogation.completed\") || (!has_item(\"phoenix_mirror\", 1) && native_value(\"2:290\") == 0) || flag_set(\"story.s1.yamagishi-mirror.completed\") || native_value(\"2:817\") != 0 || native_value(\"2:979\") != 0 || native_value(\"2:550\") != 0 || native_value(\"2:545\") != 0 || native_value(\"2:540\") != 0 || native_value(\"2:535\") != 0 || native_value(\"2:530\") != 0 || native_value(\"2:527\") != 0 || native_value(\"2:525\") != 0 || native_value(\"2:520\") != 0 || native_value(\"2:510\") != 0 || native_value(\"2:500\") != 0 || native_value(\"2:480\") != 0 || native_value(\"2:475\") != 0 || native_value(\"2:470\") != 0 || native_value(\"2:460\") != 0 || native_value(\"2:450\") != 0 || native_value(\"2:440\") != 0 || native_value(\"2:430\") != 0 || native_value(\"2:420\") != 0 || native_value(\"2:415\") != 0 || native_value(\"2:410\") != 0 || native_value(\"2:400\") != 0 || native_value(\"2:395\") != 0 || native_value(\"2:390\") != 0 || (game_hour() < 8.5 || game_hour() >= 19) || !actor_in_bounds(\"AKIR\", \"s1.jd00.yamagishi-mirror\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Show Yamagishi the Phoenix Mirror\n    <<jump Present>>\n-> Not now\n    <<complete>>\n===\ntitle: Present\n---\n<<start_activity \"s1.jd00.yamagishi-mirror.scene\">>\n<<set_native_value \"2:817\" 1>>\n<<set_flag \"story.s1.yamagishi-mirror.completed\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "talk",
+        "area": "JD00",
+        "actor": "YAMA",
+        "priority": 345
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JD00",
+          "gameHour": 10,
+          "flags": {},
+          "inventory": {
+            "phoenix_mirror": 1
+          },
+          "actorPresence": {
+            "YAMA": true
+          },
+          "actorBounds": {
+            "AKIR": {
+              "s1.jd00.yamagishi-mirror": true
+            }
+          },
+          "optionSelections": [
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-fuku-translated-letter",
     "Title": "Show Fuku-san the translated letter",
     "Description": "Original JOMO 0x8c6d2 requires 180 and 155, and excludes 190 and 751. Legacy earned translation and gate receipts also satisfy the original prerequisites. Slot 34 animates the hand-held memo.",
@@ -114,7 +277,7 @@
         "sha256": "e3987fabdb4f66562d8274c26ee4e219a3d12046e1d3e3200cacdcf289cea0ca"
       }
     ],
-    "SourceText": "title: Start\ntags: adaptation story disc1 JHD0 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.first-dojo.completed\") || flag_set(\"story.s1.mysterious-scroll-pickup.completed\") || native_value(\"2:548\") != 0 || !actor_in_bounds(\"AKIR\", \"s1.jhd0.mysterious-scroll-pickup\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Look behind the dojo plaque\n    <<jump Discover>>\n-> Leave it\n    <<complete>>\n===\ntitle: Discover\n---\n<<play_sequence \"s1.jhd0.mysterious-scroll-reveal.start\">>\n<<play_sequence \"s1.jhd0.mysterious-scroll-reveal.cue-e1011a006\">>\nRyo Hazuki: What's this? #voice:E1011A006 #speaker:AKIR #lip:srf1:AwgAAgQAAAYAAQQAAAoAAgUAAAMA\n<<play_sequence \"s1.jhd0.mysterious-scroll-reveal.cue-e1011a102\">>\nRyo Hazuki: What's this doing here...? #voice:E1011A102 #speaker:AKIR #lip:srf1:AQQAAAkABAUAAgYAAAUAAQYAAwYAAQUAAgQABAsAAgYAAAUA\n<<play_sequence \"s1.jhd0.mysterious-scroll-reveal.finish\">>\n<<set_native_value \"2:548\" 1>>\n<<set_native_value \"2:903\" 1>>\n<<give_item \"mysterious_scroll\" 1>>\n<<set_flag \"story.s1.mysterious-scroll-pickup.completed\">>\n<<complete>>\n\n===\n",
+    "SourceText": "title: Start\ntags: adaptation story disc1 JHD0 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.first-dojo.completed\") || flag_set(\"story.s1.mysterious-scroll-pickup.completed\") || native_value(\"2:548\") != 0 || !actor_in_bounds(\"AKIR\", \"s1.jhd0.mysterious-scroll-pickup\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Look behind the dojo plaque\n    <<jump Discover>>\n-> Leave it\n    <<complete>>\n===\ntitle: Discover\n---\n<<play_sequence \"s1.jhd0.mysterious-scroll-reveal-stool.start\">>\n<<play_sequence \"s1.jhd0.mysterious-scroll-reveal-stool.finish\">>\n<<play_sequence \"s1.jhd0.mysterious-scroll-reveal.start\">>\n<<play_sequence \"s1.jhd0.mysterious-scroll-reveal.cue-e1011a006\">>\nRyo Hazuki: What's this? #voice:E1011A006 #speaker:AKIR #lip:srf1:AwgAAgQAAAYAAQQAAAoAAgUAAAMA\n<<play_sequence \"s1.jhd0.mysterious-scroll-reveal.cue-e1011a102\">>\nRyo Hazuki: What's this doing here...? #voice:E1011A102 #speaker:AKIR #lip:srf1:AQQAAAkABAUAAgYAAAUAAQYAAwYAAQUAAgQABAsAAgYAAAUA\n<<play_sequence \"s1.jhd0.mysterious-scroll-reveal.finish\">>\n<<set_native_value \"2:548\" 1>>\n<<set_native_value \"2:903\" 1>>\n<<give_item \"mysterious_scroll\" 1>>\n<<set_flag \"story.s1.mysterious-scroll-pickup.completed\">>\n<<complete>>\n\n===\n",
     "Triggers": [
       {
         "nodeId": "Start",
@@ -7939,9 +8102,14 @@
         "role": "dialogue",
         "locator": "disc2/data/SCENE/02/STREAM/SA1035.AFS#KEBG/warehouse-eight-refusal",
         "sha256": "dee7142cb2edd33a4b0e46c653c25aa1f8ac855b10e5f28c039f664448f79b2c"
+      },
+      {
+        "role": "original-guard-refusal",
+        "locator": "disc2/SCENE/02/MFSY/MAPINFO.BIN#0x54568,0x54cae",
+        "sha256": "53ccad493265183650bb00aae9189be66bd2564808dfc96483dcf1944f39d988"
       }
     ],
-    "SourceText": "title: Start\ntags: adaptation story disc2 MFSY KEBG\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.goro-harbor.completed\") || flag_set(\"story.s1.warehouse-eight-refusal.completed\") || !actor_in_bounds(\"AKIR\", \"s1.mfsy.warehouse-eight-front\")>>\n    <<pass_trigger>>\n<<endif>>\n<<play_sequence \"s1.mfsy.warehouse-eight-refusal.start\">>\nShozo Kuga: Hey you! #voice:SA1035B001 #speaker:KEBG #lip:srf1:AAEABAsAAgwABAcAAxEAAQcAAAMA\nShozo Kuga: Hey! You're not authorized! #voice:SA1035B003 #speaker:KEBG #lip:srf1:AgIABAQAAgoAABEAAgQABAgAAwUABQoAAwwABREABAYAAQQAAgQAAAYA\nShozo Kuga: This is a prohibited area. #voice:SA1035B004 #speaker:KEBG #lip:srf1:AAIAAQQAAgUABQgABAcAAwQABB8ABQQABA8ABQUABAUAAAEA\nShozo Kuga: Get out now! #voice:SA1035B005 #speaker:KEBG #lip:srf1:BRcAAQQABAYABRAAAwkAAgMAAAEA\nRyo Hazuki: I wonder if there's another way in? #voice:SA1035A001 #speaker:AKIR #lip:srf1:BQQAAQUAAwYAAQMAAA0AAQUAAgUAAQUABQQAAwYAAgQABQMABA8AAgYAAAUA\n<<play_sequence \"s1.mfsy.warehouse-eight-refusal.finish\">>\n<<set_flag \"story.s1.warehouse-eight-refusal.completed\">>\n<<set_flag \"notebook.s1.warehouse-eight-rear\">>\n<<complete>>\n===\n",
+    "SourceText": "title: Start\ntags: adaptation story disc2 MFSY KEBG\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.goro-harbor.completed\") || flag_set(\"story.s1.warehouse-eight-refusal.completed\") || !actor_in_bounds(\"AKIR\", \"s1.mfsy.warehouse-eight-front\")>>\n    <<pass_trigger>>\n<<endif>>\n<<play_sequence \"s1.mfsy.warehouse-eight-refusal.start\">>\nShozo Kuga: Hey you! #voice:SA1035B001 #speaker:KEBG #lip:srf1:AAEABAsAAgwABAcAAxEAAQcAAAMA\nShozo Kuga: Hey! You're not authorized! #voice:SA1035B003 #speaker:KEBG #lip:srf1:AgIABAQAAgoAABEAAgQABAgAAwUABQoAAwwABREABAYAAQQAAgQAAAYA\nShozo Kuga: This is a prohibited area. #voice:SA1035B004 #speaker:KEBG #lip:srf1:AAIAAQQAAgUABQgABAcAAwQABB8ABQQABA8ABQUABAUAAAEA\nShozo Kuga: Get out now! #voice:SA1035B005 #speaker:KEBG #lip:srf1:BRcAAQQABAYABRAAAwkAAgMAAAEA\nRyo Hazuki: I wonder if there's another way in? #voice:SA1035A001 #speaker:AKIR #lip:srf1:BQQAAQUAAwYAAQMAAA0AAQUAAgUAAQUABQQAAwYAAgQABQMABA8AAgYAAAUA\n<<play_sequence \"s1.mfsy.warehouse-eight-refusal.finish\">>\n<<set_native_value \"2:230\" 1>>\n<<record_game_day \"story.s1.warehouse-eight-refusal.day\">>\n<<set_flag \"story.s1.warehouse-eight-refusal.completed\">>\n<<set_flag \"notebook.s1.warehouse-eight-rear\">>\n<<complete>>\n===\n",
     "Triggers": [
       {
         "nodeId": "Start",
@@ -7963,6 +8131,7 @@
             "story.s1.goro-harbor.completed": true
           },
           "actorPresence": {},
+          "gameDate": "1986-12-04",
           "actorBounds": {
             "AKIR": {
               "s1.mfsy.warehouse-eight-front": true
@@ -7987,9 +8156,14 @@
         "role": "motion-archive",
         "locator": "disc2/SCENE/02/MFSY/MBUI.PKS#M_0153A.MOTN",
         "sha256": "2bca65f726a8b939a7a0bb8c8b0fbb4b2bd49faab64000150ee42f8ecf9193b3"
+      },
+      {
+        "role": "original-window-entry",
+        "locator": "disc2/SCENE/02/MFSY/MAPINFO.BIN#0x72a14,0x72d1a",
+        "sha256": "53ccad493265183650bb00aae9189be66bd2564808dfc96483dcf1944f39d988"
       }
     ],
-    "SourceText": "title: Start\ntags: adaptation story disc2 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.warehouse-eight-refusal.completed\") || flag_set(\"story.s1.warehouse-eight-window.completed\") || !actor_in_bounds(\"AKIR\", \"s1.mfsy.warehouse-eight-window\")>>\n    <<pass_trigger>>\n<<endif>>\n<<play_sequence \"s1.mfsy.warehouse-eight-window-inspect.start\">>\nRyo Hazuki: How can I get inside here? #voice:E1009BA001 #speaker:AKIR #lip:srf1:AAMABQoABAoAAgQABAYAAQYAAgcABQUABAYAAggABAgABQQABAgAAAEA\n<<play_sequence \"s1.mfsy.warehouse-eight-window-inspect.finish\">>\n-> Climb through the rear window\n    <<jump Climb>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: Climb\n---\n<<play_sequence \"s1.mfsy.warehouse-eight-climb.start\">>\n<<play_sequence \"s1.mfsy.warehouse-eight-climb.finish\">>\n<<travel_story \"s1.harbor.warehouse-eight-office\">>\n<<set_flag \"story.s1.warehouse-eight-window.completed\">>\n<<complete>>\n\n===\n",
+    "SourceText": "title: Start\ntags: adaptation story disc2 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.warehouse-eight-refusal.completed\") || flag_set(\"story.s1.goro-guard-distraction.completed\") || flag_set(\"story.s1.warehouse-eight-overheard.completed\") || flag_set(\"story.s1.warehouse-eight-window.completed\") || native_value(\"2:240\") != 0 || !actor_in_bounds(\"AKIR\", \"s1.mfsy.warehouse-eight-window\")>>\n    <<pass_trigger>>\n<<endif>>\n<<play_sequence \"s1.mfsy.warehouse-eight-window-inspect.start\">>\nRyo Hazuki: How can I get inside here? #voice:E1009BA001 #speaker:AKIR #lip:srf1:AAMABQoABAoAAgQABAYAAQYAAgcABQUABAYAAggABAgABQQABAgAAAEA\n<<play_sequence \"s1.mfsy.warehouse-eight-window-inspect.finish\">>\n-> Climb through the rear window\n    <<jump Climb>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: Climb\n---\n<<play_sequence \"s1.mfsy.warehouse-eight-climb.start\">>\n<<play_sequence \"s1.mfsy.warehouse-eight-climb.finish\">>\n<<travel_story \"s1.harbor.warehouse-eight-office\">>\n<<set_native_value \"2:240\" 1>>\n<<set_flag \"story.s1.warehouse-eight-window.completed\">>\n<<complete>>\n\n===\n",
     "Triggers": [
       {
         "nodeId": "Start",
