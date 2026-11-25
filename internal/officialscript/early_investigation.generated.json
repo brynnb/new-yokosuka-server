@@ -1,5 +1,203 @@
 [
   {
+    "Slug": "story-s1-fuku-translated-letter",
+    "Title": "Show Fuku-san the translated letter",
+    "Description": "Original JOMO 0x8c6d2 requires 180 and 155, and excludes 190 and 751. Legacy earned translation and gate receipts also satisfy the original prerequisites. Slot 34 animates the hand-held memo.",
+    "Summary": "Original noninteractive presentation; completion or explicit skip settles the personal milestone/notebook through Yarn. Cancellation or preparation failure settles nothing.",
+    "NativeSources": [
+      {
+        "role": "original-cinematic",
+        "locator": "disc1/SCENE/01/JOMO/MAPINFO.BIN#AUTH/0xb22f8/01MEM/0x8c6d2/0x6ce90/slot34",
+        "sha256": "4af865fbb62a06e917d6625149f4bcf77fa6a6bba19b08b8433440f96712a2b9"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 JOMO AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || flag_set(\"story.s1.master-chen-phone.completed\") || flag_set(\"story.s1.fuku-translated-letter.completed\") || native_value(\"2:190\") != 0 || native_value(\"2:751\") != 0 || !actor_in_bounds(\"AKIR\", \"s1.jomo.fuku-translated-letter\")>>\n    <<pass_trigger>>\n<<endif>>\n<<if (native_value(\"2:180\") == 0 && !flag_set(\"story.s1.xia-letter-translation.completed\")) || (native_value(\"2:155\") == 0 && !flag_set(\"story.s1.fuku-letter-gate.completed\"))>>\n<<pass_trigger>>\n<<endif>>\n-> Show Fuku-san the translated letter\n    <<jump ShowLetter>>\n-> Not now\n    <<complete>>\n===\ntitle: ShowLetter\n---\n<<start_activity \"s1.jomo.fuku-translated-letter.scene\">>\n<<set_native_value \"2:751\" 1>>\n<<set_flag \"story.s1.fuku-translated-letter.completed\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "JOMO",
+        "priority": 287
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JOMO",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.xia-letter-translation.completed": true,
+            "story.s1.fuku-letter-gate.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.jomo.fuku-translated-letter": true
+            }
+          },
+          "optionSelections": [
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-fuku-after-jimmy",
+    "Title": "Talk to Fuku-san about the trip",
+    "Description": "The original home resolver reads evening time, 400, 410 and 780 and selects JOMO entry 34, slot 41. The named Jimmy-interrogation and first Goro job-lead receipts preserve earlier saves. Story offers the encounter on returning through the hall.",
+    "Summary": "Original noninteractive presentation; completion or explicit skip settles the personal milestone/notebook through Yarn. Cancellation or preparation failure settles nothing.",
+    "NativeSources": [
+      {
+        "role": "original-cinematic",
+        "locator": "disc3/SCENE/03/JOMO/MAPINFO.BIN#AUTH/0xaa6fc/01JIB/JOMO-entry34/0x78b50/slot41",
+        "sha256": "43c613a944cc021e26793193826cf6e7dde57cd5f55ce1bfa9c1e41ce33c9c89"
+      },
+      {
+        "role": "original-evening-gate",
+        "locator": "disc3/SCENE/03/JOMO/MAPINFO.BIN#0x8b2b8,0x8b32c,0x8b3c6,0x8b462,0x8d098",
+        "sha256": "43c613a944cc021e26793193826cf6e7dde57cd5f55ce1bfa9c1e41ce33c9c89"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc3 JOMO AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || flag_set(\"story.s1.goro-job-lead.completed\") || flag_set(\"story.s1.fuku-after-jimmy.completed\") || native_value(\"2:410\") != 0 || native_value(\"2:780\") != 0 || (game_hour() < 19 || game_hour() >= 24) || !actor_in_bounds(\"AKIR\", \"s1.jomo.fuku-after-jimmy\")>>\n    <<pass_trigger>>\n<<endif>>\n<<if native_value(\"2:400\") == 0 && !flag_set(\"story.s1.jimmy-interrogation.completed\")>>\n<<pass_trigger>>\n<<endif>>\n-> Talk to Fuku-san about the trip\n    <<jump TalkToFuku>>\n-> Not now\n    <<complete>>\n===\ntitle: TalkToFuku\n---\n<<start_activity \"s1.jomo.fuku-after-jimmy.scene\">>\n<<set_native_value \"2:780\" 1>>\n<<set_flag \"story.s1.fuku-after-jimmy.completed\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "JOMO",
+        "priority": 286
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JOMO",
+          "gameHour": 19,
+          "flags": {
+            "story.s1.jimmy-interrogation.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.jomo.fuku-after-jimmy": true
+            }
+          },
+          "optionSelections": [
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-mysterious-scroll-pickup",
+    "Title": "The scroll behind the dojo plaque",
+    "Description": "Original JHD0 discovery motion, stool, plaque and scroll models, six camera cuts, wrist transfer, two E1011 lines and possession writes. Picking the plaque condenses fetching the box. Its lift and lower movement is adapted.",
+    "Summary": "Look behind the dojo plaque to find the mysterious scroll. Ryo keeps it in his inventory.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc1/data/SCENE/01/STREAM/E1011.AFS#AKIR/mysterious-scroll-pickup",
+        "sha256": "d1f34d30d74f1ea72af533c2e80aa177c95572087debfd27acac5c3dc6432aac"
+      },
+      {
+        "role": "dojo-scroll-discovery",
+        "locator": "disc1/SCENE/01/JHD0/MAPINFO.BIN#0x36a82-0x37838",
+        "sha256": "e3987fabdb4f66562d8274c26ee4e219a3d12046e1d3e3200cacdcf289cea0ca"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 JHD0 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.first-dojo.completed\") || flag_set(\"story.s1.mysterious-scroll-pickup.completed\") || native_value(\"2:548\") != 0 || !actor_in_bounds(\"AKIR\", \"s1.jhd0.mysterious-scroll-pickup\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Look behind the dojo plaque\n    <<jump Discover>>\n-> Leave it\n    <<complete>>\n===\ntitle: Discover\n---\n<<play_sequence \"s1.jhd0.mysterious-scroll-reveal.start\">>\n<<play_sequence \"s1.jhd0.mysterious-scroll-reveal.cue-e1011a006\">>\nRyo Hazuki: What's this? #voice:E1011A006 #speaker:AKIR #lip:srf1:AwgAAgQAAAYAAQQAAAoAAgUAAAMA\n<<play_sequence \"s1.jhd0.mysterious-scroll-reveal.cue-e1011a102\">>\nRyo Hazuki: What's this doing here...? #voice:E1011A102 #speaker:AKIR #lip:srf1:AQQAAAkABAUAAgYAAAUAAQYAAwYAAQUAAgQABAsAAgYAAAUA\n<<play_sequence \"s1.jhd0.mysterious-scroll-reveal.finish\">>\n<<set_native_value \"2:548\" 1>>\n<<set_native_value \"2:903\" 1>>\n<<give_item \"mysterious_scroll\" 1>>\n<<set_flag \"story.s1.mysterious-scroll-pickup.completed\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "use",
+        "area": "JHD0",
+        "object": "GART",
+        "priority": 249
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JHD0",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.first-dojo.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.jhd0.mysterious-scroll-pickup": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-poetry-translation",
+    "Title": "Gui Zhang reads the mysterious scroll",
+    "Description": "Original MK80 motions, cameras, scroll models and SA1109 speech. MS08 ownership and read-once selector use personal state. The invitation is adapted for Story.",
+    "Summary": "Gui Zhang reads the Fierce Tiger poem. Ryo keeps the scroll and returns to the old warehouse district gate.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc2/data/SCENE/02/STREAM/SA1109.AFS#AKIR/poetry-translation",
+        "sha256": "3b0aeb0b5b5a21037970ac84a0ebb1f6fc1bc5bca124d76669823f0690633695"
+      },
+      {
+        "role": "warehouse-reading-owner",
+        "locator": "disc2/SCENE/02/MK80/MAPINFO.BIN#0x2c00-0x2ce0,0x3d10-0x4ffe",
+        "sha256": "a7199bfad279dc3737acb90bfc9bd7579f674fc5257a747b4e0fc402e612ba59"
+      },
+      {
+        "role": "warehouse-scroll-selector",
+        "locator": "disc3/SCENE/03/MS08/MAPINFO.BIN#0x2555c-0x25706,0x2848e-0x28568",
+        "sha256": "fdcdeae0525fe2b596d8e67be322bde40ccb9b7c6ea13d2d673e14ba7ef39b07"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 MS08 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.master-chen.completed\") || (!has_item(\"mysterious_scroll\", 1) && native_value(\"2:548\") == 0) || flag_set(\"story.s1.poetry-translation.completed\") || native_value(\"2:547\") != 0>>\n    <<pass_trigger>>\n<<endif>>\n-> Ask Gui Zhang to read the mysterious scroll\n    <<jump ReadPoem>>\n-> Not now\n    <<complete>>\n===\ntitle: ReadPoem\n---\n<<play_sequence \"s1.ms08.poetry-reading.start\">>\n<<play_sequence \"s1.ms08.poetry-reading.cue-sa1109a001\">>\nRyo Hazuki: Can I ask you something? #voice:SA1109A001 #speaker:AKIR #lip:srf1:BAkABQUABAUABQUABAcAAhQAAQUAAAQAAQkAAAYA\n<<play_sequence \"s1.ms08.poetry-reading.cue-sa1109b001\">>\nChen Gui Zhang: What is it? #voice:SA1109B001 #speaker:KISY #lip:srf1:AwgABAcAAg8AAAUA\n<<play_sequence \"s1.ms08.poetry-reading.cue-sa1109a002\">>\nRyo Hazuki: Could you translate this for me? #voice:SA1109A002 #speaker:AKIR #lip:srf1:BAMAAgoAAAYAAwUAAQYAAgYABAUAAgUABAUAAgcAAAUAAwYAAQQABAcAAgQAAAEA\n<<play_sequence \"s1.ms08.poetry-reading.cue-sa1109b002\">>\nChen Gui Zhang: A scroll...and it's in Chinese... #voice:SA1109B002 #speaker:KISY #lip:srf1:BAMAAgoABQQAAQQAAwkABQgABAYAAAwAAQUABAUAAgoAAQQAAgYABQUAAQcABAYAAhMAAAIA\n<<play_sequence \"s1.ms08.poetry-reading.cue-sa1109b003\">>\nChen Gui Zhang: Oh Fierce Tiger. #voice:SA1109B003 #speaker:KISY #lip:srf1:AxMABQcABAYAABAAAgQABAgAAgYAAAQABQgAAQ8AAAIA\n<<play_sequence \"s1.ms08.poetry-reading.cue-sa1109b004\">>\nChen Gui Zhang: Thou are ruler of the forest,[br/]the bravest of character. #voice:SA1109B004 #speaker:KISY #lip:srf1:AAUABQcAAwcABQYAARIABQgABAQAAgYAAAUAAwkABAcAAgYAACUAAQoAAwQABAUAAgkAAAwAAgUABQgABAYAAAUAAQQAAAMA\n<<play_sequence \"s1.ms08.poetry-reading.cue-sa1109b005\">>\nChen Gui Zhang: As tranquil as the most[br/]majestic of mountains. #voice:SA1109B005 #speaker:KISY #lip:srf1:BAQAAg0ABAoAAgQAAQUAAwUAAQQAAA0AAgkAAQUAAwYAAgQAAAUAAQcAAgUABQYABAYAAgQAAQgABAMABQYAAQQABQUAAwYAAggAAAEA\n<<play_sequence \"s1.ms08.poetry-reading.cue-sa1109b006\">>\nChen Gui Zhang: As swift as a bolt of lightning. #voice:SA1109B006 #speaker:KISY #lip:srf1:AgEABQQAAhAAAQQABAgAAgYAAB8ABAQAAgUAAQUAAAQAAwoAAgYAAQQABQcABAUAAgQABAkAAgMAAAEA\n<<play_sequence \"s1.ms08.poetry-reading.cue-sa1109b007\">>\nChen Gui Zhang: As violent as an earthquake[br/]jolting the great earth. #voice:SA1109B007 #speaker:KISY #lip:srf1:AQQAAggAAwQABQoAAwQABQwABAYAAggAAQcAAAUAAQUAAAgABQYABAYAAgYAABAAAQQAAgYAAwQAAgQABAkAAgUAAQQABAgAAQYABAQAAgkAAAEA\n<<play_sequence \"s1.ms08.poetry-reading.cue-sa1109b008\">>\nChen Gui Zhang: Show no mercy, with twin fangs strike,[br/]and rush up Moon Mountain. #voice:SA1109B008 #speaker:KISY #lip:srf1:AAEAAgkAAwYABAcAAwUAAQYABQgAAgYABAcAAgYAACIAAwQAAgUAAAQAAQ0AAgcABAkABQUAAgUAAAMABQkABAQAAggAACoABAUAAwUAAQQABQQABAQAAggABQYABAUAAQUAAwUABAgABQwAAggAAAkA\n<<play_sequence \"s1.ms08.poetry-reading.cue-sa1109b009\">>\nChen Gui Zhang: Striking fear in all, nary[br/]a soul challenge thee. #voice:SA1109B009 #speaker:KISY #lip:srf1:AAEAAgUAAAQABQUABAYAAQkAAAgABAkAAQQABAgABRAABAgAAwQABAUAAQQABAgAAg0ABQQAAwsABQQABAYAAAkAAgQABQoAAwUAAgUABQQABAoAAgcAAAEA\n<<play_sequence \"s1.ms08.poetry-reading.cue-sa1109b010\">>\nChen Gui Zhang: It's a secret Poetry... #voice:SA1109B010 #speaker:KISY #lip:srf1:AAYAAg0AAQkAAAQAAwgAAgcABAsAAgIAAAEA\n<<play_sequence \"s1.ms08.poetry-reading.cue-sa1109a003\">>\nRyo Hazuki: Secret? #voice:SA1109A003 #speaker:AKIR #lip:srf1:AAIAAgYABAUAAgUABAUAAgkAAAEA\n<<play_sequence \"s1.ms08.poetry-reading.cue-sa1109b011\">>\nChen Gui Zhang: To maintain secrecy, the[br/]technique is written in Poetry form. #voice:SA1109B011 #speaker:KISY #lip:srf1:AgUAAQQABAcAAQQAAAUABAgAAgcABAQAAgQAAQQABAUAAgYABAkAAgYAAA8ABAUAAgQABAkAAgQABAcAAg0AAQUAAAUAAQQABAQAAQUAAAcAAwYABA0AAgQAAAQAAwsAAQcAAAYA\n<<play_sequence \"s1.ms08.poetry-reading.cue-sa1109b012\">>\nChen Gui Zhang: Only one who's received the master's[br/]verbal instruction, can #voice:SA1109B012 #speaker:KISY #lip:srf1:AwQAAQ4AAwkABQYAAgYABAQAAgsABAcAAgUAAQgABQkAAgUABAkAAQUABQQAAREAAAUABAQAAQQAAgcAAQgAAAQABQkAAQQAAAMA\n<<play_sequence \"s1.ms08.poetry-reading.cue-sa1109b013\">>\nChen Gui Zhang: ...understand its meaning. #voice:SA1109B013 #speaker:KISY #lip:srf1:AgEAAQUABAUAAgcAAAQABQwABAUAAgYAAQQABBAAAgQAAAEA\n<<play_sequence \"s1.ms08.poetry-reading.cue-sa1109a004\">>\nRyo Hazuki: Why did my father have it? #voice:SA1109A004 #speaker:AKIR #lip:srf1:AwYABAcAAQUAAwYABAMAAgYAAAUAAwgAAQcABQ0ABAYAAAsA\n<<play_sequence \"s1.ms08.poetry-reading.cue-sa1109b014\">>\nChen Gui Zhang: No idea...but I'd assume[br/]if he had the scroll then... #voice:SA1109B014 #speaker:KISY #lip:srf1:Aw0ABAUAAgkABAwAAgYAACkAAwcABQcABAUAAgsABAUAAwYAAQQABA8ABQcAAQcAAgcAAAQABQQAAw8ABQQABAUAAQYAAAIA\n<<play_sequence \"s1.ms08.poetry-reading.cue-sa1109b015\">>\nChen Gui Zhang: he received instruction from[br/]the original master. #voice:SA1109B015 #speaker:KISY #lip:srf1:AgYAAQQABQQAAgcABAQAAggAAQcAAAUABAcAAgkAAQUABQUABAUAAQUAAgUABAQAAQYABAUAAgoAAwQAAQQABQoABAkABQQABAIAAAEA\n<<play_sequence \"s1.ms08.poetry-reading.cue-sa1109a005\">>\nRyo Hazuki: My father... #voice:SA1109A005 #speaker:AKIR #lip:srf1:AwMABQgABAgAAwQABQYABAUABQgAAAEA\n<<play_sequence \"s1.ms08.poetry-reading.cue-sa1109b016\">>\nChen Gui Zhang: I'd hold onto this... #voice:SA1109B016 #speaker:KISY #lip:srf1:BQYABAUABQQAAwYAAQQABQkAAgQAAAQABAgAAgsAAAQA\n<<play_sequence \"s1.ms08.poetry-reading.cue-sa1109b017\">>\nChen Gui Zhang: Perhaps someday you will meet[br/]the master who wrote this. #voice:SA1109B017 #speaker:KISY #lip:srf1:AgIABQQABAQABQoAAgcAAA0AAgUABQUAAQUAAwQABA0AAgYAAAwAAgcAAwUABAYAAgUAAQcABQkABAsAAQoAAwcAAgUABAsAAgQAAAUA\n<<play_sequence \"s1.ms08.poetry-reading.cue-sa1109a006\">>\nRyo Hazuki: Thanks. Sorry to bother you. #voice:SA1109A006 #speaker:AKIR #lip:srf1:AgMABAUAAQQAAggAABUAAgkABQQABAUAAQYABQQAAQYABAwAAgMAAAEA\n<<play_sequence \"s1.ms08.poetry-reading.finish\">>\n// Existing Story inventory and imported native possession converge on this receipt.\n<<if !has_item(\"mysterious_scroll\", 1)>>\n    <<give_item \"mysterious_scroll\" 1>>\n<<endif>>\n<<set_native_value \"2:548\" 1>>\n<<set_native_value \"2:547\" 1>>\n<<set_flag \"story.s1.poetry-translation.completed\">>\n<<travel_story \"s1.harbor.old-district-gate\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "automatic",
+        "area": "MS08",
+        "priority": 639
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MS08",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.master-chen.completed": true
+          },
+          "inventory": {
+            "mysterious_scroll": 1
+          },
+          "actorPresence": {}
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-mai-alley",
     "Title": "Confront Mai’s companions",
     "Description": "Disc 2 MFSY encounter with six timed prompts across the original attempts, two knockout films and separate victory/report outcomes.",
@@ -192,16 +390,26 @@
   {
     "Slug": "story-s1-hisaka-report",
     "Title": "Report back to Hisaka",
-    "Description": "Original HISA stand activities and original outcome flags. Older Story saves can qualify with the earned warehouse guard conversation.",
+    "Description": "On an earned Mai alley win, Hisaka’s report continues through the BENTO delivery, the overheard guard shift and the return to Hisaka. Completion settles both original bits.",
     "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
     "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc2/data/SCENE/02/STREAM/E1061.AFS#AKIR/hisaka-report",
+        "sha256": "f73cb4156b68c447d17e91f1c98ad719c35089b1b70f022f7da6ad75d678ae42"
+      },
       {
         "role": "hisaka-stand-owner",
         "locator": "disc2/SCENE/02/MFSY/MAPINFO.BIN#0x24b60,0x26708",
         "sha256": "53ccad493265183650bb00aae9189be66bd2564808dfc96483dcf1944f39d988"
+      },
+      {
+        "role": "lunch-delivery-owner",
+        "locator": "disc2/SCENE/02/MFSY/MAPINFO.BIN#0x266e0,0x26abc,0x6867c,0x67866,0x26b14",
+        "sha256": "53ccad493265183650bb00aae9189be66bd2564808dfc96483dcf1944f39d988"
       }
     ],
-    "SourceText": "title: Start\ntags: adaptation story disc2 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || flag_set(\"story.s1.master-chen.completed\") || flag_set(\"story.s1.hisaka-report.completed\") || (game_hour() < 0 || game_hour() >= 19.016666666666666) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.hisaka-report\")>>\n    <<pass_trigger>>\n<<endif>>\n<<if native_value(\"2:249\") == 0 || native_value(\"2:824\") != 0 || native_value(\"2:913\") != 0 || native_value(\"2:798\") != 0 || native_value(\"2:260\") != 0>>\n<<pass_trigger>>\n<<endif>>\n<<start_activity \"s1.mfsy.hisaka-report.scene\">>\n<<set_native_value \"2:799\" 1>>\n<<set_flag \"story.s1.hisaka-report.completed\">>\n<<complete>>\n\n===\n",
+    "SourceText": "title: Start\ntags: adaptation story disc2 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || flag_set(\"story.s1.master-chen.completed\") || flag_set(\"story.s1.hisaka-lunches.completed\") || (game_hour() < 0 || game_hour() >= 19.016666666666666) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.hisaka-report\")>>\n    <<pass_trigger>>\n<<endif>>\n<<if native_value(\"2:249\") == 0 || native_value(\"2:824\") != 0 || native_value(\"2:913\") != 0 || native_value(\"2:798\") != 0 || native_value(\"2:260\") != 0>>\n<<pass_trigger>>\n<<endif>>\n// Older Story saves may have already played the stand report and saved 799.\n<<if !flag_set(\"story.s1.hisaka-report.completed\") || native_value(\"2:799\") == 0>>\n<<start_activity \"s1.mfsy.hisaka-report.scene\">>\n<<endif>>\n<<play_sequence \"s1.mfsy.hisaka-lunch.approach.start\">>\n<<play_sequence \"s1.mfsy.hisaka-lunch.approach.finish\">>\n<<play_sequence \"s1.mfsy.hisaka-lunch.delivery.start\">>\nRyo Hazuki: Excuse me.[br/]Hokuhoku Lunches. #voice:E1061A001 #speaker:AKIR #lip:srf1:AggABAQAAgQABBMAAgYAAAsAAwYAAgQAAwYAAgQAAQYABQUAAQQABAcAAgcAAAQA\nTadashi Akita: Ah...you. #voice:E1061B001 #speaker:KEBA #lip:srf1:AAEAAQ4AAAoAAg4AAQ0AAAYA\nRyo Hazuki: I have a delivery...[br/]Twelve lunches. #voice:E1061A002 #speaker:AKIR #lip:srf1:BRAAAwQAAQ8AAwQABBQAAgYAAAQAAwgAAgQAAwUABQQAAgQABAcAAgYAAAUA\nTadashi Akita: Uh...yeah. Just put them there. #voice:E1061B002 #speaker:KEBA #lip:srf1:AQkAAhAABAUAAgMAABcAAgoAAAYAAQ4AAgYABAoAAgUAAAEA\nRyo Hazuki: OK. #voice:E1061A003 #speaker:AKIR #lip:srf1:BQMABAwAAgEAAAEA\n<<play_sequence \"s1.mfsy.hisaka-lunch.delivery.finish\">>\n<<play_sequence \"s1.mfsy.hisaka-lunch.handover.start\">>\n<<play_sequence \"s1.mfsy.hisaka-lunch.handover.finish\">>\n<<play_sequence \"s1.mfsy.hisaka-lunch.overhear.start\">>\nYoshio Yamagata: You're on duty in the[br/]New Warehouse District from 8 p.m. too? #voice:E1061C001 #speaker:KEBC #lip:srf1:AAEABAUABREAAwkABAQAAQcABAcAARYAAwcAAQQAAwcAAgUAAAQAAwQAAgQAAQoAAAQAAwUABAkAAgUAAxAAAgQAAw0AAAEA\nHirotaka Chiba: Yeah. #voice:E1061D001 #speaker:KEBD #lip:srf1:AwMABAkABREAAwUAAggAAAEA\nYoshio Yamagata: Man, guess we'll be short-handed[br/]here again. #voice:E1061C002 #speaker:KEBC #lip:srf1:AgMABQQAAw8ABAQABQYABAUAAwkABAQAAgoAAwsABQUAAQUABQQAAw8AAQUAAw4ABQQAAwkAAgUAAAEA\nYoshio Yamagata: As if night shift isn't busy enough. #voice:E1061C003 #speaker:KEBC #lip:srf1:AAIAAwYAAgQAAwQABQQABAUABQkAAwYABQQABAYAAgcABAMAAyIAAgQAAwoAAQUAAwYAAgYAAAgA\n<<play_sequence \"s1.mfsy.hisaka-lunch.overhear.finish\">>\n<<play_sequence \"s1.mfsy.hisaka-lunch.leave.start\">>\nTadashi Akita: Hey. You're still here?[br/]If you're done, go on, get out. #voice:E1061B003 #speaker:KEBA #lip:srf1:BAQAAg0AAB4AAhEAAQQAAgoABAsAAgYAABkAAhAAAAQAAwUAASMAAAYAAgYABAkABQQAAQgAAAUA\nRyo Hazuki: Yes... #voice:E1061A004 #speaker:AKIR #lip:srf1:BAcAAgYAAAoA\nRyo Hazuki: Between 8 and 9 p.m.,[br/]that's my chance. #voice:E1061A005 #speaker:AKIR #lip:srf1:AgMAAAUAAQQABAgAAgQABAUAAgQAAQoABQcABAQAAQQAAAgAAgQABAkAAgYAACMABAMAAggABQkAAgcABQQABAYAAAsA\n<<play_sequence \"s1.mfsy.hisaka-lunch.leave.finish\">>\n<<play_sequence \"s1.mfsy.hisaka-lunch.return.start\">>\nRyo Hazuki: Hisaka-san, I'm done. #voice:E1061A006 #speaker:AKIR #lip:srf1:BAQAAgQABQUABAYAAAYABQkABAYAAA4ABQQABAUABQcABAQAAQQAAAMA\nHisaka Sawano: Have any trouble finding it? #voice:E1061E001 #speaker:HISA #lip:srf1:AAUABQYABAsAAgUABQcAAwUAAggABQgABAsABQUABAQAAAIA\nRyo Hazuki: Not really. #voice:E1061A007 #speaker:AKIR #lip:srf1:AQMABQcAAQkAAwYABAcAAgEAAAIA\nHisaka Sawano: You've been a big help. #voice:E1061E002 #speaker:HISA #lip:srf1:AQMAAgUABAQAAgUABQYABAUAAggABQMABAkAAgQABQQABAQABQwAAwYAAgUAAAEA\nHisaka Sawano: Thank you, Ryo. #voice:E1061E003 #speaker:HISA #lip:srf1:BAgAAQQAAAQABAsABQkAAwUAAgIAAAEA\nRyo Hazuki: Anytime. #voice:E1061A008 #speaker:AKIR #lip:srf1:BA4ABQoAAwQAAgQAAAEA\n<<play_sequence \"s1.mfsy.hisaka-lunch.return.finish\">>\n<<set_native_value \"2:798\" 1>>\n<<set_native_value \"2:799\" 1>>\n<<set_flag \"story.s1.hisaka-report.completed\">>\n<<set_flag \"story.s1.hisaka-lunches.completed\">>\n<<complete>>\n\n===\n",
     "Triggers": [
       {
         "nodeId": "Start",
@@ -5322,9 +5530,14 @@
         "role": "original-job-referral",
         "locator": "disc3/SCENE/03/MFSY/GOROCOOP.PKS#SEQDATA1.AUTH",
         "sha256": "23073336078302cec958cdedb84443428f1e6f64ca2126e311fd5dd7ea9312a1"
+      },
+      {
+        "role": "original-quest-flag",
+        "locator": "disc3/SCENE/03/MFSY/MAPINFO.BIN#0x26bc8",
+        "sha256": "adc993ac9fbca4b039a99d3d44f64840d428a7a5540651902c52d96076a98d88"
       }
     ],
-    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.jimmy-interrogation.completed\") || flag_set(\"story.s1.goro-job-lead.completed\") || (game_hour() < 8.5 || game_hour() >= 20) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.goro-job-lead\")>>\n    <<pass_trigger>>\n<<endif>>\n<<start_activity \"s1.mfsy.goro-job-lead.scene\">>\n<<record_game_day \"story.s1.harbor-job-promise.day\">>\n<<set_flag \"story.s1.goro-job-lead.completed\">>\n<<set_flag \"notebook.s1.harbor-job-promise\">>\n<<complete>>\n===\n",
+    "SourceText": "title: Start\ntags: adaptation story disc3 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.jimmy-interrogation.completed\") || flag_set(\"story.s1.goro-job-lead.completed\") || (game_hour() < 8.5 || game_hour() >= 20) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.goro-job-lead\")>>\n    <<pass_trigger>>\n<<endif>>\n<<start_activity \"s1.mfsy.goro-job-lead.scene\">>\n<<set_native_value \"2:410\" 1>>\n<<record_game_day \"story.s1.harbor-job-promise.day\">>\n<<set_flag \"story.s1.goro-job-lead.completed\">>\n<<set_flag \"notebook.s1.harbor-job-promise\">>\n<<complete>>\n===\n",
     "Triggers": [
       {
         "nodeId": "Start",
@@ -5507,9 +5720,14 @@
         "role": "original-english-voices",
         "locator": "disc3/SCENE/03/ARAR/A0174.AFS",
         "sha256": "ea45785153858b21fc78df9aee666252aadb6cabb8682bc2e7e8c862576307c2"
+      },
+      {
+        "role": "original-quest-flag",
+        "locator": "disc2/SCENE/02/D000/MAPINFO.BIN#0x618a6,0x618be",
+        "sha256": "58f1bc5d5bf8eedd2641544944e33bb25c20999945de52775ff679e87f98a884"
       }
     ],
-    "SourceText": "title: Start\ntags: adaptation story disc2 DAZA AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.jimmy-chase.completed\") || flag_set(\"story.s1.jimmy-interrogation.completed\") || !actor_in_bounds(\"AKIR\", \"s1.daza.jimmy-interrogation\")>>\n    <<pass_trigger>>\n<<endif>>\n<<start_activity \"s1.daza.jimmy-interrogation.scene\">>\n<<set_flag \"story.s1.jimmy-interrogation.completed\">>\n<<set_flag \"notebook.s1.jimmy-mad-angels\">>\n<<complete>>\n===\n",
+    "SourceText": "title: Start\ntags: adaptation story disc2 DAZA AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.jimmy-chase.completed\") || flag_set(\"story.s1.jimmy-interrogation.completed\") || !actor_in_bounds(\"AKIR\", \"s1.daza.jimmy-interrogation\")>>\n    <<pass_trigger>>\n<<endif>>\n<<start_activity \"s1.daza.jimmy-interrogation.scene\">>\n<<set_native_value \"2:400\" 1>>\n<<set_flag \"story.s1.jimmy-interrogation.completed\">>\n<<set_flag \"notebook.s1.jimmy-mad-angels\">>\n<<complete>>\n===\n",
     "Triggers": [
       {
         "nodeId": "Start",
@@ -8000,9 +8218,14 @@
         "role": "dialogue",
         "locator": "disc1/data/SCENE/01/STREAM/E1032.AFS#AKIR/master-chen-phone-dobuita",
         "sha256": "d896882c41c36aa48881e806cf3932badc87563a99a5007b7ef511cbc82e7180"
+      },
+      {
+        "role": "original-quest-flag",
+        "locator": "disc1/SCENE/01/D000/MAPINFO.BIN#0x2f71c",
+        "sha256": "7712f3ae8c9e154b3831bc8d8af31ebc135f35d930ae50c503a65e3af34e9b7e"
       }
     ],
-    "SourceText": "title: Start\ntags: adaptation story disc1 D000 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.xia-letter-translation.completed\") || !has_item(\"chinese_letter\", 1) || flag_set(\"story.s1.master-chen-phone.completed\") || !actor_in_bounds(\"AKIR\", \"s1.d000.master-chen-phone\")>>\n    <<pass_trigger>>\n<<endif>>\n// Reviewed template: the producer resolves original SRF voice references,\n// shared scene identifiers and effects before the ordinary Yarn compiler runs.\n-> Call 0468-61-5647\n    <<jump Dial>>\n-> Leave the telephone\n    <<jump Done>>\n===\ntitle: Dial\n---\n<<play_sequence \"s1.d000.master-chen-phone.start\">>\nRyo Hazuki: Hello... #voice:E1032A034 #speaker:AKIR #lip:srf1:AAIABQQAAQQAAw0AAQQAAAIA\nVoice on Telephone: Yes. #voice:E1032H001 #speaker:PHON #lip:srf1:AAIABAcAAQYABQQABAYAABAA\n<<set $heaven = random_integer(0, 1)>>\n<<if $heaven == 0>>\n    Voice on Telephone: Father's Heaven. #voice:E1032H009 #speaker:PHON #lip:srf1:AAMAAwcAAQkABAYAAREAAAMAAQYAAAgA\n    -> Nine Dragons\n        Ryo Hazuki: Nine Dragons. #voice:E1032A040 #speaker:AKIR #lip:srf1:AgIABAQABQsABAgAAQYAAAQABQkABBUAAgYAAAMA\n        <<jump Earth>>\n    -> Comrades\n        Ryo Hazuki: Comrades. #voice:E1032A041 #speaker:AKIR #lip:srf1:AgEABQYAAQQABQkAAQQAAAwA\n        <<jump Wrong>>\n    -> Mother's Earth\n        Ryo Hazuki: Mother's Earth. #voice:E1032A042 #speaker:AKIR #lip:srf1:AwgABQcABAQAAwQAAgYAAAcABQoABAYAAAQA\n        <<jump Wrong>>\n    -> Father's Heaven\n        Ryo Hazuki: Father's Heaven. #voice:E1032A043 #speaker:AKIR #lip:srf1:AwUABQQAAQcAAwYAAgcAAAQABAQABQ0ABAcAAgMAAAEA\n        <<jump Wrong>>\n<<else>>\n    Voice on Telephone: Nine Dragons. #voice:E1032H004 #speaker:PHON #lip:srf1:AAEAAwgAAQMAAwoAAgQAARAAAAQAAQQAAwcAAgYAAAYA\n    -> Father's Heaven\n        Ryo Hazuki: Father's Heaven. #voice:E1032A043 #speaker:AKIR #lip:srf1:AwUABQQAAQcAAwYAAgcAAAQABAQABQ0ABAcAAgMAAAEA\n        <<jump Earth>>\n    -> Comrades\n        Ryo Hazuki: Comrades. #voice:E1032A041 #speaker:AKIR #lip:srf1:AgEABQYAAQQABQkAAQQAAAwA\n        <<jump Wrong>>\n    -> Mother's Earth\n        Ryo Hazuki: Mother's Earth. #voice:E1032A042 #speaker:AKIR #lip:srf1:AwgABQcABAQAAwQAAgYAAAcABQoABAYAAAQA\n        <<jump Wrong>>\n    -> Nine Dragons\n        Ryo Hazuki: Nine Dragons. #voice:E1032A040 #speaker:AKIR #lip:srf1:AgIABAQABQsABAgAAQYAAAQABQkABBUAAgYAAAMA\n        <<jump Wrong>>\n<<endif>>\n===\ntitle: Earth\n---\n<<set $earth = random_integer(0, 1)>>\n<<if $earth == 0>>\n    Voice on Telephone: Mother's Earth. #voice:E1032H005 #speaker:PHON #lip:srf1:AwYAAgYAAQgABAUAAQQAAwQAAQkAABIA\n    -> Comrades\n        Ryo Hazuki: Comrades. #voice:E1032A041 #speaker:AKIR #lip:srf1:AgEABQYAAQQABQkAAQQAAAwA\n        <<jump Success>>\n    -> Nine Dragons\n        Ryo Hazuki: Nine Dragons. #voice:E1032A040 #speaker:AKIR #lip:srf1:AgIABAQABQsABAgAAQYAAAQABQkABBUAAgYAAAMA\n        <<jump Wrong>>\n    -> Father's Heaven\n        Ryo Hazuki: Father's Heaven. #voice:E1032A043 #speaker:AKIR #lip:srf1:AwUABQQAAQcAAwYAAgcAAAQABAQABQ0ABAcAAgMAAAEA\n        <<jump Wrong>>\n    -> Mother's Earth\n        Ryo Hazuki: Mother's Earth. #voice:E1032A042 #speaker:AKIR #lip:srf1:AwgABQcABAQAAwQAAgYAAAcABQoABAYAAAQA\n        <<jump Wrong>>\n<<else>>\n    Voice on Telephone: Comrades. #voice:E1032H006 #speaker:PHON #lip:srf1:BQYAAwwAAQ4AAAgABQQABAIAAAEA\n    -> Mother's Earth\n        Ryo Hazuki: Mother's Earth. #voice:E1032A042 #speaker:AKIR #lip:srf1:AwgABQcABAQAAwQAAgYAAAcABQoABAYAAAQA\n        <<jump Success>>\n    -> Nine Dragons\n        Ryo Hazuki: Nine Dragons. #voice:E1032A040 #speaker:AKIR #lip:srf1:AgIABAQABQsABAgAAQYAAAQABQkABBUAAgYAAAMA\n        <<jump Wrong>>\n    -> Father's Heaven\n        Ryo Hazuki: Father's Heaven. #voice:E1032A043 #speaker:AKIR #lip:srf1:AwUABQQAAQcAAwYAAgcAAAQABAQABQ0ABAcAAgMAAAEA\n        <<jump Wrong>>\n    -> Comrades\n        Ryo Hazuki: Comrades. #voice:E1032A041 #speaker:AKIR #lip:srf1:AgEABQYAAQQABQkAAQQAAAwA\n        <<jump Wrong>>\n<<endif>>\n===\ntitle: Wrong\n---\nVoice on Telephone: You. Who are you? #voice:E1032H008 #speaker:PHON #lip:srf1:AAMABAYAAQ8AAwQAAgYAABkAAQQAAwwAAQYABAsAAgYAAAkA\nRyo Hazuki: It's wrong... #voice:E1032A045 #speaker:AKIR #lip:srf1:BAMAAggAAQYABQ8AAQQAAAcA\n<<play_sequence \"s1.d000.master-chen-phone.finish\">>\n-> Try again\n    <<jump Dial>>\n-> Leave the telephone\n    <<jump Done>>\n===\ntitle: Success\n---\nVoice on Telephone: Warehouse No. 8. #voice:E1032H007 #speaker:PHON #lip:srf1:AAEAAwcAAQ4AAwYABQUABAQAAQUAAwUAAQcAAAQABAcAAgYAAAoA\nRyo Hazuki: Warehouse No. 8? #voice:E1032A048 #speaker:AKIR #lip:srf1:AAEAAwUABRIAAgQAAAYAAQUABQUABAUAAgUAAA8A\nRyo Hazuki: That's Warehouse No. 8. #voice:E1032A051 #speaker:AKIR #lip:srf1:AAMAAQUABQYABAQAAgUAAQYABQ8AAgYAAwYABQUABAQAAgkAAA8A\n<<play_sequence \"s1.d000.master-chen-phone.finish\">>\n<<set_flag \"story.s1.master-chen-phone.completed\">>\n<<set_flag \"notebook.s1.warehouse-eight-phone\">>\n<<complete>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
+    "SourceText": "title: Start\ntags: adaptation story disc1 D000 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.xia-letter-translation.completed\") || !has_item(\"chinese_letter\", 1) || flag_set(\"story.s1.master-chen-phone.completed\") || !actor_in_bounds(\"AKIR\", \"s1.d000.master-chen-phone\")>>\n    <<pass_trigger>>\n<<endif>>\n// Reviewed template: the producer resolves original SRF voice references,\n// shared scene identifiers and effects before the ordinary Yarn compiler runs.\n-> Call 0468-61-5647\n    <<jump Dial>>\n-> Leave the telephone\n    <<jump Done>>\n===\ntitle: Dial\n---\n<<play_sequence \"s1.d000.master-chen-phone.start\">>\nRyo Hazuki: Hello... #voice:E1032A034 #speaker:AKIR #lip:srf1:AAIABQQAAQQAAw0AAQQAAAIA\nVoice on Telephone: Yes. #voice:E1032H001 #speaker:PHON #lip:srf1:AAIABAcAAQYABQQABAYAABAA\n<<set $heaven = random_integer(0, 1)>>\n<<if $heaven == 0>>\n    Voice on Telephone: Father's Heaven. #voice:E1032H009 #speaker:PHON #lip:srf1:AAMAAwcAAQkABAYAAREAAAMAAQYAAAgA\n    -> Nine Dragons\n        Ryo Hazuki: Nine Dragons. #voice:E1032A040 #speaker:AKIR #lip:srf1:AgIABAQABQsABAgAAQYAAAQABQkABBUAAgYAAAMA\n        <<jump Earth>>\n    -> Comrades\n        Ryo Hazuki: Comrades. #voice:E1032A041 #speaker:AKIR #lip:srf1:AgEABQYAAQQABQkAAQQAAAwA\n        <<jump Wrong>>\n    -> Mother's Earth\n        Ryo Hazuki: Mother's Earth. #voice:E1032A042 #speaker:AKIR #lip:srf1:AwgABQcABAQAAwQAAgYAAAcABQoABAYAAAQA\n        <<jump Wrong>>\n    -> Father's Heaven\n        Ryo Hazuki: Father's Heaven. #voice:E1032A043 #speaker:AKIR #lip:srf1:AwUABQQAAQcAAwYAAgcAAAQABAQABQ0ABAcAAgMAAAEA\n        <<jump Wrong>>\n<<else>>\n    Voice on Telephone: Nine Dragons. #voice:E1032H004 #speaker:PHON #lip:srf1:AAEAAwgAAQMAAwoAAgQAARAAAAQAAQQAAwcAAgYAAAYA\n    -> Father's Heaven\n        Ryo Hazuki: Father's Heaven. #voice:E1032A043 #speaker:AKIR #lip:srf1:AwUABQQAAQcAAwYAAgcAAAQABAQABQ0ABAcAAgMAAAEA\n        <<jump Earth>>\n    -> Comrades\n        Ryo Hazuki: Comrades. #voice:E1032A041 #speaker:AKIR #lip:srf1:AgEABQYAAQQABQkAAQQAAAwA\n        <<jump Wrong>>\n    -> Mother's Earth\n        Ryo Hazuki: Mother's Earth. #voice:E1032A042 #speaker:AKIR #lip:srf1:AwgABQcABAQAAwQAAgYAAAcABQoABAYAAAQA\n        <<jump Wrong>>\n    -> Nine Dragons\n        Ryo Hazuki: Nine Dragons. #voice:E1032A040 #speaker:AKIR #lip:srf1:AgIABAQABQsABAgAAQYAAAQABQkABBUAAgYAAAMA\n        <<jump Wrong>>\n<<endif>>\n===\ntitle: Earth\n---\n<<set $earth = random_integer(0, 1)>>\n<<if $earth == 0>>\n    Voice on Telephone: Mother's Earth. #voice:E1032H005 #speaker:PHON #lip:srf1:AwYAAgYAAQgABAUAAQQAAwQAAQkAABIA\n    -> Comrades\n        Ryo Hazuki: Comrades. #voice:E1032A041 #speaker:AKIR #lip:srf1:AgEABQYAAQQABQkAAQQAAAwA\n        <<jump Success>>\n    -> Nine Dragons\n        Ryo Hazuki: Nine Dragons. #voice:E1032A040 #speaker:AKIR #lip:srf1:AgIABAQABQsABAgAAQYAAAQABQkABBUAAgYAAAMA\n        <<jump Wrong>>\n    -> Father's Heaven\n        Ryo Hazuki: Father's Heaven. #voice:E1032A043 #speaker:AKIR #lip:srf1:AwUABQQAAQcAAwYAAgcAAAQABAQABQ0ABAcAAgMAAAEA\n        <<jump Wrong>>\n    -> Mother's Earth\n        Ryo Hazuki: Mother's Earth. #voice:E1032A042 #speaker:AKIR #lip:srf1:AwgABQcABAQAAwQAAgYAAAcABQoABAYAAAQA\n        <<jump Wrong>>\n<<else>>\n    Voice on Telephone: Comrades. #voice:E1032H006 #speaker:PHON #lip:srf1:BQYAAwwAAQ4AAAgABQQABAIAAAEA\n    -> Mother's Earth\n        Ryo Hazuki: Mother's Earth. #voice:E1032A042 #speaker:AKIR #lip:srf1:AwgABQcABAQAAwQAAgYAAAcABQoABAYAAAQA\n        <<jump Success>>\n    -> Nine Dragons\n        Ryo Hazuki: Nine Dragons. #voice:E1032A040 #speaker:AKIR #lip:srf1:AgIABAQABQsABAgAAQYAAAQABQkABBUAAgYAAAMA\n        <<jump Wrong>>\n    -> Father's Heaven\n        Ryo Hazuki: Father's Heaven. #voice:E1032A043 #speaker:AKIR #lip:srf1:AwUABQQAAQcAAwYAAgcAAAQABAQABQ0ABAcAAgMAAAEA\n        <<jump Wrong>>\n    -> Comrades\n        Ryo Hazuki: Comrades. #voice:E1032A041 #speaker:AKIR #lip:srf1:AgEABQYAAQQABQkAAQQAAAwA\n        <<jump Wrong>>\n<<endif>>\n===\ntitle: Wrong\n---\nVoice on Telephone: You. Who are you? #voice:E1032H008 #speaker:PHON #lip:srf1:AAMABAYAAQ8AAwQAAgYAABkAAQQAAwwAAQYABAsAAgYAAAkA\nRyo Hazuki: It's wrong... #voice:E1032A045 #speaker:AKIR #lip:srf1:BAMAAggAAQYABQ8AAQQAAAcA\n<<play_sequence \"s1.d000.master-chen-phone.finish\">>\n-> Try again\n    <<jump Dial>>\n-> Leave the telephone\n    <<jump Done>>\n===\ntitle: Success\n---\nVoice on Telephone: Warehouse No. 8. #voice:E1032H007 #speaker:PHON #lip:srf1:AAEAAwcAAQ4AAwYABQUABAQAAQUAAwUAAQcAAAQABAcAAgYAAAoA\nRyo Hazuki: Warehouse No. 8? #voice:E1032A048 #speaker:AKIR #lip:srf1:AAEAAwUABRIAAgQAAAYAAQUABQUABAUAAgUAAA8A\nRyo Hazuki: That's Warehouse No. 8. #voice:E1032A051 #speaker:AKIR #lip:srf1:AAMAAQUABQYABAQAAgUAAQYABQ8AAgYAAwYABQUABAQAAgkAAA8A\n<<play_sequence \"s1.d000.master-chen-phone.finish\">>\n<<set_native_value \"2:190\" 1>>\n<<set_flag \"story.s1.master-chen-phone.completed\">>\n<<set_flag \"notebook.s1.warehouse-eight-phone\">>\n<<complete>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
     "Triggers": [
       {
         "nodeId": "Start",
@@ -8056,9 +8279,14 @@
         "role": "dialogue",
         "locator": "disc1/data/SCENE/01/STREAM/E1032.AFS#AKIR/master-chen-phone-home",
         "sha256": "d896882c41c36aa48881e806cf3932badc87563a99a5007b7ef511cbc82e7180"
+      },
+      {
+        "role": "original-quest-flag",
+        "locator": "disc1/SCENE/01/JOMO/MAPINFO.BIN#0x1f334",
+        "sha256": "4af865fbb62a06e917d6625149f4bcf77fa6a6bba19b08b8433440f96712a2b9"
       }
     ],
-    "SourceText": "title: Start\ntags: adaptation story disc1 JOMO AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.xia-letter-translation.completed\") || !has_item(\"chinese_letter\", 1) || flag_set(\"story.s1.master-chen-phone.completed\") || !actor_in_bounds(\"AKIR\", \"s1.jomo.master-chen-phone\")>>\n    <<pass_trigger>>\n<<endif>>\n// Reviewed template: the producer resolves original SRF voice references,\n// shared scene identifiers and effects before the ordinary Yarn compiler runs.\n-> Call 0468-61-5647\n    <<jump Dial>>\n-> Leave the telephone\n    <<jump Done>>\n===\ntitle: Dial\n---\n<<play_sequence \"s1.jomo.master-chen-phone.start\">>\nRyo Hazuki: Hello... #voice:E1032A034 #speaker:AKIR #lip:srf1:AAIABQQAAQQAAw0AAQQAAAIA\nVoice on Telephone: Yes. #voice:E1032H001 #speaker:PHON #lip:srf1:AAIABAcAAQYABQQABAYAABAA\n<<set $heaven = random_integer(0, 1)>>\n<<if $heaven == 0>>\n    Voice on Telephone: Father's Heaven. #voice:E1032H009 #speaker:PHON #lip:srf1:AAMAAwcAAQkABAYAAREAAAMAAQYAAAgA\n    -> Nine Dragons\n        Ryo Hazuki: Nine Dragons. #voice:E1032A040 #speaker:AKIR #lip:srf1:AgIABAQABQsABAgAAQYAAAQABQkABBUAAgYAAAMA\n        <<jump Earth>>\n    -> Comrades\n        Ryo Hazuki: Comrades. #voice:E1032A041 #speaker:AKIR #lip:srf1:AgEABQYAAQQABQkAAQQAAAwA\n        <<jump Wrong>>\n    -> Mother's Earth\n        Ryo Hazuki: Mother's Earth. #voice:E1032A042 #speaker:AKIR #lip:srf1:AwgABQcABAQAAwQAAgYAAAcABQoABAYAAAQA\n        <<jump Wrong>>\n    -> Father's Heaven\n        Ryo Hazuki: Father's Heaven. #voice:E1032A043 #speaker:AKIR #lip:srf1:AwUABQQAAQcAAwYAAgcAAAQABAQABQ0ABAcAAgMAAAEA\n        <<jump Wrong>>\n<<else>>\n    Voice on Telephone: Nine Dragons. #voice:E1032H004 #speaker:PHON #lip:srf1:AAEAAwgAAQMAAwoAAgQAARAAAAQAAQQAAwcAAgYAAAYA\n    -> Father's Heaven\n        Ryo Hazuki: Father's Heaven. #voice:E1032A043 #speaker:AKIR #lip:srf1:AwUABQQAAQcAAwYAAgcAAAQABAQABQ0ABAcAAgMAAAEA\n        <<jump Earth>>\n    -> Comrades\n        Ryo Hazuki: Comrades. #voice:E1032A041 #speaker:AKIR #lip:srf1:AgEABQYAAQQABQkAAQQAAAwA\n        <<jump Wrong>>\n    -> Mother's Earth\n        Ryo Hazuki: Mother's Earth. #voice:E1032A042 #speaker:AKIR #lip:srf1:AwgABQcABAQAAwQAAgYAAAcABQoABAYAAAQA\n        <<jump Wrong>>\n    -> Nine Dragons\n        Ryo Hazuki: Nine Dragons. #voice:E1032A040 #speaker:AKIR #lip:srf1:AgIABAQABQsABAgAAQYAAAQABQkABBUAAgYAAAMA\n        <<jump Wrong>>\n<<endif>>\n===\ntitle: Earth\n---\n<<set $earth = random_integer(0, 1)>>\n<<if $earth == 0>>\n    Voice on Telephone: Mother's Earth. #voice:E1032H005 #speaker:PHON #lip:srf1:AwYAAgYAAQgABAUAAQQAAwQAAQkAABIA\n    -> Comrades\n        Ryo Hazuki: Comrades. #voice:E1032A041 #speaker:AKIR #lip:srf1:AgEABQYAAQQABQkAAQQAAAwA\n        <<jump Success>>\n    -> Nine Dragons\n        Ryo Hazuki: Nine Dragons. #voice:E1032A040 #speaker:AKIR #lip:srf1:AgIABAQABQsABAgAAQYAAAQABQkABBUAAgYAAAMA\n        <<jump Wrong>>\n    -> Father's Heaven\n        Ryo Hazuki: Father's Heaven. #voice:E1032A043 #speaker:AKIR #lip:srf1:AwUABQQAAQcAAwYAAgcAAAQABAQABQ0ABAcAAgMAAAEA\n        <<jump Wrong>>\n    -> Mother's Earth\n        Ryo Hazuki: Mother's Earth. #voice:E1032A042 #speaker:AKIR #lip:srf1:AwgABQcABAQAAwQAAgYAAAcABQoABAYAAAQA\n        <<jump Wrong>>\n<<else>>\n    Voice on Telephone: Comrades. #voice:E1032H006 #speaker:PHON #lip:srf1:BQYAAwwAAQ4AAAgABQQABAIAAAEA\n    -> Mother's Earth\n        Ryo Hazuki: Mother's Earth. #voice:E1032A042 #speaker:AKIR #lip:srf1:AwgABQcABAQAAwQAAgYAAAcABQoABAYAAAQA\n        <<jump Success>>\n    -> Nine Dragons\n        Ryo Hazuki: Nine Dragons. #voice:E1032A040 #speaker:AKIR #lip:srf1:AgIABAQABQsABAgAAQYAAAQABQkABBUAAgYAAAMA\n        <<jump Wrong>>\n    -> Father's Heaven\n        Ryo Hazuki: Father's Heaven. #voice:E1032A043 #speaker:AKIR #lip:srf1:AwUABQQAAQcAAwYAAgcAAAQABAQABQ0ABAcAAgMAAAEA\n        <<jump Wrong>>\n    -> Comrades\n        Ryo Hazuki: Comrades. #voice:E1032A041 #speaker:AKIR #lip:srf1:AgEABQYAAQQABQkAAQQAAAwA\n        <<jump Wrong>>\n<<endif>>\n===\ntitle: Wrong\n---\nVoice on Telephone: You. Who are you? #voice:E1032H008 #speaker:PHON #lip:srf1:AAMABAYAAQ8AAwQAAgYAABkAAQQAAwwAAQYABAsAAgYAAAkA\nRyo Hazuki: It's wrong... #voice:E1032A045 #speaker:AKIR #lip:srf1:BAMAAggAAQYABQ8AAQQAAAcA\n<<play_sequence \"s1.jomo.master-chen-phone.finish\">>\n-> Try again\n    <<jump Dial>>\n-> Leave the telephone\n    <<jump Done>>\n===\ntitle: Success\n---\nVoice on Telephone: Warehouse No. 8. #voice:E1032H007 #speaker:PHON #lip:srf1:AAEAAwcAAQ4AAwYABQUABAQAAQUAAwUAAQcAAAQABAcAAgYAAAoA\nRyo Hazuki: Warehouse No. 8? #voice:E1032A048 #speaker:AKIR #lip:srf1:AAEAAwUABRIAAgQAAAYAAQUABQUABAUAAgUAAA8A\nRyo Hazuki: That's Warehouse No. 8. #voice:E1032A051 #speaker:AKIR #lip:srf1:AAMAAQUABQYABAQAAgUAAQYABQ8AAgYAAwYABQUABAQAAgkAAA8A\n<<play_sequence \"s1.jomo.master-chen-phone.finish\">>\n<<set_flag \"story.s1.master-chen-phone.completed\">>\n<<set_flag \"notebook.s1.warehouse-eight-phone\">>\n<<complete>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
+    "SourceText": "title: Start\ntags: adaptation story disc1 JOMO AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.xia-letter-translation.completed\") || !has_item(\"chinese_letter\", 1) || flag_set(\"story.s1.master-chen-phone.completed\") || !actor_in_bounds(\"AKIR\", \"s1.jomo.master-chen-phone\")>>\n    <<pass_trigger>>\n<<endif>>\n// Reviewed template: the producer resolves original SRF voice references,\n// shared scene identifiers and effects before the ordinary Yarn compiler runs.\n-> Call 0468-61-5647\n    <<jump Dial>>\n-> Leave the telephone\n    <<jump Done>>\n===\ntitle: Dial\n---\n<<play_sequence \"s1.jomo.master-chen-phone.start\">>\nRyo Hazuki: Hello... #voice:E1032A034 #speaker:AKIR #lip:srf1:AAIABQQAAQQAAw0AAQQAAAIA\nVoice on Telephone: Yes. #voice:E1032H001 #speaker:PHON #lip:srf1:AAIABAcAAQYABQQABAYAABAA\n<<set $heaven = random_integer(0, 1)>>\n<<if $heaven == 0>>\n    Voice on Telephone: Father's Heaven. #voice:E1032H009 #speaker:PHON #lip:srf1:AAMAAwcAAQkABAYAAREAAAMAAQYAAAgA\n    -> Nine Dragons\n        Ryo Hazuki: Nine Dragons. #voice:E1032A040 #speaker:AKIR #lip:srf1:AgIABAQABQsABAgAAQYAAAQABQkABBUAAgYAAAMA\n        <<jump Earth>>\n    -> Comrades\n        Ryo Hazuki: Comrades. #voice:E1032A041 #speaker:AKIR #lip:srf1:AgEABQYAAQQABQkAAQQAAAwA\n        <<jump Wrong>>\n    -> Mother's Earth\n        Ryo Hazuki: Mother's Earth. #voice:E1032A042 #speaker:AKIR #lip:srf1:AwgABQcABAQAAwQAAgYAAAcABQoABAYAAAQA\n        <<jump Wrong>>\n    -> Father's Heaven\n        Ryo Hazuki: Father's Heaven. #voice:E1032A043 #speaker:AKIR #lip:srf1:AwUABQQAAQcAAwYAAgcAAAQABAQABQ0ABAcAAgMAAAEA\n        <<jump Wrong>>\n<<else>>\n    Voice on Telephone: Nine Dragons. #voice:E1032H004 #speaker:PHON #lip:srf1:AAEAAwgAAQMAAwoAAgQAARAAAAQAAQQAAwcAAgYAAAYA\n    -> Father's Heaven\n        Ryo Hazuki: Father's Heaven. #voice:E1032A043 #speaker:AKIR #lip:srf1:AwUABQQAAQcAAwYAAgcAAAQABAQABQ0ABAcAAgMAAAEA\n        <<jump Earth>>\n    -> Comrades\n        Ryo Hazuki: Comrades. #voice:E1032A041 #speaker:AKIR #lip:srf1:AgEABQYAAQQABQkAAQQAAAwA\n        <<jump Wrong>>\n    -> Mother's Earth\n        Ryo Hazuki: Mother's Earth. #voice:E1032A042 #speaker:AKIR #lip:srf1:AwgABQcABAQAAwQAAgYAAAcABQoABAYAAAQA\n        <<jump Wrong>>\n    -> Nine Dragons\n        Ryo Hazuki: Nine Dragons. #voice:E1032A040 #speaker:AKIR #lip:srf1:AgIABAQABQsABAgAAQYAAAQABQkABBUAAgYAAAMA\n        <<jump Wrong>>\n<<endif>>\n===\ntitle: Earth\n---\n<<set $earth = random_integer(0, 1)>>\n<<if $earth == 0>>\n    Voice on Telephone: Mother's Earth. #voice:E1032H005 #speaker:PHON #lip:srf1:AwYAAgYAAQgABAUAAQQAAwQAAQkAABIA\n    -> Comrades\n        Ryo Hazuki: Comrades. #voice:E1032A041 #speaker:AKIR #lip:srf1:AgEABQYAAQQABQkAAQQAAAwA\n        <<jump Success>>\n    -> Nine Dragons\n        Ryo Hazuki: Nine Dragons. #voice:E1032A040 #speaker:AKIR #lip:srf1:AgIABAQABQsABAgAAQYAAAQABQkABBUAAgYAAAMA\n        <<jump Wrong>>\n    -> Father's Heaven\n        Ryo Hazuki: Father's Heaven. #voice:E1032A043 #speaker:AKIR #lip:srf1:AwUABQQAAQcAAwYAAgcAAAQABAQABQ0ABAcAAgMAAAEA\n        <<jump Wrong>>\n    -> Mother's Earth\n        Ryo Hazuki: Mother's Earth. #voice:E1032A042 #speaker:AKIR #lip:srf1:AwgABQcABAQAAwQAAgYAAAcABQoABAYAAAQA\n        <<jump Wrong>>\n<<else>>\n    Voice on Telephone: Comrades. #voice:E1032H006 #speaker:PHON #lip:srf1:BQYAAwwAAQ4AAAgABQQABAIAAAEA\n    -> Mother's Earth\n        Ryo Hazuki: Mother's Earth. #voice:E1032A042 #speaker:AKIR #lip:srf1:AwgABQcABAQAAwQAAgYAAAcABQoABAYAAAQA\n        <<jump Success>>\n    -> Nine Dragons\n        Ryo Hazuki: Nine Dragons. #voice:E1032A040 #speaker:AKIR #lip:srf1:AgIABAQABQsABAgAAQYAAAQABQkABBUAAgYAAAMA\n        <<jump Wrong>>\n    -> Father's Heaven\n        Ryo Hazuki: Father's Heaven. #voice:E1032A043 #speaker:AKIR #lip:srf1:AwUABQQAAQcAAwYAAgcAAAQABAQABQ0ABAcAAgMAAAEA\n        <<jump Wrong>>\n    -> Comrades\n        Ryo Hazuki: Comrades. #voice:E1032A041 #speaker:AKIR #lip:srf1:AgEABQYAAQQABQkAAQQAAAwA\n        <<jump Wrong>>\n<<endif>>\n===\ntitle: Wrong\n---\nVoice on Telephone: You. Who are you? #voice:E1032H008 #speaker:PHON #lip:srf1:AAMABAYAAQ8AAwQAAgYAABkAAQQAAwwAAQYABAsAAgYAAAkA\nRyo Hazuki: It's wrong... #voice:E1032A045 #speaker:AKIR #lip:srf1:BAMAAggAAQYABQ8AAQQAAAcA\n<<play_sequence \"s1.jomo.master-chen-phone.finish\">>\n-> Try again\n    <<jump Dial>>\n-> Leave the telephone\n    <<jump Done>>\n===\ntitle: Success\n---\nVoice on Telephone: Warehouse No. 8. #voice:E1032H007 #speaker:PHON #lip:srf1:AAEAAwcAAQ4AAwYABQUABAQAAQUAAwUAAQcAAAQABAcAAgYAAAoA\nRyo Hazuki: Warehouse No. 8? #voice:E1032A048 #speaker:AKIR #lip:srf1:AAEAAwUABRIAAgQAAAYAAQUABQUABAUAAgUAAA8A\nRyo Hazuki: That's Warehouse No. 8. #voice:E1032A051 #speaker:AKIR #lip:srf1:AAMAAQUABQYABAQAAgUAAQYABQ8AAgYAAwYABQUABAQAAgkAAA8A\n<<play_sequence \"s1.jomo.master-chen-phone.finish\">>\n<<set_native_value \"2:190\" 1>>\n<<set_flag \"story.s1.master-chen-phone.completed\">>\n<<set_flag \"notebook.s1.warehouse-eight-phone\">>\n<<complete>>\n===\ntitle: Done\n---\n<<complete>>\n\n===\n",
     "Triggers": [
       {
         "nodeId": "Start",
@@ -8117,9 +8345,14 @@
         "role": "presentation",
         "locator": "disc1/data/SCENE/01/TOKI/SEQDATA2.BIN",
         "sha256": "507a20816d8a73a2a41700e90b4bc8e62e9a2b4dc4ad865cdfd9e555f459a38e"
+      },
+      {
+        "role": "original-quest-flag",
+        "locator": "disc1/SCENE/01/TOKI/MAPINFO.BIN#0x1cf6",
+        "sha256": "6167c444368db980b6e2534d13b237dfec77be89c3258bbac96bc6efc67e481f"
       }
     ],
-    "SourceText": "title: Start\ntags: adaptation story disc1 DRSA ASDA\n---\n<<if play_mode() != \"story\" || !opening_completed() || !actor_present(\"ASDA\") || !flag_set(\"story.s1.gao-rescue.completed\") || !has_item(\"chinese_letter\", 1) || flag_set(\"story.s1.xia-letter-translation.completed\") || (game_hour() < 8.5 || game_hour() >= 21)>>\n    <<pass_trigger>>\n<<endif>>\n<<start_activity \"s1.drsa.xia-letter-translation.scene\">>\n<<set_flag \"story.s1.xia-letter-translation.completed\">>\n<<set_flag \"notebook.s1.translated-letter\">>\n<<complete>>\n===\n",
+    "SourceText": "title: Start\ntags: adaptation story disc1 DRSA ASDA\n---\n<<if play_mode() != \"story\" || !opening_completed() || !actor_present(\"ASDA\") || !flag_set(\"story.s1.gao-rescue.completed\") || !has_item(\"chinese_letter\", 1) || flag_set(\"story.s1.xia-letter-translation.completed\") || (game_hour() < 8.5 || game_hour() >= 21)>>\n    <<pass_trigger>>\n<<endif>>\n<<start_activity \"s1.drsa.xia-letter-translation.scene\">>\n<<set_native_value \"2:180\" 1>>\n<<set_flag \"story.s1.xia-letter-translation.completed\">>\n<<set_flag \"notebook.s1.translated-letter\">>\n<<complete>>\n===\n",
     "Triggers": [
       {
         "nodeId": "Start",
@@ -8256,9 +8489,14 @@
         "role": "presentation",
         "locator": "disc1/data/SCENE/01/JHD0/TGMA.PKS#SEQDATA4.AUTH",
         "sha256": "095c988fcb8cf05c8559188b8705cc720c48305e9f1f8de3b577d97d676b95c2"
+      },
+      {
+        "role": "original-quest-flag",
+        "locator": "disc1/SCENE/01/JHD0/MAPINFO.BIN#0x54d48",
+        "sha256": "e3987fabdb4f66562d8274c26ee4e219a3d12046e1d3e3200cacdcf289cea0ca"
       }
     ],
-    "SourceText": "title: Start\ntags: adaptation story disc1 JHD0 FUKU\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.chinese-letter.completed\") || !has_item(\"chinese_letter\", 1) || flag_set(\"story.s1.fuku-letter-gate.completed\") || (game_hour() < 8.5 || game_hour() >= 23.5) || !actor_in_bounds(\"AKIR\", \"s1.jhd0.fuku-letter-gate\")>>\n    <<pass_trigger>>\n<<endif>>\n<<start_activity \"s1.jhd0.fuku-letter-gate.scene\">>\n<<set_flag \"story.s1.fuku-letter-gate.completed\">>\n<<complete>>\n===\n",
+    "SourceText": "title: Start\ntags: adaptation story disc1 JHD0 FUKU\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.chinese-letter.completed\") || !has_item(\"chinese_letter\", 1) || flag_set(\"story.s1.fuku-letter-gate.completed\") || (game_hour() < 8.5 || game_hour() >= 23.5) || !actor_in_bounds(\"AKIR\", \"s1.jhd0.fuku-letter-gate\")>>\n    <<pass_trigger>>\n<<endif>>\n<<start_activity \"s1.jhd0.fuku-letter-gate.scene\">>\n<<set_native_value \"2:155\" 1>>\n<<set_flag \"story.s1.fuku-letter-gate.completed\">>\n<<complete>>\n===\n",
     "Triggers": [
       {
         "nodeId": "Start",
@@ -9516,7 +9754,7 @@
       {
         "role": "authored-learning-adaptation",
         "locator": "tools/scripting/story-move-learning.mjs",
-        "sha256": "d94451c3f0b4422b7f4f1fedab371e9e2e44c67608c74e96adcccc1071dbf3be"
+        "sha256": "9c9bbce0cc9151fb66ea016623fd40926f04851cb2d2fd0cd4385f15abdeeed4"
       }
     ],
     "SourceText": "title: Start\ntags: adaptation story disc1 JHD0 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.first-dojo.completed\") || flag_set(\"story.s1.pit-blow.completed\") || (game_hour() < 9 || game_hour() >= 19) || !actor_in_bounds(\"AKIR\", \"s1.jhd0.pit-blow\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: I can practice Pit Blow with Fuku-san here. #speaker:AKIR\n-> Practice the technique\n    <<jump Practice>>\n-> Not now\n    <<complete>>\n===\ntitle: Practice\n---\n<<start_challenge \"s1.jhd0.pit-blow\">>\n<<if challenge_result(\"s1.jhd0.pit-blow\") == \"success\">>\nRyo Hazuki: I've learned Pit Blow. #speaker:AKIR\n<<set_flag \"story.s1.pit-blow.completed\">>\n<<set_flag \"story.s1.pit-blow.learned\">>\n<<complete>>\n<<else>>\n-> Try again\n    <<jump Practice>>\n-> Leave it for now\n    <<complete>>\n<<endif>>\n\n===\n",
@@ -9559,7 +9797,7 @@
       {
         "role": "authored-learning-adaptation",
         "locator": "tools/scripting/story-move-learning.mjs",
-        "sha256": "d94451c3f0b4422b7f4f1fedab371e9e2e44c67608c74e96adcccc1071dbf3be"
+        "sha256": "9c9bbce0cc9151fb66ea016623fd40926f04851cb2d2fd0cd4385f15abdeeed4"
       }
     ],
     "SourceText": "title: Start\ntags: adaptation story disc1 D000 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.yamagishi-black-car.completed\") || flag_set(\"story.s1.double-blow.completed\") || (game_hour() < 10 || game_hour() >= 16.5) || !actor_in_bounds(\"AKIR\", \"s1.d000.double-blow\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: I can practice Double Blow with Yamagishi-san here. #speaker:AKIR\n-> Practice the technique\n    <<jump Practice>>\n-> Not now\n    <<complete>>\n===\ntitle: Practice\n---\n<<start_challenge \"s1.d000.double-blow\">>\n<<if challenge_result(\"s1.d000.double-blow\") == \"success\">>\nRyo Hazuki: I've learned Double Blow. #speaker:AKIR\n<<set_flag \"story.s1.double-blow.completed\">>\n<<set_flag \"story.s1.double-blow.learned\">>\n<<complete>>\n<<else>>\n-> Try again\n    <<jump Practice>>\n-> Leave it for now\n    <<complete>>\n<<endif>>\n\n===\n",
@@ -9602,7 +9840,7 @@
       {
         "role": "authored-learning-adaptation",
         "locator": "tools/scripting/story-move-learning.mjs",
-        "sha256": "d94451c3f0b4422b7f4f1fedab371e9e2e44c67608c74e96adcccc1071dbf3be"
+        "sha256": "9c9bbce0cc9151fb66ea016623fd40926f04851cb2d2fd0cd4385f15abdeeed4"
       }
     ],
     "SourceText": "title: Start\ntags: adaptation story disc1 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-one-payday.completed\") || flag_set(\"story.s1.swallow-dive.completed\") || (game_hour() < 17.5 || game_hour() >= 23.5) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.swallow-dive\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: I can practice Swallow Dive with Gui Zhang here. #speaker:AKIR\n-> Practice the technique\n    <<jump Practice>>\n-> Not now\n    <<complete>>\n===\ntitle: Practice\n---\n<<start_challenge \"s1.mfsy.swallow-dive\">>\n<<if challenge_result(\"s1.mfsy.swallow-dive\") == \"success\">>\nRyo Hazuki: I've learned Swallow Dive. #speaker:AKIR\n<<set_flag \"story.s1.swallow-dive.completed\">>\n<<set_flag \"story.s1.swallow-dive.learned\">>\n<<complete>>\n<<else>>\n-> Try again\n    <<jump Practice>>\n-> Leave it for now\n    <<complete>>\n<<endif>>\n\n===\n",
@@ -9645,7 +9883,7 @@
       {
         "role": "authored-learning-adaptation",
         "locator": "tools/scripting/story-move-learning.mjs",
-        "sha256": "d94451c3f0b4422b7f4f1fedab371e9e2e44c67608c74e96adcccc1071dbf3be"
+        "sha256": "9c9bbce0cc9151fb66ea016623fd40926f04851cb2d2fd0cd4385f15abdeeed4"
       }
     ],
     "SourceText": "title: Start\ntags: adaptation story disc1 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-one-payday.completed\") || !flag_set(\"story.s1.chicken-race.completed\") || flag_set(\"story.s1.shadow-step.completed\") || (game_hour() < 17.5 || game_hour() >= 23.5) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.shadow-step\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: I can practice Shadow Step with Shozo Mizuki here. #speaker:AKIR\n-> Practice the technique\n    <<jump Practice>>\n-> Not now\n    <<complete>>\n===\ntitle: Practice\n---\n<<start_challenge \"s1.mfsy.shadow-step\">>\n<<if challenge_result(\"s1.mfsy.shadow-step\") == \"success\">>\nRyo Hazuki: I've learned Shadow Step. #speaker:AKIR\n<<set_flag \"story.s1.shadow-step.completed\">>\n<<set_flag \"story.s1.shadow-step.learned\">>\n<<complete>>\n<<else>>\n-> Try again\n    <<jump Practice>>\n-> Leave it for now\n    <<complete>>\n<<endif>>\n\n===\n",
@@ -9689,7 +9927,7 @@
       {
         "role": "authored-learning-adaptation",
         "locator": "tools/scripting/story-move-learning.mjs",
-        "sha256": "d94451c3f0b4422b7f4f1fedab371e9e2e44c67608c74e96adcccc1071dbf3be"
+        "sha256": "9c9bbce0cc9151fb66ea016623fd40926f04851cb2d2fd0cd4385f15abdeeed4"
       }
     ],
     "SourceText": "title: Start\ntags: adaptation story disc1 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-two-payday.completed\") || !flag_set(\"story.s1.shadow-step.learned\") || flag_set(\"story.s1.shadow-blade.completed\") || (game_hour() < 17.5 || game_hour() >= 23.5) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.shadow-blade\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: I can practice Shadow Blade with Shozo Mizuki here. #speaker:AKIR\n-> Practice the technique\n    <<jump Practice>>\n-> Not now\n    <<complete>>\n===\ntitle: Practice\n---\n<<start_challenge \"s1.mfsy.shadow-blade\">>\n<<if challenge_result(\"s1.mfsy.shadow-blade\") == \"success\">>\nRyo Hazuki: I've learned Shadow Blade. #speaker:AKIR\n<<set_flag \"story.s1.shadow-blade.completed\">>\n<<set_flag \"story.s1.shadow-blade.learned\">>\n<<complete>>\n<<else>>\n-> Try again\n    <<jump Practice>>\n-> Leave it for now\n    <<complete>>\n<<endif>>\n\n===\n",
@@ -9733,7 +9971,7 @@
       {
         "role": "authored-learning-adaptation",
         "locator": "tools/scripting/story-move-learning.mjs",
-        "sha256": "d94451c3f0b4422b7f4f1fedab371e9e2e44c67608c74e96adcccc1071dbf3be"
+        "sha256": "9c9bbce0cc9151fb66ea016623fd40926f04851cb2d2fd0cd4385f15abdeeed4"
       }
     ],
     "SourceText": "title: Start\ntags: adaptation story disc1 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-four-payday.completed\") || !flag_set(\"story.s1.shadow-blade.learned\") || flag_set(\"story.s1.cross-charge.completed\") || (game_hour() < 17.5 || game_hour() >= 23.5) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.cross-charge\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: I can practice Cross Charge with Shozo Mizuki here. #speaker:AKIR\n-> Practice the technique\n    <<jump Practice>>\n-> Not now\n    <<complete>>\n===\ntitle: Practice\n---\n<<start_challenge \"s1.mfsy.cross-charge\">>\n<<if challenge_result(\"s1.mfsy.cross-charge\") == \"success\">>\nRyo Hazuki: I've learned Cross Charge. #speaker:AKIR\n<<set_flag \"story.s1.cross-charge.completed\">>\n<<set_flag \"story.s1.cross-charge.learned\">>\n<<complete>>\n<<else>>\n-> Try again\n    <<jump Practice>>\n-> Leave it for now\n    <<complete>>\n<<endif>>\n\n===\n",
@@ -9777,7 +10015,7 @@
       {
         "role": "authored-learning-adaptation",
         "locator": "tools/scripting/story-move-learning.mjs",
-        "sha256": "d94451c3f0b4422b7f4f1fedab371e9e2e44c67608c74e96adcccc1071dbf3be"
+        "sha256": "9c9bbce0cc9151fb66ea016623fd40926f04851cb2d2fd0cd4385f15abdeeed4"
       }
     ],
     "SourceText": "title: Start\ntags: adaptation story disc1 JOMO AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || flag_set(\"story.s1.twin-blades-scroll.completed\") || !actor_in_bounds(\"AKIR\", \"s1.jomo.twin-blades-scroll\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: There is a move scroll here in Fuku-san's room. #speaker:AKIR\n-> Take the move scroll\n    <<jump Take>>\n-> Leave it here\n    <<complete>>\n===\ntitle: Take\n---\nRyo Hazuki: The Twin Blades scroll. I can read it in my inventory to learn the move. #speaker:AKIR\n<<give_item \"scroll_twin_blades\" 1>>\n<<set_flag \"story.s1.twin-blades-scroll.completed\">>\n<<complete>>\n\n===\n",
@@ -9819,7 +10057,7 @@
       {
         "role": "authored-learning-adaptation",
         "locator": "tools/scripting/story-move-learning.mjs",
-        "sha256": "d94451c3f0b4422b7f4f1fedab371e9e2e44c67608c74e96adcccc1071dbf3be"
+        "sha256": "9c9bbce0cc9151fb66ea016623fd40926f04851cb2d2fd0cd4385f15abdeeed4"
       }
     ],
     "SourceText": "title: Start\ntags: adaptation story disc1 JOMO AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || flag_set(\"story.s1.shadow-reaper-scroll.completed\") || !actor_in_bounds(\"AKIR\", \"s1.jomo.shadow-reaper-scroll\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: There is a move scroll here in Hazuki residence passage. #speaker:AKIR\n-> Take the move scroll\n    <<jump Take>>\n-> Leave it here\n    <<complete>>\n===\ntitle: Take\n---\nRyo Hazuki: The Shadow Reaper scroll. I can read it in my inventory to learn the move. #speaker:AKIR\n<<give_item \"scroll_shadow_reaper\" 1>>\n<<set_flag \"story.s1.shadow-reaper-scroll.completed\">>\n<<complete>>\n\n===\n",
@@ -9854,22 +10092,33 @@
   },
   {
     "Slug": "story-s1-stab-armor-scroll",
-    "Title": "Hidden basement — move scroll",
-    "Description": "Authored optional learning adaptation using the existing shared combat engine and contemporary move guides. Original character models and recovered move commands; captions, placement, offers and retry windows are authored. No per-move proficiency changes.",
-    "Summary": "Optional move learning through acknowledged personal Story events. Decline/cancel does not teach or grant items.",
+    "Title": "Stab Armor in the basement",
+    "Description": "Original YDB1 BOOK placement, two inspection lines and possession write. The inspection camera, reach and take/leave labels adapt the original inspect/take modes to Story.",
+    "Summary": "Examine the original basement martial arts book, then take it to Gui Zhang.",
     "NativeSources": [
       {
-        "role": "authored-learning-adaptation",
-        "locator": "tools/scripting/story-move-learning.mjs",
-        "sha256": "d94451c3f0b4422b7f4f1fedab371e9e2e44c67608c74e96adcccc1071dbf3be"
+        "role": "dialogue",
+        "locator": "disc2/data/SCENE/02/STREAM/E1012.AFS#AKIR/stab-armor-scroll",
+        "sha256": "fd632f02c074aa6918f51f3ea71176816f29d809702cfb9d2409dcee9c5b60b9"
+      },
+      {
+        "role": "basement-book-owner",
+        "locator": "disc2/SCENE/02/YDB1/MAPINFO.BIN#0x6c1e,0xf940-0xfa7e,0x23c16",
+        "sha256": "3c954c79cf22327bc736c0ef07f95126468880074c55247cf04085c51ebbf0f1"
+      },
+      {
+        "role": "basement-book-placement",
+        "locator": "disc2/SCENE/02/YDB1/MPK00.PKF#CHARA.CHRT/BOOK@0x1520",
+        "sha256": "45f0e55e465e8e9ff1eeb72827d77b0a1b355b273fac22cec091722459d3b981"
       }
     ],
-    "SourceText": "title: Start\ntags: adaptation story disc1 YDB1 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.basement-visited\") || flag_set(\"story.s1.stab-armor-scroll.completed\") || !actor_in_bounds(\"AKIR\", \"s1.ydb1.stab-armor-scroll\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: There is a move scroll here in Hidden basement. #speaker:AKIR\n-> Take the move scroll\n    <<jump Take>>\n-> Leave it here\n    <<complete>>\n===\ntitle: Take\n---\nRyo Hazuki: This scroll is in Chinese. I should ask Gui Zhang to translate it. #speaker:AKIR\n<<give_item \"scroll_stab_armor\" 1>>\n<<set_flag \"story.s1.stab-armor-scroll.completed\">>\n<<complete>>\n\n===\n",
+    "SourceText": "title: Start\ntags: adaptation story disc2 YDB1 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.basement-visited\") || flag_set(\"story.s1.stab-armor-scroll.completed\") || native_value(\"2:969\") != 0 || !actor_in_bounds(\"AKIR\", \"s1.ydb1.stab-armor-scroll\")>>\n    <<pass_trigger>>\n<<endif>>\n<<play_sequence \"s1.ydb1.stab-armor-inspect.start\">>\nRyo Hazuki: The Stab Armor? #voice:E1012A299 #speaker:AKIR #lip:srf1:AQYAAgoAAAUABAMABQYABAUAAgcABQoAAwQABQQAAQYABQQABAIAAAEA\nRyo Hazuki: It looks like the name of a move. #voice:E1012A300 #speaker:AKIR #lip:srf1:BAQAAgQAAQYAAAgABQcABBEAAwYAAgUAAwsAAQ0AAAoA\n-> Take the scroll\n    <<jump Take>>\n-> Leave it\n    <<play_sequence \"s1.ydb1.stab-armor-inspect.finish\">>\n    <<complete>>\n===\ntitle: Take\n---\n<<play_sequence \"s1.ydb1.stab-armor-inspect.finish\">>\n<<set_native_value \"2:969\" 1>>\n<<give_item \"scroll_stab_armor\" 1>>\n<<set_flag \"story.s1.stab-armor-scroll.completed\">>\n<<complete>>\n\n===\n",
     "Triggers": [
       {
         "nodeId": "Start",
-        "kind": "enter",
+        "kind": "use",
         "area": "YDB1",
+        "object": "BOOK",
         "priority": 58
       }
     ],
@@ -9898,7 +10147,7 @@
   {
     "Slug": "story-s1-stab-armor-translation",
     "Title": "Gui Zhang — translate Stab Armor",
-    "Description": "Original SA1108 lines, actors, voice and lip cues in the warehouse room controller order. The warehouse approach and standing camera use adapted staging.",
+    "Description": "Original SA1108 lines, actors, voice and lip cues in the warehouse room controller order. The player invitation uses adapted staging. Native branch settlement returns to MFSY entry 1.",
     "Summary": "Optional move learning through acknowledged personal Story events. Decline/cancel does not teach or grant items.",
     "NativeSources": [
       {
@@ -9912,7 +10161,7 @@
         "sha256": "a7199bfad279dc3737acb90bfc9bd7579f674fc5257a747b4e0fc402e612ba59"
       }
     ],
-    "SourceText": "title: Start\ntags: adaptation story disc2 MS08 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.master-chen.completed\") || !has_item(\"scroll_stab_armor\", 1) || flag_set(\"story.s1.stab-armor-translation.completed\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Ask Gui Zhang to translate the scroll\n    <<jump Translate>>\n-> Not now\n    <<complete>>\n===\ntitle: Translate\n---\n<<play_sequence \"s1.ms08.stab-armor-reading.start\">>\nRyo Hazuki: Mind if I ask you something? #voice:SA1108A001 #speaker:AKIR #lip:srf1:AAEABQcABAYAAgUABQoAAQcAAAYAAgYAAAwAAQgAAAEA\nChen Gui Zhang: What is it!? #voice:SA1108B001 #speaker:KISY #lip:srf1:AgIAAwUABAgAAgcABAUAAgQAAAEA\nRyo Hazuki: Could you translate this for me? #voice:SA1108A002 #speaker:AKIR #lip:srf1:AgEABAYAAgcAAAQAAgMABQkAAgUAAQYAAAQAAggAAAQAAQgABAcAAgEAAAEA\nChen Gui Zhang: A Chinese martial arts scroll. #voice:SA1108B002 #speaker:KISY #lip:srf1:BAgAAQcAAgYABAYABQcAAg0ABQQABAYAAQMAAwgAAgUABAQAAwYABAQAAgkAAAYAAQUAAw4AAgQAAAEA\nChen Gui Zhang: The Stab Armor is a palm blow[br/]that utilizes the body's power. #voice:SA1108B003 #speaker:KISY #lip:srf1:AQUAAgkAAAQABAUABQgAAwUABQQAAwUABQQAAQQAAgQABAUAAgQABQkAAwcAAQcAAwgABAYAAgoABAcAAgMABQ4AAggAAwQAAgQABQUABAYAAgUAAAUABQ8AAwUABQUABAMAAAEA\nChen Gui Zhang: Take one step forward, and two steps[br/]back, and then tense your limbs. #voice:SA1108B004 #speaker:KISY #lip:srf1:AgEABAYAAgQAAwgABQQAAgYABAcAAgUAAw8ABAcABQUABAYAAAgAAQYAAgQABAQAAgcAAAUAAgUAAQQABAMABQoABAYAACIAAQ4AAAQAAggAAAYAAgUABAYAAwUABAYAAQwAAAgA\nChen Gui Zhang: The resulting impact is[br/]capable of penetrating armor. #voice:SA1108B005 #speaker:KISY #lip:srf1:AgEAAQYABAQAAgkABQUAAgUABAoAAQUABAQABQYABAQAAgYAABYABAQAAgcAAAYABAQAAQcAAwoAAgkABAsAAQgABAcAAQUABQkAAwcABQYABAIAAAEA\nChen Gui Zhang: Powerful enough to fell[br/]a fierce tiger in one hit. #voice:SA1108B006 #speaker:KISY #lip:srf1:BQQAAwgAAQQAAgQAAwUAAQUABQUABAYAAAYAAgQABQcAAwUAAgkABAcAAgYAAAQABQUABAUAAREAAwcABQUABA8AAgYAAAYA\nChen Gui Zhang: It's a different style from mine,[br/]so it's not clear. #voice:SA1108B007 #speaker:KISY #lip:srf1:AgIAAAQAAgQAAQYABAQAAgUAAQgAAgUAAAQABQcAAwcABQQAAQkABRUABAYAABgAAQcAAggABQUABAUABQYABAcAAQwAAAIA\nChen Gui Zhang: But if you remember what I read[br/]while practicing... #voice:SA1108B008 #speaker:KISY #lip:srf1:AQUABAQAAgcAAQwABAUAAQsAAwQABAgAAQkABAgAAgQAAwcAAgYABQgABAQAAgoABAYAAQUAAAQA\nChen Gui Zhang: perhaps you could master it. #voice:SA1108B009 #speaker:KISY #lip:srf1:AgIABQ8AAwQAAgQAAAoAAgUAAAUAAQkABQYAAgUAAAQABAgAAgcAAAEA\nRyo Hazuki: Really... #voice:SA1108A003 #speaker:AKIR #lip:srf1:AQ4ABAQAAgkAAAEA\nChen Gui Zhang: I have work to do. #voice:SA1108B010 #speaker:KISY #lip:srf1:AAEABQgABAQAAQYAAwQAAQYAAAYAAQ4AAAUA\nRyo Hazuki: Thanks, sorry to bother you. #voice:SA1108A004 #speaker:AKIR #lip:srf1:BQQABAQAAg0AABUAAgYABQUABAQAAgQABQUABAQAAQQABAgAAgEAAAEA\n<<play_sequence \"s1.ms08.stab-armor-reading.finish\">>\n<<set_flag \"story.s1.stab-armor-translation.completed\">>\n<<set_flag \"story.s1.stab-armor.translated\">>\n<<complete>>\n\n===\n",
+    "SourceText": "title: Start\ntags: adaptation story disc2 MS08 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.master-chen.completed\") || (!has_item(\"scroll_stab_armor\", 1) && native_value(\"2:969\") == 0) || flag_set(\"story.s1.stab-armor-translation.completed\") || native_value(\"2:549\") != 0>>\n    <<pass_trigger>>\n<<endif>>\n-> Ask Gui Zhang to translate the scroll\n    <<jump Translate>>\n-> Not now\n    <<complete>>\n===\ntitle: Translate\n---\n<<play_sequence \"s1.ms08.stab-armor-reading.start\">>\n<<play_sequence \"s1.ms08.stab-armor-reading.cue-sa1108a001\">>\nRyo Hazuki: Mind if I ask you something? #voice:SA1108A001 #speaker:AKIR #lip:srf1:AAEABQcABAYAAgUABQoAAQcAAAYAAgYAAAwAAQgAAAEA\n<<play_sequence \"s1.ms08.stab-armor-reading.cue-sa1108b001\">>\nChen Gui Zhang: What is it!? #voice:SA1108B001 #speaker:KISY #lip:srf1:AgIAAwUABAgAAgcABAUAAgQAAAEA\n<<play_sequence \"s1.ms08.stab-armor-reading.cue-sa1108a002\">>\nRyo Hazuki: Could you translate this for me? #voice:SA1108A002 #speaker:AKIR #lip:srf1:AgEABAYAAgcAAAQAAgMABQkAAgUAAQYAAAQAAggAAAQAAQgABAcAAgEAAAEA\n<<play_sequence \"s1.ms08.stab-armor-reading.cue-sa1108b002\">>\nChen Gui Zhang: A Chinese martial arts scroll. #voice:SA1108B002 #speaker:KISY #lip:srf1:BAgAAQcAAgYABAYABQcAAg0ABQQABAYAAQMAAwgAAgUABAQAAwYABAQAAgkAAAYAAQUAAw4AAgQAAAEA\n<<play_sequence \"s1.ms08.stab-armor-reading.cue-sa1108b003\">>\nChen Gui Zhang: The Stab Armor is a palm blow[br/]that utilizes the body's power. #voice:SA1108B003 #speaker:KISY #lip:srf1:AQUAAgkAAAQABAUABQgAAwUABQQAAwUABQQAAQQAAgQABAUAAgQABQkAAwcAAQcAAwgABAYAAgoABAcAAgMABQ4AAggAAwQAAgQABQUABAYAAgUAAAUABQ8AAwUABQUABAMAAAEA\n<<play_sequence \"s1.ms08.stab-armor-reading.cue-sa1108b004\">>\nChen Gui Zhang: Take one step forward, and two steps[br/]back, and then tense your limbs. #voice:SA1108B004 #speaker:KISY #lip:srf1:AgEABAYAAgQAAwgABQQAAgYABAcAAgUAAw8ABAcABQUABAYAAAgAAQYAAgQABAQAAgcAAAUAAgUAAQQABAMABQoABAYAACIAAQ4AAAQAAggAAAYAAgUABAYAAwUABAYAAQwAAAgA\n<<play_sequence \"s1.ms08.stab-armor-reading.cue-sa1108b005\">>\nChen Gui Zhang: The resulting impact is[br/]capable of penetrating armor. #voice:SA1108B005 #speaker:KISY #lip:srf1:AgEAAQYABAQAAgkABQUAAgUABAoAAQUABAQABQYABAQAAgYAABYABAQAAgcAAAYABAQAAQcAAwoAAgkABAsAAQgABAcAAQUABQkAAwcABQYABAIAAAEA\n<<play_sequence \"s1.ms08.stab-armor-reading.cue-sa1108b006\">>\nChen Gui Zhang: Powerful enough to fell[br/]a fierce tiger in one hit. #voice:SA1108B006 #speaker:KISY #lip:srf1:BQQAAwgAAQQAAgQAAwUAAQUABQUABAYAAAYAAgQABQcAAwUAAgkABAcAAgYAAAQABQUABAUAAREAAwcABQUABA8AAgYAAAYA\n<<play_sequence \"s1.ms08.stab-armor-reading.cue-sa1108b007\">>\nChen Gui Zhang: It's a different style from mine,[br/]so it's not clear. #voice:SA1108B007 #speaker:KISY #lip:srf1:AgIAAAQAAgQAAQYABAQAAgUAAQgAAgUAAAQABQcAAwcABQQAAQkABRUABAYAABgAAQcAAggABQUABAUABQYABAcAAQwAAAIA\n<<play_sequence \"s1.ms08.stab-armor-reading.cue-sa1108b008\">>\nChen Gui Zhang: But if you remember what I read[br/]while practicing... #voice:SA1108B008 #speaker:KISY #lip:srf1:AQUABAQAAgcAAQwABAUAAQsAAwQABAgAAQkABAgAAgQAAwcAAgYABQgABAQAAgoABAYAAQUAAAQA\n<<play_sequence \"s1.ms08.stab-armor-reading.cue-sa1108b009\">>\nChen Gui Zhang: perhaps you could master it. #voice:SA1108B009 #speaker:KISY #lip:srf1:AgIABQ8AAwQAAgQAAAoAAgUAAAUAAQkABQYAAgUAAAQABAgAAgcAAAEA\n<<play_sequence \"s1.ms08.stab-armor-reading.cue-sa1108a003\">>\nRyo Hazuki: Really... #voice:SA1108A003 #speaker:AKIR #lip:srf1:AQ4ABAQAAgkAAAEA\n<<play_sequence \"s1.ms08.stab-armor-reading.cue-sa1108b010\">>\nChen Gui Zhang: I have work to do. #voice:SA1108B010 #speaker:KISY #lip:srf1:AAEABQgABAQAAQYAAwQAAQYAAAYAAQ4AAAUA\n<<play_sequence \"s1.ms08.stab-armor-reading.cue-sa1108a004\">>\nRyo Hazuki: Thanks, sorry to bother you. #voice:SA1108A004 #speaker:AKIR #lip:srf1:BQQABAQAAg0AABUAAgYABQUABAQAAgQABQUABAQAAQQABAgAAgEAAAEA\n<<play_sequence \"s1.ms08.stab-armor-reading.finish\">>\n// Existing Story inventory and imported native possession converge on this receipt.\n<<if !has_item(\"scroll_stab_armor\", 1)>>\n    <<give_item \"scroll_stab_armor\" 1>>\n<<endif>>\n<<set_native_value \"2:969\" 1>>\n<<set_native_value \"2:549\" 1>>\n<<set_flag \"story.s1.stab-armor-translation.completed\">>\n<<set_flag \"story.s1.stab-armor.translated\">>\n<<travel_story \"s1.harbor.old-district-gate\">>\n<<complete>>\n\n===\n",
     "Triggers": [
       {
         "nodeId": "Start",
@@ -9950,7 +10199,7 @@
       {
         "role": "authored-learning-adaptation",
         "locator": "tools/scripting/story-move-learning.mjs",
-        "sha256": "d94451c3f0b4422b7f4f1fedab371e9e2e44c67608c74e96adcccc1071dbf3be"
+        "sha256": "9c9bbce0cc9151fb66ea016623fd40926f04851cb2d2fd0cd4385f15abdeeed4"
       }
     ],
     "SourceText": "title: Start\ntags: adaptation story disc1 DKTY OISI\n---\n<<if play_mode() != \"story\" || !opening_completed()>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: Bunkado sells these move scrolls. I can read them in my inventory after buying one. #speaker:AKIR\n-> Rising Flash — 500 yen <<if !has_item(\"scroll_rising_flash\", 1)>>\n    <<jump Buy0>>\n-> Mud Spider — 1000 yen <<if !has_item(\"scroll_mud_spider\", 1)>>\n    <<jump Buy1>>\n-> Crawl Cyclone — 1000 yen <<if !has_item(\"scroll_crawl_cyclone\", 1)>>\n    <<jump Buy2>>\n-> Twin Swallow Leap — 1000 yen <<if !has_item(\"scroll_twin_swallow_leap\", 1)>>\n    <<jump Buy3>>\n-> Tiger Storm — 2000 yen <<if !has_item(\"scroll_tiger_storm\", 1)>>\n    <<jump Buy4>>\n-> Arm Break Fire — 3000 yen <<if !has_item(\"scroll_arm_break_fire\", 1)>>\n    <<jump Buy5>>\n-> Leave\n    <<complete>>\n===\ntitle: Buy0\n---\n<<if yen() >= 500 && !has_item(\"scroll_rising_flash\", 1)>>\n<<spend_yen 500 \"story.s1.scroll.rising-flash\">>\n<<give_item \"scroll_rising_flash\" 1>>\nRyo Hazuki: I bought the Rising Flash scroll. #speaker:AKIR\n<<else>>\nRyo Hazuki: I need 500 yen and must not already own this scroll. #speaker:AKIR\n<<endif>>\n<<complete>>\n===\ntitle: Buy1\n---\n<<if yen() >= 1000 && !has_item(\"scroll_mud_spider\", 1)>>\n<<spend_yen 1000 \"story.s1.scroll.mud-spider\">>\n<<give_item \"scroll_mud_spider\" 1>>\nRyo Hazuki: I bought the Mud Spider scroll. #speaker:AKIR\n<<else>>\nRyo Hazuki: I need 1000 yen and must not already own this scroll. #speaker:AKIR\n<<endif>>\n<<complete>>\n===\ntitle: Buy2\n---\n<<if yen() >= 1000 && !has_item(\"scroll_crawl_cyclone\", 1)>>\n<<spend_yen 1000 \"story.s1.scroll.crawl-cyclone\">>\n<<give_item \"scroll_crawl_cyclone\" 1>>\nRyo Hazuki: I bought the Crawl Cyclone scroll. #speaker:AKIR\n<<else>>\nRyo Hazuki: I need 1000 yen and must not already own this scroll. #speaker:AKIR\n<<endif>>\n<<complete>>\n===\ntitle: Buy3\n---\n<<if yen() >= 1000 && !has_item(\"scroll_twin_swallow_leap\", 1)>>\n<<spend_yen 1000 \"story.s1.scroll.twin-swallow-leap\">>\n<<give_item \"scroll_twin_swallow_leap\" 1>>\nRyo Hazuki: I bought the Twin Swallow Leap scroll. #speaker:AKIR\n<<else>>\nRyo Hazuki: I need 1000 yen and must not already own this scroll. #speaker:AKIR\n<<endif>>\n<<complete>>\n===\ntitle: Buy4\n---\n<<if yen() >= 2000 && !has_item(\"scroll_tiger_storm\", 1)>>\n<<spend_yen 2000 \"story.s1.scroll.tiger-storm\">>\n<<give_item \"scroll_tiger_storm\" 1>>\nRyo Hazuki: I bought the Tiger Storm scroll. #speaker:AKIR\n<<else>>\nRyo Hazuki: I need 2000 yen and must not already own this scroll. #speaker:AKIR\n<<endif>>\n<<complete>>\n===\ntitle: Buy5\n---\n<<if yen() >= 3000 && !has_item(\"scroll_arm_break_fire\", 1)>>\n<<spend_yen 3000 \"story.s1.scroll.arm-break-fire\">>\n<<give_item \"scroll_arm_break_fire\" 1>>\nRyo Hazuki: I bought the Arm Break Fire scroll. #speaker:AKIR\n<<else>>\nRyo Hazuki: I need 3000 yen and must not already own this scroll. #speaker:AKIR\n<<endif>>\n<<complete>>\n===\n",

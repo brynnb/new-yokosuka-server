@@ -42,7 +42,7 @@ func TestOptionalMoveLessonsAndScrollEvents(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, name := range []string{"pit-blow", "double-blow", "swallow-dive", "shadow-step", "shadow-blade", "cross-charge", "twin-blades-scroll", "shadow-reaper-scroll", "stab-armor-scroll", "stab-armor-translation", "bunkado-move-scrolls"} {
+	for _, name := range []string{"pit-blow", "double-blow", "swallow-dive", "shadow-step", "shadow-blade", "cross-charge", "twin-blades-scroll", "shadow-reaper-scroll", "stab-armor-scroll", "stab-armor-translation", "mysterious-scroll-pickup", "poetry-translation", "bunkado-move-scrolls"} {
 		t.Run(name, func(t *testing.T) {
 			suffix := fmt.Sprint(time.Now().UnixNano())
 			def, ok := Lookup(name)
@@ -108,7 +108,7 @@ func TestOptionalMoveLessonsAndScrollEvents(t *testing.T) {
 			}
 			drain := func(y scriptevent.Yield, kind string) scriptevent.Yield {
 				t.Helper()
-				for i := 0; i < 30 && y.RuntimeEvent.Type != kind; i++ {
+				for i := 0; i < 96 && y.RuntimeEvent.Type != kind; i++ {
 					if y.RuntimeEvent.Type != "line" && y.RuntimeEvent.Type != "command" {
 						t.Fatalf("expected %s, got %+v", kind, y)
 					}
@@ -168,6 +168,26 @@ func TestOptionalMoveLessonsAndScrollEvents(t *testing.T) {
 			drain(advance(options, scriptruntime.Select(options.Options[1].ID)), "complete")
 			options = drain(start(), "options")
 			advance(options, scriptruntime.Cancel())
+			// The original possession bit alone must admit an imported save.
+			// Accepting the reading materializes its still-owned Story item.
+			if name == "poetry-translation" || name == "stab-armor-translation" {
+				bit := 548
+				if name == "stab-armor-translation" {
+					bit = 969
+				}
+				if _, err := db.DB().Exec("DELETE FROM character_inventory WHERE character_id=$1", c.ID); err != nil {
+					t.Fatal(err)
+				}
+				assertYield(t, start(), "declined", "pass_trigger")
+				snapshot, err := db.DialogueState(ctx, account.ID, c.ID)
+				if err != nil {
+					t.Fatal(err)
+				}
+				snapshot.State.Banks.Bank2[bit/8] |= 1 << (bit % 8)
+				if _, err := db.SaveDialogueState(ctx, account.ID, c.ID, snapshot); err != nil {
+					t.Fatal(err)
+				}
+			}
 			options = drain(start(), "options")
 			next := advance(options, scriptruntime.Select(options.Options[0].ID))
 			lesson := next.RuntimeEvent.Type == "challenge"
@@ -188,6 +208,42 @@ func TestOptionalMoveLessonsAndScrollEvents(t *testing.T) {
 			done := drain(next, "complete")
 			if !done.State.Flags["story.s1."+name+".completed"] {
 				t.Fatal("missing completion flag")
+			}
+			switch name {
+			case "mysterious-scroll-pickup", "poetry-translation", "stab-armor-scroll", "stab-armor-translation":
+				native, err := db.DialogueState(ctx, account.ID, c.ID)
+				if err != nil {
+					t.Fatal(err)
+				}
+				receipts := map[string][]int{
+					"mysterious-scroll-pickup": {548, 903}, "poetry-translation": {547},
+					"stab-armor-scroll": {969}, "stab-armor-translation": {549},
+				}
+				for _, bit := range receipts[name] {
+					if native.State.Banks.Bank2[bit/8]&(1<<(bit%8)) == 0 {
+						t.Fatalf("%s lost native receipt 2:%d", name, bit)
+					}
+				}
+				state, err := db.CharacterState(ctx, account.ID, c.ID)
+				if err != nil {
+					t.Fatal(err)
+				}
+				item := "mysterious_scroll"
+				if name == "stab-armor-scroll" || name == "stab-armor-translation" {
+					item = "scroll_stab_armor"
+				}
+				found := false
+				for _, row := range state.Inventory {
+					if row.Key == item && row.Quantity == 1 {
+						found = true
+					}
+				}
+				if !found || state.Character.StoryFlags["story.s1.stab-armor.learned"] {
+					t.Fatalf("%s lost the scroll or prematurely taught a move", name)
+				}
+				if (name == "poetry-translation" || name == "stab-armor-translation") && state.Character.WorldID != "mfsy" {
+					t.Fatalf("%s failed to return to the old-district gate: %s", name, state.Character.WorldID)
+				}
 			}
 			if lesson && !done.State.Flags["story.s1."+name+".learned"] {
 				t.Fatal("lesson did not teach move")

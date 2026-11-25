@@ -4,10 +4,13 @@ import (
 	"context"
 	"encoding/json"
 	"os"
+	"slices"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 
+	"github.com/brynnb/new-yokosuka-server/internal/dialoguestate"
 	"github.com/brynnb/new-yokosuka-server/internal/scriptcontent"
 	"github.com/brynnb/new-yokosuka-server/internal/scriptruntime"
 	"github.com/brynnb/new-yokosuka-server/internal/store"
@@ -67,7 +70,8 @@ func TestHarborHiringCalendarAndSettlement(t *testing.T) {
 		for _, scenario := range scenarios {
 			t.Run(chapter.id+"/"+scenario, func(t *testing.T) {
 				done := "story.s1." + chapter.id + ".completed"
-				state := store.CharacterScriptState{PlayMode: store.StoryMode, OpeningCompleted: true, Yen: 9636,
+				snapshot := dialoguestate.NewStory()
+				state := store.CharacterScriptState{PlayMode: store.StoryMode, OpeningCompleted: true, Yen: 9636, NativeDialogue: &snapshot,
 					Flags:    map[string]bool{chapter.prerequisite: scenario != "missing-prerequisite", done: scenario == "already-complete"},
 					Progress: map[string]float64{promise: day - 1}, Inventory: map[string]int{"phoenix_mirror": 1}}
 				if scenario == "free-roam" {
@@ -143,20 +147,26 @@ func TestHarborHiringCalendarAndSettlement(t *testing.T) {
 				if y.RuntimeEvent.Type != "complete" {
 					t.Fatal("chapter did not finish", y)
 				}
-				flags := map[string]bool{}
-				recorded := false
-				for _, effect := range repo.completed {
-					switch effect.Name {
-					case "set_flag":
-						flags[*effect.Arguments[0].Value] = true
-					case "set_progress":
-						recorded = *effect.Arguments[0].Value == promise && *effect.Arguments[1].Value == strconv.FormatFloat(day, 'g', -1, 64)
-					default:
-						t.Fatal("unexpected hiring reward, time change or training effect", effect)
-					}
+				want := []string{"set_flag " + done, "set_flag " + chapter.notebook}
+				if chapter.id == "goro-job-lead" {
+					want = append([]string{
+						"set_native_value 2:410 1",
+						"set_progress " + promise + " " + strconv.FormatFloat(day, 'g', -1, 64),
+					}, want...)
 				}
-				if !flags[done] || !flags[chapter.notebook] || len(flags) != 2 || recorded != (chapter.id == "goro-job-lead") {
-					t.Fatal("wrong atomic chapter effects", repo.completed)
+				var got []string
+				for _, effect := range repo.completed {
+					fields := []string{effect.Name}
+					for _, arg := range effect.Arguments {
+						if arg.Value == nil {
+							t.Fatalf("chapter effect %s has an unresolved argument", effect.Name)
+						}
+						fields = append(fields, *arg.Value)
+					}
+					got = append(got, strings.Join(fields, " "))
+				}
+				if !slices.Equal(got, want) {
+					t.Fatalf("chapter effects %v; want %v", got, want)
 				}
 			})
 		}

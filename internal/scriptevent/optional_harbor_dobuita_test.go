@@ -16,19 +16,43 @@ func TestOptionalEncounterOutcomes(t *testing.T) {
 	const guard = "story.s1.old-district-day-gate.completed"
 	const pending = "story.s1.encounter-recovery.pending"
 	type scenario struct {
-		name        string
-		hour        float64
-		flags, bits []string
-		choice      int
-		inputs      []string
-		decline     bool
-		cancelAt    string
-		effects     []string
+		name         string
+		hour         float64
+		flags, bits  []string
+		choice       int
+		inputs       []string
+		decline      bool
+		cancelAt     string
+		skipActivity string
+		effects      []string
 	}
+	lunchEffects := []string{"set_native_value/2:798", "set_native_value/2:799", "set_flag/story.s1.hisaka-report.completed", "set_flag/story.s1.hisaka-lunches.completed"}
 	chapters := []struct {
 		slug, area, bounds string
 		cases              []scenario
 	}{
+		{"fuku-translated-letter", "JOMO", "s1.jomo.fuku-translated-letter", []scenario{
+			{name: "without letter translation", hour: 12, bits: []string{"155"}, decline: true},
+			{name: "without gate encounter", hour: 12, bits: []string{"180"}, decline: true},
+			{name: "old telephone receipt", hour: 12, bits: []string{"155", "180"}, flags: []string{phone}, decline: true},
+			{name: "original phone closes window", hour: 12, bits: []string{"155", "180", "190"}, decline: true},
+			{name: "original receipt prevents replay", hour: 12, bits: []string{"155", "180", "751"}, decline: true},
+			{name: "decline at home", hour: 12, bits: []string{"155", "180"}, choice: 1},
+			{name: "cancel in film", hour: 12, bits: []string{"155", "180"}, cancelAt: "s1.jomo.fuku-translated-letter.scene"},
+			{name: "earned original milestones", hour: 12, bits: []string{"155", "180"}, effects: []string{"set_native_value/2:751", "set_flag/story.s1.fuku-translated-letter.completed"}},
+			{name: "existing named receipts", hour: 12, flags: []string{"story.s1.xia-letter-translation.completed", "story.s1.fuku-letter-gate.completed"}, effects: []string{"set_native_value/2:751", "set_flag/story.s1.fuku-translated-letter.completed"}},
+		}},
+		{"fuku-after-jimmy", "JOMO", "s1.jomo.fuku-after-jimmy", []scenario{
+			{name: "before interrogation", hour: 20, decline: true},
+			{name: "after first Goro lead", hour: 20, flags: []string{"story.s1.jimmy-interrogation.completed", "story.s1.goro-job-lead.completed"}, decline: true},
+			{name: "decline at home", hour: 20, flags: []string{"story.s1.jimmy-interrogation.completed"}, choice: 1},
+			{name: "cancel in film", hour: 20, flags: []string{"story.s1.jimmy-interrogation.completed"}, cancelAt: "s1.jomo.fuku-after-jimmy.scene"},
+			{name: "18:59", hour: 18.99, bits: []string{"400"}, decline: true},
+			{name: "original Goro lock", hour: 19, bits: []string{"400", "410"}, decline: true},
+			{name: "prior home visit", hour: 19, bits: []string{"400", "780"}, decline: true},
+			{name: "19:00 on original flags", hour: 19, bits: []string{"400"}, effects: []string{"set_native_value/2:780", "set_flag/story.s1.fuku-after-jimmy.completed"}},
+			{name: "return home", hour: 20, flags: []string{"story.s1.jimmy-interrogation.completed"}, effects: []string{"set_native_value/2:780", "set_flag/story.s1.fuku-after-jimmy.completed"}},
+		}},
 		{"hisaka-request", "MFSY", "s1.mfsy.hisaka-request", []scenario{
 			{name: "before guard", hour: 12, decline: true},
 			{name: "already declined", hour: 12, bits: []string{"245", "600"}, decline: true},
@@ -42,7 +66,11 @@ func TestOptionalEncounterOutcomes(t *testing.T) {
 		{"hisaka-report", "MFSY", "s1.mfsy.hisaka-report", []scenario{
 			{name: "pending alley", hour: 12, decline: true},
 			{name: "after knockout", hour: 12, bits: []string{"249", "824"}, decline: true},
-			{name: "successful alley", hour: 12, bits: []string{"249"}, effects: []string{"set_native_value/2:799", "set_flag/story.s1.hisaka-report.completed"}},
+			{name: "cancel before handing back report", hour: 12, bits: []string{"249"}, cancelAt: "s1.mfsy.hisaka-lunch.return.finish"},
+			{name: "old shortened report resumes at delivery", hour: 12, bits: []string{"249", "799"}, flags: []string{"story.s1.hisaka-report.completed"}, skipActivity: "s1.mfsy.hisaka-report.scene", effects: lunchEffects},
+			{name: "already delivered", hour: 12, bits: []string{"249", "798", "799"}, decline: true},
+			{name: "chapter expired", hour: 12, bits: []string{"249", "260"}, decline: true},
+			{name: "successful alley", hour: 12, bits: []string{"249"}, effects: lunchEffects},
 		}},
 		{"mai-alley", "MFSY", "s1.mfsy.mai-alley", []scenario{
 			{name: "direct win", hour: 12, bits: []string{"248"}, inputs: []string{"first:success", "second:success", "final:success"}, effects: []string{"set_native_value/2:183", "set_native_value/2:249", "set_flag/story.s1.mai-alley.completed"}},
@@ -129,6 +157,9 @@ func TestOptionalEncounterOutcomes(t *testing.T) {
 					for step := 0; y.RuntimeEvent.Type != "complete"; step++ {
 						if step > 160 || len(repo.completed) != 0 {
 							t.Fatalf("event failed to reach one atomic completion: %v", y.RuntimeEvent)
+						}
+						if c.skipActivity != "" && len(y.RuntimeEvent.Arguments) > 0 && y.RuntimeEvent.Arguments[0].Value != nil && *y.RuntimeEvent.Arguments[0].Value == c.skipActivity {
+							t.Fatalf("unexpected repeated activity %s", c.skipActivity)
 						}
 						if len(y.RuntimeEvent.Arguments) > 0 && y.RuntimeEvent.Arguments[0].Value != nil && c.cancelAt != "" && *y.RuntimeEvent.Arguments[0].Value == c.cancelAt {
 							advance(scriptruntime.Cancel())
