@@ -44,6 +44,7 @@ func (a encounterApproach) contains(x, y, z, yaw float64) bool {
 }
 
 type storyRegion struct {
+	NativeHeightOnly  bool               `json:"nativeHeightOnly"`
 	NativeWeatherMask uint8              `json:"nativeWeatherMask"`
 	HorizontalOnly    bool               `json:"horizontalOnly"`
 	NativeApproach    *encounterApproach `json:"nativeApproach"`
@@ -93,9 +94,15 @@ func addStoryActorBounds(result map[string]map[string]bool, worldID, area, actor
 		// worlds. A catalogued sibling-world region is known to be outside,
 		// rather than missing authoritative data for the candidate guard.
 		inside := region.WorldID == "" || region.WorldID == worldID
-		for axis, value := range [3]float64{x, y, z} {
-			if axis != 1 || !region.HorizontalOnly {
-				inside = inside && value >= region.Min[axis] && value <= region.Max[axis]
+		if region.NativeHeightOnly {
+			// MS8S compares AKIR's native float32 Y independently of X/Z.
+			height := float64(float32(y))
+			inside = inside && height >= region.Min[1] && height <= region.Max[1]
+		} else {
+			for axis, value := range [3]float64{x, y, z} {
+				if axis != 1 || !region.HorizontalOnly {
+					inside = inside && value >= region.Min[axis] && value <= region.Max[axis]
+				}
 			}
 		}
 		if inside && region.NativeApproach != nil {

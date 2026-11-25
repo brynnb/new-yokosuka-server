@@ -1,5 +1,152 @@
 [
   {
+    "Slug": "story-s1-warehouse-eight-light-timeout",
+    "Title": "Warehouse No. 8 — the upstairs light",
+    "Description": "Room director 0x2612a calls the downstairs light hint after slot zero expires. Ryo moves to the original floor pose, looks at the lit window and speaks A018. The room visit records the hint and retains the secondary deadline.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc2/data/SCENE/02/STREAM/E1009B.AFS#AKIR/warehouse-eight-light-timeout",
+        "sha256": "8ea1d64e2c5ee20f563d2203cb7ca506480c0de845674f7a23771ffff47b9e6a"
+      },
+      {
+        "role": "warehouse-office-director",
+        "locator": "disc2/SCENE/02/MS8S/MAPINFO.BIN#0x26030,0x2612a,0x28198",
+        "sha256": "0f0914b81f40fb73e87b073d955a1b9f5c46e4b094efeabf1215e3ea16e947c2"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 MS8S AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || flag_set(\"story.s1.warehouse-eight-overheard.completed\") || (!flag_set(\"story.s1.warehouse-eight-window.completed\") && !flag_set(\"story.s1.goro-guard-distraction.completed\")) || native_value(\"2:242\") != 0 || !actor_in_bounds(\"AKIR\", \"s1.ms8s.warehouse-light-timeout\")>>\n    <<pass_trigger>>\n<<endif>>\n<<play_sequence \"s1.ms8s.warehouse-light-hint.start\">>\nRyo Hazuki: The light's on. Maybe somebody's there. #voice:E1009BA018 #speaker:AKIR #lip:srf1:AgIAAQYABQQABAQAAggABQsABAkAAgYAAB0ABA0AAgoAAwQABAcAAggAAQYABQsABAYAAAEA\n<<play_sequence \"s1.ms8s.warehouse-light-hint.finish\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "use",
+        "area": "MS8S",
+        "object": "MS8S.light-timeout",
+        "priority": 218
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MS8S",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.warehouse-eight-window.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.ms8s.warehouse-light-timeout": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-warehouse-eight-office-timeout",
+    "Title": "Warehouse No. 8 — timed office conversation",
+    "Description": "The expired slot-zero timer selects mode 1 above four metres. The source fades to black, aligns AKIR beside the office with ECAM 1101, then joins the ten original lines, native bit 242 and MFSY/5 return.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc2/data/SCENE/02/STREAM/E1009B.AFS#AKIR/warehouse-eight-office-timeout",
+        "sha256": "8ea1d64e2c5ee20f563d2203cb7ca506480c0de845674f7a23771ffff47b9e6a"
+      },
+      {
+        "role": "warehouse-office-director",
+        "locator": "disc2/SCENE/02/MS8S/MAPINFO.BIN#0x260ee,0x27284,0x28146,0x2815e",
+        "sha256": "0f0914b81f40fb73e87b073d955a1b9f5c46e4b094efeabf1215e3ea16e947c2"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 MS8S AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || flag_set(\"story.s1.warehouse-eight-overheard.completed\") || (!flag_set(\"story.s1.warehouse-eight-window.completed\") && !flag_set(\"story.s1.goro-guard-distraction.completed\")) || native_value(\"2:242\") != 0 || !actor_in_bounds(\"AKIR\", \"s1.ms8s.warehouse-office-timeout\")>>\n    <<pass_trigger>>\n<<endif>>\n<<play_sequence \"s1.ms8s.warehouse-eight-office.timed.start\">>\n<<play_sequence \"s1.ms8s.warehouse-eight-office.timed.cue-e1009ba013\">>\n<<play_sequence \"s1.ms8s.warehouse-eight-office.timed-approach.start\">>\n<<play_sequence \"s1.ms8s.warehouse-eight-office.timed-approach.cue-e1009ba013\">>\nRyo Hazuki: I hear voices. Is someone there? #voice:E1009BA013 #speaker:AKIR #lip:srf1:BAkAAQUAAAQAAQgAAgQAAAsAAgYAAA0AAQYAAgUAAwkABAQABQYAAwUABQQABAMAAAEA\n<<play_sequence \"s1.ms8s.warehouse-eight-office.lean.start\">>\n<<play_sequence \"s1.ms8s.warehouse-eight-office.lean.cue-e1009bb001\">>\n<<play_sequence \"s1.ms8s.warehouse-eight-office.staff.start\">>\nTomohito Niizato: Would ya' look at this invoice...[br/]The address is wrong. #voice:E1009BB001 #speaker:TMHN #lip:srf1:AgIABQYABAcAAQUABQgABAYAAAQABQYABAoAAwgABQ0ABAwAAgYAAAwAAwMABAYABQcAAwQABQgABA4AAw8ABQ4ABAQAAwMAAgQAAAEA\nTsukasa Takagi: So it is. #voice:E1009BC001 #speaker:TKSA #lip:srf1:AAgABQUAAwUABQQABBwAAgYAAAkA\nTomohito Niizato: I've asked them a million times[br/]to get it right. #voice:E1009BB002 #speaker:TMHN #lip:srf1:BQ8ABAMAAgUABQ8AAwQABBIAAwkABAUABQ4ABAUAAgYABAUAAwUABAsABQgAAwkABQkABAcAAgkAAAEA\nTsukasa Takagi: Yeah, it says right here...[br/]Old Warehouse District. #voice:E1009BC002 #speaker:TKSA #lip:srf1:AAEAAgQABAUABQYABBIABQcABAYAAgkABAQABQcABAQAAxMAAQcABRUAAwQABAQAAgUABAgAAgQAAAUABQUABAcAAgoAAAEA\nTsukasa Takagi: What are they thinking? #voice:E1009BC003 #speaker:TKSA #lip:srf1:AgIAAwYABQgAAQQABAwAAgQABAkAAQQABA0AAQUAAAQA\n<<play_sequence \"s1.ms8s.warehouse-eight-office.staff-hold.start\">>\nTomohito Niizato: Can you call over to the[br/]Old Warehouse No. 8? #voice:E1009BB003 #speaker:TMHN #lip:srf1:BAUAAwQABAQAAgYABQoAAxcABAsABQcAAQQAAxQABRUABAYAAwwABQQABAwAAgcAAAIA\nTsukasa Takagi: OK, got it. #voice:E1009BC004 #speaker:TKSA #lip:srf1:BQMAAwUABBMABQgABAkAAgQAAAEA\n<<play_sequence \"s1.ms8s.warehouse-eight-office.listen-out.start\">>\n<<play_sequence \"s1.ms8s.warehouse-eight-office.listen-out.cue-e1009ba014\">>\n<<play_sequence \"s1.ms8s.warehouse-eight-office.reaction.start\">>\nRyo Hazuki: So there's another Warehouse No. 8? #voice:E1009BA014 #speaker:AKIR #lip:srf1:AAIAAgUAAQoAAwQAAgQAAQsAAwQAAQcAAwQAAQkABREABAQAAgQAAA0AAwQABAkAAgYAAAcA\n<<play_sequence \"s1.ms8s.warehouse-eight-office.departure.start\">>\nRyo Hazuki: I'll need to find the Old[br/]Warehouse District. #voice:E1009BA017 #speaker:AKIR #lip:srf1:AgMAAwUAAQYAAgQAAAwABQUAAQgABAkAAwUAAgUAAQoABAMABQYAAwcAAgQABAQAAgkABAUAAgkAAAEA\n<<play_sequence \"s1.ms8s.warehouse-eight-office.departure.finish\">>\n<<travel_story \"s1.harbor.warehouse-eight-office-exit\">>\n<<set_native_value \"2:242\" 1>>\n<<set_flag \"story.s1.warehouse-eight-overheard.completed\">>\n<<set_flag \"notebook.s1.old-warehouse-eight\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "use",
+        "area": "MS8S",
+        "object": "MS8S.office-timeout",
+        "priority": 219
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MS8S",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.warehouse-eight-window.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.ms8s.warehouse-office-timeout": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-warehouse-eight-office-deadline",
+    "Title": "Warehouse No. 8 — timed office conversation",
+    "Description": "The independent room scheduler field 0x218 selects mode 1 on either floor after its deadline. The source fades to black, aligns AKIR beside the office with ECAM 1101, then joins the ten original lines, native bit 242 and MFSY/5 return.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc2/data/SCENE/02/STREAM/E1009B.AFS#AKIR/warehouse-eight-office-deadline",
+        "sha256": "8ea1d64e2c5ee20f563d2203cb7ca506480c0de845674f7a23771ffff47b9e6a"
+      },
+      {
+        "role": "warehouse-office-director",
+        "locator": "disc2/SCENE/02/MS8S/MAPINFO.BIN#0x25b68,0x261a6,0x27284,0x28146,0x2815e",
+        "sha256": "0f0914b81f40fb73e87b073d955a1b9f5c46e4b094efeabf1215e3ea16e947c2"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 MS8S AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || flag_set(\"story.s1.warehouse-eight-overheard.completed\") || (!flag_set(\"story.s1.warehouse-eight-window.completed\") && !flag_set(\"story.s1.goro-guard-distraction.completed\")) || native_value(\"2:242\") != 0 || !actor_in_bounds(\"AKIR\", \"s1.ms8s.warehouse-office-deadline\")>>\n    <<pass_trigger>>\n<<endif>>\n<<play_sequence \"s1.ms8s.warehouse-eight-office.timed.start\">>\n<<play_sequence \"s1.ms8s.warehouse-eight-office.timed.cue-e1009ba013\">>\n<<play_sequence \"s1.ms8s.warehouse-eight-office.timed-approach.start\">>\n<<play_sequence \"s1.ms8s.warehouse-eight-office.timed-approach.cue-e1009ba013\">>\nRyo Hazuki: I hear voices. Is someone there? #voice:E1009BA013 #speaker:AKIR #lip:srf1:BAkAAQUAAAQAAQgAAgQAAAsAAgYAAA0AAQYAAgUAAwkABAQABQYAAwUABQQABAMAAAEA\n<<play_sequence \"s1.ms8s.warehouse-eight-office.lean.start\">>\n<<play_sequence \"s1.ms8s.warehouse-eight-office.lean.cue-e1009bb001\">>\n<<play_sequence \"s1.ms8s.warehouse-eight-office.staff.start\">>\nTomohito Niizato: Would ya' look at this invoice...[br/]The address is wrong. #voice:E1009BB001 #speaker:TMHN #lip:srf1:AgIABQYABAcAAQUABQgABAYAAAQABQYABAoAAwgABQ0ABAwAAgYAAAwAAwMABAYABQcAAwQABQgABA4AAw8ABQ4ABAQAAwMAAgQAAAEA\nTsukasa Takagi: So it is. #voice:E1009BC001 #speaker:TKSA #lip:srf1:AAgABQUAAwUABQQABBwAAgYAAAkA\nTomohito Niizato: I've asked them a million times[br/]to get it right. #voice:E1009BB002 #speaker:TMHN #lip:srf1:BQ8ABAMAAgUABQ8AAwQABBIAAwkABAUABQ4ABAUAAgYABAUAAwUABAsABQgAAwkABQkABAcAAgkAAAEA\nTsukasa Takagi: Yeah, it says right here...[br/]Old Warehouse District. #voice:E1009BC002 #speaker:TKSA #lip:srf1:AAEAAgQABAUABQYABBIABQcABAYAAgkABAQABQcABAQAAxMAAQcABRUAAwQABAQAAgUABAgAAgQAAAUABQUABAcAAgoAAAEA\nTsukasa Takagi: What are they thinking? #voice:E1009BC003 #speaker:TKSA #lip:srf1:AgIAAwYABQgAAQQABAwAAgQABAkAAQQABA0AAQUAAAQA\n<<play_sequence \"s1.ms8s.warehouse-eight-office.staff-hold.start\">>\nTomohito Niizato: Can you call over to the[br/]Old Warehouse No. 8? #voice:E1009BB003 #speaker:TMHN #lip:srf1:BAUAAwQABAQAAgYABQoAAxcABAsABQcAAQQAAxQABRUABAYAAwwABQQABAwAAgcAAAIA\nTsukasa Takagi: OK, got it. #voice:E1009BC004 #speaker:TKSA #lip:srf1:BQMAAwUABBMABQgABAkAAgQAAAEA\n<<play_sequence \"s1.ms8s.warehouse-eight-office.listen-out.start\">>\n<<play_sequence \"s1.ms8s.warehouse-eight-office.listen-out.cue-e1009ba014\">>\n<<play_sequence \"s1.ms8s.warehouse-eight-office.reaction.start\">>\nRyo Hazuki: So there's another Warehouse No. 8? #voice:E1009BA014 #speaker:AKIR #lip:srf1:AAIAAgUAAQoAAwQAAgQAAQsAAwQAAQcAAwQAAQkABREABAQAAgQAAA0AAwQABAkAAgYAAAcA\n<<play_sequence \"s1.ms8s.warehouse-eight-office.departure.start\">>\nRyo Hazuki: I'll need to find the Old[br/]Warehouse District. #voice:E1009BA017 #speaker:AKIR #lip:srf1:AgMAAwUAAQYAAgQAAAwABQUAAQgABAkAAwUAAgUAAQoABAMABQYAAwcAAgQABAQAAgkABAUAAgkAAAEA\n<<play_sequence \"s1.ms8s.warehouse-eight-office.departure.finish\">>\n<<travel_story \"s1.harbor.warehouse-eight-office-exit\">>\n<<set_native_value \"2:242\" 1>>\n<<set_flag \"story.s1.warehouse-eight-overheard.completed\">>\n<<set_flag \"notebook.s1.old-warehouse-eight\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "use",
+        "area": "MS8S",
+        "object": "MS8S.office-deadline",
+        "priority": 220
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MS8S",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.warehouse-eight-window.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.ms8s.warehouse-office-deadline": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-warehouse-invoice-address",
     "Title": "Read the address on the warehouse envelope",
     "Description": "Original selected-object inspection phase 1 at 0x2560c. FUT0 plays A020 and sets room-local byte 0x20c to 0xff after dialogue. FUT1 reads its bit 6 to select A019 or A009. No notebook, item, travel or durable flag; server enforces the current room and upstairs desk bounds.",
