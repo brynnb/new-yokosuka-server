@@ -20,6 +20,7 @@
     {"kind":"activity","policy":"closed"}
   ],
   "capabilities": [
+    {"kind":"story-destination","identifier":"s1.home.encounter-bedside","description":"Hazuki Residence entry 19 for the original optional-encounter recovery."},
     {"kind":"sequence","identifier":"s1.d000.drunkard.grapple-lead.dialogue-cue","description":"Join the second original grapple voice at source tick 100."},
     {"kind":"bounds","identifier":"s1.mfsy.mai-alley","description":"Original harbor alley approach."},
     {"kind":"challenge","identifier":"s1.mfsy.mai-alley.first","description":"Dodge to the left"},
