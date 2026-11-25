@@ -5342,6 +5342,58 @@
     ]
   },
   {
+    "Slug": "story-s1-nozomi-flowers",
+    "Title": "Nozomi's flowers for Iwao",
+    "Description": "The original Disc 2 JOMO film stages Ryo, Ine-san and HANA. Shotgunnova's scene 2-53 and Phantom River Stone's recorded altar visit place this optional encounter on the day Jimmy promises a ticket. Story uses the saved promise day and the native XZ approach rectangle. The two exclusion bits come from the original trigger. On acknowledgement, Yarn commits the named visit and original bit 2:924 together.",
+    "Summary": "At the family altar, Ine-san tells Ryo that Nozomi brought his father's favorite flowers.",
+    "NativeSources": [
+      {
+        "role": "original-altar-trigger",
+        "locator": "disc2/SCENE/02/JOMO/MAPINFO.BIN#0x41a72",
+        "sha256": "6a4e6e8d8e71aa450fef6922ebe0036776a94cb498710a562e4418a9338037fe"
+      },
+      {
+        "role": "original-altar-film",
+        "locator": "disc2/SCENE/02/JOMO/MAPINFO.BIN#AUTH/0xc1728",
+        "sha256": "35585c982b6a77d82692b37e1f12b5a4c19bc0b1917771e19aad802904f90a65"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 JOMO AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.boat-ticket-collection.completed\") || flag_set(\"story.s1.jimmy-morning-call.completed\") || flag_set(\"story.s1.nozomi-flowers.completed\") || native_value(\"2:924\") != 0 || native_value(\"2:380\") != 0 || !actor_in_bounds(\"AKIR\", \"s1.jomo.nozomi-flowers\") || game_day() != progress_value(\"story.s1.jimmy-promise.day\")>>\n    <<pass_trigger>>\n<<endif>>\n<<start_activity \"s1.jomo.nozomi-flowers.scene\">>\n<<set_native_value \"2:924\" 1>>\n<<set_flag \"story.s1.nozomi-flowers.completed\">>\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "JOMO",
+        "priority": 329
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JOMO",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.boat-ticket-collection.completed": true
+          },
+          "actorPresence": {},
+          "gameDate": "1986-12-04",
+          "progress": {
+            "story.s1.jimmy-promise.day": 6181
+          },
+          "actorBounds": {
+            "AKIR": {
+              "s1.jomo.nozomi-flowers": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-jimmy-night-dream",
     "Title": "Sleep — the girl in the snow",
     "Description": "GameSpot guide pp45-46: after Jimmy's promise, Ryo dreams of a girl praying in snow and receives the call the next morning. Reuse original KKYC. Optional explicit bedside sleep after 20:00 on the promise day; next-day 08:30 and established bedside arrival settle together after presentation. Ordinary waiting may bypass the dream without blocking the call; no weather or public clock mutation.",
