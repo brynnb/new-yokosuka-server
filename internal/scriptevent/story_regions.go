@@ -11,16 +11,20 @@ import (
 var storyRegionsJSON []byte
 
 type encounterApproach struct {
-	Center    [3]float32  `json:"center"`
-	Radius    float32     `json:"radius"`
-	Bearing   int         `json:"bearing"`
-	Tolerance int         `json:"tolerance"`
-	Facing    *[2]int     `json:"facing"`
-	Plane     *[2]float32 `json:"plane"`
+	Center        [3]float32  `json:"center"`
+	Radius        float32     `json:"radius"`
+	MinYExclusive *float32    `json:"minYExclusive"`
+	Bearing       int         `json:"bearing"`
+	Tolerance     int         `json:"tolerance"`
+	Facing        *[2]int     `json:"facing"`
+	Plane         *[2]float32 `json:"plane"`
 }
 
 func (a encounterApproach) contains(x, y, z, yaw float64) bool {
 	nx, ny, nz := float32(-x), float32(y), float32(z)
+	if a.MinYExclusive != nil && ny <= *a.MinYExclusive {
+		return false
+	}
 	dx, dy, dz := nx-a.Center[0], ny-a.Center[1], nz-a.Center[2]
 	distance := float32(math.Sqrt(float64(dx)*float64(dx) + float64(dy)*float64(dy) + float64(dz)*float64(dz)))
 	if distance > a.Radius {

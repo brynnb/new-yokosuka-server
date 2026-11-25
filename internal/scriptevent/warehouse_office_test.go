@@ -12,9 +12,17 @@ import (
 )
 
 func TestWarehouseOfficeUpperWalkway(t *testing.T) {
-	const entry = "story.s1.goro-guard-distraction.completed"
+	for _, entrance := range []struct{ slug, receipt string }{
+		{"warehouse-eight-office", "story.s1.goro-guard-distraction.completed"},
+		{"warehouse-eight-overheard", "story.s1.warehouse-eight-window.completed"},
+	} {
+		t.Run(entrance.slug, func(t *testing.T) { testWarehouseOfficeWalkway(t, entrance.slug, entrance.receipt) })
+	}
+}
+func testWarehouseOfficeWalkway(t *testing.T, slug, entry string) {
+	t.Helper()
 	const completed = "story.s1.warehouse-eight-overheard.completed"
-	ctx, compiled, compiler := compileHarborStory(t, "warehouse-eight-office")
+	ctx, compiled, compiler := compileHarborStory(t, slug)
 	bridge, err := scriptruntime.NewBridge(compiler)
 	if err != nil {
 		t.Fatal(err)
@@ -26,9 +34,13 @@ func TestWarehouseOfficeUpperWalkway(t *testing.T) {
 	}{
 		{"upper walkway", -19.1, 4.275, 137.16, false},
 		{"ground floor under office", -19.1, 0, 137.16, true},
+		{"below four metres inside sphere", -19.1, 3.5, 137.16, true},
+		{"exactly four metres", -19.1, 4, 137.16, true},
+		{"rounds to four native metres", -19.1, 4 + 1.0/8388608, 137.16, true},
+		{"first native float above four metres", -19.1, 4 + 1.0/2097152, 137.16, false},
 		{"outside cone", -16.8, 4.275, 137.02, true},
 		{"outside radius", -21.5, 4.275, 137.16, true},
-		{"without guard entry", -19.1, 4.275, 137.16, true},
+		{"without entrance receipt", -19.1, 4.275, 137.16, true},
 		{"source completion", -19.1, 4.275, 137.16, true},
 		{"cancel on invoice", -19.1, 4.275, 137.16, false},
 	} {
@@ -43,7 +55,7 @@ func TestWarehouseOfficeUpperWalkway(t *testing.T) {
 					t.Fatal(e)
 				}
 			}
-			state := store.CharacterScriptState{PlayMode: store.StoryMode, OpeningCompleted: true, NativeDialogue: &snapshot, Flags: map[string]bool{entry: tc.name != "without guard entry"}}
+			state := store.CharacterScriptState{PlayMode: store.StoryMode, OpeningCompleted: true, NativeDialogue: &snapshot, Flags: map[string]bool{entry: tc.name != "without entrance receipt"}}
 			repo := &memoryRepository{record: store.PublishedScriptEvent{RunID: 91, LeaseToken: "lease", VersionID: 34, EntryNode: "Start", Program: compiled.Program, Lines: compiled.Lines, State: state}}
 			engine, e := New(repo, bridge)
 			if e != nil {
