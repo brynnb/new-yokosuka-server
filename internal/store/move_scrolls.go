@@ -37,7 +37,7 @@ var moveScrolls = func() map[string]MoveScroll {
 
 func IsMoveScroll(key string) bool { _, ok := moveScrolls[key]; return ok }
 
-var ErrScrollTranslation = errors.New("ask Master Chen to translate this scroll first")
+var ErrScrollTranslation = errors.New("ask Gui Zhang to translate this scroll first")
 
 // ReadMoveScroll preserves the item and learns exactly its catalogued move.
 // The character lock and mode fence also protect against concurrent mode swaps,

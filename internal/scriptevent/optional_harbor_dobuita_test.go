@@ -1,0 +1,196 @@
+package scriptevent
+
+import (
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/brynnb/new-yokosuka-server/internal/dialoguestate"
+	"github.com/brynnb/new-yokosuka-server/internal/scriptcontent"
+	"github.com/brynnb/new-yokosuka-server/internal/scriptruntime"
+	"github.com/brynnb/new-yokosuka-server/internal/store"
+)
+
+func TestOptionalEncounterOutcomes(t *testing.T) {
+	const phone = "story.s1.master-chen-phone.completed"
+	const guard = "story.s1.old-district-day-gate.completed"
+	const pending = "story.s1.encounter-recovery.pending"
+	type scenario struct {
+		name        string
+		hour        float64
+		flags, bits []string
+		choice      int
+		inputs      []string
+		decline     bool
+		cancelAt    string
+		effects     []string
+	}
+	chapters := []struct {
+		slug, area, bounds string
+		cases              []scenario
+	}{
+		{"hisaka-request", "MFSY", "s1.mfsy.hisaka-request", []scenario{
+			{name: "before guard", hour: 12, decline: true},
+			{name: "already declined", hour: 12, bits: []string{"245", "600"}, decline: true},
+			{name: "already accepted", hour: 12, bits: []string{"245", "248"}, decline: true},
+			{name: "after Chen", hour: 12, flags: []string{guard, "story.s1.master-chen.completed"}, decline: true},
+			{name: "late", hour: 19.1, flags: []string{guard}, decline: true},
+			{name: "cancel accepted response", hour: 12, flags: []string{guard}, cancelAt: "s1.mfsy.hisaka-accept.scene"},
+			{name: "old guard save", hour: 12, flags: []string{guard}, effects: []string{"set_native_value/2:248", "set_flag/story.s1.hisaka-request.accepted", "set_flag/story.s1.hisaka-request.completed"}},
+			{name: "native guard save", hour: 19, bits: []string{"245"}, choice: 1, effects: []string{"set_native_value/2:600", "set_flag/story.s1.hisaka-request.declined", "set_flag/story.s1.hisaka-request.completed"}},
+		}},
+		{"hisaka-report", "MFSY", "s1.mfsy.hisaka-report", []scenario{
+			{name: "pending alley", hour: 12, decline: true},
+			{name: "after knockout", hour: 12, bits: []string{"249", "824"}, decline: true},
+			{name: "successful alley", hour: 12, bits: []string{"249"}, effects: []string{"set_native_value/2:799", "set_flag/story.s1.hisaka-report.completed"}},
+		}},
+		{"mai-alley", "MFSY", "s1.mfsy.mai-alley", []scenario{
+			{name: "direct win", hour: 12, bits: []string{"248"}, inputs: []string{"first:success", "second:success", "final:success"}, effects: []string{"set_native_value/2:183", "set_native_value/2:249", "set_flag/story.s1.mai-alley.completed"}},
+			{name: "first miss and last chance victory", hour: 12, bits: []string{"248"}, inputs: []string{"first:failure", "second:failure", "second-retry:success", "final:failure", "final-retry:failure", "final-last:success"}, effects: []string{"set_native_value/2:183", "set_native_value/2:249", "set_flag/story.s1.mai-alley.completed"}},
+			{name: "first final retry victory", hour: 12, bits: []string{"248"}, inputs: []string{"first:success", "second:success", "final:failure", "final-retry:success"}, effects: []string{"set_native_value/2:183", "set_native_value/2:249", "set_flag/story.s1.mai-alley.completed"}},
+			{name: "razor knockout", hour: 12, bits: []string{"248"}, inputs: []string{"first:success", "second:failure", "second-retry:failure"}, effects: []string{"set_native_value/2:249", "set_native_value/2:824", "set_flag/story.s1.encounter-recovery.pending", "travel_story/s1.home.bedroom-morning", "set_flag/story.s1.mai-alley.completed"}},
+			{name: "final knockout", hour: 12, bits: []string{"248"}, inputs: []string{"first:failure", "second:success", "final:failure", "final-retry:failure", "final-last:failure"}, effects: []string{"set_native_value/2:249", "set_native_value/2:824", "set_flag/story.s1.encounter-recovery.pending", "travel_story/s1.home.bedroom-morning", "set_flag/story.s1.mai-alley.completed"}},
+			{name: "not accepted", hour: 12, decline: true},
+			{name: "completed", hour: 12, bits: []string{"248", "249"}, decline: true},
+			{name: "declined", hour: 12, bits: []string{"248", "600"}, decline: true},
+			{name: "after Chen", hour: 12, bits: []string{"248", "260"}, decline: true},
+			{name: "at 2330", hour: 23.5, bits: []string{"248"}, decline: true},
+			{name: "cancel after first miss", hour: 12, bits: []string{"248"}, inputs: []string{"first:failure"}, cancelAt: "s1.mfsy.mai-alley.first-miss.start"},
+			{name: "cancel at second knockout", hour: 12, bits: []string{"248"}, inputs: []string{"first:success", "second:failure", "second-retry:failure"}, cancelAt: "s1.mfsy.mai-alley.lose-razor.finish"},
+		}},
+		{"dobuita-drunkard", "D000", "s1.d000.drunkard", []scenario{
+			{name: "before warehouse", hour: 20, decline: true},
+			{name: "daytime", hour: 18.99, flags: []string{phone}, decline: true},
+			{name: "native won", hour: 20, flags: []string{phone}, bits: []string{"199"}, decline: true},
+			{name: "native inactive phase", hour: 20, flags: []string{phone}, bits: []string{"280"}, decline: true},
+			{name: "evade", hour: 20, flags: []string{phone}, inputs: []string{"front:success", "rear:success"}, effects: []string{"set_native_value/2:199", "set_flag/story.s1.dobuita-drunkard.completed"}},
+			{name: "grapple retry at 2330", hour: 23.5, flags: []string{phone}, bits: []string{"280", "285"}, inputs: []string{"front:failure", "grapple:failure", "grapple:success", "rear:success"}, effects: []string{"set_native_value/2:199", "set_flag/story.s1.dobuita-drunkard.completed"}},
+			{name: "reshuffle grapple speech", hour: 20, flags: []string{phone}, inputs: []string{"front:failure", "grapple:failure", "grapple:failure", "grapple:success", "rear:success"}, effects: []string{"set_native_value/2:199", "set_flag/story.s1.dobuita-drunkard.completed"}},
+			{name: "curfew at 2331", hour: 23 + 31.0/60, flags: []string{phone}, inputs: []string{"front:failure", "grapple:failure"}, effects: []string{"travel_story/s1.home.drunkard-curfew"}},
+			{name: "knockout", hour: 20, flags: []string{phone}, inputs: []string{"front:success", "rear:failure"}, effects: []string{"set_flag/" + pending, "travel_story/s1.home.bedroom-morning"}},
+			{name: "cancel rear miss", hour: 20, flags: []string{phone}, inputs: []string{"front:success", "rear:failure"}, cancelAt: "s1.d000.drunkard.rear-miss.start"},
+		}},
+		{"encounter-home-recovery", "JOMO", "s1.jomo.encounter-recovery", []scenario{
+			{name: "unearned", hour: 20, decline: true},
+			{name: "arcade is independent", hour: 20, flags: []string{"story.s1.chai-recovery.pending"}, decline: true},
+			{name: "cancel", hour: 21, flags: []string{pending}, cancelAt: "s1.jomo.chai-home-recovery.scene"},
+			{name: "morning", hour: 20, flags: []string{pending}, effects: []string{"set_story_clock/1986-12-05T08:30:00Z", "clear_flag/" + pending}},
+		}},
+	}
+	for _, ch := range chapters {
+		t.Run(ch.slug, func(t *testing.T) {
+			ctx, compiled, compiler := compileHarborStory(t, ch.slug)
+			bridge, err := scriptruntime.NewBridge(compiler)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, c := range ch.cases {
+				t.Run(c.name, func(t *testing.T) {
+					snapshot := dialoguestate.NewStory()
+					for _, key := range c.bits {
+						address, err := dialoguestate.ParseValueAddress("2:" + key)
+						if err != nil {
+							t.Fatal(err)
+						}
+						if err = address.Write(&snapshot, 1); err != nil {
+							t.Fatal(err)
+						}
+					}
+					flags := map[string]bool{}
+					for _, flag := range c.flags {
+						flags[flag] = true
+					}
+					state := store.CharacterScriptState{PlayMode: store.StoryMode, OpeningCompleted: true, Flags: flags, NativeDialogue: &snapshot}
+					repo := &memoryRepository{record: store.PublishedScriptEvent{RunID: 91, LeaseToken: "lease", VersionID: 34, EntryNode: "Start", Program: compiled.Program, Lines: compiled.Lines, State: state}}
+					engine, err := New(repo, bridge)
+					if err != nil {
+						t.Fatal(err)
+					}
+					facts := WorldFacts{GameHour: &c.hour, GameDate: &CalendarDate{Year: 1986, Month: 12, Day: 4}, ActorBounds: map[string]map[string]bool{"AKIR": {ch.bounds: true}}}
+					y, err := engine.Start(ctx, 1, 2, scriptcontent.TriggerSelector{Kind: "enter", Area: ch.area}, facts)
+					if err != nil {
+						t.Fatal(err)
+					}
+					if c.decline {
+						if y.RuntimeEvent.Type != "declined" || len(repo.completed) != 0 {
+							t.Fatalf("ineligible route started: %v", y.RuntimeEvent)
+						}
+						return
+					}
+					advance := func(input scriptruntime.Input) {
+						t.Helper()
+						y, err = engine.Advance(ctx, 1, 2, 91, input)
+						if err != nil {
+							t.Fatal(err)
+						}
+					}
+					next := 0
+					var grappleSpeech []string
+					for step := 0; y.RuntimeEvent.Type != "complete"; step++ {
+						if step > 160 || len(repo.completed) != 0 {
+							t.Fatalf("event failed to reach one atomic completion: %v", y.RuntimeEvent)
+						}
+						if len(y.RuntimeEvent.Arguments) > 0 && y.RuntimeEvent.Arguments[0].Value != nil && c.cancelAt != "" && *y.RuntimeEvent.Arguments[0].Value == c.cancelAt {
+							advance(scriptruntime.Cancel())
+							if len(repo.completed) != 0 || !repo.cancelled {
+								t.Fatal("cancellation saved event")
+							}
+							return
+						}
+						if y.Line != nil {
+							for _, tag := range y.Line.Metadata {
+								if slices.Contains([]string{"voice:E1005B003", "voice:E1005B004", "voice:E1005B005", "voice:E1005B006"}, tag) {
+									grappleSpeech = append(grappleSpeech, tag)
+								}
+							}
+						}
+						if y.Challenge != nil {
+							if next >= len(c.inputs) {
+								t.Fatalf("unexpected challenge %s", y.Challenge.ID)
+							}
+							token := y.Challenge.Token
+							advance(scriptruntime.Input{Type: "challengeReady", ChallengeToken: token})
+							outcome := "success"
+							if c.inputs[next] == y.Challenge.ID[strings.LastIndexByte(y.Challenge.ID, '.')+1:]+":failure" {
+								outcome = "failure"
+							}
+							if c.inputs[next] != y.Challenge.ID[strings.LastIndexByte(y.Challenge.ID, '.')+1:]+":"+outcome {
+								t.Fatalf("wrong challenge order: %s vs %s", y.Challenge.ID, c.inputs[next])
+							}
+							next++
+							advance(scriptruntime.Input{Type: "challengeResult", ChallengeToken: token, ChallengeOutcome: outcome})
+							continue
+						}
+						if y.RuntimeEvent.Type == "options" {
+							advance(scriptruntime.Select(y.Options[c.choice].ID))
+							continue
+						}
+						advance(scriptruntime.Continue())
+					}
+					attempts := 0
+					for _, input := range c.inputs {
+						if strings.HasPrefix(input, "grapple:") {
+							attempts++
+						}
+					}
+					if len(grappleSpeech) != 2*attempts {
+						t.Fatalf("grapple voices %v, attempts %d", grappleSpeech, attempts)
+					}
+					for i, tag := range grappleSpeech {
+						start := i / 4 * 4
+						if slices.Contains(grappleSpeech[start:i], tag) || (start > 0 && i-start < 2 && tag == grappleSpeech[start-1]) {
+							t.Fatalf("native grapple reselection: %v", grappleSpeech)
+						}
+					}
+					var got []string
+					for _, e := range repo.completed {
+						got = append(got, e.Name+"/"+*e.Arguments[0].Value)
+					}
+					if c.cancelAt != "" || next != len(c.inputs) || !slices.Equal(got, c.effects) {
+						t.Fatalf("settlement %v; expected %v", got, c.effects)
+					}
+				})
+			}
+		})
+	}
+}

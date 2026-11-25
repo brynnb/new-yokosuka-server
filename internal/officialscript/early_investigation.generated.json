@@ -1,5 +1,239 @@
 [
   {
+    "Slug": "story-s1-mai-alley",
+    "Title": "Confront Mai’s companions",
+    "Description": "Disc 2 MFSY encounter with six timed prompts across the original attempts, two knockout films and separate victory/report outcomes.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc2/data/SCENE/02/STREAM/E1036.AFS#AKIR/mai-alley",
+        "sha256": "fbaa25c6345c95d40c6d64ad2bd077b7ca72c5c60fc966afc85f4ca0a8986aaf"
+      },
+      {
+        "role": "mai-alley-controller",
+        "locator": "disc2/SCENE/02/MFSY/MAPINFO.BIN#0x24a8a,0x7f95c,0x82cfc,0x83444",
+        "sha256": "53ccad493265183650bb00aae9189be66bd2564808dfc96483dcf1944f39d988"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || flag_set(\"story.s1.master-chen.completed\") || flag_set(\"story.s1.mai-alley.completed\") || native_value(\"2:249\") != 0 || native_value(\"2:600\") != 0 || native_value(\"2:260\") != 0 || native_value(\"2:824\") != 0 || (game_hour() < 8.5 || game_hour() >= 23.5) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.mai-alley\")>>\n    <<pass_trigger>>\n<<endif>>\n<<if native_value(\"2:248\") == 0>>\n<<pass_trigger>>\n<<endif>>\n<<play_sequence \"s1.mfsy.mai-alley.intro.start\">>\nRyo Hazuki: Mai... #voice:E1036A002 #speaker:AKIR #lip:srf1:AwQABQQAAwQABAcAAgMAAAEA\nHINA: What are you doing? #voice:E1036B002 #speaker:HINA #lip:srf1:AgMAAwQABQYAAQUAAgYABAQAARIABQUABAQAAwUAAQgAAAYA\nRyo Hazuki: Mai, your sister is worried[br/]about you. Let's go home. #voice:E1036A001 #speaker:AKIR #lip:srf1:AAIABQUABAQAAgYAACUABAMAAgkAAAUABAYAAgYAAQYABAkABQcABAwAAgYAAAsAAQQAAgQAAAYAAxQAAgMAAAEA\nRena Isayama: Who the hell is this? #voice:E1036C001 #speaker:ISYM #lip:srf1:BREABAQAAgQABREAAgQAAAUABRIABAYAAAcA\nYumiko Minamino: Screw off asshole! #voice:E1036D001 #speaker:NMNO #lip:srf1:AAsABAYABRAABAQAAggABAYABQcABAUABQ8AAwoAAgIAAAEA\nRena Isayama: Kiss off!! #voice:E1036C002 #speaker:ISYM #lip:srf1:AgMABQUABAgABRcABAYAAAIA\n<<play_sequence \"s1.mfsy.mai-alley.intro.finish\">>\n<<play_sequence \"s1.mfsy.mai-alley.first-prompt.start\">>\n<<start_challenge \"s1.mfsy.mai-alley.first\">>\n<<play_sequence \"s1.mfsy.mai-alley.first-prompt.finish\">>\n<<if challenge_result(\"s1.mfsy.mai-alley.first\") == \"success\">>\n<<jump FirstPass>>\n<<else>>\n<<jump FirstMiss>>\n<<endif>>\n===\ntitle: FirstPass\n---\n<<play_sequence \"s1.mfsy.mai-alley.first-pass.start\">>\nRyo Hazuki: Not so bright are you? #voice:E1036A003 #speaker:AKIR #lip:srf1:BAQABQcABAQAAgUAAwcAAgYAAQMABQYABAcABQgABAwAAgUAAAEA\nRena Isayama: Bastard! #voice:E1036C003 #speaker:ISYM #lip:srf1:BQwABAUAAgYABQwABAcAAgIAAAEA\n<<play_sequence \"s1.mfsy.mai-alley.first-pass.finish\">>\n<<jump Second>>\n===\ntitle: FirstMiss\n---\n<<play_sequence \"s1.mfsy.mai-alley.first-miss.start\">>\nRena Isayama: Bastard! #voice:E1036C003 #speaker:ISYM #lip:srf1:BQwABAUAAgYABQwABAcAAgIAAAEA\n<<play_sequence \"s1.mfsy.mai-alley.first-miss.finish\">>\n<<jump Second>>\n===\ntitle: Second\n---\n<<play_sequence \"s1.mfsy.mai-alley.second-prompt.start\">>\n<<start_challenge \"s1.mfsy.mai-alley.second\">>\n<<play_sequence \"s1.mfsy.mai-alley.second-prompt.finish\">>\n<<if challenge_result(\"s1.mfsy.mai-alley.second\") == \"success\">>\n<<jump SecondPass>>\n<<else>>\n<<jump SecondMiss>>\n<<endif>>\n===\ntitle: SecondMiss\n---\n<<play_sequence \"s1.mfsy.mai-alley.second-miss.start\">>\nRena Isayama: Gotcha! #voice:E1036C004 #speaker:ISYM #lip:srf1:BAMABQcABAYAAgQABQcABAMAAgUAAAEA\n<<play_sequence \"s1.mfsy.mai-alley.second-miss.finish\">>\n<<play_sequence \"s1.mfsy.mai-alley.second-retry-prompt.start\">>\n<<start_challenge \"s1.mfsy.mai-alley.second-retry\">>\n<<play_sequence \"s1.mfsy.mai-alley.second-retry-prompt.finish\">>\n<<if challenge_result(\"s1.mfsy.mai-alley.second-retry\") == \"success\">>\n<<jump SecondPass>>\n<<else>>\n<<jump LoseRazor>>\n<<endif>>\n===\ntitle: SecondPass\n---\n<<play_sequence \"s1.mfsy.mai-alley.second-pass.start\">>\nYumiko Minamino: I'm gonna kick your ass! #voice:E1036D002 #speaker:NMNO #lip:srf1:AgEABQYABAcABQkABAQAAgQABQsABAQABSMABAYAAAUA\n<<play_sequence \"s1.mfsy.mai-alley.second-pass.finish\">>\n<<play_sequence \"s1.mfsy.mai-alley.final-prompt.start\">>\n<<start_challenge \"s1.mfsy.mai-alley.final\">>\n<<play_sequence \"s1.mfsy.mai-alley.final-prompt.finish\">>\n<<if challenge_result(\"s1.mfsy.mai-alley.final\") == \"success\">>\n<<jump Win>>\n<<else>>\n<<jump FinalMiss>>\n<<endif>>\n===\ntitle: FinalMiss\n---\n<<play_sequence \"s1.mfsy.mai-alley.final-miss.start\">>\n<<play_sequence \"s1.mfsy.mai-alley.final-miss.finish\">>\n<<play_sequence \"s1.mfsy.mai-alley.final-retry-prompt.start\">>\n<<start_challenge \"s1.mfsy.mai-alley.final-retry\">>\n<<play_sequence \"s1.mfsy.mai-alley.final-retry-prompt.finish\">>\n<<if challenge_result(\"s1.mfsy.mai-alley.final-retry\") == \"success\">>\n<<jump Win>>\n<<else>>\n<<jump RetryMiss>>\n<<endif>>\n===\ntitle: RetryMiss\n---\n<<play_sequence \"s1.mfsy.mai-alley.final-retry-miss.start\">>\n<<play_sequence \"s1.mfsy.mai-alley.final-retry-miss.finish\">>\n<<play_sequence \"s1.mfsy.mai-alley.final-last-prompt.start\">>\n<<start_challenge \"s1.mfsy.mai-alley.final-last\">>\n<<play_sequence \"s1.mfsy.mai-alley.final-last-prompt.finish\">>\n<<if challenge_result(\"s1.mfsy.mai-alley.final-last\") == \"success\">>\n<<jump Win>>\n<<else>>\n<<jump Lose>>\n<<endif>>\n===\ntitle: Win\n---\n<<play_sequence \"s1.mfsy.mai-alley.win.start\">>\nYumiko Minamino: Lemme go! #voice:E1036D003 #speaker:NMNO #lip:srf1:AgMABAUABQgABAYABRcAAwQAAgEAAAEA\nRyo Hazuki: You shouldn't play[br/]with stuff like this! #voice:E1036A004 #speaker:AKIR #lip:srf1:BAMAAgcABAUAAQQAAAUAAQ0AAggAAAMABQYABAQABQYABA0AAgcAAAcA\n<<play_sequence \"s1.mfsy.mai-alley.win.finish\">>\n<<play_sequence \"s1.mfsy.mai-alley.win-conversation.start\">>\nHINA: What are you doing? #voice:E1036B002 #speaker:HINA #lip:srf1:AgMAAwQABQYAAQUAAgYABAQAARIABQUABAQAAwUAAQgAAAYA\nRyo Hazuki: I'm not gonna preach to you Mai. #voice:E1036A005 #speaker:AKIR #lip:srf1:AgMABAUABQYAAwQAAQQAAwUABAcAAgQABAoAAgsABAYAAwYABQwABAQAAgMAAAEA\nRyo Hazuki: But you shouldn't treat your sister[br/]that way. #voice:E1036A006 #speaker:AKIR #lip:srf1:BAQAAg4ABAcAAQUAAgUABAUAAgUABAYAAgcABAQAAgQAAAQABAcABQcAAwQABQUABAYAAgMAAAEA\nRyo Hazuki: Not family. #voice:E1036A007 #speaker:AKIR #lip:srf1:BAMABQgABAYAAAQABAYABQQAAwcABQQABAQAAgMAAAEA\nHINA: Ryo... #voice:E1036B001 #speaker:HINA #lip:srf1:BAQAAQUAAw4ABQQABAIAAAEA\n<<play_sequence \"s1.mfsy.mai-alley.win-conversation.finish\">>\n<<set_native_value \"2:183\" 1>>\n<<set_native_value \"2:249\" 1>>\n<<set_flag \"story.s1.mai-alley.completed\">>\n<<complete>>\n===\ntitle: LoseRazor\n---\n<<play_sequence \"s1.mfsy.mai-alley.lose-razor.start\">>\nYumiko Minamino: What a wimp! #voice:E1036D005 #speaker:NMNO #lip:srf1:AAEAAwQABQcAAQgAAwQABAwAAgIAAAEA\nYumiko Minamino: Hey, let's go. #voice:E1036D006 #speaker:NMNO #lip:srf1:BQYABAQAAgcAAAwABAQABQwAAwQAAgIAAAIA\nHINA: Ryo... #voice:E1036B001 #speaker:HINA #lip:srf1:BAQAAQUAAw4ABQQABAIAAAEA\n<<play_sequence \"s1.mfsy.mai-alley.lose-razor.finish\">>\n<<jump GoHome>>\n===\ntitle: Lose\n---\n<<play_sequence \"s1.mfsy.mai-alley.lose.start\">>\nYumiko Minamino: You OK? #voice:E1036D008 #speaker:NMNO #lip:srf1:AAIAAgQABQ8AAgYABQ8ABAQAAgIAAAEA\nRena Isayama: Friggin' mother...! #voice:E1036C005 #speaker:ISYM #lip:srf1:BQQABAwABQgABAoABRAABAQAAgQAAAEA\nYumiko Minamino: Hey, let's go. #voice:E1036D006 #speaker:NMNO #lip:srf1:BQYABAQAAgcAAAwABAQABQwAAwQAAgIAAAIA\nHINA: Ryo... #voice:E1036B001 #speaker:HINA #lip:srf1:BAQAAQUAAw4ABQQABAIAAAEA\n<<play_sequence \"s1.mfsy.mai-alley.lose.finish\">>\n<<jump GoHome>>\n===\ntitle: GoHome\n---\n<<set_native_value \"2:249\" 1>>\n<<set_native_value \"2:824\" 1>>\n<<set_flag \"story.s1.encounter-recovery.pending\">>\n<<travel_story \"s1.home.bedroom-morning\">>\n<<set_flag \"story.s1.mai-alley.completed\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 329
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 10,
+          "flags": {},
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.mai-alley": true
+            }
+          },
+          "activityResults": {
+            "s1.mfsy.mai-alley.first": "success",
+            "s1.mfsy.mai-alley.second": "success",
+            "s1.mfsy.mai-alley.final": "success"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-dobuita-drunkard",
+    "Title": "Evade the drunkard in Dobuita",
+    "Description": "Disc 2 native admission 0x61100 and plane/facing 0x615f8. Story evaluates the two tests at the same accepted approach pose, within its warehouse/ticket chapter.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc2/data/SCENE/02/STREAM/E1005.AFS#AKIR/dobuita-drunkard",
+        "sha256": "e587360d4da165698abe16389d1593869257c265cb1547bb0ec11be88a4c7615"
+      },
+      {
+        "role": "dobuita-drunkard-owner",
+        "locator": "disc2/SCENE/02/D000/MAPINFO.BIN#0x61100,0x84f38",
+        "sha256": "58f1bc5d5bf8eedd2641544944e33bb25c20999945de52775ff679e87f98a884"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 D000 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.master-chen-phone.completed\") || flag_set(\"story.s1.jimmy-chase.completed\") || flag_set(\"story.s1.departure.completed\") || flag_set(\"story.s1.dobuita-drunkard.completed\") || native_value(\"2:199\") != 0 || native_value(\"2:370\") != 0 || (game_hour() < 19 || game_hour() >= 24) || !actor_in_bounds(\"AKIR\", \"s1.d000.drunkard\")>>\n    <<pass_trigger>>\n<<endif>>\n<<if native_value(\"2:280\") == 1 && native_value(\"2:285\") == 0>>\n<<pass_trigger>>\n<<endif>>\n<<play_sequence \"s1.d000.drunkard.intro.start\">>\nDICK: Ha ha, hey kid. #voice:E1005B002 #speaker:DICK #lip:srf1:AQ8ABQQABAYAAAcAAQ4AAAgABQYABAQAAgYAABAABAoAAgMAABoAAgwABAUAAQQAAAYA\n<<play_sequence \"s1.d000.drunkard.intro.finish\">>\n<<play_sequence \"s1.d000.drunkard.front-lead.start\">>\n<<play_sequence \"s1.d000.drunkard.front-lead.finish\">>\n<<play_sequence \"s1.d000.drunkard.front-prompt.start\">>\n<<start_challenge \"s1.d000.drunkard.front\">>\n<<play_sequence \"s1.d000.drunkard.front-prompt.finish\">>\n<<if challenge_result(\"s1.d000.drunkard.front\") == \"success\">>\n<<play_sequence \"s1.d000.drunkard.front-pass.start\">>\nRyo Hazuki: Outta my way! #voice:E1005A002 #speaker:AKIR #lip:srf1:BQkAAwUABQYAAQYABQQABA8AAgUAAAEA\nDICK: What are you doing!? #voice:E1005B007 #speaker:DICK #lip:srf1:AAMAAQcAAwYAAQYABAUAAgYABAMAAQcAAAQAAQkABQQABAgAAgYAAAEA\nDICK: Hey, stop kid! #voice:E1005B008 #speaker:DICK #lip:srf1:AAIABA4AAgsAAA4AAgYAABMABQ4ABAcAAg0ABAoAAwQAAgQAAAEA\n<<play_sequence \"s1.d000.drunkard.front-pass.finish\">>\n<<jump Rear>>\n<<else>>\n<<play_sequence \"s1.d000.drunkard.front-miss.start\">>\n<<play_sequence \"s1.d000.drunkard.front-miss.finish\">>\n<<set $lastGrappleVoice = -1>>\n<<set $voicesLeft = 0>>\n<<jump Grapple>>\n<<endif>>\n===\ntitle: Grapple\n---\n<<play_sequence \"s1.d000.drunkard.grapple-lead.start\">>\n<<set $secondBeat = false>>\n<<if $voicesLeft == 0>>\n    <<set $voicesLeft = 4>>\n    <<set $used0 = false>>\n    <<set $used1 = false>>\n    <<set $used2 = false>>\n    <<set $used3 = false>>\n<<endif>>\n<<jump GrappleVoice>>\n===\ntitle: GrappleVoice\n---\n// Native D000 draws two unused lines per grapple. The previous pair's\n// last line stays excluded across a reset of the four-line pool.\n<<set $eligible = 0>>\n<<set $can0 = !$used0 && $lastGrappleVoice != 0>>\n<<if $can0>>\n    <<set $eligible = $eligible + 1>>\n<<endif>>\n<<set $can1 = !$used1 && $lastGrappleVoice != 1>>\n<<if $can1>>\n    <<set $eligible = $eligible + 1>>\n<<endif>>\n<<set $can2 = !$used2 && $lastGrappleVoice != 2>>\n<<if $can2>>\n    <<set $eligible = $eligible + 1>>\n<<endif>>\n<<set $can3 = !$used3 && $lastGrappleVoice != 3>>\n<<if $can3>>\n    <<set $eligible = $eligible + 1>>\n<<endif>>\n<<set $choice = random_integer(1, $eligible)>>\n<<if $can0>>\n    <<set $choice = $choice - 1>>\n    <<if $choice == 0>>\n        <<set $used0 = true>>\n        <<set $selected = 0>>\n        DICK: You wanna drink with me? #voice:E1005B003 #speaker:DICK #lip:srf1:Ag4AAQ0AABMAAQwAAwQABQUABAgAAggAAQkABAkAAgUABAYAAQcABAQAAgYABAkAAgUAAAEA\n    <<endif>>\n<<endif>>\n<<if $can1>>\n    <<set $choice = $choice - 1>>\n    <<if $choice == 0>>\n        <<set $used1 = true>>\n        <<set $selected = 1>>\n        DICK: You're no fun. #voice:E1005B004 #speaker:DICK #lip:srf1:AgEABAYAAgUABAcAAQkAAwUAAQQAABAAAQQABQYABAQAAQYAAAMA\n    <<endif>>\n<<endif>>\n<<if $can2>>\n    <<set $choice = $choice - 1>>\n    <<if $choice == 0>>\n        <<set $used2 = true>>\n        <<set $selected = 2>>\n        DICK: Come on, kid. #voice:E1005B005 #speaker:DICK #lip:srf1:AgMABQkAAwQABQUABAQAAhQABAkAAgUAAAEA\n    <<endif>>\n<<endif>>\n<<if $can3>>\n    <<set $choice = $choice - 1>>\n    <<if $choice == 0>>\n        <<set $used3 = true>>\n        <<set $selected = 3>>\n        DICK: Let me buy you a drink. #voice:E1005B006 #speaker:DICK #lip:srf1:AQUABQcABAUAAgoAAQcAAwQABQcAAgkAAQYABAkAAgYAAQgABAkAAgkAAAEA\n    <<endif>>\n<<endif>>\n<<set $voicesLeft = $voicesLeft - 1>>\n<<if !$secondBeat>>\n    <<set $secondBeat = true>>\n    <<play_sequence \"s1.d000.drunkard.grapple-lead.dialogue-cue\">>\n    <<jump GrappleVoice>>\n<<endif>>\n<<set $lastGrappleVoice = $selected>>\n<<play_sequence \"s1.d000.drunkard.grapple-lead.finish\">>\n<<play_sequence \"s1.d000.drunkard.grapple-prompt.start\">>\n<<start_challenge \"s1.d000.drunkard.grapple\">>\n<<play_sequence \"s1.d000.drunkard.grapple-prompt.finish\">>\n<<if challenge_result(\"s1.d000.drunkard.grapple\") == \"success\">>\n<<play_sequence \"s1.d000.drunkard.grapple-pass.start\">>\nRyo Hazuki: Let go of me! #voice:E1005A001 #speaker:AKIR #lip:srf1:BAgAAgUABAQAAwcAAQYAAAQABAoAAgUAAAEA\nDICK: What are you doing!? #voice:E1005B007 #speaker:DICK #lip:srf1:AAMAAQcAAwYAAQYABAUAAgYABAMAAQcAAAQAAQkABQQABAgAAgYAAAEA\nDICK: Hey, stop kid! #voice:E1005B008 #speaker:DICK #lip:srf1:AAIABA4AAgsAAA4AAgYAABMABQ4ABAcAAg0ABAoAAwQAAgQAAAEA\n<<play_sequence \"s1.d000.drunkard.grapple-pass.finish\">>\n<<jump Rear>>\n<<else>>\n<<play_sequence \"s1.d000.drunkard.grapple-miss.start\">>\n<<play_sequence \"s1.d000.drunkard.grapple-miss.finish\">>\n<<if game_hour() >= 23.516666666666666>>\n<<travel_story \"s1.home.drunkard-curfew\">>\n<<complete>>\n<<else>>\n<<jump Grapple>>\n<<endif>>\n<<endif>>\n===\ntitle: Rear\n---\n<<play_sequence \"s1.d000.drunkard.rear-prompt.start\">>\n<<start_challenge \"s1.d000.drunkard.rear\">>\n<<play_sequence \"s1.d000.drunkard.rear-prompt.finish\">>\n<<if challenge_result(\"s1.d000.drunkard.rear\") == \"success\">>\n<<play_sequence \"s1.d000.drunkard.rear-pass.start\">>\nRyo Hazuki: Hey, are you OK? #voice:E1005A004 #speaker:AKIR #lip:srf1:AAEABA4AAgYABAUAAgUABQUABAYAAQkABBYAAgMAAAEA\nDICK: Damn! Get away. #voice:E1005B012 #speaker:DICK #lip:srf1:AgMABAsABQQAAQQAACgAAQsAAAoAAQQAAgMABQUAAQYAAwYABAYAAQQAAAgA\nDICK: Just leave me alone! #voice:E1005B014 #speaker:DICK #lip:srf1:AAEAAQsAAgYABQYABAYAAAoAAwsAAQcAAgcAAQcAAgYABQQAAwgABQgAAwcAAQoAAAQA\n<<play_sequence \"s1.d000.drunkard.rear-pass.finish\">>\n<<set_native_value \"2:199\" 1>>\n<<set_flag \"story.s1.dobuita-drunkard.completed\">>\n<<else>>\n<<play_sequence \"s1.d000.drunkard.rear-miss.start\">>\nDICK: Oh! What I do? #voice:E1005B009 #speaker:DICK #lip:srf1:BQwAAwsAAgYAABwAAwYAAgYAAQYAAwYABQUAAQQABQgAAQcAAAQAAQwAAwQAAgIAAAEA\nDICK: Opps! I'm outta here! #voice:E1005B010 #speaker:DICK #lip:srf1:AQQAAwYABQUAAQYAAAMAAgkAAAYABQUABAgABQoABAQAAQYABQgABAgAAgwABAoAAgMAAAEA\n<<play_sequence \"s1.d000.drunkard.rear-miss.finish\">>\n<<set_flag \"story.s1.encounter-recovery.pending\">>\n<<travel_story \"s1.home.bedroom-morning\">>\n<<endif>>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "D000",
+        "priority": 328
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "D000",
+          "gameHour": 19,
+          "flags": {
+            "story.s1.master-chen-phone.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.d000.drunkard": true
+            }
+          },
+          "activityResults": {
+            "s1.d000.drunkard.front": "success",
+            "s1.d000.drunkard.rear": "success"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-encounter-home-recovery",
+    "Title": "Recover with Fuku-san after an optional encounter",
+    "Description": "Shared A0173 post-knockout film. The pending optional-encounter receipt is independent of the arcade loss.",
+    "Summary": "Acknowledge the original bedside film before clearing this optional return and waking the following morning.",
+    "NativeSources": [
+      {
+        "role": "dobuita-drunkard-owner",
+        "locator": "disc2/SCENE/02/D000/MAPINFO.BIN#0x61100,0x84f38",
+        "sha256": "58f1bc5d5bf8eedd2641544944e33bb25c20999945de52775ff679e87f98a884"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 JOMO AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.encounter-recovery.pending\") || !actor_in_bounds(\"AKIR\", \"s1.jomo.encounter-recovery\")>>\n    <<pass_trigger>>\n<<endif>>\n<<start_activity \"s1.jomo.chai-home-recovery.scene\">>\n<<advance_story_time \"s1.wait.morning\">>\n<<clear_flag \"story.s1.encounter-recovery.pending\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "JOMO",
+        "priority": 689
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "JOMO",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.encounter-recovery.pending": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.jomo.encounter-recovery": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-hisaka-request",
+    "Title": "Hisaka asks Ryo to speak with Mai",
+    "Description": "Original HISA stand activities and original outcome flags. Older Story saves can qualify with the earned warehouse guard conversation.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "hisaka-stand-owner",
+        "locator": "disc2/SCENE/02/MFSY/MAPINFO.BIN#0x24b60,0x26708",
+        "sha256": "53ccad493265183650bb00aae9189be66bd2564808dfc96483dcf1944f39d988"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || flag_set(\"story.s1.master-chen.completed\") || flag_set(\"story.s1.hisaka-request.completed\") || (game_hour() < 8.5 || game_hour() >= 19.016666666666666) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.hisaka-request\")>>\n    <<pass_trigger>>\n<<endif>>\n<<if (!flag_set(\"story.s1.old-district-day-gate.completed\") && native_value(\"2:245\") == 0) || native_value(\"2:248\") != 0 || native_value(\"2:600\") != 0 || native_value(\"2:260\") != 0>>\n<<pass_trigger>>\n<<endif>>\n<<start_activity \"s1.mfsy.hisaka-request.scene\">>\n-> I'll try.\n    <<start_activity \"s1.mfsy.hisaka-accept.scene\">>\n    <<set_native_value \"2:248\" 1>>\n    <<set_flag \"story.s1.hisaka-request.accepted\">>\n    <<set_flag \"story.s1.hisaka-request.completed\">>\n    <<complete>>\n-> I'm sorry, but...\n    <<start_activity \"s1.mfsy.hisaka-decline.scene\">>\n    <<set_native_value \"2:600\" 1>>\n    <<set_flag \"story.s1.hisaka-request.declined\">>\n    <<set_flag \"story.s1.hisaka-request.completed\">>\n    <<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 326
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 10,
+          "flags": {},
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.hisaka-request": true
+            }
+          },
+          "optionSelections": [
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-hisaka-report",
+    "Title": "Report back to Hisaka",
+    "Description": "Original HISA stand activities and original outcome flags. Older Story saves can qualify with the earned warehouse guard conversation.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "hisaka-stand-owner",
+        "locator": "disc2/SCENE/02/MFSY/MAPINFO.BIN#0x24b60,0x26708",
+        "sha256": "53ccad493265183650bb00aae9189be66bd2564808dfc96483dcf1944f39d988"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || flag_set(\"story.s1.master-chen.completed\") || flag_set(\"story.s1.hisaka-report.completed\") || (game_hour() < 0 || game_hour() >= 19.016666666666666) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.hisaka-report\")>>\n    <<pass_trigger>>\n<<endif>>\n<<if native_value(\"2:249\") == 0 || native_value(\"2:824\") != 0 || native_value(\"2:913\") != 0 || native_value(\"2:798\") != 0 || native_value(\"2:260\") != 0>>\n<<pass_trigger>>\n<<endif>>\n<<start_activity \"s1.mfsy.hisaka-report.scene\">>\n<<set_native_value \"2:799\" 1>>\n<<set_flag \"story.s1.hisaka-report.completed\">>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "MFSY",
+        "priority": 327
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MFSY",
+          "gameHour": 10,
+          "flags": {},
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.mfsy.hisaka-report": true
+            }
+          },
+          "optionSelections": [
+            0
+          ]
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-harbor-bus-arrival-film",
     "Title": "Arrive at New Yokosuka Harbor",
     "Description": "Original YBUSFLY arrival, moving cast and vehicles, camera and A1_BUSNO sound. The source owner selects between original alternatives; the less-populated D variant is an adaptation. An authored pending receipt and harbor arrival bounds resume playback after the saved bus journey; exact branch conditions and native control timing are not reconstructed.",
@@ -7294,7 +7528,7 @@
         "sha256": "d45fb726e2c90f5bd0c4c64e97de1f326bd26e8920606f58317a2da1efdc91b6"
       }
     ],
-    "SourceText": "title: Start\ntags: adaptation story disc2 MS08 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.old-district-stealth.completed\") || !has_item(\"chinese_letter\", 1) || flag_set(\"story.s1.master-chen.completed\") || !actor_in_bounds(\"AKIR\", \"s1.ms08.master-chen-plate\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Inspect the plate\n    <<jump Present>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: Present\n---\n<<start_activity \"s1.ms08.master-chen.plate\">>\n<<start_activity \"s1.ms08.master-chen.arrival\">>\n<<start_activity \"s1.ms08.master-chen.lan-di\">>\n<<start_activity \"s1.ms08.master-chen.phoenix\">>\n<<advance_story_time \"s1.wait.morning\">>\n<<travel_story \"s1.home.bedroom-morning\">>\n<<set_flag \"story.s1.master-chen.completed\">>\n<<set_flag \"notebook.s1.master-chen\">>\n<<set_flag \"notebook.s1.phoenix-mirror-search\">>\n<<complete>>\n===\n",
+    "SourceText": "title: Start\ntags: adaptation story disc2 MS08 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.old-district-stealth.completed\") || !has_item(\"chinese_letter\", 1) || flag_set(\"story.s1.master-chen.completed\") || !actor_in_bounds(\"AKIR\", \"s1.ms08.master-chen-plate\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Inspect the plate\n    <<jump Present>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: Present\n---\n<<start_activity \"s1.ms08.master-chen.plate\">>\n<<start_activity \"s1.ms08.master-chen.arrival\">>\n<<start_activity \"s1.ms08.master-chen.lan-di\">>\n<<start_activity \"s1.ms08.master-chen.phoenix\">>\n<<advance_story_time \"s1.wait.morning\">>\n<<travel_story \"s1.home.bedroom-morning\">>\n<<set_native_value \"2:260\" 1>>\n<<set_flag \"story.s1.master-chen.completed\">>\n<<set_flag \"notebook.s1.master-chen\">>\n<<set_flag \"notebook.s1.phoenix-mirror-search\">>\n<<complete>>\n===\n",
     "Triggers": [
       {
         "nodeId": "Start",
@@ -7388,9 +7622,14 @@
         "role": "dialogue",
         "locator": "disc2/data/SCENE/02/STREAM/SA1039.AFS#KEBB/old-district-day-gate",
         "sha256": "ab3fb3c36214c2395b26cebe198adec17cbdf81bf4d9e6a01587049a1c369c4a"
+      },
+      {
+        "role": "hisaka-stand-owner",
+        "locator": "disc2/SCENE/02/MFSY/MAPINFO.BIN#0x24b60,0x26708",
+        "sha256": "53ccad493265183650bb00aae9189be66bd2564808dfc96483dcf1944f39d988"
       }
     ],
-    "SourceText": "title: Start\ntags: adaptation story disc2 MFSY KEBB\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.warehouse-eight-overheard.completed\") || flag_set(\"story.s1.master-chen.completed\") || flag_set(\"story.s1.old-district-day-gate.completed\") || (game_hour() < 8.5 || game_hour() >= 19) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.old-district-day-gate\")>>\n    <<pass_trigger>>\n<<endif>>\n<<play_sequence \"s1.mfsy.old-district-day-gate.start\">>\nRyo Hazuki: Excuse me. #voice:SA1039A001 #speaker:AKIR #lip:srf1:BAQAAgkABAUAAgUAAQQABAwAAgEAAAEA\nYasutomo Miyagi: Hey, wait. #voice:SA1039B001 #speaker:KEBB #lip:srf1:AgMABAsAAgQAAwcABAwAAgUAAAIA\nRyo Hazuki: Uh... I need to meet Master Chen. #voice:SA1039A002 #speaker:AKIR #lip:srf1:BQgAAQcAACgABQUAAQcAAgkABAcAAQQAAgYAAAQAAQQABQkAAgQABAYAAgYABQwABAYAAAQA\nYasutomo Miyagi: What's your name? #voice:SA1039B008 #speaker:KEBB #lip:srf1:AwUABQUAAgUABBAAAQQAAAMA\nRyo Hazuki: Ryo Hazuki. #voice:SA1039A003 #speaker:AKIR #lip:srf1:AgMABAQAAQUAAwUAAgUABQgAAgUAAQUAAAYABAUAAgEAAAEA\nYasutomo Miyagi: As far as I know, Master Chen[br/]is not expecting you. #voice:SA1039B009 #speaker:KEBB #lip:srf1:AgIABQQABAYAAwYAAgQAAwQABQsAAwQABQUABAQAAQUABQsABAYABQgABAoAAgUABAQABQgAAgQAAAQABQgABAYAAgQAAAQABAcAAgQAAwgAAQcAAAQA\nYasutomo Miyagi: I'm afraid I can't[br/]let you in. #voice:SA1039B010 #speaker:KEBB #lip:srf1:BQYAAQQABQQABAQABQQABAkABQcABAwABQkABAQAAgQABA8AAgMAAAEA\nRyo Hazuki: Gotta wait till' tonight. #voice:SA1039A004 #speaker:AKIR #lip:srf1:AgIABQQAAwQAAQgABAYAAgUABAQABQYABAUAAQQABQUABAQAAggAAAEA\n<<play_sequence \"s1.mfsy.old-district-day-gate.finish\">>\n<<set_flag \"story.s1.old-district-day-gate.completed\">>\n<<set_flag \"notebook.s1.old-district-night\">>\n<<complete>>\n===\n",
+    "SourceText": "title: Start\ntags: adaptation story disc2 MFSY KEBB\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.warehouse-eight-overheard.completed\") || flag_set(\"story.s1.master-chen.completed\") || flag_set(\"story.s1.old-district-day-gate.completed\") || (game_hour() < 8.5 || game_hour() >= 19) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.old-district-day-gate\")>>\n    <<pass_trigger>>\n<<endif>>\n<<play_sequence \"s1.mfsy.old-district-day-gate.start\">>\nRyo Hazuki: Excuse me. #voice:SA1039A001 #speaker:AKIR #lip:srf1:BAQAAgkABAUAAgUAAQQABAwAAgEAAAEA\nYasutomo Miyagi: Hey, wait. #voice:SA1039B001 #speaker:KEBB #lip:srf1:AgMABAsAAgQAAwcABAwAAgUAAAIA\nRyo Hazuki: Uh... I need to meet Master Chen. #voice:SA1039A002 #speaker:AKIR #lip:srf1:BQgAAQcAACgABQUAAQcAAgkABAcAAQQAAgYAAAQAAQQABQkAAgQABAYAAgYABQwABAYAAAQA\nYasutomo Miyagi: What's your name? #voice:SA1039B008 #speaker:KEBB #lip:srf1:AwUABQUAAgUABBAAAQQAAAMA\nRyo Hazuki: Ryo Hazuki. #voice:SA1039A003 #speaker:AKIR #lip:srf1:AgMABAQAAQUAAwUAAgUABQgAAgUAAQUAAAYABAUAAgEAAAEA\nYasutomo Miyagi: As far as I know, Master Chen[br/]is not expecting you. #voice:SA1039B009 #speaker:KEBB #lip:srf1:AgIABQQABAYAAwYAAgQAAwQABQsAAwQABQUABAQAAQUABQsABAYABQgABAoAAgUABAQABQgAAgQAAAQABQgABAYAAgQAAAQABAcAAgQAAwgAAQcAAAQA\nYasutomo Miyagi: I'm afraid I can't[br/]let you in. #voice:SA1039B010 #speaker:KEBB #lip:srf1:BQYAAQQABQQABAQABQQABAkABQcABAwABQkABAQAAgQABA8AAgMAAAEA\nRyo Hazuki: Gotta wait till' tonight. #voice:SA1039A004 #speaker:AKIR #lip:srf1:AgIABQQAAwQAAQgABAYAAgUABAQABQYABAUAAQQABQUABAQAAggAAAEA\n<<play_sequence \"s1.mfsy.old-district-day-gate.finish\">>\n<<set_native_value \"2:245\" 1>>\n<<set_flag \"story.s1.old-district-day-gate.completed\">>\n<<set_flag \"notebook.s1.old-district-night\">>\n<<complete>>\n===\n",
     "Triggers": [
       {
         "nodeId": "Start",
@@ -9277,7 +9516,7 @@
       {
         "role": "authored-learning-adaptation",
         "locator": "tools/scripting/story-move-learning.mjs",
-        "sha256": "ab7f1707080b22f6301ce3d1b722ebd35519e04c8490bf92d8ad0219d31a93ea"
+        "sha256": "d94451c3f0b4422b7f4f1fedab371e9e2e44c67608c74e96adcccc1071dbf3be"
       }
     ],
     "SourceText": "title: Start\ntags: adaptation story disc1 JHD0 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.first-dojo.completed\") || flag_set(\"story.s1.pit-blow.completed\") || (game_hour() < 9 || game_hour() >= 19) || !actor_in_bounds(\"AKIR\", \"s1.jhd0.pit-blow\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: I can practice Pit Blow with Fuku-san here. #speaker:AKIR\n-> Practice the technique\n    <<jump Practice>>\n-> Not now\n    <<complete>>\n===\ntitle: Practice\n---\n<<start_challenge \"s1.jhd0.pit-blow\">>\n<<if challenge_result(\"s1.jhd0.pit-blow\") == \"success\">>\nRyo Hazuki: I've learned Pit Blow. #speaker:AKIR\n<<set_flag \"story.s1.pit-blow.completed\">>\n<<set_flag \"story.s1.pit-blow.learned\">>\n<<complete>>\n<<else>>\n-> Try again\n    <<jump Practice>>\n-> Leave it for now\n    <<complete>>\n<<endif>>\n\n===\n",
@@ -9320,7 +9559,7 @@
       {
         "role": "authored-learning-adaptation",
         "locator": "tools/scripting/story-move-learning.mjs",
-        "sha256": "ab7f1707080b22f6301ce3d1b722ebd35519e04c8490bf92d8ad0219d31a93ea"
+        "sha256": "d94451c3f0b4422b7f4f1fedab371e9e2e44c67608c74e96adcccc1071dbf3be"
       }
     ],
     "SourceText": "title: Start\ntags: adaptation story disc1 D000 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.yamagishi-black-car.completed\") || flag_set(\"story.s1.double-blow.completed\") || (game_hour() < 10 || game_hour() >= 16.5) || !actor_in_bounds(\"AKIR\", \"s1.d000.double-blow\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: I can practice Double Blow with Yamagishi-san here. #speaker:AKIR\n-> Practice the technique\n    <<jump Practice>>\n-> Not now\n    <<complete>>\n===\ntitle: Practice\n---\n<<start_challenge \"s1.d000.double-blow\">>\n<<if challenge_result(\"s1.d000.double-blow\") == \"success\">>\nRyo Hazuki: I've learned Double Blow. #speaker:AKIR\n<<set_flag \"story.s1.double-blow.completed\">>\n<<set_flag \"story.s1.double-blow.learned\">>\n<<complete>>\n<<else>>\n-> Try again\n    <<jump Practice>>\n-> Leave it for now\n    <<complete>>\n<<endif>>\n\n===\n",
@@ -9363,7 +9602,7 @@
       {
         "role": "authored-learning-adaptation",
         "locator": "tools/scripting/story-move-learning.mjs",
-        "sha256": "ab7f1707080b22f6301ce3d1b722ebd35519e04c8490bf92d8ad0219d31a93ea"
+        "sha256": "d94451c3f0b4422b7f4f1fedab371e9e2e44c67608c74e96adcccc1071dbf3be"
       }
     ],
     "SourceText": "title: Start\ntags: adaptation story disc1 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-one-payday.completed\") || flag_set(\"story.s1.swallow-dive.completed\") || (game_hour() < 17.5 || game_hour() >= 23.5) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.swallow-dive\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: I can practice Swallow Dive with Gui Zhang here. #speaker:AKIR\n-> Practice the technique\n    <<jump Practice>>\n-> Not now\n    <<complete>>\n===\ntitle: Practice\n---\n<<start_challenge \"s1.mfsy.swallow-dive\">>\n<<if challenge_result(\"s1.mfsy.swallow-dive\") == \"success\">>\nRyo Hazuki: I've learned Swallow Dive. #speaker:AKIR\n<<set_flag \"story.s1.swallow-dive.completed\">>\n<<set_flag \"story.s1.swallow-dive.learned\">>\n<<complete>>\n<<else>>\n-> Try again\n    <<jump Practice>>\n-> Leave it for now\n    <<complete>>\n<<endif>>\n\n===\n",
@@ -9406,7 +9645,7 @@
       {
         "role": "authored-learning-adaptation",
         "locator": "tools/scripting/story-move-learning.mjs",
-        "sha256": "ab7f1707080b22f6301ce3d1b722ebd35519e04c8490bf92d8ad0219d31a93ea"
+        "sha256": "d94451c3f0b4422b7f4f1fedab371e9e2e44c67608c74e96adcccc1071dbf3be"
       }
     ],
     "SourceText": "title: Start\ntags: adaptation story disc1 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-one-payday.completed\") || !flag_set(\"story.s1.chicken-race.completed\") || flag_set(\"story.s1.shadow-step.completed\") || (game_hour() < 17.5 || game_hour() >= 23.5) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.shadow-step\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: I can practice Shadow Step with Shozo Mizuki here. #speaker:AKIR\n-> Practice the technique\n    <<jump Practice>>\n-> Not now\n    <<complete>>\n===\ntitle: Practice\n---\n<<start_challenge \"s1.mfsy.shadow-step\">>\n<<if challenge_result(\"s1.mfsy.shadow-step\") == \"success\">>\nRyo Hazuki: I've learned Shadow Step. #speaker:AKIR\n<<set_flag \"story.s1.shadow-step.completed\">>\n<<set_flag \"story.s1.shadow-step.learned\">>\n<<complete>>\n<<else>>\n-> Try again\n    <<jump Practice>>\n-> Leave it for now\n    <<complete>>\n<<endif>>\n\n===\n",
@@ -9450,7 +9689,7 @@
       {
         "role": "authored-learning-adaptation",
         "locator": "tools/scripting/story-move-learning.mjs",
-        "sha256": "ab7f1707080b22f6301ce3d1b722ebd35519e04c8490bf92d8ad0219d31a93ea"
+        "sha256": "d94451c3f0b4422b7f4f1fedab371e9e2e44c67608c74e96adcccc1071dbf3be"
       }
     ],
     "SourceText": "title: Start\ntags: adaptation story disc1 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-two-payday.completed\") || !flag_set(\"story.s1.shadow-step.learned\") || flag_set(\"story.s1.shadow-blade.completed\") || (game_hour() < 17.5 || game_hour() >= 23.5) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.shadow-blade\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: I can practice Shadow Blade with Shozo Mizuki here. #speaker:AKIR\n-> Practice the technique\n    <<jump Practice>>\n-> Not now\n    <<complete>>\n===\ntitle: Practice\n---\n<<start_challenge \"s1.mfsy.shadow-blade\">>\n<<if challenge_result(\"s1.mfsy.shadow-blade\") == \"success\">>\nRyo Hazuki: I've learned Shadow Blade. #speaker:AKIR\n<<set_flag \"story.s1.shadow-blade.completed\">>\n<<set_flag \"story.s1.shadow-blade.learned\">>\n<<complete>>\n<<else>>\n-> Try again\n    <<jump Practice>>\n-> Leave it for now\n    <<complete>>\n<<endif>>\n\n===\n",
@@ -9494,7 +9733,7 @@
       {
         "role": "authored-learning-adaptation",
         "locator": "tools/scripting/story-move-learning.mjs",
-        "sha256": "ab7f1707080b22f6301ce3d1b722ebd35519e04c8490bf92d8ad0219d31a93ea"
+        "sha256": "d94451c3f0b4422b7f4f1fedab371e9e2e44c67608c74e96adcccc1071dbf3be"
       }
     ],
     "SourceText": "title: Start\ntags: adaptation story disc1 MFSY AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.workday-four-payday.completed\") || !flag_set(\"story.s1.shadow-blade.learned\") || flag_set(\"story.s1.cross-charge.completed\") || (game_hour() < 17.5 || game_hour() >= 23.5) || !actor_in_bounds(\"AKIR\", \"s1.mfsy.cross-charge\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: I can practice Cross Charge with Shozo Mizuki here. #speaker:AKIR\n-> Practice the technique\n    <<jump Practice>>\n-> Not now\n    <<complete>>\n===\ntitle: Practice\n---\n<<start_challenge \"s1.mfsy.cross-charge\">>\n<<if challenge_result(\"s1.mfsy.cross-charge\") == \"success\">>\nRyo Hazuki: I've learned Cross Charge. #speaker:AKIR\n<<set_flag \"story.s1.cross-charge.completed\">>\n<<set_flag \"story.s1.cross-charge.learned\">>\n<<complete>>\n<<else>>\n-> Try again\n    <<jump Practice>>\n-> Leave it for now\n    <<complete>>\n<<endif>>\n\n===\n",
@@ -9538,7 +9777,7 @@
       {
         "role": "authored-learning-adaptation",
         "locator": "tools/scripting/story-move-learning.mjs",
-        "sha256": "ab7f1707080b22f6301ce3d1b722ebd35519e04c8490bf92d8ad0219d31a93ea"
+        "sha256": "d94451c3f0b4422b7f4f1fedab371e9e2e44c67608c74e96adcccc1071dbf3be"
       }
     ],
     "SourceText": "title: Start\ntags: adaptation story disc1 JOMO AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || flag_set(\"story.s1.twin-blades-scroll.completed\") || !actor_in_bounds(\"AKIR\", \"s1.jomo.twin-blades-scroll\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: There is a move scroll here in Fuku-san's room. #speaker:AKIR\n-> Take the move scroll\n    <<jump Take>>\n-> Leave it here\n    <<complete>>\n===\ntitle: Take\n---\nRyo Hazuki: The Twin Blades scroll. I can read it in my inventory to learn the move. #speaker:AKIR\n<<give_item \"scroll_twin_blades\" 1>>\n<<set_flag \"story.s1.twin-blades-scroll.completed\">>\n<<complete>>\n\n===\n",
@@ -9580,7 +9819,7 @@
       {
         "role": "authored-learning-adaptation",
         "locator": "tools/scripting/story-move-learning.mjs",
-        "sha256": "ab7f1707080b22f6301ce3d1b722ebd35519e04c8490bf92d8ad0219d31a93ea"
+        "sha256": "d94451c3f0b4422b7f4f1fedab371e9e2e44c67608c74e96adcccc1071dbf3be"
       }
     ],
     "SourceText": "title: Start\ntags: adaptation story disc1 JOMO AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || flag_set(\"story.s1.shadow-reaper-scroll.completed\") || !actor_in_bounds(\"AKIR\", \"s1.jomo.shadow-reaper-scroll\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: There is a move scroll here in Hazuki residence passage. #speaker:AKIR\n-> Take the move scroll\n    <<jump Take>>\n-> Leave it here\n    <<complete>>\n===\ntitle: Take\n---\nRyo Hazuki: The Shadow Reaper scroll. I can read it in my inventory to learn the move. #speaker:AKIR\n<<give_item \"scroll_shadow_reaper\" 1>>\n<<set_flag \"story.s1.shadow-reaper-scroll.completed\">>\n<<complete>>\n\n===\n",
@@ -9622,10 +9861,10 @@
       {
         "role": "authored-learning-adaptation",
         "locator": "tools/scripting/story-move-learning.mjs",
-        "sha256": "ab7f1707080b22f6301ce3d1b722ebd35519e04c8490bf92d8ad0219d31a93ea"
+        "sha256": "d94451c3f0b4422b7f4f1fedab371e9e2e44c67608c74e96adcccc1071dbf3be"
       }
     ],
-    "SourceText": "title: Start\ntags: adaptation story disc1 YDB1 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.basement-visited\") || flag_set(\"story.s1.stab-armor-scroll.completed\") || !actor_in_bounds(\"AKIR\", \"s1.ydb1.stab-armor-scroll\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: There is a move scroll here in Hidden basement. #speaker:AKIR\n-> Take the move scroll\n    <<jump Take>>\n-> Leave it here\n    <<complete>>\n===\ntitle: Take\n---\nRyo Hazuki: This scroll is in Chinese. I should ask Master Chen to translate it. #speaker:AKIR\n<<give_item \"scroll_stab_armor\" 1>>\n<<set_flag \"story.s1.stab-armor-scroll.completed\">>\n<<complete>>\n\n===\n",
+    "SourceText": "title: Start\ntags: adaptation story disc1 YDB1 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.basement-visited\") || flag_set(\"story.s1.stab-armor-scroll.completed\") || !actor_in_bounds(\"AKIR\", \"s1.ydb1.stab-armor-scroll\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: There is a move scroll here in Hidden basement. #speaker:AKIR\n-> Take the move scroll\n    <<jump Take>>\n-> Leave it here\n    <<complete>>\n===\ntitle: Take\n---\nRyo Hazuki: This scroll is in Chinese. I should ask Gui Zhang to translate it. #speaker:AKIR\n<<give_item \"scroll_stab_armor\" 1>>\n<<set_flag \"story.s1.stab-armor-scroll.completed\">>\n<<complete>>\n\n===\n",
     "Triggers": [
       {
         "nodeId": "Start",
@@ -9658,17 +9897,22 @@
   },
   {
     "Slug": "story-s1-stab-armor-translation",
-    "Title": "Master Chen — translate Stab Armor",
-    "Description": "Authored optional learning adaptation using the existing shared combat engine and contemporary move guides. Original character models and recovered move commands; captions, placement, offers and retry windows are authored. No per-move proficiency changes.",
+    "Title": "Gui Zhang — translate Stab Armor",
+    "Description": "Original SA1108 lines, actors, voice and lip cues in the warehouse room controller order. The warehouse approach and standing camera use adapted staging.",
     "Summary": "Optional move learning through acknowledged personal Story events. Decline/cancel does not teach or grant items.",
     "NativeSources": [
       {
-        "role": "authored-learning-adaptation",
-        "locator": "tools/scripting/story-move-learning.mjs",
-        "sha256": "ab7f1707080b22f6301ce3d1b722ebd35519e04c8490bf92d8ad0219d31a93ea"
+        "role": "dialogue",
+        "locator": "disc2/data/SCENE/02/STREAM/SA1108.AFS#AKIR/stab-armor-translation",
+        "sha256": "c7af7a97889b807a41b42acc48dbda1fc38d4966d46989cd311b95e9d67eaab6"
+      },
+      {
+        "role": "native-stab-armor-dialogue-owner",
+        "locator": "disc2/SCENE/02/MK80/MAPINFO.BIN#0x2e4e,0x5394-0x542d",
+        "sha256": "a7199bfad279dc3737acb90bfc9bd7579f674fc5257a747b4e0fc402e612ba59"
       }
     ],
-    "SourceText": "title: Start\ntags: adaptation story disc1 MS08 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.master-chen.completed\") || !has_item(\"scroll_stab_armor\", 1) || flag_set(\"story.s1.stab-armor-translation.completed\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: This scroll is written in Chinese. Master Chen can translate it for me. #speaker:AKIR\n-> Ask Master Chen to translate the scroll\n    <<jump Translate>>\n-> Not now\n    <<complete>>\n===\ntitle: Translate\n---\nRyo Hazuki: Stab Armor. Now I can read the instructions in my inventory. #speaker:AKIR\n<<set_flag \"story.s1.stab-armor-translation.completed\">>\n<<set_flag \"story.s1.stab-armor.translated\">>\n<<complete>>\n\n===\n",
+    "SourceText": "title: Start\ntags: adaptation story disc2 MS08 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.master-chen.completed\") || !has_item(\"scroll_stab_armor\", 1) || flag_set(\"story.s1.stab-armor-translation.completed\")>>\n    <<pass_trigger>>\n<<endif>>\n-> Ask Gui Zhang to translate the scroll\n    <<jump Translate>>\n-> Not now\n    <<complete>>\n===\ntitle: Translate\n---\n<<play_sequence \"s1.ms08.stab-armor-reading.start\">>\nRyo Hazuki: Mind if I ask you something? #voice:SA1108A001 #speaker:AKIR #lip:srf1:AAEABQcABAYAAgUABQoAAQcAAAYAAgYAAAwAAQgAAAEA\nChen Gui Zhang: What is it!? #voice:SA1108B001 #speaker:KISY #lip:srf1:AgIAAwUABAgAAgcABAUAAgQAAAEA\nRyo Hazuki: Could you translate this for me? #voice:SA1108A002 #speaker:AKIR #lip:srf1:AgEABAYAAgcAAAQAAgMABQkAAgUAAQYAAAQAAggAAAQAAQgABAcAAgEAAAEA\nChen Gui Zhang: A Chinese martial arts scroll. #voice:SA1108B002 #speaker:KISY #lip:srf1:BAgAAQcAAgYABAYABQcAAg0ABQQABAYAAQMAAwgAAgUABAQAAwYABAQAAgkAAAYAAQUAAw4AAgQAAAEA\nChen Gui Zhang: The Stab Armor is a palm blow[br/]that utilizes the body's power. #voice:SA1108B003 #speaker:KISY #lip:srf1:AQUAAgkAAAQABAUABQgAAwUABQQAAwUABQQAAQQAAgQABAUAAgQABQkAAwcAAQcAAwgABAYAAgoABAcAAgMABQ4AAggAAwQAAgQABQUABAYAAgUAAAUABQ8AAwUABQUABAMAAAEA\nChen Gui Zhang: Take one step forward, and two steps[br/]back, and then tense your limbs. #voice:SA1108B004 #speaker:KISY #lip:srf1:AgEABAYAAgQAAwgABQQAAgYABAcAAgUAAw8ABAcABQUABAYAAAgAAQYAAgQABAQAAgcAAAUAAgUAAQQABAMABQoABAYAACIAAQ4AAAQAAggAAAYAAgUABAYAAwUABAYAAQwAAAgA\nChen Gui Zhang: The resulting impact is[br/]capable of penetrating armor. #voice:SA1108B005 #speaker:KISY #lip:srf1:AgEAAQYABAQAAgkABQUAAgUABAoAAQUABAQABQYABAQAAgYAABYABAQAAgcAAAYABAQAAQcAAwoAAgkABAsAAQgABAcAAQUABQkAAwcABQYABAIAAAEA\nChen Gui Zhang: Powerful enough to fell[br/]a fierce tiger in one hit. #voice:SA1108B006 #speaker:KISY #lip:srf1:BQQAAwgAAQQAAgQAAwUAAQUABQUABAYAAAYAAgQABQcAAwUAAgkABAcAAgYAAAQABQUABAUAAREAAwcABQUABA8AAgYAAAYA\nChen Gui Zhang: It's a different style from mine,[br/]so it's not clear. #voice:SA1108B007 #speaker:KISY #lip:srf1:AgIAAAQAAgQAAQYABAQAAgUAAQgAAgUAAAQABQcAAwcABQQAAQkABRUABAYAABgAAQcAAggABQUABAUABQYABAcAAQwAAAIA\nChen Gui Zhang: But if you remember what I read[br/]while practicing... #voice:SA1108B008 #speaker:KISY #lip:srf1:AQUABAQAAgcAAQwABAUAAQsAAwQABAgAAQkABAgAAgQAAwcAAgYABQgABAQAAgoABAYAAQUAAAQA\nChen Gui Zhang: perhaps you could master it. #voice:SA1108B009 #speaker:KISY #lip:srf1:AgIABQ8AAwQAAgQAAAoAAgUAAAUAAQkABQYAAgUAAAQABAgAAgcAAAEA\nRyo Hazuki: Really... #voice:SA1108A003 #speaker:AKIR #lip:srf1:AQ4ABAQAAgkAAAEA\nChen Gui Zhang: I have work to do. #voice:SA1108B010 #speaker:KISY #lip:srf1:AAEABQgABAQAAQYAAwQAAQYAAAYAAQ4AAAUA\nRyo Hazuki: Thanks, sorry to bother you. #voice:SA1108A004 #speaker:AKIR #lip:srf1:BQQABAQAAg0AABUAAgYABQUABAQAAgQABQUABAQAAQQABAgAAgEAAAEA\n<<play_sequence \"s1.ms08.stab-armor-reading.finish\">>\n<<set_flag \"story.s1.stab-armor-translation.completed\">>\n<<set_flag \"story.s1.stab-armor.translated\">>\n<<complete>>\n\n===\n",
     "Triggers": [
       {
         "nodeId": "Start",
@@ -9706,7 +9950,7 @@
       {
         "role": "authored-learning-adaptation",
         "locator": "tools/scripting/story-move-learning.mjs",
-        "sha256": "ab7f1707080b22f6301ce3d1b722ebd35519e04c8490bf92d8ad0219d31a93ea"
+        "sha256": "d94451c3f0b4422b7f4f1fedab371e9e2e44c67608c74e96adcccc1071dbf3be"
       }
     ],
     "SourceText": "title: Start\ntags: adaptation story disc1 DKTY OISI\n---\n<<if play_mode() != \"story\" || !opening_completed()>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: Bunkado sells these move scrolls. I can read them in my inventory after buying one. #speaker:AKIR\n-> Rising Flash — 500 yen <<if !has_item(\"scroll_rising_flash\", 1)>>\n    <<jump Buy0>>\n-> Mud Spider — 1000 yen <<if !has_item(\"scroll_mud_spider\", 1)>>\n    <<jump Buy1>>\n-> Crawl Cyclone — 1000 yen <<if !has_item(\"scroll_crawl_cyclone\", 1)>>\n    <<jump Buy2>>\n-> Twin Swallow Leap — 1000 yen <<if !has_item(\"scroll_twin_swallow_leap\", 1)>>\n    <<jump Buy3>>\n-> Tiger Storm — 2000 yen <<if !has_item(\"scroll_tiger_storm\", 1)>>\n    <<jump Buy4>>\n-> Arm Break Fire — 3000 yen <<if !has_item(\"scroll_arm_break_fire\", 1)>>\n    <<jump Buy5>>\n-> Leave\n    <<complete>>\n===\ntitle: Buy0\n---\n<<if yen() >= 500 && !has_item(\"scroll_rising_flash\", 1)>>\n<<spend_yen 500 \"story.s1.scroll.rising-flash\">>\n<<give_item \"scroll_rising_flash\" 1>>\nRyo Hazuki: I bought the Rising Flash scroll. #speaker:AKIR\n<<else>>\nRyo Hazuki: I need 500 yen and must not already own this scroll. #speaker:AKIR\n<<endif>>\n<<complete>>\n===\ntitle: Buy1\n---\n<<if yen() >= 1000 && !has_item(\"scroll_mud_spider\", 1)>>\n<<spend_yen 1000 \"story.s1.scroll.mud-spider\">>\n<<give_item \"scroll_mud_spider\" 1>>\nRyo Hazuki: I bought the Mud Spider scroll. #speaker:AKIR\n<<else>>\nRyo Hazuki: I need 1000 yen and must not already own this scroll. #speaker:AKIR\n<<endif>>\n<<complete>>\n===\ntitle: Buy2\n---\n<<if yen() >= 1000 && !has_item(\"scroll_crawl_cyclone\", 1)>>\n<<spend_yen 1000 \"story.s1.scroll.crawl-cyclone\">>\n<<give_item \"scroll_crawl_cyclone\" 1>>\nRyo Hazuki: I bought the Crawl Cyclone scroll. #speaker:AKIR\n<<else>>\nRyo Hazuki: I need 1000 yen and must not already own this scroll. #speaker:AKIR\n<<endif>>\n<<complete>>\n===\ntitle: Buy3\n---\n<<if yen() >= 1000 && !has_item(\"scroll_twin_swallow_leap\", 1)>>\n<<spend_yen 1000 \"story.s1.scroll.twin-swallow-leap\">>\n<<give_item \"scroll_twin_swallow_leap\" 1>>\nRyo Hazuki: I bought the Twin Swallow Leap scroll. #speaker:AKIR\n<<else>>\nRyo Hazuki: I need 1000 yen and must not already own this scroll. #speaker:AKIR\n<<endif>>\n<<complete>>\n===\ntitle: Buy4\n---\n<<if yen() >= 2000 && !has_item(\"scroll_tiger_storm\", 1)>>\n<<spend_yen 2000 \"story.s1.scroll.tiger-storm\">>\n<<give_item \"scroll_tiger_storm\" 1>>\nRyo Hazuki: I bought the Tiger Storm scroll. #speaker:AKIR\n<<else>>\nRyo Hazuki: I need 2000 yen and must not already own this scroll. #speaker:AKIR\n<<endif>>\n<<complete>>\n===\ntitle: Buy5\n---\n<<if yen() >= 3000 && !has_item(\"scroll_arm_break_fire\", 1)>>\n<<spend_yen 3000 \"story.s1.scroll.arm-break-fire\">>\n<<give_item \"scroll_arm_break_fire\" 1>>\nRyo Hazuki: I bought the Arm Break Fire scroll. #speaker:AKIR\n<<else>>\nRyo Hazuki: I need 3000 yen and must not already own this scroll. #speaker:AKIR\n<<endif>>\n<<complete>>\n===\n",

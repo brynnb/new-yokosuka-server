@@ -89,3 +89,22 @@ func TestStoryQueriesUsePinnedCharacterAndAuthoritativeDate(t *testing.T) {
 		t.Fatal("missing date became guessed reward day")
 	}
 }
+
+func TestOptionalStandAndStreetApproach(t *testing.T) {
+	for _, c := range []struct {
+		area, world, region string
+		x, y, z, yaw        float64
+		inside              bool
+	}{
+		{"MFSY", "mfsy", "s1.mfsy.mai-alley", -125, 7, 23, 0, true}, {"MFSY", "mfsy", "s1.mfsy.mai-alley", -127, 0, 23, 0, false}, {"MFSY", "mfsy", "s1.mfsy.mai-alley", -125, 0, 43, 0, false},
+		{"MFSY", "mfsy", "s1.mfsy.hisaka-request", -3, 0, 105, 0, true}, {"MFSY", "mfsy", "s1.mfsy.hisaka-request", -3, 0, 105, 2, true},
+		{"MFSY", "mfsy", "s1.mfsy.hisaka-request", 0, 0, 102, 0, false}, {"MFSY", "mfsy", "s1.mfsy.hisaka-request", -3, 9, 105, 0, false},
+		{"D000", "dobuita", "s1.d000.drunkard", 115.48, .1, 100.05, -4, true}, {"D000", "dobuita", "s1.d000.drunkard", 115.48, .1, 100.05, 0, false},
+		{"D000", "dobuita", "s1.d000.drunkard", 116, .1, 98.7, -4, false}, {"D000", "other", "s1.d000.drunkard", 115.48, .1, 100.05, -4, false},
+	} {
+		got := AuthoritativeActorBounds(c.world, c.area, "AKIR", c.x, c.y, c.z, c.yaw)["AKIR"][c.region]
+		if got != c.inside {
+			t.Errorf("at %+v got %v", c, got)
+		}
+	}
+}

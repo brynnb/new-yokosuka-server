@@ -197,7 +197,7 @@ func (state *eventState) resolveQuery(event scriptruntime.Event) (scriptruntime.
 		if !known {
 			return scriptruntime.Value{}, fmt.Errorf("bounds %q for actor %q were not supplied by the authoritative world", bounds, actor)
 		}
-		return boolValue(value), nil
+		return boolValue(value && forecastAllowsRegion(bounds, state.facts)), nil
 	case "object_exists":
 		object, err := stringArgument(0)
 		if err != nil {

@@ -92,7 +92,7 @@ func ReviewedActorBounds(area, actor string, x, y, z, yaw float64) map[string]ma
 func AuthoritativeActorBounds(worldID, area, actor string, x, y, z, yaw float64) map[string]map[string]bool {
 	result := ReviewedActorBounds(area, actor, x, y, z, yaw)
 	if finite(x) && finite(y) && finite(z) && finite(yaw) {
-		addStoryActorBounds(result, worldID, area, actor, x, y, z)
+		addStoryActorBounds(result, worldID, area, actor, x, y, z, yaw)
 	}
 	return result
 }

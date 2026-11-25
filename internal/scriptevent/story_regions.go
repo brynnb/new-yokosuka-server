@@ -4,18 +4,51 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
+	"math"
 )
 
 //go:embed story_regions.json
 var storyRegionsJSON []byte
 
+type encounterApproach struct {
+	Center    [3]float32  `json:"center"`
+	Radius    float32     `json:"radius"`
+	Bearing   int         `json:"bearing"`
+	Tolerance int         `json:"tolerance"`
+	Facing    *[2]int     `json:"facing"`
+	Plane     *[2]float32 `json:"plane"`
+}
+
+func (a encounterApproach) contains(x, y, z, yaw float64) bool {
+	nx, ny, nz := float32(-x), float32(y), float32(z)
+	dx, dy, dz := nx-a.Center[0], ny-a.Center[1], nz-a.Center[2]
+	distance := float32(math.Sqrt(float64(dx)*float64(dx) + float64(dy)*float64(dy) + float64(dz)*float64(dz)))
+	if distance > a.Radius {
+		return false
+	}
+	bearing := int(math.Atan2(float64(dx), float64(dz))*fullNativeTurn/(2*math.Pi)) & 65535
+	if circularNativeDifference(bearing, a.Bearing) >= a.Tolerance {
+		return false
+	}
+	if a.Facing != nil {
+		facing := worldYawToNativeRaw(yaw)
+		if facing <= a.Facing[0] || facing >= a.Facing[1] {
+			return false
+		}
+	}
+	return a.Plane == nil || nz > float32(a.Plane[0]*nx)+a.Plane[1]
+}
+
 type storyRegion struct {
-	ID      string     `json:"id"`
-	WorldID string     `json:"worldId"`
-	Area    string     `json:"area"`
-	Actor   string     `json:"actor"`
-	Min     [3]float64 `json:"min"`
-	Max     [3]float64 `json:"max"`
+	NativeWeatherMask uint8              `json:"nativeWeatherMask"`
+	HorizontalOnly    bool               `json:"horizontalOnly"`
+	NativeApproach    *encounterApproach `json:"nativeApproach"`
+	ID                string             `json:"id"`
+	WorldID           string             `json:"worldId"`
+	Area              string             `json:"area"`
+	Actor             string             `json:"actor"`
+	Min               [3]float64         `json:"min"`
+	Max               [3]float64         `json:"max"`
 }
 
 var storyRegions = func() []storyRegion {
@@ -47,7 +80,7 @@ var storyRegions = func() []storyRegion {
 // Authored regions use browser world coordinates, unlike the mirrored native
 // interaction records. The client only requests evaluation; this position is
 // the presence already accepted by the server, not coordinates in the request.
-func addStoryActorBounds(result map[string]map[string]bool, worldID, area, actor string, x, y, z float64) {
+func addStoryActorBounds(result map[string]map[string]bool, worldID, area, actor string, x, y, z, yaw float64) {
 	for _, region := range storyRegions {
 		if region.Area != area || region.Actor != actor {
 			continue
@@ -57,7 +90,12 @@ func addStoryActorBounds(result map[string]map[string]bool, worldID, area, actor
 		// rather than missing authoritative data for the candidate guard.
 		inside := region.WorldID == "" || region.WorldID == worldID
 		for axis, value := range [3]float64{x, y, z} {
-			inside = inside && value >= region.Min[axis] && value <= region.Max[axis]
+			if axis != 1 || !region.HorizontalOnly {
+				inside = inside && value >= region.Min[axis] && value <= region.Max[axis]
+			}
+		}
+		if inside && region.NativeApproach != nil {
+			inside = region.NativeApproach.contains(x, y, z, yaw)
 		}
 		if result[actor] == nil {
 			result[actor] = map[string]bool{}
