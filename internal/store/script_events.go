@@ -19,6 +19,15 @@ import (
 
 const ScriptEventLeaseDuration = 5 * time.Minute
 
+// The ship's staff roll has no intermediate controller responses during its
+// 16,040 ticks at 30 Hz. Allow its playback plus the usual load/response grace.
+func initialScriptEventLease(slug string) time.Duration {
+	if slug == "story-s1-closing-credits" {
+		return 9*time.Minute + ScriptEventLeaseDuration
+	}
+	return ScriptEventLeaseDuration
+}
+
 type PublishedScriptEvent struct {
 	RunID        int64                         `json:"runId"`
 	LeaseToken   string                        `json:"-"`
@@ -224,7 +233,7 @@ func (s *Store) StartPublishedScriptEventExcluding(
 	if err != nil {
 		return PublishedScriptEvent{}, err
 	}
-	expires := time.Now().UTC().Add(ScriptEventLeaseDuration)
+	expires := time.Now().UTC().Add(initialScriptEventLease(candidate.slug))
 	var runID int64
 	err = tx.QueryRowContext(ctx, `
 		INSERT INTO script_event_runs (
