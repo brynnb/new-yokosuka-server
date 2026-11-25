@@ -1,6 +1,7 @@
 package scriptevent
 
 import (
+	"math"
 	"slices"
 	"strings"
 	"testing"
@@ -11,7 +12,7 @@ import (
 	"github.com/brynnb/new-yokosuka-server/internal/store"
 )
 
-func TestWarehouseTimedScenes(t *testing.T) {
+func TestWarehouseRoomDirectorScenes(t *testing.T) {
 	const window = "story.s1.warehouse-eight-window.completed"
 	const diversion = "story.s1.goro-guard-distraction.completed"
 	const heard = "story.s1.warehouse-eight-overheard.completed"
@@ -20,11 +21,15 @@ func TestWarehouseTimedScenes(t *testing.T) {
 	for _, route := range []struct {
 		slug, object      string
 		voices, effects   []string
+		position          [3]float64
 		atFour, aboveFour bool
 	}{
-		{"warehouse-eight-light-timeout", "MS8S.light-timeout", []string{"E1009BA018"}, nil, true, false},
-		{"warehouse-eight-office-timeout", "MS8S.office-timeout", officeLines, officeEffects, false, true},
-		{"warehouse-eight-office-deadline", "MS8S.office-deadline", officeLines, officeEffects, true, true},
+		{"warehouse-eight-light-timeout", "MS8S.light-timeout", []string{"E1009BA018"}, nil, [3]float64{-14.5, 0, 144.5}, true, false},
+		{"warehouse-eight-office-timeout", "MS8S.office-timeout", officeLines, officeEffects, [3]float64{-14.5, 4.275, 144.5}, false, true},
+		{"warehouse-eight-office-deadline", "MS8S.office-deadline", officeLines, officeEffects, [3]float64{-14.5, 0, 144.5}, true, true},
+		{"warehouse-eight-empty-floor", "MS8S.empty-floor", []string{"E1009BA006"}, nil, [3]float64{-13, 0, 143}, false, false},
+		{"warehouse-eight-office-door", "MS8S.office-door", []string{"E1009BA028"}, nil, [3]float64{-22.270999908447266, 4.275000095367432, 139.1945037841797}, false, true},
+		{"warehouse-eight-inner-office", "MS8S.inner-office", []string{"E1009BA003"}, nil, [3]float64{-26.11520004272461, 4.275000095367432, 142.9875030517578}, false, true},
 	} {
 		t.Run(route.slug, func(t *testing.T) {
 			ctx, compilation, compiler := compileHarborStory(t, route.slug)
@@ -32,10 +37,7 @@ func TestWarehouseTimedScenes(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			validFloor := 0.0
-			if !route.atFour {
-				validFloor = 4.275
-			}
+			validFloor := route.position[1]
 			for _, tc := range []struct {
 				name, receipt                               string
 				height                                      float64
@@ -73,8 +75,8 @@ func TestWarehouseTimedScenes(t *testing.T) {
 					if err != nil {
 						t.Fatal(err)
 					}
-					// A timed branch can start away from the ordinary listening cone.
-					bounds := AuthoritativeActorBounds("ms8s", "MS8S", "AKIR", -14.5, tc.height, 144.5, 0)
+					// The server derives floor and approach from accepted world presence.
+					bounds := AuthoritativeActorBounds("ms8s", "MS8S", "AKIR", route.position[0], tc.height, route.position[2], 0)
 					y, err := engine.Start(ctx, 1, 2, scriptcontent.TriggerSelector{Kind: "use", Area: "MS8S", Object: route.object}, WorldFacts{ActorBounds: bounds})
 					if err != nil {
 						t.Fatal(err)
@@ -120,6 +122,42 @@ func TestWarehouseTimedScenes(t *testing.T) {
 						t.Fatalf("settled %v, want %v", effects, route.effects)
 					}
 				})
+			}
+		})
+	}
+}
+
+func TestWarehouseInspectionBounds(t *testing.T) {
+	const xmin = -23.125
+	const xmax = -4.4257001876831055
+	const zmax = 146.3000030517578
+	belowFour := float64(math.Nextafter32(4, 0))
+	previousX := float64(math.Nextafter32(xmin, -100))
+	nextZ := float64(math.Nextafter32(zmax, 200))
+	for _, tc := range []struct {
+		name, object string
+		x, y, z      float64
+		inside       bool
+	}{
+		{"rectangle inclusive minimum", "empty-floor", xmin, 0, 140, true},
+		{"rectangle inclusive maximum", "empty-floor", xmax, belowFour, zmax, true},
+		{"rounds back to native boundary", "empty-floor", xmin - 0.0000001, 0, 140, true},
+		{"next native point outside x", "empty-floor", previousX, 0, 140, false},
+		{"next native point outside z", "empty-floor", xmax, 0, nextZ, false},
+		{"rounded upper edge excluded", "empty-floor", -10, 4 - 0.00000001, 143, false},
+		{"wrong office rejected", "office-door", -26.11520004272461, 4.275, 142.9875030517578, false},
+		{"off center inside native sphere", "office-door", -22.52, 4.275, 139.1945037841797, true},
+		{"sphere excludes corner of broad box", "office-door", -22.52, 4.275, 139.44, false},
+		{"native opposite bearing excluded", "office-door", -22.270999908447266, 4.275, 139.1, false},
+		{"inner office in range", "inner-office", -26.11520004272461, 4.275, 143.17, true},
+		{"floor boundary excluded upstairs", "inner-office", -26.11520004272461, 4, 142.9875030517578, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			key := "s1.ms8s.warehouse-eight-" + tc.object
+			regions := AuthoritativeActorBounds("ms8s", "MS8S", "AKIR", tc.x, tc.y, tc.z, 0)
+			actual, known := regions["AKIR"][key]
+			if !known || actual != tc.inside {
+				t.Fatalf("%s at (%g,%g,%g): inside %v, known %v, want %v", key, tc.x, tc.y, tc.z, actual, known, tc.inside)
 			}
 		})
 	}

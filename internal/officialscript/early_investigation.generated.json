@@ -1,5 +1,152 @@
 [
   {
+    "Slug": "story-s1-warehouse-eight-empty-floor",
+    "Title": "Nothing on the warehouse floor",
+    "Description": "The original room director checks an inclusive downstairs rectangle and sets visit byte 0x209. Ryo pauses, stands and comments on the empty space.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc2/data/SCENE/02/STREAM/E1009B.AFS#AKIR/warehouse-eight-empty-floor",
+        "sha256": "8ea1d64e2c5ee20f563d2203cb7ca506480c0de845674f7a23771ffff47b9e6a"
+      },
+      {
+        "role": "warehouse-office-director",
+        "locator": "disc2/SCENE/02/MS8S/MAPINFO.BIN#0x26250,0x26b84",
+        "sha256": "0f0914b81f40fb73e87b073d955a1b9f5c46e4b094efeabf1215e3ea16e947c2"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 MS8S AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || flag_set(\"story.s1.warehouse-eight-overheard.completed\") || (!flag_set(\"story.s1.warehouse-eight-window.completed\") && !flag_set(\"story.s1.goro-guard-distraction.completed\")) || native_value(\"2:242\") != 0 || !actor_in_bounds(\"AKIR\", \"s1.ms8s.warehouse-eight-empty-floor\")>>\n    <<pass_trigger>>\n<<endif>>\n<<play_sequence \"s1.ms8s.warehouse-eight-empty-floor.start\">>\nRyo Hazuki: There's nothing here. #voice:E1009BA006 #speaker:AKIR #lip:srf1:BAcAAgQABAQABQUABBsABQQABAQAAAEA\n<<play_sequence \"s1.ms8s.warehouse-eight-empty-floor.finish\">>\n\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "use",
+        "area": "MS8S",
+        "object": "MS8S.empty-floor",
+        "priority": 221
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MS8S",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.warehouse-eight-window.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.ms8s.warehouse-eight-empty-floor": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-warehouse-eight-office-door",
+    "Title": "The upstairs office door",
+    "Description": "The original upper-floor proximity test sets visit byte 0x20a. Ryo stands and comments that there probably are no clues here.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc2/data/SCENE/02/STREAM/E1009B.AFS#AKIR/warehouse-eight-office-door",
+        "sha256": "8ea1d64e2c5ee20f563d2203cb7ca506480c0de845674f7a23771ffff47b9e6a"
+      },
+      {
+        "role": "warehouse-office-director",
+        "locator": "disc2/SCENE/02/MS8S/MAPINFO.BIN#0x262f8,0x26b84",
+        "sha256": "0f0914b81f40fb73e87b073d955a1b9f5c46e4b094efeabf1215e3ea16e947c2"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 MS8S AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || flag_set(\"story.s1.warehouse-eight-overheard.completed\") || (!flag_set(\"story.s1.warehouse-eight-window.completed\") && !flag_set(\"story.s1.goro-guard-distraction.completed\")) || native_value(\"2:242\") != 0 || !actor_in_bounds(\"AKIR\", \"s1.ms8s.warehouse-eight-office-door\")>>\n    <<pass_trigger>>\n<<endif>>\n<<play_sequence \"s1.ms8s.warehouse-eight-office-door.start\">>\nRyo Hazuki: There probably aren't any clues here. #voice:E1009BA028 #speaker:AKIR #lip:srf1:AwUAAgQABQYAAQ8ABAUABQoABA0AAgkAAQcAAgQAAAUABAcABQYABAUAAAEA\n<<play_sequence \"s1.ms8s.warehouse-eight-office-door.finish\">>\n\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "use",
+        "area": "MS8S",
+        "object": "MS8S.office-door",
+        "priority": 222
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MS8S",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.warehouse-eight-window.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.ms8s.warehouse-eight-office-door": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "Slug": "story-s1-warehouse-eight-inner-office",
+    "Title": "The inner office",
+    "Description": "The original upper-floor proximity test sets visit byte 0x20b. Ryo stands and recognizes the office.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc2/data/SCENE/02/STREAM/E1009B.AFS#AKIR/warehouse-eight-inner-office",
+        "sha256": "8ea1d64e2c5ee20f563d2203cb7ca506480c0de845674f7a23771ffff47b9e6a"
+      },
+      {
+        "role": "warehouse-office-director",
+        "locator": "disc2/SCENE/02/MS8S/MAPINFO.BIN#0x263a0,0x26b84",
+        "sha256": "0f0914b81f40fb73e87b073d955a1b9f5c46e4b094efeabf1215e3ea16e947c2"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc2 MS8S AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || flag_set(\"story.s1.warehouse-eight-overheard.completed\") || (!flag_set(\"story.s1.warehouse-eight-window.completed\") && !flag_set(\"story.s1.goro-guard-distraction.completed\")) || native_value(\"2:242\") != 0 || !actor_in_bounds(\"AKIR\", \"s1.ms8s.warehouse-eight-inner-office\")>>\n    <<pass_trigger>>\n<<endif>>\n<<play_sequence \"s1.ms8s.warehouse-eight-inner-office.start\">>\nRyo Hazuki: This looks like an office. #voice:E1009BA003 #speaker:AKIR #lip:srf1:BAUAAgQAAAQAAQYAAAYABQQABAYAAAYABQYAAwUAAgQABAYAAgsAAAgA\n<<play_sequence \"s1.ms8s.warehouse-eight-inner-office.finish\">>\n\n<<complete>>\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "use",
+        "area": "MS8S",
+        "object": "MS8S.inner-office",
+        "priority": 223
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "MS8S",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.warehouse-eight-window.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.ms8s.warehouse-eight-inner-office": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-warehouse-eight-light-timeout",
     "Title": "Warehouse No. 8 — the upstairs light",
     "Description": "Room director 0x2612a calls the downstairs light hint after slot zero expires. Ryo moves to the original floor pose, looks at the lit window and speaks A018. The room visit records the hint and retains the secondary deadline.",

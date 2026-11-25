@@ -44,6 +44,7 @@ func (a encounterApproach) contains(x, y, z, yaw float64) bool {
 }
 
 type storyRegion struct {
+	NativeFloatBounds bool               `json:"nativeFloatBounds"`
 	NativeHeightOnly  bool               `json:"nativeHeightOnly"`
 	NativeWeatherMask uint8              `json:"nativeWeatherMask"`
 	HorizontalOnly    bool               `json:"horizontalOnly"`
@@ -100,6 +101,9 @@ func addStoryActorBounds(result map[string]map[string]bool, worldID, area, actor
 			inside = inside && height >= region.Min[1] && height <= region.Max[1]
 		} else {
 			for axis, value := range [3]float64{x, y, z} {
+				if region.NativeFloatBounds {
+					value = float64(float32(value))
+				}
 				if axis != 1 || !region.HorizontalOnly {
 					inside = inside && value >= region.Min[axis] && value <= region.Max[axis]
 				}
