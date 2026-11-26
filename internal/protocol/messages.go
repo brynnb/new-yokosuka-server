@@ -155,6 +155,7 @@ type ScriptEventStartRequest struct {
 }
 
 type ScriptEventAdvanceRequest struct {
+	ParkInputs []scriptruntime.ParkInputSample `json:"parkInputs,omitempty"`
 	Header
 	RequestID        string                          `json:"requestId"`
 	RunID            int64                           `json:"runId"`

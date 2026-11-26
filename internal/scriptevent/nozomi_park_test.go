@@ -48,7 +48,7 @@ func TestNozomiParkStory(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, scenario := range []string{"main", "alternate", "retry", "combat failure", "cancel opening", "cancel fight", "cancel aftermath", "without street", "past window", "early step", "already earned", "no box", "rain", "snow", "before open", "at open", "last minute", "closed"} {
+	for _, scenario := range []string{"main", "alternate", "retry", "ally main", "ally alternate", "ally retry", "499 points", "32767 points", "32768 points", "wrong code", "late code", "combat failure", "cancel opening", "cancel fight", "cancel aftermath", "without street", "past window", "early step", "already earned", "no box", "rain", "snow", "before open", "at open", "last minute", "closed"} {
 		t.Run(scenario, func(t *testing.T) {
 			native := dialoguestate.NewStory()
 			mark := func(bit int) {
@@ -75,7 +75,13 @@ func TestNozomiParkStory(t *testing.T) {
 				mark(801)
 			}
 			state := store.CharacterScriptState{PlayMode: store.StoryMode, OpeningCompleted: true, Flags: map[string]bool{}, NativeDialogue: &native}
-			repo := &memoryRepository{record: store.PublishedScriptEvent{RunID: 91, LeaseToken: "park", VersionID: 42, EntryNode: "Start", Program: compiled.Program, Lines: compiled.Lines, State: state}}
+			state.Progress = map[string]float64{"story.s1.kitten-care.points": 500}
+			for name, points := range map[string]float64{"499 points": 499, "32767 points": 32767, "32768 points": 32768} {
+				if scenario == name {
+					state.Progress["story.s1.kitten-care.points"] = points
+				}
+			}
+			repo := &memoryRepository{record: store.PublishedScriptEvent{ScriptSlug: "story-s1-nozomi-park-rescue", RunID: 91, LeaseToken: "park", VersionID: 42, EntryNode: "Start", Program: compiled.Program, Lines: compiled.Lines, State: state}}
 			eng, err := New(repo, bridge)
 			if err != nil {
 				t.Fatal(err)
@@ -98,7 +104,7 @@ func TestNozomiParkStory(t *testing.T) {
 			case "closed":
 				hour = 19
 			}
-			alternate := scenario == "alternate"
+			alternate := scenario == "alternate" || scenario == "ally alternate"
 			bounds := map[string]map[string]bool{"AKIR": {parkFight + "-main": !alternate && scenario != "no box", parkFight + "-alternate": alternate}}
 			y, err := eng.Start(ctx, 1, 2, scriptcontent.TriggerSelector{Kind: "enter", Area: "JD00"}, WorldFacts{GameHour: &hour, GameDate: &date, ActorBounds: bounds})
 			if err != nil {
@@ -140,12 +146,36 @@ func TestNozomiParkStory(t *testing.T) {
 				cancel()
 				return
 			}
-			advance(scriptruntime.Continue())
+			lead := scriptruntime.Continue()
+			secretAttempt := scenario == "ally main" || scenario == "ally alternate" || scenario == "ally retry" || scenario == "499 points" || scenario == "32767 points" || scenario == "32768 points" || scenario == "wrong code" || scenario == "late code"
+			ally := scenario == "ally main" || scenario == "ally alternate" || scenario == "ally retry" || scenario == "32767 points"
+			if secretAttempt {
+				for i, mask := range []uint16{2, 2, 512, 4, 1024, 1024, 1024} {
+					lead.ParkInputs = append(lead.ParkInputs, scriptruntime.ParkInputSample{Frame: i*2 + 4, Mask: mask}, scriptruntime.ParkInputSample{Frame: i*2 + 5})
+				}
+				if scenario == "wrong code" {
+					lead.ParkInputs[8].Mask = 512
+				}
+			}
+			if scenario == "late code" {
+				advance(scriptruntime.Continue())
+			} else {
+				advance(lead)
+			}
 			film("confrontation")
+			if scenario == "late code" {
+				if _, err := eng.Advance(ctx, 1, 2, 91, lead); err == nil {
+					t.Fatal("accepted intro keys during the confrontation")
+				}
+			}
 			advance(scriptruntime.Continue())
+			expectedFight := parkFight
+			if ally {
+				expectedFight += "-ally"
+			}
 			fight := func(outcome string) string {
 				t.Helper()
-				if y.Combat == nil || y.Combat.ID != parkFight || y.Combat.Ready || len(repo.completed) != 0 {
+				if y.Combat == nil || y.Combat.ID != expectedFight || y.Combat.Ready || len(repo.completed) != 0 {
 					t.Fatal("missing fresh fight", y.RuntimeEvent)
 				}
 				token := y.Combat.Token
@@ -167,7 +197,7 @@ func TestNozomiParkStory(t *testing.T) {
 				}
 				return
 			}
-			if scenario == "retry" {
+			if scenario == "retry" || scenario == "ally retry" {
 				previous := fight("defeated")
 				film("confrontation")
 				advance(scriptruntime.Continue())

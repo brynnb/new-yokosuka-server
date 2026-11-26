@@ -1,5 +1,56 @@
 [
   {
+    "Slug": "story-s1-enoki-revenge",
+    "Title": "Enoki's revenge in Dobuita",
+    "Description": "The D000 selector accepts STEP 61 through 102, the completed Sakuragaoka rescue and a clear bank-2 bit 851. The DEFB owner plays the confrontation, four-opponent fight and victory conversation. On defeat 0x67508 plays a separate exchange and calls the introduction again. Terminal cleanup sets bit 851 at 0x646fa.",
+    "Summary": "Personal investigation conversation; original voiced lines, authored sequence, existing NPC facing and gameplay camera. No item or currency reward.",
+    "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc1/data/SCENE/01/STREAM/E1065.AFS#AKIR/enoki-revenge",
+        "sha256": "feaa300e72f0a466c937655ec6341613d47bc1bae446a3192b242a849ca63648"
+      },
+      {
+        "role": "revenge-selector-and-director",
+        "locator": "disc1/SCENE/01/D000/MAPINFO.BIN#0x77bb8,0x63e84,0x65a2c,0x67508,0x646fa",
+        "sha256": "7712f3ae8c9e154b3831bc8d8af31ebc135f35d930ae50c503a65e3af34e9b7e"
+      },
+      {
+        "role": "revenge-motion-bank",
+        "locator": "disc1/SCENE/01/D000/DEFB.PKS#M_DEFB.MOTN",
+        "sha256": "54c0cafcff9046420e559cd2dc76826a3dbeb9ddec33ba14480ed70330a3fd8a"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 D000 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || flag_set(\"story.s1.enoki-revenge.completed\") || (native_story_step() < 61 || native_story_step() > 102) || native_value(\"2:851\") != 0 || (game_hour() < 19 || game_hour() >= 23) || !actor_in_bounds(\"AKIR\", \"s1.d000.enoki-revenge\")>>\n    <<pass_trigger>>\n<<endif>>\n<<if native_value(\"2:801\") == 0>>\n<<pass_trigger>>\n<<endif>>\n<<jump Confrontation>>\n===\ntitle: Confrontation\n---\n<<play_sequence \"s1.d000.enoki-revenge-intro.start\">>\n<<play_sequence \"s1.d000.enoki-revenge-intro.cue-e1065b001\">>\nAkio Enoki: Hey Hazuki, come on over here. #voice:E1065B001 #speaker:ENKI #lip:srf1:AAEABA4AAwUABA8AAhEAAA0ABAQAAQQAAwQAAQoABAQAARQABAQAAg4ABAkAAgUAAAEA\n<<play_sequence \"s1.d000.enoki-revenge-intro.cue-e1065a001\">>\nRyo Hazuki: It's you guys again.[br/]Why won't you drop it? #voice:E1065A001 #speaker:AKIR #lip:srf1:BAgAAgYABAQAAQQABA0AAgQABCIAAgcABQQABAYAAAUABQYAAwYABAQAAgUABA0ABQYAAwMABQoABA0AAgMAAAEA\n<<play_sequence \"s1.d000.enoki-revenge-intro.cue-e1065c001\">>\nTetsuya Nagashima: Think you're too good for us eh? #voice:E1065C001 #speaker:NGSM #lip:srf1:AAMABAgAAQQAAgQABAcAAQQAAAUAAQ4AAgQAAQ4AAgQAAQ0ABQUABAQAAgkABAsAAQwAAAQA\n<<play_sequence \"s1.d000.enoki-revenge-intro.cue-e1065a002\">>\nRyo Hazuki: I have nothing to say to you guys. #voice:E1065A002 #speaker:AKIR #lip:srf1:BQcABBAABQYABAkAAgoABAgAAgcABAgAAgQABQoABAgAAgYABAUAAgYAAAYA\n<<play_sequence \"s1.d000.enoki-revenge-intro.cue-e1065c002\">>\nTetsuya Nagashima: Think you can run away? #voice:E1065C002 #speaker:NGSM #lip:srf1:AAIABAcAAgkABAkAAQkABQMAAQwAAwQABAoAAgUAAQQAAAgA\n<<play_sequence \"s1.d000.enoki-revenge-intro.cue-e1065b002\">>\nAkio Enoki: The only place you're going [br/]is to the hospital! #voice:E1065B002 #speaker:ENKI #lip:srf1:AgYAAQ0AAgQAAQQABAcAAg0ABAQAAgcAAQ4AAwQABQQAARYAAg0AAAUAAg8ABAUAAwcABQYABAoAAgYAAAYAAQQAAwYAAgIAAAIA\n<<play_sequence \"s1.d000.enoki-revenge-intro.finish\">>\n<<start_combat \"s1.d000.enoki-revenge\">>\n<<if combat_result(\"s1.d000.enoki-revenge\") == \"defeated\">>\n<<play_sequence \"s1.d000.enoki-revenge-defeat.start\">>\n<<play_sequence \"s1.d000.enoki-revenge-defeat.cue-e1065c003\">>\nTetsuya Nagashima: We did it Enoki-san! #voice:E1065C003 #speaker:NGSM #lip:srf1:AAEAAQUAAggAAQkAAAQAAgkABAcAAgQABBAABQYAAwQAAgwAAQUABQsAAQkAAAEA\n<<play_sequence \"s1.d000.enoki-revenge-defeat.cue-e1065b008\">>\nAkio Enoki: Ha! Wasn't so hard, eh? #voice:E1065B008 #speaker:ENKI #lip:srf1:BAUAAQUAAwgAAgYAABEAAwcABAUAAgoABAQAAw4ABQoABBIAAggAAAQA\n<<play_sequence \"s1.d000.enoki-revenge-defeat.cue-e1065c004\">>\nTetsuya Nagashima: You aint so tough, karate boy! #voice:E1065C004 #speaker:NGSM #lip:srf1:AggAAQsABAsAAgsAAQQAAwQAAQkAAAsAAgQABQwAAwUAAgYAAAUABAYABQcABAMAAQcABQoABBEAAgQAAQQAAwwABQQABAwAAgMAAAEA\n<<play_sequence \"s1.d000.enoki-revenge-defeat.finish\">>\n<<jump Confrontation>>\n<<elseif combat_result(\"s1.d000.enoki-revenge\") == \"success\">>\n<<play_sequence \"s1.d000.enoki-revenge-win.start\">>\n<<play_sequence \"s1.d000.enoki-revenge-win.cue-e1065b004\">>\nAkio Enoki: Damn, not again! #voice:E1065B004 #speaker:ENKI #lip:srf1:BAQABQcABAkAAwQAAgQABQUABAYAAAUAAwQABQgABAUAAwQAAgUABAQABQQAAQUABAoAAgYAAEQAAwcABQYAAwQAAgYAAAgABQQAAwgABQYAAwwAAgMAAAEA\n<<play_sequence \"s1.d000.enoki-revenge-win.cue-e1065b003\">>\nAkio Enoki:  #voice:E1065B003 #speaker:ENKI #lip:srf1:AAYAAyIAAgYAACEABQQAAx4AAgYAACgAAwQABQcAAwcABQYAAwQAAgUAAAEA\n<<play_sequence \"s1.d000.enoki-revenge-win.cue-e1065a003\">>\nRyo Hazuki: How many times do I have to tell you![br/]I don't have time to fool around! #voice:E1065A003 #speaker:AKIR #lip:srf1:BQkABAsAAgUABQcABAYAAgQAAwQABQgABAYAAAcABQkABAoAAQQABQQABAYAAA4ABQkAAwQABQoABAkAAgQABQ8ABAgAAgYAAAUAAwYAAQQAAwgABRcABAMAAgEAAAEA\n<<play_sequence \"s1.d000.enoki-revenge-win.cue-e1065b006\">>\nAkio Enoki: OK, OK, we're sorry. Let go. #voice:E1065B006 #speaker:ENKI #lip:srf1:AwgABRMAAw4AAgQABAwABQQAAxUAAgUABA8AAw0AAggAAwQABQYABAcAAwQAAggABAsAAxEABAUAAwUAAgQAAxIAAQQAABcAAQUAAwcAAgMAAAEA\n<<play_sequence \"s1.d000.enoki-revenge-win.cue-e1065b005\">>\nAkio Enoki:  #voice:E1065B005 #speaker:ENKI #lip:srf1:AwsABQQAAwcAAgYAAAoABQcABAsABQQABAUABQcABAIAAAEA\n<<play_sequence \"s1.d000.enoki-revenge-win.cue-e1065a004\">>\nRyo Hazuki: Don't ever come near me again! #voice:E1065A004 #speaker:AKIR #lip:srf1:AwoAAgUABAQABQ0ABAQABQYABA8AAwUABAQAAgcABAkAAgsABBsABQQABAUAAAEA\n<<play_sequence \"s1.d000.enoki-revenge-win.cue-e1065b007\">>\nAkio Enoki: All right, all right. I got it. #voice:E1065B007 #speaker:ENKI #lip:srf1:BQcAAwkABQcABAsAAgkABQkAAwQABRAAAwYAAQQABQkABAQAAgQABAQAAgkAAA4ABQUABAsABQUABAoAAgUAAAEA\n<<play_sequence \"s1.d000.enoki-revenge-win.finish\">>\n<<set_native_value \"2:851\" 1>>\n<<set_flag \"story.s1.enoki-revenge.completed\">>\n<<endif>>\n<<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "D000",
+        "priority": 671
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "D000",
+          "gameHour": 19,
+          "flags": {},
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.d000.enoki-revenge": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-enoki-street",
     "Title": "Enoki and Nagashima in Dobuita",
     "Description": "D000 selector 0x779fc checks native STEP 2.1–3.3 and the late-morning street strip. DEQB 0x993ec selects the input table at 0xb1db4. The clean Dreamcast path is Left/A/B. The original director reaches its 852 setter at 0x95860 after the winning exchange. Story condenses camera placement, mode timing, motions and miss/retry. The miss uses original loss dialogue and Story retry choices. The fourth native input row and the original clock/position reset remain outside this staging.",
@@ -70,7 +121,7 @@
         "sha256": "a940f2b2b624638fc7a27364eb6045a88fa10e7717a185ebac2f0cbd1c35275a"
       }
     ],
-    "SourceText": "title: Start\ntags: adaptation story disc1 JD00 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || flag_set(\"story.s1.nozomi-park-rescue.completed\") || (native_story_step() < 40 || native_story_step() > 59) || native_value(\"2:801\") != 0 || (game_hour() < 8.5 || game_hour() >= 19)>>\n    <<pass_trigger>>\n<<endif>>\n<<if native_value(\"2:852\") == 0>>\n<<pass_trigger>>\n<<endif>>\n<<if actor_in_bounds(\"AKIR\", \"s1.jd00.nozomi-park-rescue-main\")>>\n<<start_activity \"s1.jd00.nozomi-park-rescue-main.scene\">>\n<<elseif actor_in_bounds(\"AKIR\", \"s1.jd00.nozomi-park-rescue-alternate\")>>\n<<start_activity \"s1.jd00.nozomi-park-rescue-alternate.scene\">>\n<<else>>\n<<pass_trigger>>\n<<endif>>\n<<jump Confrontation>>\n===\ntitle: Confrontation\n---\n<<start_activity \"s1.jd00.nozomi-park-rescue-confrontation.scene\">>\n<<start_combat \"s1.jd00.nozomi-park-rescue\">>\n<<if combat_result(\"s1.jd00.nozomi-park-rescue\") == \"defeated\">>\n<<jump Confrontation>>\n<<elseif combat_result(\"s1.jd00.nozomi-park-rescue\") == \"success\">>\n<<start_activity \"s1.jd00.nozomi-park-rescue-aftermath.scene\">>\n<<set_native_value \"2:801\" 1>>\n<<set_flag \"story.s1.nozomi-park-rescue.completed\">>\n<<endif>>\n<<complete>>\n\n===\n",
+    "SourceText": "title: Start\ntags: adaptation story disc1 JD00 AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || flag_set(\"story.s1.nozomi-park-rescue.completed\") || (native_story_step() < 40 || native_story_step() > 59) || native_value(\"2:801\") != 0 || (game_hour() < 8.5 || game_hour() >= 19)>>\n    <<pass_trigger>>\n<<endif>>\n<<if native_value(\"2:852\") == 0>>\n<<pass_trigger>>\n<<endif>>\n<<if actor_in_bounds(\"AKIR\", \"s1.jd00.nozomi-park-rescue-main\")>>\n<<start_activity \"s1.jd00.nozomi-park-rescue-main.scene\">>\n<<elseif actor_in_bounds(\"AKIR\", \"s1.jd00.nozomi-park-rescue-alternate\")>>\n<<start_activity \"s1.jd00.nozomi-park-rescue-alternate.scene\">>\n<<else>>\n<<pass_trigger>>\n<<endif>>\n<<jump Confrontation>>\n===\ntitle: Confrontation\n---\n<<start_activity \"s1.jd00.nozomi-park-rescue-confrontation.scene\">>\n<<if challenge_result(\"s1.jd00.nozomi-park-rescue-code\") == \"success\">>\n<<start_combat \"s1.jd00.nozomi-park-rescue-ally\">>\n<<if combat_result(\"s1.jd00.nozomi-park-rescue-ally\") == \"defeated\">>\n<<jump Confrontation>>\n<<elseif combat_result(\"s1.jd00.nozomi-park-rescue-ally\") == \"success\">>\n<<jump Aftermath>>\n<<endif>>\n<<else>>\n<<start_combat \"s1.jd00.nozomi-park-rescue\">>\n<<if combat_result(\"s1.jd00.nozomi-park-rescue\") == \"defeated\">>\n<<jump Confrontation>>\n<<elseif combat_result(\"s1.jd00.nozomi-park-rescue\") == \"success\">>\n<<jump Aftermath>>\n<<endif>>\n<<endif>>\n<<complete>>\n===\ntitle: Aftermath\n---\n<<start_activity \"s1.jd00.nozomi-park-rescue-aftermath.scene\">>\n<<set_native_value \"2:801\" 1>>\n<<set_flag \"story.s1.nozomi-park-rescue.completed\">>\n<<complete>>\n\n===\n",
     "Triggers": [
       {
         "nodeId": "Start",
@@ -2485,16 +2536,21 @@
   {
     "Slug": "story-s1-kitten-after-recovery",
     "Title": "Megumi — visit the kitten",
-    "Description": "Original F1120 dialogue and subtitles. Selection as a repeatable post-recovery check-in is authored; it does not imply adoption or any further native outcome.",
+    "Description": "Original F1120 dialogue and subtitles. The recurring post-recovery conversation is authored. When the kitten is present, an acknowledged petting interaction earns one of its original care points.",
     "Summary": "An original-voiced, reward-free conversation with Megumi after the kitten's recovery.",
     "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc1/data/SCENE/01/STREAM/E1041.AFS#MEGM/kitten-after-recovery",
+        "sha256": "03e62416e5263752f58e43c91aba5bce17736a8dc4be51c674ef21509f276355"
+      },
       {
         "role": "dialogue",
         "locator": "HUMANS.AFS#MEGM/kitten-after-recovery",
         "sha256": "c61b53f0784442505e491a2bba7dc8f608495922f69acfb253be8c10492570a7"
       }
     ],
-    "SourceText": "title: Start\ntags: adaptation story disc1 JU00 MEGM\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.first-kitten.completed\") || !flag_set(\"story.s1.kitten-healed.completed\") || (game_hour() < 8.5 || game_hour() >= 19) || !actor_in_bounds(\"AKIR\", \"s1.ju00.first-kitten.shrine\")>>\n    <<pass_trigger>>\n<<endif>>\n<<look_at_actor \"MEGM\" \"AKIR\">>\nMegumi Mishima: Hey, Ryo... #voice:F1120B082 #speaker:MEGM #lip:srf1:BB4ABQwAAwYAAQQAAwgAAgYAAAIA\nMegumi Mishima: Look, she's sleeping. #voice:F1120B083 #speaker:MEGM #lip:srf1:AAQABAYABQ4ABAYAABUAAgwABBYAAgUAAwQABA0AAgYABAYAAgQABAQAAgQABAQAAwcAAgUAAAEA\nRyo Hazuki: I see... #voice:F1120A045 #speaker:AKIR #lip:srf1:BQYABAYAAgoAAQkABAsAAgkAAAEA\nMegumi Mishima: I'm bored... #voice:F1120B085 #speaker:MEGM #lip:srf1:AAQABQ4ABAcAAQkAAAUAAQ0AAw4ABQUAAgUABAQAAgYAAAYA\nRyo Hazuki: You have to be patient, Megumi.[br/]Cats are nocturnal animals... #voice:F1120A047 #speaker:AKIR #lip:srf1:BA8ABQQABAkAAgQABAUAAgQABAUAAhEAAAUAAwYAAgUAAQQAAwYABAkAAgYAABkABA8AAgYAAQkABQUAAwQAAgYABQcAAQQAAwgABQsAAxAAAgcAAAIA\nMegumi Mishima: Noc...Noc-tur-nal? #voice:F1120B086 #speaker:MEGM #lip:srf1:AAUAAwQABQgAAwUAAgYAACEAAQUABQUAAwYAAgYAAAkABA8ABQYAAwYABQUAAQQAAw0AAgYAAAcA\nRyo Hazuki: Unlike you, they mostly sleep during[br/]the day and do things at night. #voice:F1120A048 #speaker:AKIR #lip:srf1:BQMAAw0AAgsABAUAAQcAAAsAAQQABAYAAwkAAQUAAgUAAAYAAQQAAgcAAAUABAYAAgUAAwoAAQ0AAAYABAsAAgQAAwUABAUAAQQAAAQAAQkAAAkABQwABAgAAAEA\nMegumi Mishima: Oh...I didn't know that... #voice:F1120B087 #speaker:MEGM #lip:srf1:AAMAAxEABQQAAQoAACMABQ0ABAUAAgQABAoAAgQAAQYAAwYAAQwAAAYABA8ABQgAAwQAAgYAAAUA\n<<clear_actor_look \"MEGM\">>\n\n<<complete>>\n===\n",
+    "SourceText": "title: Start\ntags: adaptation story disc1 JU00 MEGM\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.first-kitten.completed\") || !flag_set(\"story.s1.kitten-healed.completed\") || (game_hour() < 8.5 || game_hour() >= 19) || !actor_in_bounds(\"AKIR\", \"s1.ju00.first-kitten.shrine\")>>\n    <<pass_trigger>>\n<<endif>>\nMegumi Mishima: Hey, Ryo... #voice:F1120B082 #speaker:MEGM #lip:srf1:BB4ABQwAAwYAAQQAAwgAAgYAAAIA\nMegumi Mishima: Look, she's sleeping. #voice:F1120B083 #speaker:MEGM #lip:srf1:AAQABAYABQ4ABAYAABUAAgwABBYAAgUAAwQABA0AAgYABAYAAgQABAQAAgQABAQAAwcAAgUAAAEA\nRyo Hazuki: I see... #voice:F1120A045 #speaker:AKIR #lip:srf1:BQYABAYAAgoAAQkABAsAAgkAAAEA\nMegumi Mishima: I'm bored... #voice:F1120B085 #speaker:MEGM #lip:srf1:AAQABQ4ABAcAAQkAAAUAAQ0AAw4ABQUAAgUABAQAAgYAAAYA\nRyo Hazuki: You have to be patient, Megumi.[br/]Cats are nocturnal animals... #voice:F1120A047 #speaker:AKIR #lip:srf1:BA8ABQQABAkAAgQABAUAAgQABAUAAhEAAAUAAwYAAgUAAQQAAwYABAkAAgYAABkABA8AAgYAAQkABQUAAwQAAgYABQcAAQQAAwgABQsAAxAAAgcAAAIA\nMegumi Mishima: Noc...Noc-tur-nal? #voice:F1120B086 #speaker:MEGM #lip:srf1:AAUAAwQABQgAAwUAAgYAACEAAQUABQUAAwYAAgYAAAkABA8ABQYAAwYABQUAAQQAAw0AAgYAAAcA\nRyo Hazuki: Unlike you, they mostly sleep during[br/]the day and do things at night. #voice:F1120A048 #speaker:AKIR #lip:srf1:BQMAAw0AAgsABAUAAQcAAAsAAQQABAYAAwkAAQUAAgUAAAYAAQQAAgcAAAUABAYAAgUAAwoAAQ0AAAYABAsAAgQAAwUABAUAAQQAAAQAAQkAAAkABQwABAgAAAEA\nMegumi Mishima: Oh...I didn't know that... #voice:F1120B087 #speaker:MEGM #lip:srf1:AAMAAxEABQQAAQoAACMABQ0ABAUAAgQABAoAAgQAAQYAAwYAAQwAAAYABA8ABQgAAwQAAgYAAAUA\n<<if !flag_set(\"story.s1.kitten-adopted.completed\") && (!flag_set(\"story.s1.kitten-missing.completed\") || flag_set(\"story.s1.kitten-found.completed\"))>>\n-> Say goodbye\n    <<complete>>\n-> Pet the kitten\n    Ryo Hazuki: There, there, good kitty. #voice:E1041A140 #speaker:AKIR #lip:srf1:BAcAAwQAAQcABAcABQsABAYAABQAAQYAAAQABBIAAgUAAAEA\n    <<increment_progress \"story.s1.kitten-care.points\" 1>>\n<<endif>>\n<<complete>>\n\n===\n",
     "Triggers": [
       {
         "nodeId": "Start",
@@ -2572,9 +2628,52 @@
     ]
   },
   {
+    "Slug": "story-s1-kitten-food-shop",
+    "Title": "Tomato Convenience Store — kitten food",
+    "Description": "DCBN maps each shelf tag to its original item and yen price. The entry-area menu adapts shopping to the connected room. Each selected unit reserves its price in this transaction; finishing commits the purchase. Cancellation discards the basket.",
+    "Summary": "Buy kitten food at Tomato Convenience Store. Choose an item again to add another, then finish shopping to pay.",
+    "NativeSources": [
+      {
+        "role": "original-tomato-food-shelves-and-prices",
+        "locator": "disc1/SCENE/01/DCBN/MAPINFO.BIN#0x2a5a0-0x2a61f,0x2aa9c-0x2aabb",
+        "sha256": "2af6d72477e1bd9026fbf3e551dc7550857e0ae0e68191164c203b2297dce8ee"
+      }
+    ],
+    "SourceText": "title: Start\ntags: adaptation story disc1 DCBN AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.first-kitten.completed\") || !actor_in_bounds(\"AKIR\", \"s1.dcbn.kitten-food-shop\")>>\n    <<pass_trigger>>\n<<endif>>\n<<jump Basket>>\n===\ntitle: Basket\n---\n-> Sliced Fish — ¥500 <<if yen() >= 500 && !has_item(\"kitten_sliced_fish\", 255)>>\n    <<spend_yen 500 \"Tomato Convenience Store\">>\n    <<give_item \"kitten_sliced_fish\" 1>>\n    <<jump Basket>>\n-> Canned Tuna — ¥180 <<if yen() >= 180 && !has_item(\"kitten_canned_tuna\", 255)>>\n    <<spend_yen 180 \"Tomato Convenience Store\">>\n    <<give_item \"kitten_canned_tuna\" 1>>\n    <<jump Basket>>\n-> Milk — ¥100 <<if yen() >= 100 && !has_item(\"kitten_milk\", 255)>>\n    <<spend_yen 100 \"Tomato Convenience Store\">>\n    <<give_item \"kitten_milk\" 1>>\n    <<jump Basket>>\n-> Dried Fish — ¥300 <<if yen() >= 300 && !has_item(\"kitten_dried_fish\", 255)>>\n    <<spend_yen 300 \"Tomato Convenience Store\">>\n    <<give_item \"kitten_dried_fish\" 1>>\n    <<jump Basket>>\n-> Finish shopping\n    <<complete>>\n\n===\n",
+    "Triggers": [
+      {
+        "nodeId": "Start",
+        "kind": "enter",
+        "area": "DCBN",
+        "priority": 265
+      }
+    ],
+    "TestFixtures": [
+      {
+        "Name": "Eligible personal investigation",
+        "StartNode": "Start",
+        "Fixture": {
+          "playMode": "story",
+          "openingCompleted": true,
+          "scene": "DCBN",
+          "gameHour": 10,
+          "flags": {
+            "story.s1.first-kitten.completed": true
+          },
+          "actorPresence": {},
+          "actorBounds": {
+            "AKIR": {
+              "s1.dcbn.kitten-food-shop": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "Slug": "story-s1-kitten-feed",
     "Title": "Care for the kitten",
-    "Description": "Original kitchen food and kitten-care subject; the direct conversation, once-daily care rule, lines, tracked count and food consumption are authored. Acknowledgement atomically consumes only the chosen item and records care.",
+    "Description": "Original kitchen food and kitten-care subject; the direct conversation, once-daily care rule, lines, tracked count and food consumption are authored. Acknowledgement atomically consumes the chosen item and records its native care value: 15 for dried fish, 25 for milk, 45 for canned tuna or 120 for sliced fish.",
     "Summary": "Offer owned kitchen food to the kitten once per personal day.",
     "NativeSources": [
       {
@@ -2583,7 +2682,7 @@
         "sha256": "4af865fbb62a06e917d6625149f4bcf77fa6a6bba19b08b8433440f96712a2b9"
       }
     ],
-    "SourceText": "title: Start\ntags: adaptation story disc1 JU00 MEGM\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.first-kitten.completed\") || flag_set(\"story.s1.kitten-healed.completed\") || (game_hour() < 8.5 || game_hour() >= 19) || !actor_in_bounds(\"AKIR\", \"s1.ju00.first-kitten.shrine\")>>\n    <<pass_trigger>>\n<<endif>>\n// Personal, repeatable care: no food, a second visit on the same day, and\n// cancellation must all pass without consuming an item or recording care.\n<<if (!has_item(\"kitten_dried_fish\", 1) && !has_item(\"kitten_milk\", 1)) || progress_value(\"story.s1.kitten-care.last-day\") == game_day()>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: I brought something for the kitten. #speaker:AKIR\n-> Give her the dried fish <<if has_item(\"kitten_dried_fish\", 1)>>\n    <<remove_item \"kitten_dried_fish\" 1>>\n    <<jump Fed>>\n-> Give her the milk <<if has_item(\"kitten_milk\", 1)>>\n    <<remove_item \"kitten_milk\" 1>>\n    <<jump Fed>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: Fed\n---\nRyo Hazuki: Here you go. #speaker:AKIR\n<<increment_progress \"story.s1.kitten-care.feedings\" 1>>\n<<record_game_day \"story.s1.kitten-care.last-day\">>\n<<complete>>\n\n===\n",
+    "SourceText": "title: Start\ntags: adaptation story disc1 JU00 MEGM\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.first-kitten.completed\") || flag_set(\"story.s1.kitten-adopted.completed\") || (game_hour() < 8.5 || game_hour() >= 19) || !actor_in_bounds(\"AKIR\", \"s1.ju00.first-kitten.shrine\")>>\n    <<pass_trigger>>\n<<endif>>\n// Personal, repeatable care: no food, a second visit on the same day, and\n// cancellation must all pass without consuming an item or recording care.\n<<if (flag_set(\"story.s1.kitten-missing.completed\") && !flag_set(\"story.s1.kitten-found.completed\")) || (!has_item(\"kitten_dried_fish\", 1) && !has_item(\"kitten_milk\", 1) && !has_item(\"kitten_sliced_fish\", 1) && !has_item(\"kitten_canned_tuna\", 1)) || progress_value(\"story.s1.kitten-care.last-day\") == game_day()>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: I brought something for the kitten. #speaker:AKIR\n-> Give her the dried fish <<if has_item(\"kitten_dried_fish\", 1)>>\n    <<remove_item \"kitten_dried_fish\" 1>>\n    <<increment_progress \"story.s1.kitten-care.points\" 15>>\n    <<jump Fed>>\n-> Give her the milk <<if has_item(\"kitten_milk\", 1)>>\n    <<remove_item \"kitten_milk\" 1>>\n    <<increment_progress \"story.s1.kitten-care.points\" 25>>\n    <<jump Fed>>\n-> Give her the sliced fish <<if has_item(\"kitten_sliced_fish\", 1)>>\n    <<remove_item \"kitten_sliced_fish\" 1>>\n    <<increment_progress \"story.s1.kitten-care.points\" 120>>\n    <<jump Fed>>\n-> Give her the canned tuna <<if has_item(\"kitten_canned_tuna\", 1)>>\n    <<remove_item \"kitten_canned_tuna\" 1>>\n    <<increment_progress \"story.s1.kitten-care.points\" 45>>\n    <<jump Fed>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: Fed\n---\nRyo Hazuki: Here you go. #speaker:AKIR\n<<increment_progress \"story.s1.kitten-care.feedings\" 1>>\n<<record_game_day \"story.s1.kitten-care.last-day\">>\n<<complete>>\n\n===\n",
     "Triggers": [
       {
         "nodeId": "Start",
@@ -2618,7 +2717,7 @@
   {
     "Slug": "story-s1-kitten-fish",
     "Title": "Kitchen — dried fish for the kitten",
-    "Description": "Original knib kitchen placement and NIPK302G model; the choice, reusable inventory and once-only receipt are authored. No feeding or recovery is implied by pickup.",
+    "Description": "Original knib kitchen placement and NIPK302G model. JOMO 0x86d36 grants three portions of original item 60 and sets flag 932. The pickup choice and Story receipt are authored.",
     "Summary": "Original object use with authored unvoiced captions and inspection staging. Explicit choice and final acknowledgement settle personal inventory/notebook through Yarn; cancellation grants nothing.",
     "NativeSources": [
       {
@@ -2627,7 +2726,7 @@
         "sha256": "4af865fbb62a06e917d6625149f4bcf77fa6a6bba19b08b8433440f96712a2b9"
       }
     ],
-    "SourceText": "title: Start\ntags: adaptation story disc1 JOMO AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.first-kitten.completed\") || flag_set(\"story.s1.kitten-fish.completed\") || !actor_in_bounds(\"AKIR\", \"s1.jomo.kitten-fish\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: There is some dried fish here. I could give it to the kitten. #speaker:AKIR\n-> Take the dried fish\n    <<jump TakeFood>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: TakeFood\n---\nRyo Hazuki: I'll bring this to the kitten. #speaker:AKIR\n<<give_item \"kitten_dried_fish\" 1>>\n<<set_flag \"story.s1.kitten-fish.completed\">>\n<<complete>>\n\n===\n",
+    "SourceText": "title: Start\ntags: adaptation story disc1 JOMO AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.first-kitten.completed\") || flag_set(\"story.s1.kitten-fish.completed\") || !actor_in_bounds(\"AKIR\", \"s1.jomo.kitten-fish\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: There is some dried fish here. I could give it to the kitten. #speaker:AKIR\n-> Take the dried fish\n    <<jump TakeFood>>\n-> Leave it for now\n    <<complete>>\n===\ntitle: TakeFood\n---\nRyo Hazuki: I'll bring this to the kitten. #speaker:AKIR\n<<give_item \"kitten_dried_fish\" 3>>\n<<set_flag \"story.s1.kitten-fish.completed\">>\n<<complete>>\n\n===\n",
     "Triggers": [
       {
         "nodeId": "Start",
@@ -2706,16 +2805,21 @@
   {
     "Slug": "story-s1-kitten-check-in",
     "Title": "Megumi — check on the kitten",
-    "Description": "Original F1120 voices and subtitles. An authored repeatable fallback gives the personal shrine resident a conversation before or after naming; it does not feed the kitten, advance recovery or establish original selection predicates. The separately implemented naming route takes priority when eligible.",
-    "Summary": "A short original-voiced check-in with Megumi while the kitten is recovering. Repeatable and reward-free.",
+    "Description": "Original F1120 voices and subtitles. An authored repeatable fallback gives the personal shrine resident a conversation before or after naming; it does not feed the kitten, advance recovery or establish original selection predicates. Petting uses original E1041A140 and the +1 care helper in JU00; the separately implemented naming route takes priority when eligible.",
+    "Summary": "A short original-voiced check-in with Megumi while the kitten is recovering. Ryo can also pet the kitten after speaking.",
     "NativeSources": [
+      {
+        "role": "dialogue",
+        "locator": "disc1/data/SCENE/01/STREAM/E1041.AFS#MEGM/kitten-check-in",
+        "sha256": "03e62416e5263752f58e43c91aba5bce17736a8dc4be51c674ef21509f276355"
+      },
       {
         "role": "dialogue",
         "locator": "HUMANS.AFS#MEGM/kitten-check-in",
         "sha256": "c61b53f0784442505e491a2bba7dc8f608495922f69acfb253be8c10492570a7"
       }
     ],
-    "SourceText": "title: Start\ntags: adaptation story disc1 JU00 MEGM\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.first-kitten.completed\") || flag_set(\"story.s1.kitten-healed.completed\") || (game_hour() < 8.5 || game_hour() >= 19) || !actor_in_bounds(\"AKIR\", \"s1.ju00.first-kitten.shrine\")>>\n    <<pass_trigger>>\n<<endif>>\n<<look_at_actor \"MEGM\" \"AKIR\">>\nRyo Hazuki: Hi Megumi. #voice:F1120A001 #speaker:AKIR #lip:srf1:AAMABQoABAQAAQUABA4AAwUABAQAAQcAAAcA\nMegumi Mishima: Hiya, Ryo! #voice:F1120B001 #speaker:MEGM #lip:srf1:AAEABQ8ABAgABQQABA0AAwoABQUAAwkAAgYAAAEA\nMegumi Mishima: Ryo, do you think the kitty[br/]going to get all better? #voice:F1120B002 #speaker:MEGM #lip:srf1:BAYABQQAAwoAAQUAAwcAAgoABQUABBAAAgQABAYAAgkABAsAAgoAAQUABQUABAwAAgUABAUABQMAAwQABQkAAQUAAAQABQoAAwQABQkABAQAAgUAAAEA\nRyo Hazuki: I'm sure she's going to be fine. #voice:F1120A002 #speaker:AKIR #lip:srf1:AAEABQUAAwUAAgcAAwYAAQQAAgsAAAYAAQgAAAQABAkAAgQABQoABAgAAgUAAAEA\nMegumi Mishima: I think so, too. #voice:F1120B003 #speaker:MEGM #lip:srf1:BQYAAgYABAYAAgQABQUABAwABQUAAQUAAAYABAkAAwkAAQsAAAQA\n<<clear_actor_look \"MEGM\">>\n\n<<complete>>\n===\n",
+    "SourceText": "title: Start\ntags: adaptation story disc1 JU00 MEGM\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.first-kitten.completed\") || flag_set(\"story.s1.kitten-healed.completed\") || (game_hour() < 8.5 || game_hour() >= 19) || !actor_in_bounds(\"AKIR\", \"s1.ju00.first-kitten.shrine\")>>\n    <<pass_trigger>>\n<<endif>>\nRyo Hazuki: Hi Megumi. #voice:F1120A001 #speaker:AKIR #lip:srf1:AAMABQoABAQAAQUABA4AAwUABAQAAQcAAAcA\nMegumi Mishima: Hiya, Ryo! #voice:F1120B001 #speaker:MEGM #lip:srf1:AAEABQ8ABAgABQQABA0AAwoABQUAAwkAAgYAAAEA\nMegumi Mishima: Ryo, do you think the kitty[br/]going to get all better? #voice:F1120B002 #speaker:MEGM #lip:srf1:BAYABQQAAwoAAQUAAwcAAgoABQUABBAAAgQABAYAAgkABAsAAgoAAQUABQUABAwAAgUABAUABQMAAwQABQkAAQUAAAQABQoAAwQABQkABAQAAgUAAAEA\nRyo Hazuki: I'm sure she's going to be fine. #voice:F1120A002 #speaker:AKIR #lip:srf1:AAEABQUAAwUAAgcAAwYAAQQAAgsAAAYAAQgAAAQABAkAAgQABQoABAgAAgUAAAEA\nMegumi Mishima: I think so, too. #voice:F1120B003 #speaker:MEGM #lip:srf1:BQYAAgYABAYAAgQABQUABAwABQUAAQUAAAYABAkAAwkAAQsAAAQA\n<<if !flag_set(\"story.s1.kitten-adopted.completed\") && (!flag_set(\"story.s1.kitten-missing.completed\") || flag_set(\"story.s1.kitten-found.completed\"))>>\n-> Say goodbye\n    <<complete>>\n-> Pet the kitten\n    Ryo Hazuki: There, there, good kitty. #voice:E1041A140 #speaker:AKIR #lip:srf1:BAcAAwQAAQcABAcABQsABAYAABQAAQYAAAQABBIAAgUAAAEA\n    <<increment_progress \"story.s1.kitten-care.points\" 1>>\n<<endif>>\n<<complete>>\n\n===\n",
     "Triggers": [
       {
         "nodeId": "Start",

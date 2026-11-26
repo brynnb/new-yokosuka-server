@@ -51,6 +51,7 @@ type Settlement struct {
 }
 
 type activeEvent struct {
+	parkLeadFrames      int
 	mu                  sync.Mutex
 	record              store.PublishedScriptEvent
 	session             RuntimeSession
@@ -208,6 +209,23 @@ func (engine *Engine) Advance(
 	now := time.Now()
 	if engine.now != nil {
 		now = engine.now()
+	}
+	if input.ParkInputs != nil && (input.Type != "continue" || active.parkLeadFrames == 0 || len(input.ParkInputs) > active.parkLeadFrames) {
+		return Yield{}, errors.New("unexpected park film input")
+	}
+	if input.Type == "continue" && active.parkLeadFrames > 0 {
+		outcome := "failure"
+		// 0x01af(44) sign-extends the original 16-bit care counter.
+		care := int16(uint16(int64(active.state.Progress["story.s1.kitten-care.points"])))
+		if care >= 500 && parkAllyInputMatches(input.ParkInputs, active.parkLeadFrames) {
+			outcome = "success"
+		}
+		if active.state.facts.ActivityResults == nil {
+			active.state.facts.ActivityResults = map[string]string{}
+		}
+		active.state.facts.ActivityResults["s1.jd00.nozomi-park-rescue-code"] = outcome
+		active.parkLeadFrames = 0
+		input.ParkInputs = nil
 	}
 	if active.combat != nil && input.Type != "cancel" {
 		// Client combat sends lifecycle messages and sparse lease keepalives.
@@ -435,6 +453,14 @@ func (engine *Engine) pump(ctx context.Context, active *activeEvent, input *scri
 				}
 				return next, err
 			case externalCommands[event.Name]:
+				if event.Name == "start_activity" && active.record.ScriptSlug == "story-s1-nozomi-park-rescue" && len(event.Arguments) == 1 && event.Arguments[0].Value != nil {
+					switch *event.Arguments[0].Value {
+					case "s1.jd00.nozomi-park-rescue-main.scene":
+						active.parkLeadFrames = 230
+					case "s1.jd00.nozomi-park-rescue-alternate.scene":
+						active.parkLeadFrames = 220
+					}
+				}
 				active.visibleYielded = true
 				return active.yield(event), nil
 			default:

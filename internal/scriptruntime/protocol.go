@@ -34,7 +34,14 @@ type functionDefinition struct {
 	ParameterTypes []string `json:"parameterTypes"`
 }
 
+// ParkInputSample is an input-mask transition at a frame of one EVSN lead-in.
+type ParkInputSample struct {
+	Frame int    `json:"frame"`
+	Mask  uint16 `json:"mask"`
+}
+
 type Input struct {
+	ParkInputs       []ParkInputSample `json:"parkInputs,omitempty"`
 	Type             string            `json:"type"`
 	QueryID          *int              `json:"queryId,omitempty"`
 	OptionID         *int              `json:"optionId,omitempty"`

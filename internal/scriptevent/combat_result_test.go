@@ -14,8 +14,20 @@ func TestCombatContractOwnsResultsNotSimulation(t *testing.T) {
 	if err := json.Unmarshal(combatJSON, &catalog); err != nil {
 		t.Fatal(err)
 	}
-	if len(catalog.Encounters) != 18 {
-		t.Fatalf("expected 18 registered combat encounters, got %d", len(catalog.Encounters))
+	if len(catalog.Encounters) != 20 {
+		t.Fatalf("expected 20 registered combat encounters, got %d", len(catalog.Encounters))
+	}
+	ids := map[string]bool{}
+	for _, def := range catalog.Encounters {
+		if ids[def.ID] {
+			t.Fatalf("duplicate combat encounter %s", def.ID)
+		}
+		ids[def.ID] = true
+	}
+	for _, id := range []string{"s1.jd00.nozomi-park-rescue", "s1.jd00.nozomi-park-rescue-ally", "s1.d000.enoki-revenge"} {
+		if !ids[id] {
+			t.Fatalf("missing Enoki combat encounter %s", id)
+		}
 	}
 	now := time.Unix(1000, 0)
 	for _, def := range catalog.Encounters {

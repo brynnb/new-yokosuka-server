@@ -250,6 +250,9 @@ func (h *Hub) HandleScriptEventAdvance(client *Client, request protocol.ScriptEv
 		return h.rejectScriptEvent(client, request.RequestID, request.RunID, "invalid_request", "Invalid script event response.")
 	}
 	var input scriptruntime.Input
+	if request.ParkInputs != nil && (request.Action != "continue" || len(request.ParkInputs) > 230) {
+		return h.rejectScriptEvent(client, request.RequestID, request.RunID, "invalid_request", "Invalid park film input.")
+	}
 	if request.ChallengeOutcome != "" && request.Action != "challenge_result" {
 		return h.rejectScriptEvent(client, request.RequestID, request.RunID, "invalid_request", "Unexpected challenge result.")
 	}
@@ -287,6 +290,7 @@ func (h *Hub) HandleScriptEventAdvance(client *Client, request protocol.ScriptEv
 			return h.rejectScriptEvent(client, request.RequestID, request.RunID, "invalid_request", "Continue does not accept an option.")
 		}
 		input = scriptruntime.Continue()
+		input.ParkInputs = request.ParkInputs
 	case "select":
 		if request.OptionID == nil {
 			return h.rejectScriptEvent(client, request.RequestID, request.RunID, "invalid_request", "An option is required.")

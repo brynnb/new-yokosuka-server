@@ -1,6 +1,7 @@
 package scriptevent
 
 import (
+	"slices"
 	"testing"
 	"time"
 
@@ -99,33 +100,73 @@ func TestKittenNamingUsesPersonalDayAndCommitsOnlyTheChosenResponse(t *testing.T
 	}
 }
 
-func TestKittenCheckInIsRepeatableAndRewardFree(t *testing.T) {
-	ctx, compiled, compiler := compileHarborStory(t, "kitten-check-in")
-	for _, named := range []bool{false, true} {
-		for attempt := 0; attempt < 2; attempt++ {
-			repo := &memoryRepository{record: store.PublishedScriptEvent{RunID: 91, LeaseToken: "lease", VersionID: 34, EntryNode: "Start", Program: compiled.Program, Lines: compiled.Lines, State: store.CharacterScriptState{PlayMode: store.StoryMode, OpeningCompleted: true, Flags: map[string]bool{"story.s1.first-kitten.completed": true, "story.s1.kitten-name.completed": named}, Progress: map[string]float64{}}}}
-			bridge, err := scriptruntime.NewBridge(compiler)
-			if err != nil {
-				t.Fatal(err)
-			}
-			engine, err := New(repo, bridge)
-			if err != nil {
-				t.Fatal(err)
-			}
-			hour := 12.0
-			y, err := engine.Start(ctx, 1, 2, scriptcontent.TriggerSelector{Kind: "talk", Area: "JU00", Actor: "MEGM"}, WorldFacts{GameHour: &hour, ActorBounds: map[string]map[string]bool{"AKIR": {"s1.ju00.first-kitten.shrine": true}}})
-			if err != nil {
-				t.Fatal(err)
-			}
-			for i := 0; i < 15 && y.RuntimeEvent.Type != "complete"; i++ {
-				y, err = engine.Advance(ctx, 1, 2, 91, scriptruntime.Continue())
-				if err != nil {
-					t.Fatal(err)
+func TestKittenCheckInOnlyCreditsAcknowledgedCare(t *testing.T) {
+	for _, route := range []string{"kitten-check-in", "kitten-after-recovery"} {
+		ctx, compiled, compiler := compileHarborStory(t, route)
+		for _, scenario := range []string{"visit", "pet", "cancel", "missing", "adopted"} {
+			t.Run(route+"-"+scenario, func(t *testing.T) {
+				var earned float64
+				for attempt := 0; attempt < 2; attempt++ {
+					flags := map[string]bool{"story.s1.first-kitten.completed": true, "story.s1.kitten-name.completed": attempt == 1, "story.s1.kitten-healed.completed": route == "kitten-after-recovery", "story.s1.kitten-missing.completed": scenario == "missing", "story.s1.kitten-adopted.completed": scenario == "adopted"}
+					repo := &memoryRepository{record: store.PublishedScriptEvent{RunID: 91, LeaseToken: "lease", VersionID: 34, EntryNode: "Start", Program: compiled.Program, Lines: compiled.Lines, State: store.CharacterScriptState{PlayMode: store.StoryMode, OpeningCompleted: true, Flags: flags, Progress: map[string]float64{"story.s1.kitten-care.points": earned}}}}
+					bridge, err := scriptruntime.NewBridge(compiler)
+					if err != nil {
+						t.Fatal(err)
+					}
+					engine, err := New(repo, bridge)
+					if err != nil {
+						t.Fatal(err)
+					}
+					hour := 12.0
+					yielded, err := engine.Start(ctx, 1, 2, scriptcontent.TriggerSelector{Kind: "talk", Area: "JU00", Actor: "MEGM"}, WorldFacts{GameHour: &hour, ActorBounds: map[string]map[string]bool{"AKIR": {"s1.ju00.first-kitten.shrine": true}}})
+					if err != nil {
+						t.Fatal(err)
+					}
+					petted := false
+					for i := 0; i < 24 && yielded.RuntimeEvent.Type != "complete"; i++ {
+						input := scriptruntime.Continue()
+						if yielded.RuntimeEvent.Type == "options" {
+							if scenario == "adopted" || scenario == "missing" {
+								t.Fatal("absent kitten offered for petting")
+							}
+							choice := 0
+							if scenario == "pet" || scenario == "cancel" {
+								choice = 1
+								petted = true
+							}
+							input = scriptruntime.Select(yielded.Options[choice].ID)
+						} else if scenario == "cancel" && petted {
+							if yielded.Line == nil || !slices.Contains(yielded.Line.Metadata, "voice:E1041A140") {
+								t.Fatalf("missing kitten acknowledgement: %+v", yielded.Line)
+							}
+							_, err = engine.Advance(ctx, 1, 2, 91, scriptruntime.Cancel())
+							if err != nil {
+								t.Fatal(err)
+							}
+							break
+						}
+						yielded, err = engine.Advance(ctx, 1, 2, 91, input)
+						if err != nil {
+							t.Fatal(err)
+						}
+					}
+					if scenario == "pet" {
+						if !petted || len(repo.completed) != 1 {
+							t.Fatal("missing sole earned care effect", repo.completed)
+						}
+						effect := repo.completed[0]
+						if effect.Name != "increment_progress" || *effect.Arguments[0].Value != "story.s1.kitten-care.points" || *effect.Arguments[1].Value != "1" {
+							t.Fatal("wrong care effect", effect)
+						}
+						earned++
+					} else if len(repo.completed) != 0 {
+						t.Fatal("unearned care", repo.completed)
+					}
 				}
-			}
-			if y.RuntimeEvent.Type != "complete" || len(repo.completed) != 0 {
-				t.Fatal("check-in changed durable state", y, repo.completed)
-			}
+				if scenario == "pet" && earned != 2 {
+					t.Fatal("visits did not accumulate from zero")
+				}
+			})
 		}
 	}
 }

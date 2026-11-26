@@ -52,8 +52,9 @@ type challengeScoring struct {
 // Authoring metadata only; the browser executes these windows/chords. Keeping
 // validation here does not make receipt time part of the gameplay decision.
 type challengeStep struct {
-	Buttons  []string `json:"buttons"`
-	WindowMs int64    `json:"windowMs"`
+	RecoveryButton string   `json:"recoveryButton,omitempty"`
+	Buttons        []string `json:"buttons"`
+	WindowMs       int64    `json:"windowMs"`
 }
 
 type ChallengePrompt struct {
@@ -99,7 +100,7 @@ func newChallenge(id string) (*challengeAttempt, error) {
 			}
 		}
 		for _, step := range definition.Steps {
-			if len(step.Buttons) == 0 || step.WindowMs <= 0 {
+			if len(step.Buttons) == 0 || step.WindowMs <= 0 || (step.RecoveryButton != "" && !ValidChallengeButton(step.RecoveryButton)) {
 				return nil, fmt.Errorf("invalid QTE step in %s", id)
 			}
 			seen := map[string]bool{}

@@ -2,6 +2,15 @@
   "schema": "new-yokosuka-story-combat-results-v1",
   "encounters": [
     {
+      "id": "s1.d000.enoki-revenge",
+      "label": "Enoki's revenge",
+      "outcomes": [
+        "success",
+        "defeated",
+        "failure"
+      ]
+    },
+    {
       "id": "s1.mend.final-chai",
       "label": "Defeat Chai at the harbor",
       "outcomes": [
@@ -128,6 +137,15 @@
     {
       "id": "s1.jd00.nozomi-park-rescue",
       "label": "Protect Nozomi and Kyosuke",
+      "outcomes": [
+        "success",
+        "defeated",
+        "failure"
+      ]
+    },
+    {
+      "id": "s1.jd00.nozomi-park-rescue-ally",
+      "label": "Fight alongside Nozomi",
       "outcomes": [
         "success",
         "defeated",
