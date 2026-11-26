@@ -82,6 +82,21 @@ func TestHeartbeatsAlleySeparatesMotionFromChallengeOutcome(t *testing.T) {
 }
 
 func TestHeartbeatsBarRealChallengeAndSettlement(t *testing.T) {
+	for _, tc := range []struct {
+		name               string
+		sailors, completed bool
+	}{
+		{"native-sailors", true, false},
+		{"named-only", false, false},
+		{"already-completed-native-bar", true, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			testHeartbeatsBarSettlement(t, tc.sailors, tc.completed)
+		})
+	}
+}
+
+func testHeartbeatsBarSettlement(t *testing.T, nativeSailors, nativeBar bool) {
 	url, path := os.Getenv("NEW_YOKOSUKA_TEST_DATABASE_URL"), os.Getenv("NEW_YOKOSUKA_YARN_COMPILER")
 	if url == "" || path == "" {
 		t.Skip("isolated PostgreSQL and Yarn compiler required")
@@ -133,6 +148,20 @@ func TestHeartbeatsBarRealChallengeAndSettlement(t *testing.T) {
 	}
 	other, err := db.CreateCharacter(ctx, account.ID, "Other"+suffix, "ryo", "dbhb", -.68, 0, -7.32, 0, 100)
 	if err != nil {
+		t.Fatal(err)
+	}
+	native, err := db.DialogueState(ctx, account.ID, character.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for bit, set := range map[int]bool{70: nativeSailors, 90: false, 100: nativeBar} {
+		mask := byte(1 << uint(bit%8))
+		native.State.Banks.Bank2[bit/8] &^= mask
+		if set {
+			native.State.Banks.Bank2[bit/8] |= mask
+		}
+	}
+	if _, err := db.SaveDialogueState(ctx, account.ID, character.ID, native); err != nil {
 		t.Fatal(err)
 	}
 	selector := scriptcontent.TriggerSelector{Kind: "automatic", Area: definition.Triggers[0].Area}
@@ -207,6 +236,17 @@ func TestHeartbeatsBarRealChallengeAndSettlement(t *testing.T) {
 		saved, e := db.CharacterForAccount(ctx, account.ID, character.ID)
 		if e != nil {
 			t.Fatal(e)
+		}
+		snapshot, err := db.DialogueState(ctx, account.ID, character.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		nativeFinish := outcome == "success" && nativeSailors && !nativeBar
+		for bit, want := range map[int]bool{70: nativeSailors, 90: nativeFinish, 100: nativeBar || nativeFinish} {
+			got := snapshot.State.Banks.Bank2[bit/8]&(1<<uint(bit%8)) != 0
+			if got != want {
+				t.Fatalf("%s: native bit %d = %v, want %v", outcome, bit, got, want)
+			}
 		}
 		if saved.StoryFlags["notebook.s1.charlie"] != (outcome == "success") || saved.StoryFlags["story.s1.heartbeats-bar.completed"] != (outcome == "success") || saved.Yen != character.Yen {
 			t.Fatalf("incorrect %s settlement: %+v", outcome, saved)

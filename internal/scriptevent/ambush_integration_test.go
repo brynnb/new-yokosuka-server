@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/brynnb/new-yokosuka-server/internal/dialoguestate"
 	"github.com/brynnb/new-yokosuka-server/internal/scriptcontent"
 	"github.com/brynnb/new-yokosuka-server/internal/scriptruntime"
 	"github.com/brynnb/new-yokosuka-server/internal/store"
@@ -117,11 +118,23 @@ func TestParkingLotAmbushPostgresSettlement(t *testing.T) {
 			t.Fatalf("wanted %s, got %+v", kind, y)
 		}
 	}
+	ambushBit, err := dialoguestate.ParseValueAddress("2:110")
+	if err != nil {
+		t.Fatal(err)
+	}
 	assertSaved := func(won bool) {
 		t.Helper()
 		saved, err := db.CharacterForAccount(ctx, account.ID, character.ID)
 		if err != nil {
 			t.Fatal(err)
+		}
+		snapshot, err := db.DialogueState(ctx, account.ID, character.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		bit, err := ambushBit.Read(snapshot)
+		if err != nil || (bit == 1) != won {
+			t.Fatalf("ambush bit 110 = %d, win settled = %t, error = %v", bit, won, err)
 		}
 		if saved.StoryFlags["story.s1.parking-lot-ambush.completed"] != won || saved.StoryFlags["notebook.s1.tattoo-parlor"] != won || saved.Yen != character.Yen || saved.CurrentHP != character.CurrentHP {
 			t.Fatalf("wrong ambush settlement: %+v", saved)

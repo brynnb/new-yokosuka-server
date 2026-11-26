@@ -126,6 +126,15 @@
       ]
     },
     {
+      "id": "s1.jd00.nozomi-park-rescue",
+      "label": "Protect Nozomi and Kyosuke",
+      "outcomes": [
+        "success",
+        "defeated",
+        "failure"
+      ]
+    },
+    {
       "id": "s1.jd00.gao-rescue",
       "label": "Save Gao Wen",
       "outcomes": [

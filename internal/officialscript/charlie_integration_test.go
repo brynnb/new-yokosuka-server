@@ -153,6 +153,13 @@ func TestCharlieParlorDirectionalChallengeAndSettlement(t *testing.T) {
 		if e != nil {
 			t.Fatal(e)
 		}
+		native, readErr := db.DialogueState(ctx, account.ID, character.ID)
+		if readErr != nil {
+			t.Fatal(readErr)
+		}
+		if earned := native.State.Banks.Bank2[140/8]&(1<<(140%8)) != 0; earned != (ending == "success") {
+			t.Fatalf("incorrect native 2:140 settlement: %v", earned)
+		}
 		if saved.StoryFlags["notebook.s1.charlie-cartel-appointment"] != (ending == "success") || saved.Yen != character.Yen || saved.CurrentHP != character.CurrentHP {
 			t.Fatalf("incorrect %s settlement: %+v", ending, saved)
 		}

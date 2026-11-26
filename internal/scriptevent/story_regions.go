@@ -44,6 +44,8 @@ func (a encounterApproach) contains(x, y, z, yaw float64) bool {
 }
 
 type storyRegion struct {
+	NativeStreetStrip *[5]float32        `json:"nativeStreetStrip"`
+	NativeFacingRange *[2]int            `json:"nativeFacingRange"`
 	NativeFloatBounds bool               `json:"nativeFloatBounds"`
 	NativeHeightOnly  bool               `json:"nativeHeightOnly"`
 	NativeWeatherMask uint8              `json:"nativeWeatherMask"`
@@ -57,10 +59,11 @@ type storyRegion struct {
 	Max               [3]float64         `json:"max"`
 }
 
-var storyRegions = func() []storyRegion {
+var storyRegions, nativeStepReceipts = func() ([]storyRegion, map[int]string) {
 	var catalog struct {
-		Schema  string        `json:"schema"`
-		Regions []storyRegion `json:"regions"`
+		Schema             string         `json:"schema"`
+		NativeStepReceipts map[int]string `json:"nativeStepReceipts"`
+		Regions            []storyRegion  `json:"regions"`
 	}
 	if err := json.Unmarshal(storyRegionsJSON, &catalog); err != nil {
 		panic(err)
@@ -80,7 +83,7 @@ var storyRegions = func() []storyRegion {
 			}
 		}
 	}
-	return catalog.Regions
+	return catalog.Regions, catalog.NativeStepReceipts
 }()
 
 // Authored regions use browser world coordinates, unlike the mirrored native
@@ -95,7 +98,13 @@ func addStoryActorBounds(result map[string]map[string]bool, worldID, area, actor
 		// worlds. A catalogued sibling-world region is known to be outside,
 		// rather than missing authoritative data for the candidate guard.
 		inside := region.WorldID == "" || region.WorldID == worldID
-		if region.NativeHeightOnly {
+		if strip := region.NativeStreetStrip; strip != nil {
+			// The native SH-4 multiplies and adds separately at single precision.
+			nx, nz := float32(-x), float32(z)
+			lower := float32(nx*strip[1]) + strip[2]
+			upper := float32(nx*strip[3]) + strip[4]
+			inside = inside && nz < strip[0] && nz > lower && nz < upper
+		} else if region.NativeHeightOnly {
 			// MS8S compares AKIR's native float32 Y independently of X/Z.
 			height := float64(float32(y))
 			inside = inside && height >= region.Min[1] && height <= region.Max[1]
@@ -107,6 +116,15 @@ func addStoryActorBounds(result map[string]map[string]bool, worldID, area, actor
 				if axis != 1 || !region.HorizontalOnly {
 					inside = inside && value >= region.Min[axis] && value <= region.Max[axis]
 				}
+			}
+		}
+		if inside && region.NativeFacingRange != nil {
+			start, end := region.NativeFacingRange[0], region.NativeFacingRange[1]
+			facing := worldYawToNativeRaw(yaw)
+			if start <= end {
+				inside = finite(yaw) && facing >= start && facing <= end
+			} else {
+				inside = finite(yaw) && (facing >= start || facing <= end)
 			}
 		}
 		if inside && region.NativeApproach != nil {

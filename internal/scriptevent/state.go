@@ -73,6 +73,18 @@ func (state *eventState) resolveQuery(event scriptruntime.Event) (scriptruntime.
 		// Yarn numbers are float32. YYYYMMDD exceeds the exact integer range;
 		// UTC day ordinals remain exact and distinguish adjacent reward dates.
 		return numberValue(float64(time.Date(date.Year, time.Month(date.Month), date.Day, 0, 0, 0, 0, time.UTC).Unix() / 86400)), nil
+	case "native_story_step":
+		if state.NativeDialogue == nil {
+			return scriptruntime.Value{}, errors.New("native Story STEP requires a pinned dialogue snapshot")
+		}
+		var earnedBits []int
+		for bit, flag := range nativeStepReceipts {
+			if state.Flags[flag] {
+				earnedBits = append(earnedBits, bit)
+			}
+		}
+		value, err := state.NativeDialogue.StoryStep(earnedBits...)
+		return numberValue(float64(value)), err
 	case "native_value":
 		if state.NativeDialogue == nil {
 			return scriptruntime.Value{}, errors.New("native dialogue state was not pinned for this event")

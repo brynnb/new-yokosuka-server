@@ -142,3 +142,37 @@ Ryo: The staged native values are available.
 		t.Fatal("preview changed input snapshot")
 	}
 }
+
+func TestNativeStoryStepUsesOnlyEarnedLegacyReceipts(t *testing.T) {
+	const ambush = "story.s1.parking-lot-ambush.completed"
+	const tattoo = "story.s1.charlie-tattoo-confrontation.completed"
+	const letter = "story.s1.chinese-letter.completed"
+	for _, tc := range []struct {
+		flags []string
+		bit   int
+		step  string
+	}{
+		{[]string{"notebook.s1.tattoo-parlor"}, 0, "0"},
+		{[]string{ambush}, 0, "51"},
+		{[]string{ambush, tattoo}, 0, "61"},
+		{[]string{ambush, letter}, 110, "62"},
+		{[]string{ambush}, 155, "71"},
+		{[]string{letter}, 979, "979"},
+	} {
+		snapshot := dialoguestate.NewStory()
+		snapshot.State.Banks.Bank2 = make([]byte, dialoguestate.StoryBank2ByteLength)
+		if tc.bit != 0 {
+			snapshot.State.Banks.Bank2[tc.bit/8] = 1 << uint(tc.bit%8)
+		}
+		before := append([]byte(nil), snapshot.State.Banks.Bank2...)
+		flags := map[string]bool{}
+		for _, flag := range tc.flags {
+			flags[flag] = true
+		}
+		state := eventState{CharacterScriptState: store.CharacterScriptState{NativeDialogue: &snapshot, Flags: flags}}
+		got, err := state.resolveQuery(scriptruntime.Event{Name: "native_story_step"})
+		if err != nil || got.Value != tc.step || !reflect.DeepEqual(before, snapshot.State.Banks.Bank2) {
+			t.Errorf("flags %v, native bit %d: got %v, want %s, error = %v", tc.flags, tc.bit, got, tc.step, err)
+		}
+	}
+}

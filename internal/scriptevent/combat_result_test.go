@@ -14,8 +14,8 @@ func TestCombatContractOwnsResultsNotSimulation(t *testing.T) {
 	if err := json.Unmarshal(combatJSON, &catalog); err != nil {
 		t.Fatal(err)
 	}
-	if len(catalog.Encounters) != 17 {
-		t.Fatal("encounters missing")
+	if len(catalog.Encounters) != 18 {
+		t.Fatalf("expected 18 registered combat encounters, got %d", len(catalog.Encounters))
 	}
 	now := time.Unix(1000, 0)
 	for _, def := range catalog.Encounters {

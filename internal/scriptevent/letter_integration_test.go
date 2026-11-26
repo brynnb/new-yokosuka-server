@@ -179,6 +179,13 @@ func TestDojoPracticeAndChineseLetterConnectedSettlement(t *testing.T) {
 				quantity = item.Quantity
 			}
 		}
+		native, readErr := db.DialogueState(ctx, account.ID, character.ID)
+		if readErr != nil {
+			t.Fatal(readErr)
+		}
+		if earned := native.State.Banks.Bank2[150/8]&(1<<(150%8)) != 0; earned != complete {
+			t.Fatalf("incorrect native 2:150 settlement: %v", earned)
+		}
 		if state.Character.StoryFlags["notebook.s1.chinese-letter"] != complete || quantity != map[bool]int{false: 0, true: 1}[complete] {
 			t.Fatal("letter item and notebook did not settle together")
 		}
@@ -271,8 +278,12 @@ func TestDojoPracticeAndChineseLetterConnectedSettlement(t *testing.T) {
 		t.Fatal("translation did not settle its clue without changing possession/economy", e)
 	}
 	afterNative, e := db.DialogueState(ctx, account.ID, character.ID)
-	if e != nil || !reflect.DeepEqual(beforeNative, afterNative) {
-		t.Fatal("translation guessed a native bank mutation", e)
+	// TOKI/MAPINFO.BIN 0x1cf6 writes the translation milestone 2:180.
+	expectedNative := beforeNative.Clone()
+	expectedNative.State.Banks.Bank2[180/8] |= 1 << (180 % 8)
+	expectedNative.Revision++
+	if e != nil || !reflect.DeepEqual(expectedNative, afterNative) {
+		t.Fatal("translation did not settle exactly the original 2:180 write", e)
 	}
 	untouched, e := db.CharacterState(ctx, account.ID, other.ID)
 	if e != nil || len(untouched.Inventory) != 0 || untouched.Character.StoryFlags["notebook.s1.chinese-letter"] || untouched.Character.StoryFlags["story.s1.fuku-letter-gate.completed"] || untouched.Character.StoryFlags["notebook.s1.translated-letter"] {
