@@ -18,7 +18,7 @@ func TestDobuitaEnokiRevengeStory(t *testing.T) {
 		t.Fatal(err)
 	}
 	const encounter = "s1.d000.enoki-revenge"
-	for _, scenario := range []string{"win", "defeat then win", "leave intro", "leave win", "missing park", "early step", "last step", "late step", "completed", "out of range", "before evening", "last minute", "too late", "rain", "snow"} {
+	for _, scenario := range []string{"win", "defeat then win", "leave intro", "leave win", "missing park", "early step", "last step", "late step", "legacy harbor arrival", "legacy Goro success", "completed", "out of range", "before evening", "last minute", "too late", "rain", "snow"} {
 		t.Run(scenario, func(t *testing.T) {
 			bank := dialoguestate.NewStory()
 			mark := func(bit int) {
@@ -61,6 +61,12 @@ func TestDobuitaEnokiRevengeStory(t *testing.T) {
 				date.Day = 11
 			}
 			state := store.CharacterScriptState{PlayMode: store.StoryMode, OpeningCompleted: true, Flags: map[string]bool{}, NativeDialogue: &bank}
+			if scenario == "legacy harbor arrival" {
+				state.Flags["story.s1.harbor-arrival.completed"] = true
+			}
+			if scenario == "legacy Goro success" {
+				state.Flags["story.s1.goro-harbor.completed"] = true
+			}
 			repo := &memoryRepository{record: store.PublishedScriptEvent{RunID: 91, LeaseToken: "enoki", VersionID: 42, EntryNode: "Start", Program: compiled.Program, Lines: compiled.Lines, State: state}}
 			eng, err := New(repo, bridge)
 			if err != nil {
@@ -72,7 +78,7 @@ func TestDobuitaEnokiRevengeStory(t *testing.T) {
 				t.Fatal(err)
 			}
 			switch scenario {
-			case "missing park", "early step", "late step", "completed", "out of range", "before evening", "too late", "rain", "snow":
+			case "missing park", "early step", "late step", "legacy harbor arrival", "legacy Goro success", "completed", "out of range", "before evening", "too late", "rain", "snow":
 				if y.RuntimeEvent.Type != "declined" || len(repo.completed) != 0 {
 					t.Fatalf("unexpected admission: %v", y.RuntimeEvent)
 				}

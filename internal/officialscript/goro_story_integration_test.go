@@ -104,6 +104,7 @@ func TestFirstGoroEncounterRequiresRealQTEBeforeWarehouseClue(t *testing.T) {
 	}
 	unchanged := func() {
 		t.Helper()
+		assertHarborStoryBit(t, db, ctx, account.ID, character.ID, "2:220", 0)
 		saved, e := db.CharacterState(ctx, account.ID, character.ID)
 		if e != nil || saved.Character.StoryFlags["notebook.s1.goro-directions"] || saved.Character.StoryFlags["story.s1.goro-harbor.completed"] {
 			t.Fatal("unfinished QTE settled clue", e, saved)
@@ -143,6 +144,7 @@ func TestFirstGoroEncounterRequiresRealQTEBeforeWarehouseClue(t *testing.T) {
 	if !success.State.Flags["notebook.s1.goro-directions"] {
 		t.Fatal("successful directions not settled")
 	}
+	assertHarborStoryBit(t, db, ctx, account.ID, character.ID, "2:220", 1)
 	saved, err := db.CharacterState(ctx, account.ID, character.ID)
 	if err != nil || saved.Character.Yen != character.Yen || saved.Character.CurrentHP != character.CurrentHP {
 		t.Fatal("encounter changed economy/HP", err, saved)

@@ -3,6 +3,7 @@ package officialscript
 import (
 	"context"
 	"fmt"
+	"github.com/brynnb/new-yokosuka-server/internal/dialoguestate"
 	"github.com/brynnb/new-yokosuka-server/internal/scriptcontent"
 	"github.com/brynnb/new-yokosuka-server/internal/scriptevent"
 	"github.com/brynnb/new-yokosuka-server/internal/scriptruntime"
@@ -86,6 +87,7 @@ func TestHarborBusSettlesDestinationAndMilestoneTogether(t *testing.T) {
 	}
 	unchanged := func() {
 		t.Helper()
+		assertHarborStoryBit(t, db, ctx, account.ID, character.ID, "2:210", 0)
 		state, e := db.CharacterState(ctx, account.ID, character.ID)
 		if e != nil || state.Character.WorldID != character.WorldID || state.Character.StoryFlags["story.s1.harbor-arrival.completed"] || state.Character.StoryFlags["story.s1.harbor-arrival-film.pending"] {
 			t.Fatal("uncommitted departure saved", e, state)
@@ -117,6 +119,7 @@ func TestHarborBusSettlesDestinationAndMilestoneTogether(t *testing.T) {
 	if done.State.Destination == nil || done.State.Destination.WorldID != "mfsy" || !done.State.Flags["story.s1.harbor-arrival.completed"] || !done.State.Flags["story.s1.harbor-arrival-film.pending"] {
 		t.Fatal("missing atomic arrival", done.State)
 	}
+	assertHarborStoryBit(t, db, ctx, account.ID, character.ID, "2:210", 1)
 	saved, err := db.CharacterState(ctx, account.ID, character.ID)
 	if err != nil {
 		t.Fatal(err)
@@ -147,5 +150,21 @@ func TestHarborBusSettlesDestinationAndMilestoneTogether(t *testing.T) {
 	saved, err = db.CharacterState(ctx, account.ID, character.ID)
 	if err != nil || !saved.Character.StoryFlags["story.s1.harbor-arrival.completed"] {
 		t.Fatal("mode switch lost arrival milestone", err, saved)
+	}
+}
+
+func assertHarborStoryBit(t *testing.T, db *store.Store, ctx context.Context, accountID, characterID int64, address string, want int64) {
+	t.Helper()
+	snapshot, err := db.DialogueState(ctx, accountID, characterID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	flag, err := dialoguestate.ParseValueAddress(address)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := flag.Read(snapshot)
+	if err != nil || got != want {
+		t.Fatalf("saved native %s = %d, want %d (%v)", address, got, want, err)
 	}
 }
