@@ -18,7 +18,9 @@ func TestMirrorSearchSettlesOnlyAfterCompletedEvents(t *testing.T) {
 	if url == "" || compilerPath == "" {
 		t.Skip("isolated PostgreSQL and Yarn compiler required")
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
+	// One character follows the full route from the first Chen meeting through boat
+	// ticket collection, including Yarn imports and cancellation/retry at each stage.
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer cancel()
 	db, err := store.Open(ctx, url)
 	if err != nil {
