@@ -1,4 +1,4 @@
-package scriptevent
+package scriptevent_test
 
 import (
 	"context"
@@ -8,7 +8,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/brynnb/new-yokosuka-server/internal/dialoguestate"
+	"github.com/brynnb/new-yokosuka-server/internal/officialscript"
 	"github.com/brynnb/new-yokosuka-server/internal/scriptcontent"
+	"github.com/brynnb/new-yokosuka-server/internal/scriptevent"
 	"github.com/brynnb/new-yokosuka-server/internal/scriptruntime"
 	"github.com/brynnb/new-yokosuka-server/internal/store"
 )
@@ -34,27 +37,20 @@ func TestMasterChenPhoneChoicesAndSharedOnceOnlySettlement(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	engine, err := New(db, bridge)
+	engine, err := scriptevent.New(db, bridge)
 	if err != nil {
-		t.Fatal(err)
-	}
-	raw, err := os.ReadFile("../officialscript/early_investigation.generated.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var catalog []store.OfficialYarnImport
-	if err = json.Unmarshal(raw, &catalog); err != nil {
 		t.Fatal(err)
 	}
 	suffix := fmt.Sprint(time.Now().UnixNano())
 	selectors := map[string]scriptcontent.TriggerSelector{}
-	preview, err := NewPreviewRunner(bridge)
+	preview, err := scriptevent.NewPreviewRunner(bridge)
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, def := range catalog {
-		if def.Slug != "story-s1-master-chen-phone-dobuita" && def.Slug != "story-s1-master-chen-phone-home" && def.Slug != "story-s1-amihama-directory" {
-			continue
+	for _, builtin := range []string{"master-chen-phone-dobuita", "master-chen-phone-home", "amihama-directory"} {
+		def, found := officialscript.Lookup(builtin)
+		if !found {
+			t.Fatalf("missing published telephone or directory script %q", builtin)
 		}
 		name := def.Slug
 		def.Slug += "-" + suffix
@@ -78,19 +74,16 @@ func TestMasterChenPhoneChoicesAndSharedOnceOnlySettlement(t *testing.T) {
 			variants, clue = [][]int64{nil}, "notebook.s1.amihama"
 		}
 		for _, random := range variants {
-			var fixture PreviewFixture
+			var fixture scriptevent.PreviewFixture
 			if e = json.Unmarshal(def.TestFixtures[0].Fixture, &fixture); e != nil {
 				t.Fatal(e)
 			}
 			fixture.RandomIntegers = random
-			result, e := preview.Preview(ctx, PreviewRequest{Program: version.CompiledProgram, StartNode: "Start", Lines: version.CompilerLines, Fixture: fixture})
+			result, e := preview.Preview(ctx, scriptevent.PreviewRequest{Program: version.CompiledProgram, StartNode: "Start", Lines: version.CompilerLines, Fixture: fixture})
 			if e != nil || result.Outcome != "complete" || !result.State.Flags[clue] {
 				t.Fatal("password pair failed", random, e, result.Outcome)
 			}
 		}
-	}
-	if len(selectors) != 3 {
-		t.Fatal("missing telephone/directory destinations")
 	}
 	account, err := db.GetOrCreateGuest(ctx, store.HashToken(suffix))
 	if err != nil {
@@ -108,8 +101,8 @@ func TestMasterChenPhoneChoicesAndSharedOnceOnlySettlement(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	facts := WorldFacts{ActorBounds: map[string]map[string]bool{"AKIR": {"s1.d000.master-chen-phone": true, "s1.jomo.master-chen-phone": true, "s1.d000.amihama-directory": true}}}
-	start := func(name string) Yield {
+	facts := scriptevent.WorldFacts{ActorBounds: map[string]map[string]bool{"AKIR": {"s1.d000.master-chen-phone": true, "s1.jomo.master-chen-phone": true, "s1.d000.amihama-directory": true}}}
+	start := func(name string) scriptevent.Yield {
 		t.Helper()
 		y, e := engine.Start(ctx, account.ID, character.ID, selectors[name], facts)
 		if e != nil {
@@ -117,7 +110,7 @@ func TestMasterChenPhoneChoicesAndSharedOnceOnlySettlement(t *testing.T) {
 		}
 		return y
 	}
-	advance := func(y Yield, input scriptruntime.Input) Yield {
+	advance := func(y scriptevent.Yield, input scriptruntime.Input) scriptevent.Yield {
 		t.Helper()
 		next, e := engine.Advance(ctx, account.ID, character.ID, y.RunID, input)
 		if e != nil {
@@ -125,14 +118,14 @@ func TestMasterChenPhoneChoicesAndSharedOnceOnlySettlement(t *testing.T) {
 		}
 		return next
 	}
-	choose := func(y Yield, index int) Yield {
+	choose := func(y scriptevent.Yield, index int) scriptevent.Yield {
 		t.Helper()
 		if y.RuntimeEvent.Type != "options" || len(y.Options) <= index {
 			t.Fatal("missing choice", y)
 		}
 		return advance(y, scriptruntime.Select(y.Options[index].ID))
 	}
-	until := func(y Yield, kind string) Yield {
+	until := func(y scriptevent.Yield, kind string) scriptevent.Yield {
 		t.Helper()
 		for i := 0; i < 40 && y.RuntimeEvent.Type != kind; i++ {
 			if y.RuntimeEvent.Type != "command" && y.RuntimeEvent.Type != "line" {
@@ -145,8 +138,24 @@ func TestMasterChenPhoneChoicesAndSharedOnceOnlySettlement(t *testing.T) {
 		}
 		return y
 	}
+	passwordBit, err := dialoguestate.ParseValueAddress("2:190")
+	if err != nil {
+		t.Fatal(err)
+	}
+	checkPasswordBit := func(want int64) {
+		t.Helper()
+		state, err := db.DialogueState(ctx, account.ID, character.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, err := passwordBit.Read(state)
+		if err != nil || got != want {
+			t.Fatalf("saved phone password bit = %d, want %d (%v)", got, want, err)
+		}
+	}
 	unchanged := func() {
 		t.Helper()
+		checkPasswordBit(0)
 		state, e := db.CharacterState(ctx, account.ID, character.ID)
 		if e != nil || state.Character.StoryFlags["notebook.s1.warehouse-eight-phone"] {
 			t.Fatal("unsuccessful call settled", e)
@@ -209,6 +218,7 @@ func TestMasterChenPhoneChoicesAndSharedOnceOnlySettlement(t *testing.T) {
 	success = until(success, "options")
 	success = choose(success, 0)
 	until(success, "complete")
+	checkPasswordBit(1)
 	for _, name := range []string{home, dobuita} {
 		if start(name).RuntimeEvent.Type != "declined" {
 			t.Fatal("duplicate call completion", name)
