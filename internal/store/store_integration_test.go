@@ -346,3 +346,50 @@ func TestPostgresGuestUpgradeAndPersistentCharacterState(t *testing.T) {
 		t.Fatalf("unexpected healing state: %#v, %v", progression, err)
 	}
 }
+
+func TestPostgresConcurrentCharacterCreationRespectsAccountLimit(t *testing.T) {
+	url := os.Getenv("NEW_YOKOSUKA_TEST_DATABASE_URL")
+	if url == "" {
+		t.Skip("isolated PostgreSQL required")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	s, err := Open(ctx, url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	suffix := time.Now().UnixNano()
+	account, err := s.GetOrCreateGuest(ctx, HashToken(fmt.Sprintf("create-limit-%d", suffix)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.db.Exec("DELETE FROM accounts WHERE id=$1", account.ID)
+
+	const attempts = MaxCharactersPerAccount + 4
+	start := make(chan struct{})
+	results := make(chan error, attempts)
+	for i := range attempts {
+		go func() {
+			<-start
+			name := fmt.Sprintf("Slot%d_%d", suffix, i)
+			_, err := s.CreateCharacter(ctx, account.ID, name, "ryo", "mfsy", 0, 0, 0, 0, 100)
+			results <- err
+		}()
+	}
+	close(start)
+	created := 0
+	for range attempts {
+		err := <-results
+		switch {
+		case err == nil:
+			created++
+		case errors.Is(err, ErrCharacterLimit):
+		default:
+			t.Errorf("unexpected character creation error: %v", err)
+		}
+	}
+	if created != MaxCharactersPerAccount {
+		t.Errorf("created %d characters, want %d", created, MaxCharactersPerAccount)
+	}
+}

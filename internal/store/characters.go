@@ -150,11 +150,16 @@ func (s *Store) CreateCharacter(
 	yaw float64,
 	initialHP int,
 ) (Character, error) {
-	tx, err := s.db.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelSerializable})
+	tx, err := s.db.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelReadCommitted})
 	if err != nil {
 		return Character{}, fmt.Errorf("begin character create: %w", err)
 	}
 	defer tx.Rollback()
+	// Serialize slot reservations per account. The count must run in a separate
+	// statement so it sees any character committed by the previous lock holder.
+	if _, err := tx.ExecContext(ctx, "SELECT id FROM accounts WHERE id=$1 FOR NO KEY UPDATE", accountID); err != nil {
+		return Character{}, fmt.Errorf("lock account for character create: %w", err)
+	}
 	var count int
 	if err := tx.QueryRowContext(ctx, `
 		SELECT count(*) FROM characters
