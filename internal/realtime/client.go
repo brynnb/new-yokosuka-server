@@ -16,10 +16,11 @@ import (
 )
 
 const (
-	maxInboundMessageSize = 4096
-	writeWait             = 10 * time.Second
-	pongWait              = 60 * time.Second
-	pingPeriod            = 20 * time.Second
+	presenceUpdatesPerSecond = 20
+	maxInboundMessageSize    = 4096
+	writeWait                = 10 * time.Second
+	pongWait                 = 60 * time.Second
+	pingPeriod               = 20 * time.Second
 )
 
 type Client struct {
@@ -299,7 +300,7 @@ func (c *Client) allowPresence(now time.Time) bool {
 	defer c.rateMu.Unlock()
 	elapsed := now.Sub(c.presenceLast).Seconds()
 	c.presenceLast = now
-	c.presenceTokens += elapsed * 20
+	c.presenceTokens += elapsed * presenceUpdatesPerSecond
 	if c.presenceTokens > 5 {
 		c.presenceTokens = 5
 	}
@@ -308,6 +309,26 @@ func (c *Client) allowPresence(now time.Time) bool {
 	}
 	c.presenceTokens--
 	return true
+}
+
+// A synchronous script lookup can leave several seconds of ordered movement
+// queued on the socket. Once it finishes, the regular rate limiter coalesces
+// that burst. Spend a normal presence token on the latest pose before an
+// immediately following positional interaction takes its authoritative snapshot.
+func (c *Client) applyPendingScriptPresence(pose *protocol.Presence) {
+	if !c.allowPresence(time.Now()) {
+		timer := time.NewTimer(time.Second / presenceUpdatesPerSecond)
+		defer timer.Stop()
+		select {
+		case <-c.done:
+			return
+		case <-timer.C:
+		}
+		if !c.allowPresence(time.Now()) {
+			return
+		}
+	}
+	c.hub.HandlePresence(c, *pose)
 }
 
 func (c *Client) allowChat(now time.Time) (bool, string) {
@@ -376,6 +397,7 @@ func (c *Client) readPump() {
 		return c.conn.SetReadDeadline(time.Now().Add(pongWait))
 	})
 
+	var pendingPresence *protocol.Presence
 	for {
 		messageType, payload, err := c.conn.ReadMessage()
 		if err != nil {
@@ -401,11 +423,21 @@ func (c *Client) readPump() {
 			return
 		}
 
+		// A pose belongs to the same contiguous sequence of presence packets.
+		// In particular it may never cross a leave or a transition.
+		if header.Type != protocol.TypePresence && header.Type != protocol.TypeScriptEventStart {
+			pendingPresence = nil
+		}
 		switch header.Type {
 		case protocol.TypePresence:
 			var message protocol.Presence
-			if json.Unmarshal(payload, &message) == nil && c.allowPresence(time.Now()) {
-				c.hub.HandlePresence(c, message)
+			pendingPresence = nil
+			if json.Unmarshal(payload, &message) == nil {
+				if c.allowPresence(time.Now()) {
+					c.hub.HandlePresence(c, message)
+				} else {
+					pendingPresence = &message
+				}
 			}
 		case protocol.TypeLeaveWorld:
 			c.hub.LeaveWorld(c)
@@ -467,8 +499,12 @@ func (c *Client) readPump() {
 		case protocol.TypeScriptEventStart:
 			var message protocol.ScriptEventStartRequest
 			if json.Unmarshal(payload, &message) == nil {
+				if pendingPresence != nil && (message.Kind == "enter" || message.Kind == "use") {
+					c.applyPendingScriptPresence(pendingPresence)
+				}
 				c.hub.HandleScriptEventStart(c, message)
 			}
+			pendingPresence = nil
 		case protocol.TypeScriptEventAdvance:
 			var message protocol.ScriptEventAdvanceRequest
 			if json.Unmarshal(payload, &message) == nil {
