@@ -16,6 +16,8 @@ when a document and implementation disagree.
   repository workflow, preview, publication, and live event execution.
 - [Deployment](deployment.md): build, host layout, reverse proxy, and release
   verification.
+- [Cutscene review feedback](cutscene-review-feedback.md): timestamped public
+  submissions, private filtering, and bulk spam hiding.
 
 Game extraction notes, native-operation indexes, actor research, scene catalogs,
 rendering rules, asset variants, and narrative canon are intentionally outside

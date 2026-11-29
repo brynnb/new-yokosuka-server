@@ -174,6 +174,7 @@ func main() {
 		},
 	))
 	mux.Handle("/api/status", httpapi.NewStatusHandler())
+	mux.Handle("/api/cutscene-review/feedback", httpapi.NewCutsceneReviewHandler(database))
 	adminHandler := httpapi.NewAdminHandler(
 		stringEnv("ADMIN_KEY", ""), hub, database, startedAt, logLines,
 	)
