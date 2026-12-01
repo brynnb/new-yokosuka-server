@@ -81,6 +81,21 @@ type operationPayload struct {
 	WaitingPlacement struct {
 		Position []float64 `json:"position"`
 	} `json:"waitingPlacement"`
+	SubordinateStream *subordinateStreamPayload `json:"subordinateStream"`
+}
+
+type subordinateStreamPayload struct {
+	Operations []subordinateOperation `json:"operations"`
+}
+
+type subordinateOperation struct {
+	Operation       int     `json:"operation"`
+	MotionStateID   *int    `json:"motionStateId"`
+	DurationSeconds float64 `json:"durationSeconds"`
+	ObjectCode      string  `json:"objectCode"`
+	SceneObjectCode string  `json:"sceneObjectCode"`
+	ControlWord     int     `json:"controlWord"`
+	ActionMode      int     `json:"actionMode"`
 }
 
 type localTransform struct {

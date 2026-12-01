@@ -253,6 +253,7 @@ func (i *Interpreter) evaluate(
 					state.Position = operation.WaitingPosition
 					state.HasPosition = true
 				}
+				applySubordinateStream(payload.SubordinateStream, float64(journey.StartSecond), normalizedSecond, &state)
 				state.Mode = ModeWaiting
 				return finishVisual(state, visual, lifecycleActive), nil
 			}
@@ -311,6 +312,7 @@ func (i *Interpreter) evaluate(
 				state.Position = points[len(points)-1]
 				state.HasPosition = true
 			}
+			applySubordinateStream(payload.SubordinateStream, descriptorSecond, normalizedSecond, &state)
 		case 1:
 			points := operation.Points
 			operationRouteSpeed := primaryRouteSpeedPerGameSecond(
@@ -404,4 +406,33 @@ func finishVisual(
 		state.RouteID = ""
 	}
 	return state
+}
+
+// applySubordinateStream deterministically evaluates an op 0x16 subordinate
+// stream (state-4 0x2d prop hooks + state-5 0x1a/0x02 seated/waiting motions
+// and 0x07 timed holds) matching the client ScheduledActorRuntime evaluator.
+func applySubordinateStream(
+	stream *subordinateStreamPayload,
+	startSecond, normalizedSecond float64,
+	state *State,
+) {
+	if stream == nil || len(stream.Operations) == 0 {
+		return
+	}
+	cursor := startSecond
+	for _, op := range stream.Operations {
+		switch op.Operation {
+		case 0x1a, 0x02:
+			if op.MotionStateID != nil {
+				state.MotionStateID = *op.MotionStateID & 0xffff
+			}
+		case 0x07:
+			if op.DurationSeconds > 0 {
+				cursor += op.DurationSeconds
+				if normalizedSecond < cursor {
+					return
+				}
+			}
+		}
+	}
 }

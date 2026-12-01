@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 	"sync"
 	"time"
 
@@ -155,6 +156,16 @@ func (engine *Engine) Start(
 	return engine.startCandidate(ctx, accountID, characterID, selector, facts, nil)
 }
 
+func shouldPrefilterStoryEnter(record store.PublishedScriptEvent) bool {
+	if record.Trigger.Kind != "enter" {
+		return false
+	}
+	if !strings.HasPrefix(record.ScriptSlug, "story-s1-") {
+		return false
+	}
+	return record.State.PlayMode != "story" || !record.State.OpeningCompleted
+}
+
 func (engine *Engine) startCandidate(
 	ctx context.Context,
 	accountID, characterID int64,
@@ -162,35 +173,63 @@ func (engine *Engine) startCandidate(
 	facts WorldFacts,
 	excludedVersionIDs []int64,
 ) (Yield, error) {
-	record, err := engine.repository.StartPublishedScriptEventExcluding(
-		ctx, accountID, characterID, selector, excludedVersionIDs,
-	)
-	if err != nil {
-		return Yield{}, err
+	excluded := append([]int64(nil), excludedVersionIDs...)
+	var lastPrefiltered *store.PublishedScriptEvent
+	for {
+		record, err := engine.repository.StartPublishedScriptEventExcluding(
+			ctx, accountID, characterID, selector, excluded,
+		)
+		if err != nil {
+			if errors.Is(err, store.ErrNotFound) && lastPrefiltered != nil {
+				state := cloneState(lastPrefiltered.State)
+				return Yield{
+					RunID:        lastPrefiltered.RunID,
+					ScriptID:     lastPrefiltered.ScriptID,
+					VersionID:    lastPrefiltered.VersionID,
+					ScriptSlug:   lastPrefiltered.ScriptSlug,
+					RuntimeEvent: scriptruntime.Event{Type: "declined", Name: "pass_trigger"},
+					State:        &state,
+				}, nil
+			}
+			return Yield{}, err
+		}
+		if shouldPrefilterStoryEnter(record) {
+			newRevision, passErr := engine.repository.PassScriptEvent(
+				ctx, record.RunID, record.LeaseToken, record.State.Revision, nil,
+			)
+			if passErr != nil {
+				return Yield{}, engine.recordFailure(ctx, record, "prefilter_pass", passErr)
+			}
+			record.State.Revision = newRevision
+			copied := record
+			lastPrefiltered = &copied
+			excluded = append(excluded, record.VersionID)
+			continue
+		}
+		session, err := engine.start(scriptruntime.StartRequest{Program: record.Program, StartNode: record.EntryNode})
+		if err != nil {
+			return Yield{}, engine.recordFailure(ctx, record, "runtime_start", err)
+		}
+		active := &activeEvent{
+			record: record, session: session,
+			state: eventState{
+				CharacterScriptState: cloneState(record.State),
+				facts:                cloneFacts(facts),
+				randomInteger:        engine.randomInteger,
+			},
+			excludedVersionIDs: append([]int64(nil), excluded...),
+			lines:              make(map[string]scriptcontent.CompiledLine, len(record.Lines)),
+		}
+		for _, line := range record.Lines {
+			active.lines[line.ID] = line
+		}
+		engine.mu.Lock()
+		engine.active[record.RunID] = active
+		engine.mu.Unlock()
+		active.mu.Lock()
+		defer active.mu.Unlock()
+		return engine.pump(ctx, active, nil)
 	}
-	session, err := engine.start(scriptruntime.StartRequest{Program: record.Program, StartNode: record.EntryNode})
-	if err != nil {
-		return Yield{}, engine.recordFailure(ctx, record, "runtime_start", err)
-	}
-	active := &activeEvent{
-		record: record, session: session,
-		state: eventState{
-			CharacterScriptState: cloneState(record.State),
-			facts:                cloneFacts(facts),
-			randomInteger:        engine.randomInteger,
-		},
-		excludedVersionIDs: append([]int64(nil), excludedVersionIDs...),
-		lines:              make(map[string]scriptcontent.CompiledLine, len(record.Lines)),
-	}
-	for _, line := range record.Lines {
-		active.lines[line.ID] = line
-	}
-	engine.mu.Lock()
-	engine.active[record.RunID] = active
-	engine.mu.Unlock()
-	active.mu.Lock()
-	defer active.mu.Unlock()
-	return engine.pump(ctx, active, nil)
 }
 
 func (engine *Engine) Advance(
