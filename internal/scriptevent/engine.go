@@ -23,6 +23,14 @@ type Repository interface {
 	RecordScriptEventStep(context.Context, int64, string, store.ScriptEventTraceStep) error
 }
 
+type filteredRepository interface {
+	StartPublishedScriptEventFiltered(
+		context.Context, int64, int64,
+		scriptcontent.TriggerSelector, []int64,
+		store.TriggerCandidateFilter,
+	) (store.PublishedScriptEvent, store.TriggerCandidateMeta, store.CharacterScriptState, bool, error)
+}
+
 type RuntimeSession interface {
 	Exchange(context.Context, *scriptruntime.Input) (scriptruntime.Event, error)
 	Close() error
@@ -72,6 +80,8 @@ type Engine struct {
 	randomInteger   func(int64, int64) (int64, error)
 	mu              sync.Mutex
 	active          map[int64]*activeEvent
+	guardCacheMu    sync.RWMutex
+	guardCache      map[guardCacheKey][]guardExpr
 	onCommitted     func(Settlement)
 	deliveryService DeliveryService
 	raceService     RaceService
@@ -143,7 +153,37 @@ func newEngine(repository Repository, start RuntimeStarter) (*Engine, error) {
 		start:         start,
 		randomInteger: secureRandomInteger,
 		active:        map[int64]*activeEvent{},
+		guardCache:    map[guardCacheKey][]guardExpr{},
 	}, nil
+}
+
+func (engine *Engine) leadingPassGuards(meta store.TriggerCandidateMeta) []guardExpr {
+	if meta.SourceText == "" || meta.EntryNode == "" {
+		return nil
+	}
+	if meta.VersionID <= 0 {
+		return parseLeadingPassGuards(meta.SourceText, meta.EntryNode)
+	}
+	key := guardCacheKey{versionID: meta.VersionID, entryNode: meta.EntryNode}
+	engine.guardCacheMu.RLock()
+	guards, cached := engine.guardCache[key]
+	engine.guardCacheMu.RUnlock()
+	if cached {
+		return guards
+	}
+	guards = parseLeadingPassGuards(meta.SourceText, meta.EntryNode)
+	engine.guardCacheMu.Lock()
+	if engine.guardCache == nil {
+		engine.guardCache = map[guardCacheKey][]guardExpr{}
+	}
+	engine.guardCache[key] = guards
+	engine.guardCacheMu.Unlock()
+	return guards
+}
+
+func (engine *Engine) shouldSkipCandidate(meta store.TriggerCandidateMeta, state store.CharacterScriptState, facts WorldFacts) bool {
+	guards := engine.leadingPassGuards(meta)
+	return evaluateLeadingPassGuards(guards, state, facts)
 }
 
 func (engine *Engine) Start(
@@ -162,11 +202,48 @@ func (engine *Engine) startCandidate(
 	facts WorldFacts,
 	excludedVersionIDs []int64,
 ) (Yield, error) {
-	record, err := engine.repository.StartPublishedScriptEventExcluding(
-		ctx, accountID, characterID, selector, excludedVersionIDs,
+	var (
+		record store.PublishedScriptEvent
+		err    error
 	)
-	if err != nil {
-		return Yield{}, err
+	if filtered, ok := engine.repository.(filteredRepository); ok {
+		var (
+			lastSkipped  store.TriggerCandidateMeta
+			skippedState store.CharacterScriptState
+			allSkipped   bool
+		)
+		record, lastSkipped, skippedState, allSkipped, err = filtered.StartPublishedScriptEventFiltered(
+			ctx, accountID, characterID, selector, excludedVersionIDs,
+			func(meta store.TriggerCandidateMeta, state store.CharacterScriptState) bool {
+				return engine.shouldSkipCandidate(meta, state, facts)
+			},
+		)
+		if err != nil {
+			return Yield{}, err
+		}
+		if allSkipped {
+			if len(excludedVersionIDs) > 0 {
+				return Yield{}, store.ErrNotFound
+			}
+			stateCopy := cloneState(skippedState)
+			return Yield{
+				ScriptID:   lastSkipped.ScriptID,
+				VersionID:  lastSkipped.VersionID,
+				ScriptSlug: lastSkipped.Slug,
+				RuntimeEvent: scriptruntime.Event{
+					Type: "declined",
+					Name: "pass_trigger",
+				},
+				State: &stateCopy,
+			}, nil
+		}
+	} else {
+		record, err = engine.repository.StartPublishedScriptEventExcluding(
+			ctx, accountID, characterID, selector, excludedVersionIDs,
+		)
+		if err != nil {
+			return Yield{}, err
+		}
 	}
 	session, err := engine.start(scriptruntime.StartRequest{Program: record.Program, StartNode: record.EntryNode})
 	if err != nil {

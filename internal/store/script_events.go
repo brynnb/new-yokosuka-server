@@ -79,19 +79,33 @@ type triggerCandidate struct {
 	scriptID, versionID int64
 	slug, entryNode     string
 	priority            int
-	program             []byte
-	lines               []scriptcontent.CompiledLine
+	sourceText          string
 	usesNativeState     bool
 }
 
-func resolvePublishedTrigger(
+// TriggerCandidateMeta describes a published trigger candidate before a run
+// row is created, allowing the engine to pre-filter pure leading pass guards.
+type TriggerCandidateMeta struct {
+	ScriptID        int64
+	VersionID       int64
+	Slug            string
+	EntryNode       string
+	SourceText      string
+	UsesNativeState bool
+}
+
+// TriggerCandidateFilter returns true when a candidate is provably guaranteed
+// to pass with zero side effects under the given character state.
+type TriggerCandidateFilter func(meta TriggerCandidateMeta, state CharacterScriptState) bool
+
+func listPublishedTriggers(
 	ctx context.Context,
 	tx *sql.Tx,
 	selector scriptcontent.TriggerSelector,
 	excludedVersionIDs map[int64]bool,
-) (triggerCandidate, error) {
+) ([]triggerCandidate, error) {
 	rows, err := tx.QueryContext(ctx, `
-		SELECT s.id, s.slug, v.id, t.node_id, t.priority, v.compiled_program, v.compiler_lines,
+		SELECT s.id, s.slug, v.id, t.node_id, t.priority, COALESCE(v.source_text, ''),
 		       EXISTS (SELECT 1 FROM script_version_dependencies d
 		               WHERE d.version_id=v.id AND d.kind='native-value')
 		FROM scripts s
@@ -112,40 +126,44 @@ func resolvePublishedTrigger(
 		selector.Actor, selector.Object, selector.Activity,
 	)
 	if err != nil {
-		return triggerCandidate{}, fmt.Errorf("resolve published script trigger: %w", err)
+		return nil, fmt.Errorf("resolve published script trigger: %w", err)
 	}
 	defer rows.Close()
-	candidates := make([]triggerCandidate, 0, 2)
+	candidates := make([]triggerCandidate, 0, 4)
 	for rows.Next() {
 		var candidate triggerCandidate
-		var encodedLines []byte
 		if err := rows.Scan(
 			&candidate.scriptID, &candidate.slug, &candidate.versionID,
-			&candidate.entryNode, &candidate.priority, &candidate.program, &encodedLines, &candidate.usesNativeState,
+			&candidate.entryNode, &candidate.priority, &candidate.sourceText, &candidate.usesNativeState,
 		); err != nil {
-			return triggerCandidate{}, fmt.Errorf("scan published script trigger: %w", err)
-		}
-		if err := json.Unmarshal(encodedLines, &candidate.lines); err != nil {
-			return triggerCandidate{}, fmt.Errorf("decode published script lines: %w", err)
+			return nil, fmt.Errorf("scan published script trigger: %w", err)
 		}
 		if excludedVersionIDs[candidate.versionID] {
 			continue
 		}
 		candidates = append(candidates, candidate)
-		if len(candidates) == 2 {
-			break
-		}
 	}
 	if err := rows.Err(); err != nil {
-		return triggerCandidate{}, err
+		return nil, err
 	}
-	if len(candidates) == 0 {
-		return triggerCandidate{}, ErrNotFound
+	return candidates, nil
+}
+
+func loadCompiledScriptVersion(ctx context.Context, tx *sql.Tx, versionID int64) ([]byte, []scriptcontent.CompiledLine, error) {
+	var program []byte
+	var encodedLines []byte
+	if err := tx.QueryRowContext(ctx, `
+		SELECT compiled_program, compiler_lines
+		FROM script_versions
+		WHERE id = $1`, versionID,
+	).Scan(&program, &encodedLines); err != nil {
+		return nil, nil, fmt.Errorf("load compiled script version %d: %w", versionID, err)
 	}
-	if len(candidates) > 1 && candidates[0].priority == candidates[1].priority {
-		return triggerCandidate{}, ErrAmbiguousTrigger
+	var lines []scriptcontent.CompiledLine
+	if err := json.Unmarshal(encodedLines, &lines); err != nil {
+		return nil, nil, fmt.Errorf("decode published script lines: %w", err)
 	}
-	return candidates[0], nil
+	return program, lines, nil
 }
 
 func (s *Store) StartPublishedScriptEvent(
@@ -164,17 +182,35 @@ func (s *Store) StartPublishedScriptEventExcluding(
 	requested scriptcontent.TriggerSelector,
 	excludedVersionIDs []int64,
 ) (PublishedScriptEvent, error) {
+	event, _, _, _, err := s.StartPublishedScriptEventFiltered(
+		ctx, accountID, characterID, requested, excludedVersionIDs, nil,
+	)
+	return event, err
+}
+
+// StartPublishedScriptEventFiltered resolves matching trigger candidates in
+// priority order within a single transaction, optionally skipping candidates
+// whose pure leading pass guards already hold under the character's current
+// state. When all matching candidates are skipped by shouldSkip, allSkipped is
+// true and no script_event_runs row is inserted.
+func (s *Store) StartPublishedScriptEventFiltered(
+	ctx context.Context,
+	accountID, characterID int64,
+	requested scriptcontent.TriggerSelector,
+	excludedVersionIDs []int64,
+	shouldSkip TriggerCandidateFilter,
+) (PublishedScriptEvent, TriggerCandidateMeta, CharacterScriptState, bool, error) {
 	selector, err := scriptcontent.NormalizeTriggerSelector(requested)
 	if err != nil {
-		return PublishedScriptEvent{}, err
+		return PublishedScriptEvent{}, TriggerCandidateMeta{}, CharacterScriptState{}, false, err
 	}
 	ownerKey, err := s.scriptEventOwner(ctx)
 	if err != nil {
-		return PublishedScriptEvent{}, err
+		return PublishedScriptEvent{}, TriggerCandidateMeta{}, CharacterScriptState{}, false, err
 	}
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
-		return PublishedScriptEvent{}, err
+		return PublishedScriptEvent{}, TriggerCandidateMeta{}, CharacterScriptState{}, false, err
 	}
 	defer tx.Rollback()
 
@@ -186,21 +222,24 @@ func (s *Store) StartPublishedScriptEventExcluding(
 		FROM characters character
 		WHERE character.id=$1 AND character.account_id=$2 AND character.deleted_at IS NULL
 		FOR UPDATE`, characterID, accountID).Scan(&state.Scene, &state.Yen, &mode, &modeRevision, &state.OpeningCompleted); errors.Is(err, sql.ErrNoRows) {
-		return PublishedScriptEvent{}, ErrNotFound
+		return PublishedScriptEvent{}, TriggerCandidateMeta{}, CharacterScriptState{}, false, ErrNotFound
 	} else if err != nil {
-		return PublishedScriptEvent{}, err
+		return PublishedScriptEvent{}, TriggerCandidateMeta{}, CharacterScriptState{}, false, err
 	}
 	state.PlayMode = mode
 	if err := expireAbandonedScriptEvent(ctx, tx, characterID); err != nil {
-		return PublishedScriptEvent{}, err
+		return PublishedScriptEvent{}, TriggerCandidateMeta{}, CharacterScriptState{}, false, err
 	}
 	excluded := make(map[int64]bool, len(excludedVersionIDs))
 	for _, versionID := range excludedVersionIDs {
 		excluded[versionID] = true
 	}
-	candidate, err := resolvePublishedTrigger(ctx, tx, selector, excluded)
+	candidates, err := listPublishedTriggers(ctx, tx, selector, excluded)
 	if err != nil {
-		return PublishedScriptEvent{}, err
+		return PublishedScriptEvent{}, TriggerCandidateMeta{}, CharacterScriptState{}, false, err
+	}
+	if len(candidates) == 0 {
+		return PublishedScriptEvent{}, TriggerCandidateMeta{}, CharacterScriptState{}, false, ErrNotFound
 	}
 	if selector.Area != "" {
 		state.Scene = selector.Area
@@ -208,57 +247,120 @@ func (s *Store) StartPublishedScriptEventExcluding(
 	if _, err := tx.ExecContext(ctx, `
 		INSERT INTO character_script_state (character_id) VALUES ($1)
 		ON CONFLICT (character_id) DO NOTHING`, characterID); err != nil {
-		return PublishedScriptEvent{}, err
+		return PublishedScriptEvent{}, TriggerCandidateMeta{}, CharacterScriptState{}, false, err
 	}
 	if err := tx.QueryRowContext(ctx, `
 		SELECT revision FROM character_script_state WHERE character_id=$1 FOR UPDATE`,
 		characterID,
 	).Scan(&state.Revision); err != nil {
-		return PublishedScriptEvent{}, err
+		return PublishedScriptEvent{}, TriggerCandidateMeta{}, CharacterScriptState{}, false, err
 	}
 	state.Flags, state.Progress, state.Inventory = map[string]bool{}, map[string]float64{}, map[string]int{}
 	if err := loadCharacterScriptState(ctx, tx, characterID, &state); err != nil {
-		return PublishedScriptEvent{}, err
+		return PublishedScriptEvent{}, TriggerCandidateMeta{}, CharacterScriptState{}, false, err
 	}
-	var nativeRevision *uint64
-	if candidate.usesNativeState {
-		snapshot, err := loadDialogueStateTx(ctx, tx, characterID, mode)
-		if err != nil {
-			return PublishedScriptEvent{}, err
+
+	var cachedNative *dialoguestate.Snapshot
+	var selected *triggerCandidate
+	var lastSkipped TriggerCandidateMeta
+	skippedAny := false
+
+	for i := range candidates {
+		if i+1 < len(candidates) && candidates[i].priority == candidates[i+1].priority {
+			return PublishedScriptEvent{}, TriggerCandidateMeta{}, CharacterScriptState{}, false, ErrAmbiguousTrigger
 		}
-		state.NativeDialogue = &snapshot
-		nativeRevision = &snapshot.Revision
+		candidate := candidates[i]
+		if candidate.usesNativeState && cachedNative == nil {
+			snapshot, err := loadDialogueStateTx(ctx, tx, characterID, mode)
+			if err != nil {
+				return PublishedScriptEvent{}, TriggerCandidateMeta{}, CharacterScriptState{}, false, err
+			}
+			cachedNative = &snapshot
+		}
+		if candidate.usesNativeState {
+			state.NativeDialogue = cachedNative
+		} else {
+			state.NativeDialogue = nil
+		}
+		meta := TriggerCandidateMeta{
+			ScriptID:        candidate.scriptID,
+			VersionID:       candidate.versionID,
+			Slug:            candidate.slug,
+			EntryNode:       candidate.entryNode,
+			SourceText:      candidate.sourceText,
+			UsesNativeState: candidate.usesNativeState,
+		}
+		if shouldSkip != nil && shouldSkip(meta, state) {
+			lastSkipped = meta
+			skippedAny = true
+			continue
+		}
+		selected = &candidates[i]
+		break
+	}
+
+	if selected == nil {
+		// Preserve ErrScriptEventActive even when all candidates were pre-filtered.
+		var activeExists bool
+		if err := tx.QueryRowContext(ctx, `
+			SELECT EXISTS (SELECT 1 FROM script_event_runs WHERE character_id=$1 AND status='running')`,
+			characterID,
+		).Scan(&activeExists); err != nil {
+			return PublishedScriptEvent{}, TriggerCandidateMeta{}, CharacterScriptState{}, false, err
+		}
+		if activeExists {
+			return PublishedScriptEvent{}, TriggerCandidateMeta{}, CharacterScriptState{}, false, ErrScriptEventActive
+		}
+		if !skippedAny {
+			return PublishedScriptEvent{}, TriggerCandidateMeta{}, CharacterScriptState{}, false, ErrNotFound
+		}
+		if !lastSkipped.UsesNativeState {
+			state.NativeDialogue = nil
+		}
+		return PublishedScriptEvent{}, lastSkipped, state, true, nil
+	}
+
+	var nativeRevision *uint64
+	if selected.usesNativeState && cachedNative != nil {
+		state.NativeDialogue = cachedNative
+		nativeRevision = &cachedNative.Revision
+	} else {
+		state.NativeDialogue = nil
+	}
+	program, lines, err := loadCompiledScriptVersion(ctx, tx, selected.versionID)
+	if err != nil {
+		return PublishedScriptEvent{}, TriggerCandidateMeta{}, CharacterScriptState{}, false, err
 	}
 	token, err := newLeaseToken()
 	if err != nil {
-		return PublishedScriptEvent{}, err
+		return PublishedScriptEvent{}, TriggerCandidateMeta{}, CharacterScriptState{}, false, err
 	}
-	expires := time.Now().UTC().Add(initialScriptEventLease(candidate.slug))
+	expires := time.Now().UTC().Add(initialScriptEventLease(selected.slug))
 	var runID int64
 	err = tx.QueryRowContext(ctx, `
 		INSERT INTO script_event_runs (
 			character_id,version_id,entry_node,trigger_kind,lease_token,
 			lease_expires_at,state_revision,native_dialogue_revision,owner_lock_key
 		) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
-		RETURNING id`, characterID, candidate.versionID, candidate.entryNode,
+		RETURNING id`, characterID, selected.versionID, selected.entryNode,
 		selector.Kind, token, expires, state.Revision, nativeRevision, ownerKey).Scan(&runID)
 	if isUniqueViolation(err) {
-		return PublishedScriptEvent{}, ErrScriptEventActive
+		return PublishedScriptEvent{}, TriggerCandidateMeta{}, CharacterScriptState{}, false, ErrScriptEventActive
 	}
 	if err != nil {
-		return PublishedScriptEvent{}, fmt.Errorf("start script event: %w", err)
+		return PublishedScriptEvent{}, TriggerCandidateMeta{}, CharacterScriptState{}, false, fmt.Errorf("start script event: %w", err)
 	}
 	if err := tx.Commit(); err != nil {
-		return PublishedScriptEvent{}, err
+		return PublishedScriptEvent{}, TriggerCandidateMeta{}, CharacterScriptState{}, false, err
 	}
 	return PublishedScriptEvent{
 		RunID: runID, LeaseToken: token, LeaseExpires: expires,
 		AccountID: accountID, CharacterID: characterID,
 		ModeRevision: modeRevision,
-		ScriptID:     candidate.scriptID, ScriptSlug: candidate.slug,
-		VersionID: candidate.versionID, EntryNode: candidate.entryNode,
-		Trigger: selector, Program: candidate.program, Lines: candidate.lines, State: state,
-	}, nil
+		ScriptID:     selected.scriptID, ScriptSlug: selected.slug,
+		VersionID: selected.versionID, EntryNode: selected.entryNode,
+		Trigger: selector, Program: program, Lines: lines, State: state,
+	}, TriggerCandidateMeta{}, CharacterScriptState{}, false, nil
 }
 
 func loadCharacterScriptState(ctx context.Context, tx *sql.Tx, characterID int64, state *CharacterScriptState) error {
