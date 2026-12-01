@@ -34,6 +34,8 @@ type Character struct {
 	TimePlayedSeconds   int64           `json:"timePlayedSeconds"`
 	LocationUpdatedAt   *time.Time      `json:"locationUpdatedAt,omitempty"`
 	CreatedAt           time.Time       `json:"createdAt"`
+
+	AllowanceLastPaidDay float64 `json:"allowanceLastPaidDay"`
 }
 
 type ItemDefinition struct {

@@ -491,6 +491,8 @@ func (h *Hub) Register(
 			MaxHP:               connection.Character.MaxHP,
 			Yen:                 connection.Character.Yen,
 			TimePlayedSeconds:   connection.Character.TimePlayedSeconds,
+
+			AllowanceLastPaidDay: connection.Character.AllowanceLastPaidDay,
 		}
 		welcome.Inventory = make([]protocol.InventoryItem, 0, len(connection.Inventory))
 		for _, item := range connection.Inventory {
