@@ -107,7 +107,7 @@ func TestFirstAllowanceRealYarnAndPostgresSettlement(t *testing.T) {
 		t.Fatal(err)
 	}
 	unchanged, _ := db.CharacterForAccount(ctx, account.ID, character.ID)
-	if unchanged.Yen != character.Yen || unchanged.StoryFlags["notebook.s1.allowance"] {
+	if unchanged.Yen != character.Yen || unchanged.StoryFlags["notebook.s1.allowance"] || unchanged.AllowanceLastPaidDay != 0 {
 		t.Fatal("cancelled scene paid or unlocked notebook")
 	}
 	yield, err = engine.Start(ctx, account.ID, character.ID, selector, facts)
@@ -136,7 +136,8 @@ func TestFirstAllowanceRealYarnAndPostgresSettlement(t *testing.T) {
 	}
 	assertYield(t, yield, "declined", "pass_trigger")
 	reloaded, err := db.CharacterForAccount(ctx, account.ID, character.ID)
-	if err != nil || reloaded.Yen != character.Yen+500 || !reloaded.StoryFlags["notebook.s1.allowance"] {
+	if err != nil || reloaded.Yen != character.Yen+500 || !reloaded.StoryFlags["notebook.s1.allowance"] ||
+		reloaded.AllowanceLastPaidDay != float64(time.Date(1986, 12, 3, 0, 0, 0, 0, time.UTC).Unix()/86400) {
 		t.Fatalf("reload=%+v %v", reloaded, err)
 	}
 	dojoYield, err = engine.Start(ctx, account.ID, character.ID, dojoSelector, dojoFacts)

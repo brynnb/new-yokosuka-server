@@ -135,6 +135,16 @@ func characterForAccountWithQuerier(ctx context.Context, querier characterQuerie
 	if err := rows.Err(); err != nil {
 		return Character{}, err
 	}
+	if err := rows.Close(); err != nil {
+		return Character{}, err
+	}
+	if err := querier.QueryRowContext(ctx, `
+		SELECT COALESCE((SELECT value FROM character_story_progress
+		WHERE character_id = $1 AND key = 'story.s1.allowance.last-paid-day'), 0)`,
+		characterID,
+	).Scan(&character.AllowanceLastPaidDay); err != nil {
+		return Character{}, fmt.Errorf("load character allowance receipt: %w", err)
+	}
 	return character, nil
 }
 

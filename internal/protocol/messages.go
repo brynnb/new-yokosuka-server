@@ -90,6 +90,8 @@ type CharacterProfile struct {
 	MaxHP               int             `json:"maxHp"`
 	Yen                 int64           `json:"yen"`
 	TimePlayedSeconds   int64           `json:"timePlayedSeconds"`
+
+	AllowanceLastPaidDay float64 `json:"allowanceLastPaidDay"`
 }
 
 type InventoryItem struct {
