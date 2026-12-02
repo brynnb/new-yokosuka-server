@@ -303,6 +303,7 @@ type Hub struct {
 	travelAccess       *travelaccess.Catalog
 	scriptEvents       ScriptEventEngine
 	nativeAreaForWorld map[string]string
+	serverContract     *protocol.ServerContract
 }
 
 type ConnectionMetadata struct {
@@ -356,6 +357,12 @@ func NewHub(
 		activity:           activity,
 		nativeAreaForWorld: make(map[string]string),
 	}
+}
+
+func (h *Hub) SetServerContract(contract *protocol.ServerContract) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	h.serverContract = contract
 }
 
 func (h *Hub) logf(format string, args ...any) {
@@ -417,6 +424,7 @@ func (h *Hub) Register(
 	connectedClients := len(h.clients)
 	recipients := h.allClientsLocked(id)
 	chatHistoryLoader := h.chatHistoryLoader
+	serverContract := h.serverContract
 	h.mu.Unlock()
 	if replacedClient != nil {
 		h.notifySessionReplaced(replacedClient, "This character was opened in another browser or tab.")
@@ -442,6 +450,7 @@ func (h *Hub) Register(
 		},
 		WorldState:       client.worldState(),
 		ConnectedClients: connectedClients,
+		ServerContract:   serverContract,
 	}
 	if chatHistoryLoader != nil {
 		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)

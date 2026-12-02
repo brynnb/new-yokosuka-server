@@ -10,6 +10,18 @@ import (
 //go:embed story_regions.json
 var storyRegionsJSON []byte
 
+func ContractSources() map[string][]byte {
+	return map[string][]byte{
+		"story-regions":        storyRegionsJSON,
+		"story-actor-presence": storyActorPresenceSource,
+		"story-challenges":     challengeJSON,
+		"story-combat":         combatJSON,
+		"forklift-race-course": forkliftRaceCourseJSON,
+		"story-navigation":     navigationJSON,
+		"story-driving":        drivingJSON,
+	}
+}
+
 type encounterApproach struct {
 	Center        [3]float32  `json:"center"`
 	Radius        float32     `json:"radius"`

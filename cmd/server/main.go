@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"io"
 	"log"
@@ -15,6 +16,7 @@ import (
 
 	"github.com/brynnb/new-yokosuka-server/internal/activitylog"
 	"github.com/brynnb/new-yokosuka-server/internal/auth"
+	"github.com/brynnb/new-yokosuka-server/internal/contract"
 	"github.com/brynnb/new-yokosuka-server/internal/discordchat"
 	"github.com/brynnb/new-yokosuka-server/internal/httpapi"
 	"github.com/brynnb/new-yokosuka-server/internal/ippolicy"
@@ -136,6 +138,23 @@ func main() {
 		logger.Fatalf("IP policy state unavailable: %v", err)
 	}
 	hub.SetNPCEngine(npcEngine)
+	serverContract, err := contract.Build()
+	if err != nil {
+		logger.Fatalf("server contract fingerprint unavailable: %v", err)
+	}
+	hub.SetServerContract(serverContract)
+	healthPayload, err := json.Marshal(struct {
+		OK             bool                     `json:"ok"`
+		Database       bool                     `json:"database"`
+		ServerContract *protocol.ServerContract `json:"serverContract"`
+	}{
+		OK:             true,
+		Database:       true,
+		ServerContract: serverContract,
+	})
+	if err != nil {
+		logger.Fatalf("health payload unavailable: %v", err)
+	}
 	discordBridge, err := discordchat.NewFromEnvironment(hub.BroadcastExternalChat)
 	if err != nil {
 		logger.Fatalf("Discord chat configuration failed: %v", err)
@@ -216,7 +235,7 @@ func main() {
 			return
 		}
 		response.Header().Set("Content-Type", "application/json")
-		_, _ = response.Write([]byte(`{"ok":true,"database":true}`))
+		_, _ = response.Write(healthPayload)
 	})
 
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)

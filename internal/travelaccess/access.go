@@ -14,6 +14,8 @@ const Schema = "new-yokosuka-timed-transition-access-v1"
 //go:embed rules.json
 var embeddedRules []byte
 
+func RawRulesJSON() []byte { return embeddedRules }
+
 type Source struct {
 	WorldID                   string     `json:"worldId"`
 	Area                      string     `json:"area"`

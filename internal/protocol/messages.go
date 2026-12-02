@@ -280,6 +280,7 @@ type Welcome struct {
 	ChatHistory      []ChatMessage           `json:"chatHistory,omitempty"`
 	WorldState       WorldState              `json:"worldState"`
 	ConnectedClients int                     `json:"connectedClients"`
+	ServerContract   *ServerContract         `json:"serverContract,omitempty"`
 }
 
 type SessionReplaced struct {

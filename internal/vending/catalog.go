@@ -11,6 +11,8 @@ import (
 //go:embed manifest.json
 var manifestJSON []byte
 
+func RawManifestJSON() []byte { return manifestJSON }
+
 type Product struct {
 	Key          string `json:"key"`
 	Name         string `json:"name"`

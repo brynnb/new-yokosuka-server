@@ -16,6 +16,14 @@ var (
 //go:embed commands.v1.json
 var commandRegistryJSON []byte
 
+func ContractSources() map[string][]byte {
+	return map[string][]byte{
+		"server-command-registry": commandRegistryJSON,
+		"story-time-transitions":  storyTimeJSON,
+		"story-destinations":      storyTravelJSON,
+	}
+}
+
 type CommandRegistry struct {
 	Schema          string                 `json:"schema"`
 	Version         string                 `json:"version"`

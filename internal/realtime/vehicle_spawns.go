@@ -14,6 +14,13 @@ import (
 //go:embed vehicle_spawns.json
 var vehicleSpawnManifestJSON []byte
 
+func ContractSources() map[string][]byte {
+	return map[string][]byte{
+		"vehicle-spawns":              vehicleSpawnManifestJSON,
+		"shenmue2-exploration-worlds": shenmue2ExplorationWorldJSON,
+	}
+}
+
 type vehicleSpawnManifestFile struct {
 	Schema               string                       `json:"schema"`
 	DefaultForkliftModel string                       `json:"defaultForkliftModel"`
