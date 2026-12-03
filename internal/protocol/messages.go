@@ -573,15 +573,18 @@ type PlayerLeft struct {
 
 type ChatRequest struct {
 	Header
-	Text string `json:"text"`
+	Text       string `json:"text"`
+	TargetName string `json:"targetName,omitempty"`
 }
 
 type ChatMessage struct {
-	PlayerID string `json:"playerId"`
-	Name     string `json:"name"`
-	WorldID  string `json:"worldId"`
-	Text     string `json:"text"`
-	SentAt   int64  `json:"sentAt"`
+	PlayerID   string `json:"playerId"`
+	Name       string `json:"name"`
+	WorldID    string `json:"worldId"`
+	Text       string `json:"text"`
+	SentAt     int64  `json:"sentAt"`
+	Channel    string `json:"channel,omitempty"`
+	TargetName string `json:"targetName,omitempty"`
 }
 
 type ChatEvent struct {

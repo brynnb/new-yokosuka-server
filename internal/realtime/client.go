@@ -456,7 +456,11 @@ func (c *Client) readPump() {
 		case protocol.TypeChat:
 			var message protocol.ChatRequest
 			if json.Unmarshal(payload, &message) == nil {
-				c.hub.HandleChat(c, message.Text)
+				if message.TargetName != "" {
+					c.hub.HandleTell(c, message.TargetName, message.Text)
+				} else {
+					c.hub.HandleChat(c, message.Text)
+				}
 			}
 		case protocol.TypeForkliftUpdate:
 			var message protocol.ForkliftUpdate

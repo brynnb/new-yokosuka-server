@@ -168,6 +168,83 @@ func (h *Hub) HandleChat(client *Client, rawText string) bool {
 	return true
 }
 
+func (h *Hub) HandleTell(client *Client, rawTarget, rawText string) bool {
+	targetQuery := strings.Join(strings.Fields(rawTarget), " ")
+	if targetQuery == "" {
+		h.rejectChat(client, "Usage: /tell <player> <message>")
+		return false
+	}
+	text, ok := normalizeChat(rawText)
+	if !ok {
+		h.rejectChat(client, "Message must contain 1–240 readable characters.")
+		return false
+	}
+	now := time.Now()
+	if allowed, reason := client.allowChat(now); !allowed {
+		h.rejectChat(client, reason)
+		return false
+	}
+	if violation := contentfilter.RejectChat(text); violation != "" {
+		h.rejectChat(client, "Please keep chat appropriate.")
+		return false
+	}
+	text = contentfilter.CensorChat(text)
+
+	h.mu.RLock()
+	presence, exists := h.presences[client.id]
+	if !exists {
+		h.mu.RUnlock()
+		h.rejectChat(client, "Join a world before sending tells.")
+		return false
+	}
+	senderName := contentfilter.PublicName(client.publicName())
+	var recipient *Client
+	var recipientName string
+	for _, candidate := range h.clients {
+		candName := contentfilter.PublicName(candidate.publicName())
+		if strings.EqualFold(candName, targetQuery) {
+			recipient = candidate
+			recipientName = candName
+			break
+		}
+	}
+	h.mu.RUnlock()
+
+	if recipient == nil {
+		h.rejectChat(client, fmt.Sprintf("%s is not online.", targetQuery))
+		return false
+	}
+
+	sentAt := now.UnixMilli()
+	h.sendOne(client, protocol.ChatEvent{
+		Header: protocol.NewHeader(protocol.TypeChat),
+		Message: protocol.ChatMessage{
+			PlayerID:   client.id,
+			Name:       senderName,
+			WorldID:    presence.state.WorldID,
+			Text:       text,
+			SentAt:     sentAt,
+			Channel:    "tell_echo",
+			TargetName: recipientName,
+		},
+	})
+	if recipient.id != client.id {
+		h.sendOne(recipient, protocol.ChatEvent{
+			Header: protocol.NewHeader(protocol.TypeChat),
+			Message: protocol.ChatMessage{
+				PlayerID:   client.id,
+				Name:       senderName,
+				WorldID:    presence.state.WorldID,
+				Text:       text,
+				SentAt:     sentAt,
+				Channel:    "tell",
+				TargetName: recipientName,
+			},
+		})
+	}
+	return true
+}
+
 // BroadcastExternalChat inserts a verified service message into the same
 // global chat stream, persistence, history, and content filter as player chat.
 func (h *Hub) BroadcastExternalChat(rawName, rawText string) error {
