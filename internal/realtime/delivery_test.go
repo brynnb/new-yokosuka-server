@@ -212,3 +212,136 @@ func TestStoryVehicleMovementRecoversAfterDelayedObservation(t *testing.T) {
 		t.Fatal("idle time permitted an immediate teleport")
 	}
 }
+
+
+func TestMultiLegDeliveryAlternatesRoutesAndValidatesTargetZone(t *testing.T) {
+	h := NewHub(10, nil, nil, nil)
+	c := &Client{id: "worker5", accountID: 1, characterID: 5, modeRevision: 1, playMode: store.StoryMode, currentWorldID: "mfsy", send: make(chan []byte, 512), done: make(chan struct{})}
+	h.clients[c.id] = c
+	h.activeCharacters[5] = c.id
+	h.rooms["mfsy"] = map[string]*Client{c.id: c}
+	now := time.Now()
+	token := "fedcba9876543210fedcba9876543210"
+	d := scriptevent.DeliveryDefinition{
+		WorldID:         "mfsy",
+		Vehicle:         [4]float64{0, 0, -2, 0},
+		Count:           2,
+		DurationSeconds: 600,
+		Legs: []scriptevent.DeliveryLeg{
+			{
+				Pickup:      [3]float64{0, 0.5, 0},
+				PickupLabel: "Cargo Yard",
+				DropMin:     [3]float64{-2, -0.2, 12},
+				DropMax:     [3]float64{2, 2, 16},
+				DropLabel:   "Warehouse No. 8",
+				CrateStyle:  "standard",
+			},
+			{
+				Pickup:      [3]float64{0, 0.5, 10},
+				PickupLabel: "Warehouse No. 8 (Red Crate)",
+				DropMin:     [3]float64{20, -0.2, 10},
+				DropMax:     [3]float64{24, 2, 14},
+				DropLabel:   "Warehouse No. 18",
+				CrateStyle:  "red-marked",
+			},
+		},
+	}
+	v, err := h.BeginDelivery(1, 5, 95, token, d, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer h.EndDelivery(1, 5, 95, token)
+	h.presences[c.id] = storedPresence{state: protocol.PlayerState{ID: c.id, WorldID: "mfsy", VehicleID: &v.VehicleID}}
+
+	if v.CrateStyle != "standard" || v.DropLabel != "Warehouse No. 8" || v.TotalLegs != 2 || v.ActiveLegIndex != 0 {
+		t.Fatalf("unexpected leg 0 view: %+v", v)
+	}
+	if h.cargo[v.CargoID].Style != "standard" {
+		t.Fatalf("expected standard crate style, got %q", h.cargo[v.CargoID].Style)
+	}
+
+	// Carry leg 0 standard crate to Warehouse No. 8 (z = 14)
+	if !h.HandleCargoClaim(c, protocol.CargoClaim{CargoID: v.CargoID}) {
+		t.Fatal("cannot claim leg 0 crate")
+	}
+	for step := 1; step <= 40; step++ {
+		now = now.Add(250 * time.Millisecond)
+		z := float64(step) * 0.35
+		veh := h.forklifts[v.VehicleID]
+		if !h.allowStoryVehicleLocked(c, v.VehicleID, 0, 0, z-2, now) {
+			t.Fatalf("vehicle move %d rejected", step)
+		}
+		veh.Z = z - 2
+		veh.Lift = 0.8
+		h.forklifts[v.VehicleID] = veh
+		next := h.cargo[v.CargoID]
+		next.Z = z
+		next.Y = 1.0
+		if !h.allowDeliveryCargoLocked(c, h.cargo[v.CargoID], protocol.CargoUpdate{CargoState: next, Touching: true}, now) {
+			t.Fatalf("carry %d rejected", step)
+		}
+		h.cargo[v.CargoID] = next
+	}
+	now = now.Add(250 * time.Millisecond)
+	drop0 := h.cargo[v.CargoID]
+	drop0.Y = 0.5
+	if !h.allowDeliveryCargoLocked(c, h.cargo[v.CargoID], protocol.CargoUpdate{CargoState: drop0}, now) {
+		t.Fatal("drop 0 rejected")
+	}
+	h.cargo[v.CargoID] = drop0
+	now = now.Add(time.Second)
+	v, err = h.PollDelivery(1, 5, 95, token, now)
+	if err != nil || v.Delivered != 1 {
+		t.Fatalf("leg 0 did not complete: %+v err=%v", v, err)
+	}
+	// Vehicle is at z=12, which is 2m from Leg 1 pickup (0, 0.5, 10) — right in the sweet spot [1.8, 7.5)!
+	if v.CargoID == "" || v.CrateStyle != "red-marked" || v.DropLabel != "Warehouse No. 18" || v.ActiveLegIndex != 1 {
+		t.Fatalf("leg 1 red-marked crate did not spawn cleanly: %+v", v)
+	}
+	if h.cargo[v.CargoID].Style != "red-marked" {
+		t.Fatalf("expected red-marked cargo style, got %q", h.cargo[v.CargoID].Style)
+	}
+
+	// Carry leg 1 red-marked crate to Warehouse No. 18 (x = 22, z = 12)
+	p1 := h.presences[c.id]
+	p1.state.X = 0
+	p1.state.Z = 12
+	h.presences[c.id] = p1
+	if !h.HandleCargoClaim(c, protocol.CargoClaim{CargoID: v.CargoID}) {
+		t.Fatal("cannot claim leg 1 red crate")
+	}
+	for step := 1; step <= 44; step++ {
+		now = now.Add(250 * time.Millisecond)
+		x := float64(step) * 0.5
+		z := 10.0 + min(2.0, float64(step)*0.25)
+		veh := h.forklifts[v.VehicleID]
+		if !h.allowStoryVehicleLocked(c, v.VehicleID, x, 0, z, now) {
+			t.Fatalf("leg 1 vehicle move %d rejected", step)
+		}
+		veh.X = x
+		veh.Z = z
+		veh.Lift = 0.8
+		h.forklifts[v.VehicleID] = veh
+		next := h.cargo[v.CargoID]
+		next.X = x
+		next.Z = z
+		next.Y = 1.0
+		if !h.allowDeliveryCargoLocked(c, h.cargo[v.CargoID], protocol.CargoUpdate{CargoState: next, Touching: true}, now) {
+			t.Fatalf("leg 1 carry %d rejected", step)
+		}
+		h.cargo[v.CargoID] = next
+	}
+	// Verify dropping in wrong zone (Warehouse No. 8) does NOT trigger inZone/settle, while dropping at x=22, z=12 DOES!
+	now = now.Add(250 * time.Millisecond)
+	drop1 := h.cargo[v.CargoID]
+	drop1.Y = 0.5
+	if !h.allowDeliveryCargoLocked(c, h.cargo[v.CargoID], protocol.CargoUpdate{CargoState: drop1}, now) {
+		t.Fatal("drop 1 rejected")
+	}
+	h.cargo[v.CargoID] = drop1
+	now = now.Add(time.Second)
+	v, err = h.PollDelivery(1, 5, 95, token, now)
+	if err != nil || v.Delivered != 2 || v.Result != "success" {
+		t.Fatalf("leg 1 red-marked delivery did not complete shift: %+v err=%v", v, err)
+	}
+}

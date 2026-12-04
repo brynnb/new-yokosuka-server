@@ -16,8 +16,9 @@ const (
 	clearHysteresis       = 500 * time.Millisecond
 	blockedEncounterReset = 2 * time.Second
 	npcAvoidancePatience  = 1 * time.Second
-	correctionInterval    = 2 * time.Second
 	avoidancePatience     = 15 * time.Second
+	positionEmitEpsilon   = 0.015
+	yawEmitEpsilon        = 0.015
 )
 
 type TickTime struct {
@@ -40,7 +41,7 @@ type runtimeState struct {
 	avoidanceMotion   float64
 	revision          uint64
 	state             State
-	lastCorrection    time.Time
+	lastPublished     State
 }
 
 type Engine struct {
@@ -130,7 +131,7 @@ func (e *Engine) ResetScheduleState() {
 		runtime.blockedSince = time.Time{}
 		runtime.clearSince = time.Time{}
 		runtime.resetAvoidance()
-		runtime.lastCorrection = time.Time{}
+		runtime.lastPublished = State{}
 	}
 	e.lastTick = TickTime{}
 	e.started = false
@@ -184,7 +185,7 @@ func (e *Engine) Tick(clock TickTime, players []Player) ([]Change, error) {
 			runtime.blockedSince = time.Time{}
 			runtime.clearSince = time.Time{}
 			runtime.resetAvoidance()
-			runtime.lastCorrection = time.Time{}
+			runtime.lastPublished = State{}
 		} else if freezeSchedule {
 			runtime.accumulatedDelay += gameDelta
 		}
@@ -327,13 +328,12 @@ func (e *Engine) Tick(clock TickTime, players []Player) ([]Change, error) {
 		}
 		annotateDiscontinuity(runtime.state, &state)
 		event := meaningfulChange(runtime.state, state)
-		correction := runtime.lastCorrection.IsZero() ||
-			clock.ServerTime.Sub(runtime.lastCorrection) >= correctionInterval
-		if event || correction {
+		moved := positionMoved(runtime.lastPublished, state)
+		if event || moved {
 			previous := runtime.state
 			runtime.revision++
 			state.Revision = runtime.revision
-			runtime.lastCorrection = clock.ServerTime
+			runtime.lastPublished = state
 			changes = append(changes, Change{Previous: previous, Current: state})
 		} else {
 			state.Revision = runtime.revision
@@ -435,6 +435,29 @@ func meaningfulChange(previous, current State) bool {
 		previous.MotionStateID != current.MotionStateID ||
 		previous.ScheduleVariantID != current.ScheduleVariantID ||
 		previous.ModelOverrideCode != current.ModelOverrideCode
+}
+
+func positionMoved(previous, current State) bool {
+	if !current.Visible() {
+		return false
+	}
+	if previous.ID == "" || !previous.Visible() {
+		return true
+	}
+	dx := current.Position.X - previous.Position.X
+	dy := current.Position.Y - previous.Position.Y
+	dz := current.Position.Z - previous.Position.Z
+	if dx*dx+dz*dz >= positionEmitEpsilon*positionEmitEpsilon ||
+		math.Abs(dy) >= positionEmitEpsilon {
+		return true
+	}
+	yawDelta := math.Abs(math.Mod(current.Yaw-previous.Yaw+3*math.Pi, 2*math.Pi) - math.Pi)
+	if yawDelta >= yawEmitEpsilon {
+		return true
+	}
+	adx := current.AvoidanceOffset.X - previous.AvoidanceOffset.X
+	adz := current.AvoidanceOffset.Z - previous.AvoidanceOffset.Z
+	return adx*adx+adz*adz >= positionEmitEpsilon*positionEmitEpsilon
 }
 
 func secondsSinceMidnight(value time.Time) float64 {

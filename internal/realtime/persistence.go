@@ -59,6 +59,9 @@ func (h *Hub) SetLocationSaver(saver LocationSaver) {
 	if capsuleStore, ok := saver.(CapsuleStore); ok {
 		h.capsuleStore = capsuleStore
 	}
+	if kittenStore, ok := saver.(KittenStore); ok {
+		h.kittenStore = kittenStore
+	}
 	h.mu.Unlock()
 }
 

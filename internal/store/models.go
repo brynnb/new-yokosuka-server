@@ -1,6 +1,10 @@
 package store
 
-import "time"
+import (
+	"time"
+
+	"github.com/brynnb/new-yokosuka-server/internal/kitten"
+)
 
 type Account struct {
 	ID          int64     `json:"id"`
@@ -35,7 +39,8 @@ type Character struct {
 	LocationUpdatedAt   *time.Time      `json:"locationUpdatedAt,omitempty"`
 	CreatedAt           time.Time       `json:"createdAt"`
 
-	AllowanceLastPaidDay float64 `json:"allowanceLastPaidDay"`
+	AllowanceLastPaidDay float64       `json:"allowanceLastPaidDay"`
+	Kitten               *kitten.State `json:"kitten,omitempty"`
 }
 
 type ItemDefinition struct {

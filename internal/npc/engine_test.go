@@ -450,8 +450,8 @@ func TestBlockedNPCWaitsFifteenSecondsThenSidesteps(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(changes) != 0 {
-		t.Fatalf("interpolated sidestep emitted %d extra updates", len(changes))
+	if len(changes) != 1 {
+		t.Fatalf("authoritative sidestep emitted %d updates, want 1", len(changes))
 	}
 	halfway := engine.Snapshot("dobuita")[0]
 	if distance := math.Hypot(
@@ -745,7 +745,7 @@ func TestDiscontinuitiesAreExplicitlyClassified(t *testing.T) {
 	}
 }
 
-func TestWalkingUpdatesUsePeriodicCorrectionsInsteadOfPerTickBroadcasts(t *testing.T) {
+func TestServerAuthoritativeStreamingPublishesMotionAndSuppressesIdleNoise(t *testing.T) {
 	engine, err := NewEngine(testWalkingManifest(t))
 	if err != nil {
 		t.Fatal(err)
@@ -756,21 +756,23 @@ func TestWalkingUpdatesUsePeriodicCorrectionsInsteadOfPerTickBroadcasts(t *testi
 	if err != nil || len(changes) != 1 {
 		t.Fatalf("initial changes = %d, error = %v", len(changes), err)
 	}
+	// Walking NPC moves every server tick, so it streams authoritative position updates immediately.
 	changes, err = engine.Tick(
-		tickTime(serverStart.Add(time.Second), gameStart.Add(time.Second)),
+		tickTime(serverStart.Add(100*time.Millisecond), gameStart.Add(1500*time.Millisecond)),
+		nil,
+	)
+	if err != nil || len(changes) != 1 {
+		t.Fatalf("walking tick changes = %d, error = %v", len(changes), err)
+	}
+	// When an NPC has not moved or changed state, no redundant update is broadcast.
+	changes, err = engine.Tick(
+		tickTime(serverStart.Add(200*time.Millisecond), gameStart.Add(1500*time.Millisecond)),
 		nil,
 	)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if len(changes) != 0 {
-		t.Fatalf("ordinary walking produced %d event updates", len(changes))
-	}
-	changes, err = engine.Tick(
-		tickTime(serverStart.Add(2*time.Second), gameStart.Add(2*time.Second)),
-		nil,
-	)
-	if err != nil || len(changes) != 1 {
-		t.Fatalf("correction changes = %d, error = %v", len(changes), err)
+		t.Fatalf("stationary tick produced %d redundant updates", len(changes))
 	}
 }

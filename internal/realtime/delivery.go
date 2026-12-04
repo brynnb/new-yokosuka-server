@@ -20,11 +20,47 @@ type deliverySession struct {
 	cargoRecovering                 bool
 	delivered                       int
 	lifted                          bool
+	inZone                          bool
+	carrying                        bool
 	result                          string
 }
 
+func (s *deliverySession) activeLeg() scriptevent.DeliveryLeg {
+	return s.definition.LegForIndex(s.delivered)
+}
+
 func (s *deliverySession) view(now time.Time) scriptevent.DeliveryView {
-	return scriptevent.DeliveryView{VehicleID: s.vehicleID, CargoID: s.cargoID, WorldID: s.definition.WorldID, Delivered: s.delivered, Required: s.definition.Count, DropMin: s.definition.DropMin, DropMax: s.definition.DropMax, RemainingMs: max(0, s.deadline.Sub(now).Milliseconds()), Result: s.result}
+	leg := s.activeLeg()
+	totalLegs := s.definition.TotalLegs()
+	activeLegIndex := 0
+	if totalLegs > 0 {
+		activeLegIndex = s.delivered % totalLegs
+	}
+	var settlingMs int64
+	if !s.settledAt.IsZero() {
+		settlingMs = max(0, now.Sub(s.settledAt).Milliseconds())
+	}
+	return scriptevent.DeliveryView{
+		VehicleID:       s.vehicleID,
+		CargoID:         s.cargoID,
+		WorldID:         s.definition.WorldID,
+		Delivered:       s.delivered,
+		Required:        s.definition.Count,
+		Pickup:          leg.Pickup,
+		PickupLabel:     leg.PickupLabel,
+		DropMin:         leg.DropMin,
+		DropMax:         leg.DropMax,
+		DropLabel:       leg.DropLabel,
+		CrateStyle:      leg.CrateStyle,
+		ActiveLegIndex:  activeLegIndex,
+		TotalLegs:       totalLegs,
+		Waypoints:       leg.Waypoints,
+		CrateInZone:     s.inZone,
+		CrateCarrying:   s.carrying,
+		CrateSettlingMs: settlingMs,
+		RemainingMs:     max(0, s.deadline.Sub(now).Milliseconds()),
+		Result:          s.result,
+	}
 }
 
 func (h *Hub) BeginDelivery(account, character, run int64, token string, d scriptevent.DeliveryDefinition, now time.Time) (scriptevent.DeliveryView, error) {
@@ -56,6 +92,7 @@ func (h *Hub) BeginDelivery(account, character, run int64, token string, d scrip
 }
 
 func (h *Hub) spawnDeliveryCargoLocked(s *deliverySession, now time.Time) protocol.CargoState {
+	leg := s.activeLeg()
 	s.cargoID = fmt.Sprintf("cargo-story-%s-%d", s.token[:12], s.delivered)
 	s.lastCargo = now
 	s.cargoBudget = 1
@@ -63,9 +100,22 @@ func (h *Hub) spawnDeliveryCargoLocked(s *deliverySession, now time.Time) protoc
 	s.carriedAt = time.Time{}
 	s.settledAt = time.Time{}
 	s.lifted = false
-	p := s.definition.Pickup
-	c := protocol.CargoState{ID: s.cargoID, WorldID: s.definition.WorldID, X: p[0], Y: p[1], Z: p[2], QW: 1, Sleeping: true, UpdatedAtMs: now.UnixMilli()}
+	s.inZone = false
+	s.carrying = false
+	p := leg.Pickup
+	c := protocol.CargoState{
+		ID:          s.cargoID,
+		WorldID:     s.definition.WorldID,
+		Style:       leg.CrateStyle,
+		X:           p[0],
+		Y:           p[1],
+		Z:           p[2],
+		QW:          1,
+		Sleeping:    true,
+		UpdatedAtMs: now.UnixMilli(),
+	}
 	h.cargo[c.ID] = c
+	h.cargoSpawns[c.ID] = cargoSpawnPosition{x: p[0], y: p[1], z: p[2]}
 	return c
 }
 
@@ -94,21 +144,24 @@ func (h *Hub) allowDeliveryCargoLocked(client *Client, previous protocol.CargoSt
 	if !storyMovementAllowed([3]float64{previous.X, previous.Y, previous.Z}, [3]float64{message.X, message.Y, message.Z}, &s.lastCargo, &s.cargoBudget, &s.cargoRecovering, now, 14) {
 		return false
 	}
+	leg := s.activeLeg()
 	near := math.Hypot(message.X-v.X, message.Z-v.Z) < 6 && math.Abs(message.Y-v.Y) < 5
 	if message.Touching && !near {
 		return false
 	}
-	if message.Touching && near {
+	s.carrying = message.Touching && near
+	if s.carrying {
 		if s.carriedAt.IsZero() {
 			s.carriedAt = now
 		}
-		if message.Y > s.definition.Pickup[1]+.2 && v.Lift > .25 {
+		if message.Y > leg.Pickup[1]+.2 && v.Lift > .25 {
 			s.lifted = true
 		}
 		s.settledAt = time.Time{}
 	}
-	inside := message.X >= s.definition.DropMin[0] && message.X <= s.definition.DropMax[0] && message.Y >= s.definition.DropMin[1] && message.Y <= s.definition.DropMax[1] && message.Z >= s.definition.DropMin[2] && message.Z <= s.definition.DropMax[2]
-	still := math.Hypot(math.Hypot(message.VelocityX, message.VelocityY), message.VelocityZ) < .3
+	inside := message.X >= leg.DropMin[0] && message.X <= leg.DropMax[0] && message.Y >= leg.DropMin[1] && message.Y <= leg.DropMax[1] && message.Z >= leg.DropMin[2] && message.Z <= leg.DropMax[2]
+	s.inZone = inside
+	still := math.Hypot(math.Hypot(message.VelocityX, message.VelocityY), message.VelocityZ) < .45
 	if !message.Touching && inside && still && cargoBottomFacesDown(message.CargoState) && s.lifted && !s.carriedAt.IsZero() && now.Sub(s.carriedAt) >= 3*time.Second {
 		if s.settledAt.IsZero() {
 			s.settledAt = now
@@ -144,6 +197,8 @@ func (h *Hub) PollDelivery(account, character, run int64, token string, now time
 		h.removeDeliveryCargoLocked(removed)
 		s.delivered++
 		s.settledAt = time.Time{}
+		s.inZone = false
+		s.carrying = false
 		if s.delivered >= s.definition.Count {
 			s.result = "success"
 			s.cargoID = ""
@@ -152,10 +207,15 @@ func (h *Hub) PollDelivery(account, character, run int64, token string, now time
 		}
 	}
 	if s.result == "" && s.cargoID == "" {
-		// A guided single-crate exercise replenishes only once the vehicle
-		// returns behind the pickup. Never spawn a crate in its reversing path.
+		// Replenish the next crate once the forklift approaches the next leg's
+		// pickup zone (and is clear of the exact crate spawn point so it never
+		// materializes inside the vehicle).
 		vehicle := h.forklifts[s.vehicleID]
-		if math.Hypot(vehicle.X-s.definition.Vehicle[0], vehicle.Z-s.definition.Vehicle[2]) < 2 {
+		nextLeg := s.activeLeg()
+		distToPickup := math.Hypot(vehicle.X-nextLeg.Pickup[0], vehicle.Z-nextLeg.Pickup[2])
+		distToStart := math.Hypot(vehicle.X-s.definition.Vehicle[0], vehicle.Z-s.definition.Vehicle[2])
+		nearPickup := (distToPickup < 7.5 && distToPickup >= 1.8) || distToStart < 2.5
+		if nearPickup {
 			c := h.spawnDeliveryCargoLocked(s, now)
 			next = &c
 		}
@@ -175,6 +235,7 @@ func (h *Hub) PollDelivery(account, character, run int64, token string, now time
 func (h *Hub) removeDeliveryCargoLocked(id string) {
 	delete(h.cargo, id)
 	delete(h.cargoSpawns, id)
+	delete(h.cargoCarriedBy, id)
 	delete(h.cargoAwaySince, id)
 	delete(h.cargoUntouched, id)
 	delete(h.cargoLastTouched, id)

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 
 	"github.com/brynnb/new-yokosuka-server/internal/dialoguestate"
+	"github.com/brynnb/new-yokosuka-server/internal/kitten"
 	"github.com/brynnb/new-yokosuka-server/internal/scriptcontent"
 	"github.com/brynnb/new-yokosuka-server/internal/scriptruntime"
 	"github.com/brynnb/new-yokosuka-server/internal/store"
@@ -91,7 +92,8 @@ type CharacterProfile struct {
 	Yen                 int64           `json:"yen"`
 	TimePlayedSeconds   int64           `json:"timePlayedSeconds"`
 
-	AllowanceLastPaidDay float64 `json:"allowanceLastPaidDay"`
+	AllowanceLastPaidDay float64       `json:"allowanceLastPaidDay"`
+	Kitten               *kitten.State `json:"kitten,omitempty"`
 }
 
 type InventoryItem struct {
@@ -519,6 +521,7 @@ type ForkliftRemoved struct {
 type CargoState struct {
 	ID               string  `json:"id"`
 	WorldID          string  `json:"worldId"`
+	Style            string  `json:"style,omitempty"`
 	X                float64 `json:"x"`
 	Y                float64 `json:"y"`
 	Z                float64 `json:"z"`

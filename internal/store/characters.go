@@ -145,6 +145,11 @@ func characterForAccountWithQuerier(ctx context.Context, querier characterQuerie
 	).Scan(&character.AllowanceLastPaidDay); err != nil {
 		return Character{}, fmt.Errorf("load character allowance receipt: %w", err)
 	}
+	kittenState, err := loadKittenStateWithQuerier(ctx, querier, characterID, character.StoryFlags, character.StoryTimeMs)
+	if err != nil {
+		return Character{}, fmt.Errorf("load character kitten state: %w", err)
+	}
+	character.Kitten = &kittenState
 	return character, nil
 }
 

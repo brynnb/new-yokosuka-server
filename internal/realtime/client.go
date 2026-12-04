@@ -93,7 +93,7 @@ func newClient(
 		connectedAt:      now,
 		remoteIP:         connection.RemoteIP,
 		userAgent:        connection.UserAgent,
-		send:             make(chan []byte, 64),
+		send:             make(chan []byte, 512),
 		replace:          make(chan []byte, 1),
 		done:             make(chan struct{}),
 		presenceTokens:   5,
@@ -499,6 +499,21 @@ func (c *Client) readPump() {
 			var message protocol.CapsulePurchaseRequest
 			if json.Unmarshal(payload, &message) == nil {
 				c.hub.HandleCapsulePurchase(c, message)
+			}
+		case protocol.TypeRaffleDraw:
+			var message protocol.RaffleDrawRequest
+			if json.Unmarshal(payload, &message) == nil {
+				c.hub.HandleRaffleDraw(c, message)
+			}
+		case protocol.TypeSlotSpin:
+			var message protocol.SlotSpinRequest
+			if json.Unmarshal(payload, &message) == nil {
+				c.hub.HandleSlotSpin(c, message)
+			}
+		case protocol.TypeKittenCare:
+			var message protocol.KittenCareRequest
+			if json.Unmarshal(payload, &message) == nil {
+				c.hub.HandleKittenCare(c, message)
 			}
 		case protocol.TypeScriptEventStart:
 			var message protocol.ScriptEventStartRequest

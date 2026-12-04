@@ -432,6 +432,7 @@ func (h *Hub) HandleCargoUpdate(
 	state := message.CargoState
 	state.ID = previous.ID
 	state.WorldID = previous.WorldID
+	state.Style = previous.Style
 	state.QX = orientation[0]
 	state.QY = orientation[1]
 	state.QZ = orientation[2]

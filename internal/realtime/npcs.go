@@ -34,10 +34,15 @@ func (h *Hub) tickNPCs(_ time.Time) {
 	h.mu.RLock()
 	engine := h.npcs
 	players := make([]npc.Player, 0, len(h.presences))
+	recipientsByWorld := make(map[string][]*Client)
 	for _, presence := range h.presences {
 		state := presence.state
-		if client := h.clients[state.ID]; client != nil && client.storyClock != nil {
+		client := h.clients[state.ID]
+		if client != nil && client.storyClock != nil {
 			continue
+		}
+		if client != nil && state.WorldID != "" {
+			recipientsByWorld[state.WorldID] = append(recipientsByWorld[state.WorldID], client)
 		}
 		radius := 0.45
 		if state.VehicleID != nil {
@@ -57,9 +62,7 @@ func (h *Hub) tickNPCs(_ time.Time) {
 	world := h.world.Snapshot()
 	// Position and timestamp must describe the same instant. A time.Ticker
 	// value is the scheduled tick time and can be older than the world-clock
-	// snapshot by the time a busy simulation processes it. Stamping a position
-	// computed from the newer world time with that older value makes clients
-	// extrapolate too far, then snap back at each correction broadcast.
+	// snapshot by the time a busy simulation processes it.
 	now := time.UnixMilli(world.ServerTimeMs)
 	changes, err := engine.Tick(npc.TickTime{
 		ServerTime: now,
@@ -71,8 +74,13 @@ func (h *Hub) tickNPCs(_ time.Time) {
 		h.logf("NPC simulation tick failed: %v", err)
 		return
 	}
+	if len(recipientsByWorld) == 0 || len(changes) == 0 {
+		return
+	}
 	for _, change := range changes {
-		h.publishNPCChange(change)
+		h.publishNPCChangeTo(change, func(worldID string) []*Client {
+			return recipientsByWorld[worldID]
+		})
 	}
 }
 

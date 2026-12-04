@@ -56,6 +56,101 @@ func (h *Hub) storyVehicleForIDLocked(id string) *storyVehicleLease {
 	return nil
 }
 
+const storyVehicleMinSpawnSpacing = 3.2
+
+// Verified obstacle-free 6-slot harbor forklift bays derived from MFSY native
+// collision walls (every slot has >= 2.6m wall clearance, >= 3.6m inter-slot
+// spacing, and >= 3.0m clearance from the active pickup crate).
+var harborStoryVehicleBays = []struct {
+	anchor [2]float64
+	slots  [6][4]float64
+}{
+	{
+		// Cargo Yard / Dispatch (Days 1, 2, 5 & Forklift Training)
+		anchor: [2]float64{-15.821, 118.673},
+		slots: [6][4]float64{
+			{-15.821, 0, 118.673, 1.302167},
+			{-14.689, 0, 122.096, 1.302167},
+			{-16.953, 0, 115.250, 1.302167},
+			{-18.546, 0, 121.035, 1.302167},
+			{-19.678, 0, 117.611, 1.302167},
+			{-17.413, 0, 124.458, 1.302167},
+		},
+	},
+	{
+		// Warehouse No. 11 (Day 3)
+		anchor: [2]float64{-45.207, 97.621},
+		slots: [6][4]float64{
+			{-45.207, 0, 97.621, 0.785398},
+			{-40.257, 0, 95.500, 0.785398},
+			{-43.793, 0, 90.550, 0.785398},
+			{-49.450, 0, 93.379, 0.785398},
+			{-48.036, 0, 100.450, 0.785398},
+			{-52.278, 0, 96.207, 0.785398},
+		},
+	},
+	{
+		// Warehouse No. 15 (Day 4)
+		anchor: [2]float64{-58.500, 59.500},
+		slots: [6][4]float64{
+			{-58.500, 0, 59.500, 0.785398},
+			{-59.207, 0, 63.036, 0.785398},
+			{-62.036, 0, 60.207, 0.785398},
+			{-54.964, 0, 58.793, 0.785398},
+			{-59.207, 0, 55.964, 0.785398},
+			{-62.743, 0, 56.672, 0.785398},
+		},
+	},
+}
+
+func (h *Hub) isVehicleSpotClearLocked(world string, x, z float64) bool {
+	for _, existing := range h.forklifts {
+		if existing.WorldID != world {
+			continue
+		}
+		if math.Hypot(existing.X-x, existing.Z-z) < storyVehicleMinSpawnSpacing {
+			return false
+		}
+	}
+	return true
+}
+
+func (h *Hub) resolveStoryVehicleSpawnLocked(world string, pose [4]float64) [4]float64 {
+	if world == "mfsy" {
+		for _, bay := range harborStoryVehicleBays {
+			if math.Hypot(pose[0]-bay.anchor[0], pose[2]-bay.anchor[1]) < 4.0 {
+				for _, slot := range bay.slots {
+					if h.isVehicleSpotClearLocked(world, slot[0], slot[2]) {
+						return slot
+					}
+				}
+				return bay.slots[0]
+			}
+		}
+	}
+	if h.isVehicleSpotClearLocked(world, pose[0], pose[2]) {
+		return pose
+	}
+	// Fallback 6-slot staggered lane grid for non-harbor worlds (e.g. race grid or tests).
+	fwdX, fwdZ := math.Sin(pose[3]), math.Cos(pose[3])
+	rightX, rightZ := math.Cos(pose[3]), -math.Sin(pose[3])
+	offsets := [][2]float64{
+		{3.6, 0},
+		{-3.6, 0},
+		{0, -3.6},
+		{3.6, -3.6},
+		{-3.6, -3.6},
+	}
+	for _, off := range offsets {
+		cx := pose[0] + rightX*off[0] + fwdX*off[1]
+		cz := pose[2] + rightZ*off[0] + fwdZ*off[1]
+		if h.isVehicleSpotClearLocked(world, cx, cz) {
+			return [4]float64{cx, pose[1], cz, pose[3]}
+		}
+	}
+	return pose
+}
+
 func (h *Hub) createStoryVehicleLocked(account, character, run int64, token, world string, pose [4]float64, duration time.Duration, now time.Time) (*storyVehicleLease, protocol.ForkliftState, error) {
 	client := h.clients[h.activeCharacters[character]]
 	if !vehicleChallengeTokenPattern.MatchString(token) || run <= 0 || client == nil || client.accountID != account || client.playMode != store.StoryMode || client.worldID() != world {
@@ -79,8 +174,9 @@ func (h *Hub) createStoryVehicleLocked(account, character, run int64, token, wor
 	if _, exists := h.forklifts[s.vehicleID]; exists {
 		return nil, protocol.ForkliftState{}, errors.New("vehicle challenge identity collision")
 	}
-	v := initialForkliftState(s.vehicleID, world, pose[0], pose[2], pose[3], now.UnixMilli())
-	v.Y, v.OwnerID = pose[1], client.id
+	resolved := h.resolveStoryVehicleSpawnLocked(world, pose)
+	v := initialForkliftState(s.vehicleID, world, resolved[0], resolved[2], resolved[3], now.UnixMilli())
+	v.Y, v.OwnerID = resolved[1], client.id
 	h.forklifts[v.ID], h.forkliftOwners[v.ID] = v, client.id
 	return s, v, nil
 }

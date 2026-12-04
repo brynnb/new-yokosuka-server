@@ -1,0 +1,1102 @@
+{
+  "schema": "new-yokosuka-raffle-manifest-v1",
+  "sourceGame": "Shenmue (Dreamcast)",
+  "rollBound": 1000,
+  "sources": {
+    "dcbn": {
+      "mapinfo": "SCENE/01/DCBN/MAPINFO.BIN",
+      "sha256": "2af6d72477e1bd9026fbf3e551dc7550857e0ae0e68191164c203b2297dce8ee",
+      "drawOffset": "0x1f728..0x1f9f8"
+    },
+    "jabe": {
+      "mapinfo": "SCENE/01/JABE/MAPINFO.BIN",
+      "sha256": "c11c10154da5aa1d7fa0c0df9a3c3417215936d0d738731a0dbfde04eeec5d5f",
+      "drawOffset": "0x2661e..0x267d0"
+    },
+    "mkyu": {
+      "mapinfo": "SCENE/03/MKYU/MAPINFO.BIN",
+      "sha256": "d3aae8aa3a8a03b30a9dc6cf799bc7821ed7b471c28c0a8596663a0c762767ea",
+      "drawOffset": "0x390a2..0x39230"
+    }
+  },
+  "stores": [
+    {
+      "id": "tomato_dobuita",
+      "worldId": "dcbn",
+      "name": "Tomato Convenience Store (Dobuita)",
+      "acceptsWinningCan": true,
+      "qualifyingItemPricesYen": [
+        120,
+        300
+      ],
+      "hasHolidayOdds": true,
+      "tiers": [
+        {
+          "rank": 1,
+          "label": "1st Prize",
+          "maxRoll": 9,
+          "holidayMaxRoll": 19,
+          "category": "cassette_player",
+          "playerChoice": true,
+          "prizes": [
+            {
+              "key": "cassette_player_black",
+              "name": "Cassette Player (Black)"
+            },
+            {
+              "key": "cassette_player_red",
+              "name": "Cassette Player (Red)"
+            },
+            {
+              "key": "cassette_player_silver",
+              "name": "Cassette Player (Silver)"
+            }
+          ]
+        },
+        {
+          "rank": 2,
+          "label": "2nd Prize",
+          "maxRoll": 28,
+          "holidayMaxRoll": 58,
+          "category": "saturn_game",
+          "playerChoice": true,
+          "prizes": [
+            {
+              "key": "saturn_hang_on",
+              "name": "Hang-On (Sega Saturn)"
+            },
+            {
+              "key": "saturn_space_harrier",
+              "name": "Space Harrier (Sega Saturn)"
+            }
+          ]
+        },
+        {
+          "rank": 3,
+          "label": "3rd Prize",
+          "maxRoll": 60,
+          "holidayMaxRoll": 123,
+          "category": "cassette_tape",
+          "playerChoice": true,
+          "prizes": [
+            {
+              "key": "tape_final_take_off",
+              "name": "Final Take Off"
+            },
+            {
+              "key": "tape_hang_on",
+              "name": "Hang On"
+            },
+            {
+              "key": "tape_magical_sound_shower",
+              "name": "Magical Sound Shower"
+            },
+            {
+              "key": "tape_space_harrier",
+              "name": "Space Harrier"
+            }
+          ]
+        },
+        {
+          "rank": 4,
+          "label": "4th Prize",
+          "maxRoll": 121,
+          "holidayMaxRoll": 246,
+          "category": "rare_capsule",
+          "playerChoice": true,
+          "prizes": [
+            {
+              "key": "capsule_gacrssc",
+              "name": "Super Sonic",
+              "resourceCode": "GACRSSCG",
+              "model": "G_ITEM_GACRSSCG.MT5"
+            },
+            {
+              "key": "capsule_gacrmet",
+              "name": "Metal Sonic",
+              "resourceCode": "GACRMETG",
+              "model": "G_ITEM_GACRMETG.MT5"
+            },
+            {
+              "key": "capsule_gach5tr",
+              "name": "Hot Dog Truck",
+              "resourceCode": "GACH5TRG",
+              "model": "G_ITEM_GACH5TRG.MT5"
+            },
+            {
+              "key": "capsule_gacrgbi",
+              "name": "B.B. Ultra",
+              "resourceCode": "GACRGBIG",
+              "model": "G_ITEM_GACRGBIG.MT5"
+            }
+          ]
+        },
+        {
+          "rank": 5,
+          "label": "5th Prize",
+          "maxRoll": 245,
+          "holidayMaxRoll": 495,
+          "category": "common_capsule",
+          "playerChoice": false,
+          "prizes": []
+        },
+        {
+          "rank": 6,
+          "label": "No Prize",
+          "maxRoll": 999,
+          "holidayMaxRoll": 999,
+          "category": "none",
+          "playerChoice": false,
+          "prizes": []
+        }
+      ]
+    },
+    {
+      "id": "abe_store",
+      "worldId": "jabe",
+      "name": "Abe Store (Sakuragaoka)",
+      "acceptsWinningCan": true,
+      "qualifyingItemPricesYen": [
+        120
+      ],
+      "hasHolidayOdds": false,
+      "tiers": [
+        {
+          "rank": 0,
+          "label": "Grand Prize",
+          "maxRoll": 0,
+          "holidayMaxRoll": 0,
+          "category": "rare_capsule",
+          "playerChoice": false,
+          "prizes": [
+            {
+              "key": "capsule_gacidug",
+              "name": "Dural Gold",
+              "resourceCode": "GACIDUG",
+              "model": "G_ITEM_GACIDUGG.MT5"
+            }
+          ]
+        },
+        {
+          "rank": 1,
+          "label": "1st Prize",
+          "maxRoll": 9,
+          "holidayMaxRoll": 9,
+          "category": "rare_capsule",
+          "playerChoice": false,
+          "prizes": [
+            {
+              "key": "capsule_gacidus",
+              "name": "Dural Silver",
+              "resourceCode": "GACIDUS",
+              "model": "G_ITEM_GACIDUSG.MT5"
+            }
+          ]
+        },
+        {
+          "rank": 2,
+          "label": "2nd Prize",
+          "maxRoll": 28,
+          "holidayMaxRoll": 28,
+          "category": "rare_capsule",
+          "playerChoice": false,
+          "prizes": [
+            {
+              "key": "capsule_ykw0201",
+              "name": "Mr. Yukawa (Happi)",
+              "resourceCode": "YKW0201",
+              "model": "G_ITEM_YKW0201G.MT5"
+            }
+          ]
+        },
+        {
+          "rank": 3,
+          "label": "3rd Prize",
+          "maxRoll": 60,
+          "holidayMaxRoll": 60,
+          "category": "rare_capsule",
+          "playerChoice": false,
+          "prizes": [
+            {
+              "key": "capsule_ywt0201",
+              "name": "Mr. Yukawa (Suit)",
+              "resourceCode": "YWT0201",
+              "model": "G_ITEM_YWT0201G.MT5"
+            }
+          ]
+        },
+        {
+          "rank": 4,
+          "label": "4th Prize",
+          "maxRoll": 121,
+          "holidayMaxRoll": 121,
+          "category": "rare_capsule",
+          "playerChoice": true,
+          "prizes": [
+            {
+              "key": "capsule_gacg360",
+              "name": "R-360",
+              "resourceCode": "GACG360",
+              "model": "G_ITEM_GACG360G.MT5"
+            },
+            {
+              "key": "capsule_gacgsph",
+              "name": "Space Harrier",
+              "resourceCode": "GACGSPH",
+              "model": "G_ITEM_GACGSPHG.MT5"
+            },
+            {
+              "key": "capsule_gacrren",
+              "name": "Rent-A-Hero",
+              "resourceCode": "GACRREN",
+              "model": "G_ITEM_GACRRENG.MT5"
+            },
+            {
+              "key": "capsule_gacrbon",
+              "name": "Bonanza Brothers",
+              "resourceCode": "GACRBON",
+              "model": "G_ITEM_GACRBONG.MT5"
+            }
+          ]
+        },
+        {
+          "rank": 5,
+          "label": "5th Prize",
+          "maxRoll": 245,
+          "holidayMaxRoll": 245,
+          "category": "common_capsule",
+          "playerChoice": false,
+          "prizes": []
+        },
+        {
+          "rank": 6,
+          "label": "No Prize",
+          "maxRoll": 999,
+          "holidayMaxRoll": 999,
+          "category": "none",
+          "playerChoice": false,
+          "prizes": []
+        }
+      ]
+    },
+    {
+      "id": "harbor_lounge",
+      "worldId": "mkyu",
+      "name": "Tomato Convenience Store (Harbor Lounge)",
+      "acceptsWinningCan": true,
+      "qualifyingItemPricesYen": [
+        120,
+        300
+      ],
+      "hasHolidayOdds": false,
+      "tiers": [
+        {
+          "rank": 1,
+          "label": "1st Prize",
+          "maxRoll": 9,
+          "holidayMaxRoll": 9,
+          "category": "cassette_player",
+          "playerChoice": true,
+          "prizes": [
+            {
+              "key": "cassette_player_black",
+              "name": "Cassette Player (Black)"
+            },
+            {
+              "key": "cassette_player_red",
+              "name": "Cassette Player (Red)"
+            },
+            {
+              "key": "cassette_player_silver",
+              "name": "Cassette Player (Silver)"
+            }
+          ]
+        },
+        {
+          "rank": 2,
+          "label": "2nd Prize",
+          "maxRoll": 28,
+          "holidayMaxRoll": 28,
+          "category": "saturn_game",
+          "playerChoice": true,
+          "prizes": [
+            {
+              "key": "saturn_hang_on",
+              "name": "Hang-On (Sega Saturn)"
+            },
+            {
+              "key": "saturn_space_harrier",
+              "name": "Space Harrier (Sega Saturn)"
+            }
+          ]
+        },
+        {
+          "rank": 3,
+          "label": "3rd Prize",
+          "maxRoll": 60,
+          "holidayMaxRoll": 60,
+          "category": "cassette_tape",
+          "playerChoice": true,
+          "prizes": [
+            {
+              "key": "tape_final_take_off",
+              "name": "Final Take Off"
+            },
+            {
+              "key": "tape_hang_on",
+              "name": "Hang On"
+            },
+            {
+              "key": "tape_magical_sound_shower",
+              "name": "Magical Sound Shower"
+            },
+            {
+              "key": "tape_space_harrier",
+              "name": "Space Harrier"
+            }
+          ]
+        },
+        {
+          "rank": 4,
+          "label": "4th Prize",
+          "maxRoll": 121,
+          "holidayMaxRoll": 121,
+          "category": "rare_capsule",
+          "playerChoice": true,
+          "prizes": [
+            {
+              "key": "capsule_gacs5fr",
+              "name": "Forklift Red",
+              "resourceCode": "GACS5FR",
+              "model": "G_ITEM_GACS5FRG.MT5"
+            },
+            {
+              "key": "capsule_gacs5fb",
+              "name": "Forklift Blue",
+              "resourceCode": "GACS5FB",
+              "model": "G_ITEM_GACS5FBG.MT5"
+            },
+            {
+              "key": "capsule_gaco1ku",
+              "name": "Crane",
+              "resourceCode": "GACO1KU",
+              "model": "G_ITEM_GACO1KUG.MT5"
+            },
+            {
+              "key": "capsule_gaco1fe",
+              "name": "Ferry",
+              "resourceCode": "GACO1FE",
+              "model": "G_ITEM_GACO1FEG.MT5"
+            }
+          ]
+        },
+        {
+          "rank": 5,
+          "label": "5th Prize",
+          "maxRoll": 245,
+          "holidayMaxRoll": 245,
+          "category": "common_capsule",
+          "playerChoice": false,
+          "prizes": []
+        },
+        {
+          "rank": 6,
+          "label": "No Prize",
+          "maxRoll": 999,
+          "holidayMaxRoll": 999,
+          "category": "none",
+          "playerChoice": false,
+          "prizes": []
+        }
+      ]
+    }
+  ],
+  "commonFifthPrizes": [
+    {
+      "nativeCollectionId": 167,
+      "key": "capsule_gacr016",
+      "name": "Heavy Bomb 1",
+      "resourceCode": "GACR016",
+      "model": "G_ITEM_GACR016G.MT5"
+    },
+    {
+      "nativeCollectionId": 168,
+      "key": "capsule_gack66b",
+      "name": "Heavy Bomb 2",
+      "resourceCode": "GACK66B",
+      "model": "G_ITEM_GACK66BG.MT5"
+    },
+    {
+      "nativeCollectionId": 169,
+      "key": "capsule_gack66r",
+      "name": "Heavy Bomb 3",
+      "resourceCode": "GACK66R",
+      "model": "G_ITEM_GACK66RG.MT5"
+    },
+    {
+      "nativeCollectionId": 135,
+      "key": "capsule_gacr0bn",
+      "name": "Binsbein 1",
+      "resourceCode": "GACR0BN",
+      "model": "G_ITEM_GACR0BNG.MT5"
+    },
+    {
+      "nativeCollectionId": 136,
+      "key": "capsule_gacr0b2",
+      "name": "Binsbein 2",
+      "resourceCode": "GACR0B2",
+      "model": "G_ITEM_GACR0B2G.MT5"
+    },
+    {
+      "nativeCollectionId": 137,
+      "key": "capsule_gacr0b3",
+      "name": "Binsbein 3",
+      "resourceCode": "GACR0B3",
+      "model": "G_ITEM_GACR0B3G.MT5"
+    },
+    {
+      "nativeCollectionId": 229,
+      "key": "capsule_spbk6re",
+      "name": "Super Ball 1",
+      "resourceCode": "SPBK6RE",
+      "model": "G_ITEM_SPBK6REG.MT5"
+    },
+    {
+      "nativeCollectionId": 230,
+      "key": "capsule_spbk6br",
+      "name": "Super Ball 2",
+      "resourceCode": "SPBK6BR",
+      "model": "G_ITEM_SPBK6BRG.MT5"
+    },
+    {
+      "nativeCollectionId": 231,
+      "key": "capsule_spbk6ye",
+      "name": "Super Ball 3",
+      "resourceCode": "SPBK6YE",
+      "model": "G_ITEM_SPBK6YEG.MT5"
+    },
+    {
+      "nativeCollectionId": 232,
+      "key": "capsule_saik6wh",
+      "name": "Dice 1",
+      "resourceCode": "SAIK6WH",
+      "model": "G_ITEM_SAIK6WHG.MT5"
+    },
+    {
+      "nativeCollectionId": 233,
+      "key": "capsule_saik6bk",
+      "name": "Dice 2",
+      "resourceCode": "SAIK6BK",
+      "model": "G_ITEM_SAIK6BKG.MT5"
+    },
+    {
+      "nativeCollectionId": 234,
+      "key": "capsule_saik6re",
+      "name": "Dice 3",
+      "resourceCode": "SAIK6RE",
+      "model": "G_ITEM_SAIK6REG.MT5"
+    },
+    {
+      "nativeCollectionId": 67,
+      "key": "capsule_gaciak1",
+      "name": "Akira 1",
+      "resourceCode": "GACIAK1",
+      "model": "G_ITEM_GACIAK1G.MT5"
+    },
+    {
+      "nativeCollectionId": 68,
+      "key": "capsule_gaciak2",
+      "name": "Akira 2",
+      "resourceCode": "GACIAK2",
+      "model": "G_ITEM_GACIAK2G.MT5"
+    },
+    {
+      "nativeCollectionId": 69,
+      "key": "capsule_gacojk1",
+      "name": "Jacky 1",
+      "resourceCode": "GACOJK1",
+      "model": "G_ITEM_GACOJK1G.MT5"
+    },
+    {
+      "nativeCollectionId": 70,
+      "key": "capsule_gacojk2",
+      "name": "Jacky 2",
+      "resourceCode": "GACOJK2",
+      "model": "G_ITEM_GACOJK2G.MT5"
+    },
+    {
+      "nativeCollectionId": 71,
+      "key": "capsule_gacosa1",
+      "name": "Sarah 1",
+      "resourceCode": "GACOSA1",
+      "model": "G_ITEM_GACOSA1G.MT5"
+    },
+    {
+      "nativeCollectionId": 72,
+      "key": "capsule_gacosa2",
+      "name": "Sarah 2",
+      "resourceCode": "GACOSA2",
+      "model": "G_ITEM_GACOSA2G.MT5"
+    },
+    {
+      "nativeCollectionId": 73,
+      "key": "capsule_gacola1",
+      "name": "Lau 1",
+      "resourceCode": "GACOLA1",
+      "model": "G_ITEM_GACOLA1G.MT5"
+    },
+    {
+      "nativeCollectionId": 74,
+      "key": "capsule_gacola2",
+      "name": "Lau 2",
+      "resourceCode": "GACOLA2",
+      "model": "G_ITEM_GACOLA2G.MT5"
+    },
+    {
+      "nativeCollectionId": 75,
+      "key": "capsule_gacopa1",
+      "name": "Pai 1",
+      "resourceCode": "GACOPA1",
+      "model": "G_ITEM_GACOPA1G.MT5"
+    },
+    {
+      "nativeCollectionId": 76,
+      "key": "capsule_gacopa2",
+      "name": "Pai 2",
+      "resourceCode": "GACOPA2",
+      "model": "G_ITEM_GACOPA2G.MT5"
+    },
+    {
+      "nativeCollectionId": 77,
+      "key": "capsule_gacgwf1",
+      "name": "Wolf 1",
+      "resourceCode": "GACGWF1",
+      "model": "G_ITEM_GACGWF1G.MT5"
+    },
+    {
+      "nativeCollectionId": 78,
+      "key": "capsule_gacgwf2",
+      "name": "Wolf 2",
+      "resourceCode": "GACGWF2",
+      "model": "G_ITEM_GACGWF2G.MT5"
+    },
+    {
+      "nativeCollectionId": 79,
+      "key": "capsule_gacgjf1",
+      "name": "Jeffry 1",
+      "resourceCode": "GACGJF1",
+      "model": "G_ITEM_GACGJF1G.MT5"
+    },
+    {
+      "nativeCollectionId": 80,
+      "key": "capsule_gacgjf2",
+      "name": "Jeffry 2",
+      "resourceCode": "GACGJF2",
+      "model": "G_ITEM_GACGJF2G.MT5"
+    },
+    {
+      "nativeCollectionId": 81,
+      "key": "capsule_gacika1",
+      "name": "Kage 1",
+      "resourceCode": "GACIKA1",
+      "model": "G_ITEM_GACIKA1G.MT5"
+    },
+    {
+      "nativeCollectionId": 82,
+      "key": "capsule_gacika2",
+      "name": "Kage 2",
+      "resourceCode": "GACIKA2",
+      "model": "G_ITEM_GACIKA2G.MT5"
+    },
+    {
+      "nativeCollectionId": 91,
+      "key": "capsule_gaciaka",
+      "name": "Kids Akira 1",
+      "resourceCode": "GACIAKA",
+      "model": "G_ITEM_GACIAKAG.MT5"
+    },
+    {
+      "nativeCollectionId": 92,
+      "key": "capsule_gaciakb",
+      "name": "Kids Akira 2",
+      "resourceCode": "GACIAKB",
+      "model": "G_ITEM_GACIAKBG.MT5"
+    },
+    {
+      "nativeCollectionId": 93,
+      "key": "capsule_gacgjka",
+      "name": "Kids Jacky 1",
+      "resourceCode": "GACGJKA",
+      "model": "G_ITEM_GACGJKAG.MT5"
+    },
+    {
+      "nativeCollectionId": 94,
+      "key": "capsule_gacgjkb",
+      "name": "Kids Jacky 2",
+      "resourceCode": "GACGJKB",
+      "model": "G_ITEM_GACGJKBG.MT5"
+    },
+    {
+      "nativeCollectionId": 95,
+      "key": "capsule_gacosaa",
+      "name": "Kids Sarah 1",
+      "resourceCode": "GACOSAA",
+      "model": "G_ITEM_GACOSAAG.MT5"
+    },
+    {
+      "nativeCollectionId": 96,
+      "key": "capsule_gacosab",
+      "name": "Kids Sarah 2",
+      "resourceCode": "GACOSAB",
+      "model": "G_ITEM_GACOSABG.MT5"
+    },
+    {
+      "nativeCollectionId": 97,
+      "key": "capsule_gacolaa",
+      "name": "Kids Lau 1",
+      "resourceCode": "GACOLAA",
+      "model": "G_ITEM_GACOLAAG.MT5"
+    },
+    {
+      "nativeCollectionId": 98,
+      "key": "capsule_gacolab",
+      "name": "Kids Lau 2",
+      "resourceCode": "GACOLAB",
+      "model": "G_ITEM_GACOLABG.MT5"
+    },
+    {
+      "nativeCollectionId": 99,
+      "key": "capsule_gacopaa",
+      "name": "Kids Pai 1",
+      "resourceCode": "GACOPAA",
+      "model": "G_ITEM_GACOPAAG.MT5"
+    },
+    {
+      "nativeCollectionId": 100,
+      "key": "capsule_gacopab",
+      "name": "Kids Pai 2",
+      "resourceCode": "GACOPAB",
+      "model": "G_ITEM_GACOPABG.MT5"
+    },
+    {
+      "nativeCollectionId": 101,
+      "key": "capsule_gaciwla",
+      "name": "Kids Wolf 1",
+      "resourceCode": "GACIWLA",
+      "model": "G_ITEM_GACIWLAG.MT5"
+    },
+    {
+      "nativeCollectionId": 102,
+      "key": "capsule_gaciwlb",
+      "name": "Kids Wolf 2",
+      "resourceCode": "GACIWLB",
+      "model": "G_ITEM_GACIWLBG.MT5"
+    },
+    {
+      "nativeCollectionId": 103,
+      "key": "capsule_gacgjfa",
+      "name": "Kids Jeffry 1",
+      "resourceCode": "GACGJFA",
+      "model": "G_ITEM_GACGJFAG.MT5"
+    },
+    {
+      "nativeCollectionId": 104,
+      "key": "capsule_gacgjfb",
+      "name": "Kids Jeffry 2",
+      "resourceCode": "GACGJFB",
+      "model": "G_ITEM_GACGJFBG.MT5"
+    },
+    {
+      "nativeCollectionId": 105,
+      "key": "capsule_gacikaa",
+      "name": "Kids Kage 1",
+      "resourceCode": "GACIKAA",
+      "model": "G_ITEM_GACIKAAG.MT5"
+    },
+    {
+      "nativeCollectionId": 106,
+      "key": "capsule_gacikab",
+      "name": "Kids Kage 2",
+      "resourceCode": "GACIKAB",
+      "model": "G_ITEM_GACIKABG.MT5"
+    },
+    {
+      "nativeCollectionId": 107,
+      "key": "capsule_gacgsna",
+      "name": "Kids Shun Di 1",
+      "resourceCode": "GACGSNA",
+      "model": "G_ITEM_GACGSNAG.MT5"
+    },
+    {
+      "nativeCollectionId": 108,
+      "key": "capsule_gacgsnb",
+      "name": "Kids Shun Di 2",
+      "resourceCode": "GACGSNB",
+      "model": "G_ITEM_GACGSNBG.MT5"
+    },
+    {
+      "nativeCollectionId": 109,
+      "key": "capsule_gacilia",
+      "name": "Kids Lion 1",
+      "resourceCode": "GACILIA",
+      "model": "G_ITEM_GACILIAG.MT5"
+    },
+    {
+      "nativeCollectionId": 110,
+      "key": "capsule_gacilib",
+      "name": "Kids Lion 2",
+      "resourceCode": "GACILIB",
+      "model": "G_ITEM_GACILIBG.MT5"
+    },
+    {
+      "nativeCollectionId": 115,
+      "key": "capsule_gacrso1",
+      "name": "Sonic 1",
+      "resourceCode": "GACRSO1",
+      "model": "G_ITEM_GACRSO1G.MT5"
+    },
+    {
+      "nativeCollectionId": 116,
+      "key": "capsule_gacrso2",
+      "name": "Sonic 2",
+      "resourceCode": "GACRSO2",
+      "model": "G_ITEM_GACRSO2G.MT5"
+    },
+    {
+      "nativeCollectionId": 118,
+      "key": "capsule_gacrtl1",
+      "name": "Tails",
+      "resourceCode": "GACRTL1",
+      "model": "G_ITEM_GACRTL1G.MT5"
+    },
+    {
+      "nativeCollectionId": 119,
+      "key": "capsule_gacrnuc",
+      "name": "Knuckles",
+      "resourceCode": "GACRNUC",
+      "model": "G_ITEM_GACRNUCG.MT5"
+    },
+    {
+      "nativeCollectionId": 120,
+      "key": "capsule_gacrbak",
+      "name": "Bark",
+      "resourceCode": "GACRBAK",
+      "model": "G_ITEM_GACRBAKG.MT5"
+    },
+    {
+      "nativeCollectionId": 121,
+      "key": "capsule_gacrbin",
+      "name": "Bean",
+      "resourceCode": "GACRBIN",
+      "model": "G_ITEM_GACRBING.MT5"
+    },
+    {
+      "nativeCollectionId": 122,
+      "key": "capsule_gacrfng",
+      "name": "Fang",
+      "resourceCode": "GACRFNG",
+      "model": "G_ITEM_GACRFNGG.MT5"
+    },
+    {
+      "nativeCollectionId": 123,
+      "key": "capsule_gacramy",
+      "name": "Amy",
+      "resourceCode": "GACRAMY",
+      "model": "G_ITEM_GACRAMYG.MT5"
+    },
+    {
+      "nativeCollectionId": 124,
+      "key": "capsule_gacresp",
+      "name": "Espio",
+      "resourceCode": "GACRESP",
+      "model": "G_ITEM_GACRESPG.MT5"
+    },
+    {
+      "nativeCollectionId": 113,
+      "key": "capsule_gacrnt1",
+      "name": "NiGHTS 1",
+      "resourceCode": "GACRNT1",
+      "model": "G_ITEM_GACRNT1G.MT5"
+    },
+    {
+      "nativeCollectionId": 114,
+      "key": "capsule_gacrnt2",
+      "name": "NiGHTS 2",
+      "resourceCode": "GACRNT2",
+      "model": "G_ITEM_GACRNT2G.MT5"
+    },
+    {
+      "nativeCollectionId": 134,
+      "key": "capsule_gacrlop",
+      "name": "Ruber",
+      "resourceCode": "GACRLOP",
+      "model": "G_ITEM_GACRLOPG.MT5"
+    },
+    {
+      "nativeCollectionId": 156,
+      "key": "capsule_gacrmyu",
+      "name": "Myau",
+      "resourceCode": "GACRMYU",
+      "model": "G_ITEM_GACRMYUG.MT5"
+    },
+    {
+      "nativeCollectionId": 157,
+      "key": "capsule_gacrckn",
+      "name": "Chicken Leg",
+      "resourceCode": "GACRCKN",
+      "model": "G_ITEM_GACRCKNG.MT5"
+    },
+    {
+      "nativeCollectionId": 158,
+      "key": "capsule_gacralf",
+      "name": "Chao & Pian",
+      "resourceCode": "GACRALF",
+      "model": "G_ITEM_GACRALFG.MT5"
+    },
+    {
+      "nativeCollectionId": 159,
+      "key": "capsule_gacrris",
+      "name": "Ristar",
+      "resourceCode": "GACRRIS",
+      "model": "G_ITEM_GACRRISG.MT5"
+    },
+    {
+      "nativeCollectionId": 160,
+      "key": "capsule_gacrarx",
+      "name": "Alex Kidd",
+      "resourceCode": "GACRARX",
+      "model": "G_ITEM_GACRARXG.MT5"
+    },
+    {
+      "nativeCollectionId": 161,
+      "key": "capsule_gacr0op",
+      "name": "Opa-opa",
+      "resourceCode": "GACR0OP",
+      "model": "G_ITEM_GACR0OPG.MT5"
+    },
+    {
+      "nativeCollectionId": 162,
+      "key": "capsule_gacr0o2",
+      "name": "Jet Opa-opa",
+      "resourceCode": "GACR0O2",
+      "model": "G_ITEM_GACR0O2G.MT5"
+    },
+    {
+      "nativeCollectionId": 163,
+      "key": "capsule_gacrpop",
+      "name": "Poppors",
+      "resourceCode": "GACRPOP",
+      "model": "G_ITEM_GACRPOPG.MT5"
+    },
+    {
+      "nativeCollectionId": 164,
+      "key": "capsule_gacrcob",
+      "name": "Coba Beach",
+      "resourceCode": "GACRCOB",
+      "model": "G_ITEM_GACRCOBG.MT5"
+    },
+    {
+      "nativeCollectionId": 165,
+      "key": "capsule_gacrida",
+      "name": "Aida II",
+      "resourceCode": "GACRIDA",
+      "model": "G_ITEM_GACRIDAG.MT5"
+    },
+    {
+      "nativeCollectionId": 166,
+      "key": "capsule_gacrshp",
+      "name": "Shop",
+      "resourceCode": "GACRSHP",
+      "model": "G_ITEM_GACRSHPG.MT5"
+    },
+    {
+      "nativeCollectionId": 170,
+      "key": "capsule_gacrmob",
+      "name": "MOBO",
+      "resourceCode": "GACRMOB",
+      "model": "G_ITEM_GACRMOBG.MT5"
+    },
+    {
+      "nativeCollectionId": 171,
+      "key": "capsule_gacrrob",
+      "name": "ROBO",
+      "resourceCode": "GACRROB",
+      "model": "G_ITEM_GACRROBG.MT5"
+    },
+    {
+      "nativeCollectionId": 128,
+      "key": "capsule_gack6hh",
+      "name": "Hang On 2",
+      "resourceCode": "GACK6HH",
+      "model": "G_ITEM_GACK6HHG.MT5"
+    },
+    {
+      "nativeCollectionId": 129,
+      "key": "capsule_gack6hy",
+      "name": "Hang On 3",
+      "resourceCode": "GACK6HY",
+      "model": "G_ITEM_GACK6HYG.MT5"
+    },
+    {
+      "nativeCollectionId": 130,
+      "key": "capsule_gack6hb",
+      "name": "Hang On 4",
+      "resourceCode": "GACK6HB",
+      "model": "G_ITEM_GACK6HBG.MT5"
+    },
+    {
+      "nativeCollectionId": 131,
+      "key": "capsule_gack6hg",
+      "name": "Hang On 5",
+      "resourceCode": "GACK6HG",
+      "model": "G_ITEM_GACK6HGG.MT5"
+    },
+    {
+      "nativeCollectionId": 173,
+      "key": "capsule_gach5bk",
+      "name": "Motor Scooter",
+      "resourceCode": "GACH5BK",
+      "model": "G_ITEM_GACH5BKG.MT5"
+    },
+    {
+      "nativeCollectionId": 174,
+      "key": "capsule_kab02fs",
+      "name": "Delivery Moped",
+      "resourceCode": "KAB02FS",
+      "model": "G_ITEM_KAB02FSG.MT5"
+    },
+    {
+      "nativeCollectionId": 175,
+      "key": "capsule_gaco1k2",
+      "name": "Coupe'1",
+      "resourceCode": "GACO1K2",
+      "model": "G_ITEM_GACO1K2G.MT5"
+    },
+    {
+      "nativeCollectionId": 176,
+      "key": "capsule_gaco1k3",
+      "name": "Coupe'2",
+      "resourceCode": "GACO1K3",
+      "model": "G_ITEM_GACO1K3G.MT5"
+    },
+    {
+      "nativeCollectionId": 177,
+      "key": "capsule_gaco1k7",
+      "name": "Coupe'3",
+      "resourceCode": "GACO1K7",
+      "model": "G_ITEM_GACO1K7G.MT5"
+    },
+    {
+      "nativeCollectionId": 178,
+      "key": "capsule_gaco1k8",
+      "name": "Coupe'4",
+      "resourceCode": "GACO1K8",
+      "model": "G_ITEM_GACO1K8G.MT5"
+    },
+    {
+      "nativeCollectionId": 179,
+      "key": "capsule_gaco1k9",
+      "name": "Coupe'5",
+      "resourceCode": "GACO1K9",
+      "model": "G_ITEM_GACO1K9G.MT5"
+    },
+    {
+      "nativeCollectionId": 181,
+      "key": "capsule_gaco1k1",
+      "name": "Wagon 1",
+      "resourceCode": "GACO1K1",
+      "model": "G_ITEM_GACO1K1G.MT5"
+    },
+    {
+      "nativeCollectionId": 182,
+      "key": "capsule_gaco1k4",
+      "name": "Wagon 2",
+      "resourceCode": "GACO1K4",
+      "model": "G_ITEM_GACO1K4G.MT5"
+    },
+    {
+      "nativeCollectionId": 183,
+      "key": "capsule_gaco1k5",
+      "name": "Wagon 3",
+      "resourceCode": "GACO1K5",
+      "model": "G_ITEM_GACO1K5G.MT5"
+    },
+    {
+      "nativeCollectionId": 184,
+      "key": "capsule_gaco1k6",
+      "name": "Wagon 4",
+      "resourceCode": "GACO1K6",
+      "model": "G_ITEM_GACO1K6G.MT5"
+    },
+    {
+      "nativeCollectionId": 190,
+      "key": "capsule_gacs5bs",
+      "name": "Bus",
+      "resourceCode": "GACS5BS",
+      "model": "G_ITEM_GACS5BSG.MT5"
+    },
+    {
+      "nativeCollectionId": 188,
+      "key": "capsule_gach5tk",
+      "name": "Truck 4",
+      "resourceCode": "GACH5TK",
+      "model": "G_ITEM_GACH5TKG.MT5"
+    },
+    {
+      "nativeCollectionId": 185,
+      "key": "capsule_gacgtrx",
+      "name": "Truck 1",
+      "resourceCode": "GACGTRX",
+      "model": "G_ITEM_GACGTRXG.MT5"
+    },
+    {
+      "nativeCollectionId": 186,
+      "key": "capsule_gaco1t1",
+      "name": "Truck 2",
+      "resourceCode": "GACO1T1",
+      "model": "G_ITEM_GACO1T1G.MT5"
+    },
+    {
+      "nativeCollectionId": 187,
+      "key": "capsule_gaco1t2",
+      "name": "Truck 3",
+      "resourceCode": "GACO1T2",
+      "model": "G_ITEM_GACO1T2G.MT5"
+    },
+    {
+      "nativeCollectionId": 201,
+      "key": "capsule_gaco1ko",
+      "name": "Container",
+      "resourceCode": "GACO1KO",
+      "model": "G_ITEM_GACO1KOG.MT5"
+    },
+    {
+      "nativeCollectionId": 202,
+      "key": "capsule_gaco1kb",
+      "name": "Wooden Crate",
+      "resourceCode": "GACO1KB",
+      "model": "G_ITEM_GACO1KBG.MT5"
+    },
+    {
+      "nativeCollectionId": 205,
+      "key": "capsule_gaco1kj",
+      "name": "Steering Wheel",
+      "resourceCode": "GACO1KJ",
+      "model": "G_ITEM_GACO1KJG.MT5"
+    },
+    {
+      "nativeCollectionId": 206,
+      "key": "capsule_gach5uk",
+      "name": "Float",
+      "resourceCode": "GACH5UK",
+      "model": "G_ITEM_GACH5UKG.MT5"
+    },
+    {
+      "nativeCollectionId": 203,
+      "key": "capsule_gach5ik",
+      "name": "Anchor",
+      "resourceCode": "GACH5IK",
+      "model": "G_ITEM_GACH5IKG.MT5"
+    }
+  ]
+}

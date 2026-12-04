@@ -276,6 +276,7 @@ type Hub struct {
 	deliveries         map[string]*deliverySession
 	races              map[string]*raceSession
 	cargoSpawns        map[string]cargoSpawnPosition
+	cargoCarriedBy     map[string]string
 	cargoAwaySince     map[string]time.Time
 	cargoUntouched     map[string]time.Time
 	cargoLastTouched   map[string]time.Time
@@ -298,6 +299,7 @@ type Hub struct {
 	vending            *vending.Catalog
 	vendingStore       VendingStore
 	capsuleStore       CapsuleStore
+	kittenStore        KittenStore
 	capsuleDraw        func(int) (int, error)
 	vendingDraw        func(int) (int, error)
 	travelAccess       *travelaccess.Catalog
@@ -502,6 +504,7 @@ func (h *Hub) Register(
 			TimePlayedSeconds:   connection.Character.TimePlayedSeconds,
 
 			AllowanceLastPaidDay: connection.Character.AllowanceLastPaidDay,
+			Kitten:               connection.Character.Kitten,
 		}
 		welcome.Inventory = make([]protocol.InventoryItem, 0, len(connection.Inventory))
 		for _, item := range connection.Inventory {

@@ -1,0 +1,37 @@
+-- Shenmue Dreamcast portable cassette player variants and complete 28-tape catalog
+-- extracted from 1ST_READ.BIN (0x261470..0x262880) and DCBN/MAPINFO.BIN.
+INSERT INTO item_definitions (key, name, description, category, max_stack, usable)
+VALUES
+  ('cassette_player', 'Cassette Player', 'Ryo''s portable cassette player from his bedroom desk drawer.', 'key_item', 1, false),
+  ('cassette_player_black', 'Cassette Player (Black)', 'A sleek black portable cassette player won in the raffle.', 'collectible', 1, false),
+  ('cassette_player_red', 'Cassette Player (Red)', 'A red portable cassette player won in the raffle.', 'collectible', 1, false),
+  ('cassette_player_silver', 'Cassette Player (Silver)', 'A silver portable cassette player won in the raffle.', 'collectible', 1, false),
+  ('tape_gogo', 'GoGo', 'Cassette tape (GOGO) sold at Tomato Convenience Store.', 'cassette_tape', 1, false),
+  ('tape_feel_tired_song', 'Feel Tired Song', 'Cassette tape (F.T.SONG) sold at Tomato Convenience Store.', 'cassette_tape', 1, false),
+  ('tape_hip_de_hop', 'Hip De Hop', 'Cassette tape (HIP.DE.HOP) sold at Tomato Convenience Store.', 'cassette_tape', 1, false),
+  ('tape_like_a_feeling', 'Like a Feeling', 'Cassette tape (L.FEELING) sold at Tomato Convenience Store.', 'cassette_tape', 1, false),
+  ('tape_heart_beats', 'Heart Beats', 'Cassette tape (HEART.B) sold at Tomato Convenience Store.', 'cassette_tape', 1, false),
+  ('tape_flower_girl', 'Flower Girl', 'Cassette tape (FLOWERGIRL) sold at Tomato Convenience Store.', 'cassette_tape', 1, false),
+  ('tape_antiquity_tree', 'Antiquity Tree', 'Cassette tape (A.TREE) sold at Tomato Convenience Store.', 'cassette_tape', 1, false),
+  ('tape_dandy_old_man', 'Dandy Old Man', 'Cassette tape (D.OLD.MAN) sold at Tomato Convenience Store.', 'cassette_tape', 1, false),
+  ('tape_liquor', 'Liquor', 'Cassette tape (LIQUOR) sold at Tomato Convenience Store.', 'cassette_tape', 1, false),
+  ('tape_linda', 'Linda', 'Cassette tape (LINDA) sold at Tomato Convenience Store.', 'cassette_tape', 1, false),
+  ('tape_magical_sound_shower', 'Magical Sound Shower', 'OutRun cassette tape (M.S.SHOWER) won as a 3rd prize raffle reward.', 'cassette_tape', 1, false),
+  ('tape_hang_on', 'Hang On', 'Hang-On cassette tape (HANG ON) won as a 3rd prize raffle reward.', 'cassette_tape', 1, false),
+  ('tape_space_harrier', 'Space Harrier', 'Space Harrier cassette tape (S.HARRIER) won as a 3rd prize raffle reward.', 'cassette_tape', 1, false),
+  ('tape_final_take_off', 'Final Take Off', 'After Burner cassette tape (F.T.OFF) won as a 3rd prize raffle reward.', 'cassette_tape', 1, false),
+  ('tape_destiny', 'Destiny', 'Cassette tape (DESTINY) sold at Tomato Convenience Store.', 'cassette_tape', 1, false),
+  ('tape_boz_nov', 'Boz Nov', 'Cassette tape (BOZ NOV) sold at Tomato Convenience Store.', 'cassette_tape', 1, false),
+  ('tape_be_witch', 'Be-Witch', 'Cassette tape (BE-WITCH) sold at Tomato Convenience Store.', 'cassette_tape', 1, false),
+  ('tape_mjq', 'MJQ', 'Cassette tape (MJQ) sold at Tomato Convenience Store.', 'cassette_tape', 1, false),
+  ('tape_harbor_bar', 'Harbor Bar', 'Cassette tape (HARBOR BAR) sold at Tomato Convenience Store.', 'cassette_tape', 1, false),
+  ('tape_nana', 'NaNa', 'Cassette tape (NANA) sold at Tomato Convenience Store.', 'cassette_tape', 1, false),
+  ('tape_spider', 'Spider', 'Cassette tape (SPIDER) sold at Tomato Convenience Store.', 'cassette_tape', 1, false),
+  ('tape_glyfada', 'GLYFADA', 'Cassette tape (GLYFADA) sold at Tomato Convenience Store.', 'cassette_tape', 1, false),
+  ('tape_yada', 'Y.A.D.A.', 'Cassette tape (Y.A.D.A) sold at Tomato Convenience Store.', 'cassette_tape', 1, false),
+  ('tape_yokosuka_blues', 'Yokosuka Blues', 'Cassette tape (Y.BLUES) sold at Tomato Convenience Store.', 'cassette_tape', 1, false),
+  ('tape_strong', 'Strong', 'Cassette tape (STRONG) sold at Harbor Lounge.', 'cassette_tape', 1, false),
+  ('tape_harbor_beats', 'Harbor Beats', 'Cassette tape (HARBOR BTS) sold at Harbor Lounge.', 'cassette_tape', 1, false),
+  ('tape_shenmue', 'Shenmue', 'Cassette tape (SHENMUE) found on Ryo''s bedroom desk in the Hazuki Residence.', 'cassette_tape', 1, false),
+  ('tape_sha_hua', 'Sha Hua', 'Cassette tape (SHA HUA) found in Ryo''s bedroom in the Hazuki Residence.', 'cassette_tape', 1, false)
+ON CONFLICT (key) DO NOTHING;

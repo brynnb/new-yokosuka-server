@@ -243,6 +243,7 @@ func main() {
 	go world.Run(ctx, hub.BroadcastWorldState)
 	go hub.RunPersistence(ctx)
 	go hub.RunNPCSimulation(ctx)
+	go hub.RunCargoSimulation(ctx)
 	go npc.RunCheckpointPersistence(ctx, npcEngine, database, logger)
 
 	server := &http.Server{
