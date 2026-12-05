@@ -240,9 +240,9 @@
           },
           {
             "pickup": [
-              -4.0,
+              -4,
               0.6,
-              130.0
+              130
             ],
             "pickupLabel": "Warehouse No. 8 (Red Crate)",
             "dropMin": [
@@ -392,9 +392,9 @@
           },
           {
             "pickup": [
-              -4.0,
+              -4,
               0.6,
-              130.0
+              130
             ],
             "pickupLabel": "Warehouse No. 8 (Red Crate)",
             "dropMin": [
@@ -484,9 +484,9 @@
           0.7853981633974483
         ],
         "pickup": [
-          -56.0,
+          -56,
           0.6,
-          62.0
+          62
         ],
         "pickupLabel": "Warehouse No. 15",
         "dropMin": [
@@ -544,9 +544,9 @@
           0.7853981633974483
         ],
         "pickup": [
-          -56.0,
+          -56,
           0.6,
-          62.0
+          62
         ],
         "pickupLabel": "Warehouse No. 15",
         "dropMin": [
@@ -628,9 +628,9 @@
           0.7853981633974483
         ],
         "pickup": [
-          -42.0,
+          -42,
           0.6,
-          98.0
+          98
         ],
         "pickupLabel": "Warehouse No. 11",
         "dropMin": [
@@ -684,9 +684,9 @@
           0.7853981633974483
         ],
         "pickup": [
-          -42.0,
+          -42,
           0.6,
-          98.0
+          98
         ],
         "pickupLabel": "Warehouse No. 11",
         "dropMin": [
@@ -1154,6 +1154,37 @@
       "id": "s1.mfsy.cross-charge",
       "label": "Learn Cross Charge",
       "kind": "training"
+    },
+    {
+      "id": "s2.ar02.wong-chase.qte",
+      "label": "Catch Wong — chase through Worker's Pier",
+      "buttons": [
+        "Left",
+        "Right",
+        "A"
+      ],
+      "windowMs": 2500
+    },
+    {
+      "id": "s2.d2.wharf-chase.qte",
+      "label": "Dodge the Beverly Hills Wharf ambush",
+      "buttons": [
+        "Right",
+        "Down",
+        "B"
+      ],
+      "windowMs": 2500
+    },
+    {
+      "id": "s2.d3.yellow-head-rooftop.qte",
+      "label": "Yellow Head Rooftop — counter Dou Niu",
+      "buttons": [
+        "Up",
+        "A",
+        "B",
+        "A"
+      ],
+      "windowMs": 2500
     }
   ],
   "source": "Original winning button orders corroborated by https://www.digitpress.com/library/manuals/dreamcast/shenmue_guide.pdf. Two-second windows and restart on a missed input are authored adaptations."

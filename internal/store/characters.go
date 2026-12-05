@@ -12,7 +12,7 @@ import (
 
 const characterColumns = `
 	id, account_id, name, avatar_key, world_id, x, y, z, yaw,
-	experience, current_hp, max_hp, yen, last_login_at, time_played_seconds,
+	experience, current_hp, max_hp, yen, hkd, last_login_at, time_played_seconds,
 	location_updated_at, created_at, play_mode, mode_revision, opening_completed, story_time_ms,
 	COALESCE((SELECT revision FROM character_script_state WHERE character_id=characters.id),0)
 `
@@ -34,6 +34,7 @@ func scanCharacter(scanner interface{ Scan(...any) error }) (Character, error) {
 		&character.CurrentHP,
 		&character.MaxHP,
 		&character.Yen,
+		&character.HKD,
 		&lastLogin,
 		&character.TimePlayedSeconds,
 		&locationUpdated,

@@ -41,6 +41,16 @@ func init() {
 			}
 			return result
 		}
-		catalog = append(catalog, catalogEntry{name: strings.TrimPrefix(build().Slug, "story-s1-"), build: build})
+		catalog = append(catalog, catalogEntry{name: catalogNameForStorySlug(build().Slug), build: build})
 	}
+}
+
+func catalogNameForStorySlug(slug string) string {
+	if strings.HasPrefix(slug, "story-s1-") {
+		return strings.TrimPrefix(slug, "story-s1-")
+	}
+	if strings.HasPrefix(slug, "story-s2-") {
+		return strings.TrimPrefix(slug, "story-")
+	}
+	return slug
 }

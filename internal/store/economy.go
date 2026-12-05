@@ -186,6 +186,97 @@ func (s *Store) SpendYen(
 	return balance, tx.Commit()
 }
 
+func recordHKDEconomyEvent(
+	ctx context.Context,
+	tx *sql.Tx,
+	characterID int64,
+	eventKey,
+	kind string,
+	hkdDelta int64,
+	reason string,
+) error {
+	_, err := tx.ExecContext(ctx, `
+		INSERT INTO economy_events
+			(character_id, event_key, kind, item_key, quantity_delta, yen_delta, hkd_delta, reason)
+		VALUES ($1, NULLIF($2, ''), $3, NULL, 0, 0, $4, $5)`,
+		characterID,
+		eventKey,
+		kind,
+		hkdDelta,
+		reason,
+	)
+	if isUniqueViolation(err) {
+		return ErrDuplicateEvent
+	}
+	return err
+}
+
+func (s *Store) CreditHKD(
+	ctx context.Context,
+	characterID,
+	amount int64,
+	eventKey,
+	reason string,
+) (int64, error) {
+	if amount <= 0 {
+		return 0, errors.New("credit amount must be positive")
+	}
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return 0, err
+	}
+	defer tx.Rollback()
+	if err := recordHKDEconomyEvent(ctx, tx, characterID, eventKey, "hkd_credit", amount, reason); err != nil {
+		return 0, err
+	}
+	var balance int64
+	if err := tx.QueryRowContext(ctx, `
+		UPDATE characters SET hkd = hkd + $2, updated_at = now()
+		WHERE id = $1 AND deleted_at IS NULL
+		RETURNING hkd`,
+		characterID,
+		amount,
+	).Scan(&balance); err != nil {
+		return 0, err
+	}
+	return balance, tx.Commit()
+}
+
+func (s *Store) SpendHKD(
+	ctx context.Context,
+	characterID,
+	amount int64,
+	eventKey,
+	reason string,
+) (int64, error) {
+	if amount <= 0 {
+		return 0, errors.New("spend amount must be positive")
+	}
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return 0, err
+	}
+	defer tx.Rollback()
+	var balance int64
+	err = tx.QueryRowContext(ctx, `
+		UPDATE characters SET hkd = hkd - $2, updated_at = now()
+		WHERE id = $1 AND deleted_at IS NULL AND hkd >= $2
+		RETURNING hkd`,
+		characterID,
+		amount,
+	).Scan(&balance)
+	if errors.Is(err, sql.ErrNoRows) {
+		return 0, ErrInsufficient
+	}
+	if err != nil {
+		return 0, err
+	}
+	if err := recordHKDEconomyEvent(ctx, tx, characterID, eventKey, "hkd_spend", -amount, reason); err != nil {
+		return 0, err
+	}
+	return balance, tx.Commit()
+}
+
 func (s *Store) GrantItem(
 	ctx context.Context,
 	characterID int64,

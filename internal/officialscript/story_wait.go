@@ -9,11 +9,15 @@ import (
 	"github.com/brynnb/new-yokosuka-server/internal/store"
 )
 
+func isMenuWaitTransition(id string) bool {
+	return strings.HasPrefix(id, "s1.wait.") || strings.HasPrefix(id, "s2.wait.")
+}
+
 func init() {
 	for _, transition := range scriptcontent.StoryTimeTransitions() {
 		// Only menu waits are independently callable. Chapter clock transitions
 		// belong to their Yarn event and may share its slug after normalization.
-		if !strings.HasPrefix(transition.ID, "s1.wait.") {
+		if !isMenuWaitTransition(transition.ID) {
 			continue
 		}
 		catalog = append(catalog, catalogEntry{name: transition.ID, build: func() store.OfficialYarnImport {

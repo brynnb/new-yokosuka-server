@@ -177,6 +177,33 @@
         "practiced",
         "failure"
       ]
+    },
+    {
+      "id": "s2.d1.wude-jianmin.spar",
+      "label": "Wude Sparring — Master Jianmin",
+      "outcomes": [
+        "success",
+        "defeated",
+        "failure"
+      ]
+    },
+    {
+      "id": "s2.d2.wharf-ambush",
+      "label": "Beverly Hills Wharf — Heavens ambush",
+      "outcomes": [
+        "success",
+        "defeated",
+        "failure"
+      ]
+    },
+    {
+      "id": "s2.d3.yellow-head-rooftop",
+      "label": "Yellow Head Building Rooftop — Dou Niu's men",
+      "outcomes": [
+        "success",
+        "defeated",
+        "failure"
+      ]
     }
   ]
 }

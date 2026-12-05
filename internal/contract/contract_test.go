@@ -37,7 +37,7 @@ func TestBuildProducesAllSharedCatalogHashesAndReflectedFields(t *testing.T) {
 			t.Fatalf("contract %q hash = %q, want 16 hex chars", name, hash)
 		}
 	}
-	for _, field := range []string{"allowanceLastPaidDay", "storyFlags", "scriptStateRevision", "storyTimeMs"} {
+	for _, field := range []string{"allowanceLastPaidDay", "storyFlags", "scriptStateRevision", "storyTimeMs", "yen", "hkd"} {
 		if !slices.Contains(c.CharacterFields, field) {
 			t.Fatalf("CharacterFields missing %q", field)
 		}

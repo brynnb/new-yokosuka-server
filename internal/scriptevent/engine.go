@@ -156,11 +156,15 @@ func (engine *Engine) Start(
 	return engine.startCandidate(ctx, accountID, characterID, selector, facts, nil)
 }
 
+func isStoryScriptSlug(slug string) bool {
+	return strings.HasPrefix(slug, "story-s1-") || strings.HasPrefix(slug, "story-s2-")
+}
+
 func shouldPrefilterStoryEnter(record store.PublishedScriptEvent) bool {
 	if record.Trigger.Kind != "enter" {
 		return false
 	}
-	if !strings.HasPrefix(record.ScriptSlug, "story-s1-") {
+	if !isStoryScriptSlug(record.ScriptSlug) {
 		return false
 	}
 	return record.State.PlayMode != "story" || !record.State.OpeningCompleted
@@ -697,7 +701,7 @@ var queryNames = map[string]bool{
 	"game_minute":       true,
 	"native_value":      true,
 	"native_story_step": true,
-	"flag_set":          true, "progress_value": true, "has_item": true, "yen": true,
+	"flag_set":          true, "progress_value": true, "has_item": true, "yen": true, "hkd": true,
 	"actor_present": true, "in_scene": true, "game_hour": true,
 	"game_date_on_or_after": true,
 	"random_integer":        true,
@@ -711,7 +715,7 @@ var durableCommands = map[string]bool{
 	"record_game_minute": true,
 	"set_native_value":   true,
 	"set_flag":           true, "clear_flag": true, "set_progress": true, "increment_progress": true,
-	"give_item": true, "remove_item": true, "grant_yen": true, "spend_yen": true,
+	"give_item": true, "remove_item": true, "grant_yen": true, "spend_yen": true, "grant_hkd": true, "spend_hkd": true,
 }
 
 var externalCommands = map[string]bool{

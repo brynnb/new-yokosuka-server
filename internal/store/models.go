@@ -34,6 +34,7 @@ type Character struct {
 	CurrentHP           int             `json:"currentHp"`
 	MaxHP               int             `json:"maxHp"`
 	Yen                 int64           `json:"yen"`
+	HKD                 int64           `json:"hkd"`
 	LastLoginAt         *time.Time      `json:"lastLoginAt,omitempty"`
 	TimePlayedSeconds   int64           `json:"timePlayedSeconds"`
 	LocationUpdatedAt   *time.Time      `json:"locationUpdatedAt,omitempty"`
