@@ -3,6 +3,7 @@ package scriptevent
 import (
 	_ "embed"
 	"encoding/json"
+	"errors"
 	"regexp"
 	"strings"
 
@@ -12,7 +13,11 @@ import (
 //go:embed story_actor_presence.json
 var storyActorPresenceSource []byte
 
-var storyActorPresenceRules = func() map[string][]string {
+func isStoryFlagKey(flag string) bool {
+	return strings.HasPrefix(flag, "story.s1.") || strings.HasPrefix(flag, "story.s2.")
+}
+
+func parseStoryActorPresence(data []byte) (map[string][]string, error) {
 	var catalog struct {
 		Schema string `json:"schema"`
 		Rules  []struct {
@@ -24,34 +29,42 @@ var storyActorPresenceRules = func() map[string][]string {
 			} `json:"replacedWhen"`
 		} `json:"rules"`
 	}
-	if err := json.Unmarshal(storyActorPresenceSource, &catalog); err != nil || catalog.Schema != "new-yokosuka-story-actor-presence-v1" {
-		panic("invalid Story actor presence catalog")
+	if err := json.Unmarshal(data, &catalog); err != nil || catalog.Schema != "new-yokosuka-story-actor-presence-v1" {
+		return nil, errors.New("invalid Story actor presence catalog")
 	}
 	result := map[string][]string{}
 	actorCode := regexp.MustCompile(`^[A-Z0-9_]{4}$`)
 	for _, rule := range catalog.Rules {
 		_, duplicate := result[rule.ActorCode]
 		if !actorCode.MatchString(rule.ActorCode) || duplicate || (len(rule.ExcludedFlags) == 0 && rule.ReplacedWhen == nil) {
-			panic("invalid Story actor presence rule")
+			return nil, errors.New("invalid Story actor presence rule")
 		}
 		for _, flag := range rule.ExcludedFlags {
-			if !strings.HasPrefix(flag, "story.s1.") {
-				panic("invalid Story actor presence flag")
+			if !isStoryFlagKey(flag) {
+				return nil, errors.New("invalid Story actor presence flag")
 			}
 		}
 		if rule.ReplacedWhen != nil {
 			if len(rule.ReplacedWhen.RequiredFlags) == 0 || rule.ReplacedWhen.ExcludedFlags == nil {
-				panic("invalid Story actor replacement")
+				return nil, errors.New("invalid Story actor replacement")
 			}
 			for _, flag := range append(rule.ReplacedWhen.RequiredFlags, rule.ReplacedWhen.ExcludedFlags...) {
-				if !strings.HasPrefix(flag, "story.s1.") {
-					panic("invalid Story actor replacement flag")
+				if !isStoryFlagKey(flag) {
+					return nil, errors.New("invalid Story actor replacement flag")
 				}
 			}
 		}
 		// Replacement changes only the client's visual placement. The logical
 		// actor remains available to the server for talk and event validation.
 		result[rule.ActorCode] = rule.ExcludedFlags
+	}
+	return result, nil
+}
+
+var storyActorPresenceRules = func() map[string][]string {
+	result, err := parseStoryActorPresence(storyActorPresenceSource)
+	if err != nil {
+		panic(err.Error())
 	}
 	return result
 }()

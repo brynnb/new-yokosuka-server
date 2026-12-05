@@ -2922,8 +2922,8 @@
   {
     "Slug": "story-s1-closing-credits",
     "Title": "Closing credits",
-    "Description": "Disc 3's executable selects STAFF_S and RIM004. The earned ship departure is already saved when the roll starts. Completion or explicit skip records the credits independently and returns control on deck.",
-    "Summary": "The original English closing credits follow Ryo's voyage to Hong Kong.",
+    "Description": "Disc 3's executable selects STAFF_S and RIM004. The earned ship departure is already saved when the roll starts. Completion or explicit skip atomically commits closing-credits completion, advances the personal Story date monotonically to Hong Kong arrival, and travels to the S2 opening arrival stage (s2ar01). Escape or cancellation leaves the player on s1-voyage without setting the flag.",
+    "Summary": "The original English closing credits follow Ryo's voyage to Hong Kong and hand off to Shenmue II's opening arrival stage.",
     "NativeSources": [
       {
         "role": "original-staff-roll",
@@ -2941,7 +2941,7 @@
         "sha256": "b462a368b2761709768d06e748a55bec515fec75b7b52f49c48d3e570f4fe2ff"
       }
     ],
-    "SourceText": "title: Start\ntags: adaptation story disc3 MEND AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.departure.completed\") || flag_set(\"story.s1.closing-credits.completed\") || !actor_in_bounds(\"AKIR\", \"s1.voyage.closing-credits\")>>\n    <<pass_trigger>>\n<<endif>>\n<<start_activity \"s1.voyage.closing-credits.scene\">>\n<<set_flag \"story.s1.closing-credits.completed\">>\n<<complete>>\n===\n",
+    "SourceText": "title: Start\ntags: adaptation story disc3 MEND AKIR\n---\n<<if play_mode() != \"story\" || !opening_completed() || !flag_set(\"story.s1.departure.completed\") || flag_set(\"story.s1.closing-credits.completed\") || !actor_in_bounds(\"AKIR\", \"s1.voyage.closing-credits\")>>\n    <<pass_trigger>>\n<<endif>>\n<<start_activity \"s1.voyage.closing-credits.scene\">>\n<<advance_story_time \"s2.opening.hong-kong-arrival\">>\n<<travel_story \"s2.opening.arrival-stage\">>\n<<set_flag \"story.s1.closing-credits.completed\">>\n<<complete>>\n===\n",
     "Triggers": [
       {
         "nodeId": "Start",
@@ -2958,6 +2958,7 @@
           "playMode": "story",
           "openingCompleted": true,
           "scene": "MEND",
+          "gameDate": "1986-12-28",
           "gameHour": 10,
           "flags": {
             "story.s1.departure.completed": true

@@ -8,7 +8,7 @@ import (
 
 func TestJSONFieldNamesReflectsCharacterProfileAndWelcome(t *testing.T) {
 	characterFields := JSONFieldNames(reflect.TypeOf(CharacterProfile{}))
-	for _, want := range []string{"allowanceLastPaidDay", "storyFlags", "scriptStateRevision", "storyTimeMs", "playMode"} {
+	for _, want := range []string{"allowanceLastPaidDay", "storyFlags", "scriptStateRevision", "storyTimeMs", "playMode", "yen", "hkd"} {
 		if !slices.Contains(characterFields, want) {
 			t.Fatalf("CharacterProfile JSONFieldNames missing %q: %v", want, characterFields)
 		}

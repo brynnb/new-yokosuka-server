@@ -499,6 +499,7 @@ func (h *Hub) Register(
 			CurrentHP:           connection.Character.CurrentHP,
 			MaxHP:               connection.Character.MaxHP,
 			Yen:                 connection.Character.Yen,
+			HKD:                 connection.Character.HKD,
 			TimePlayedSeconds:   connection.Character.TimePlayedSeconds,
 
 			AllowanceLastPaidDay: connection.Character.AllowanceLastPaidDay,

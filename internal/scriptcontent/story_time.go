@@ -22,6 +22,8 @@ type StoryTimeTransition struct {
 	Hour    int    `json:"hour"`
 	Minute  int    `json:"minute"`
 	NextDay bool   `json:"nextDay"`
+	AddDays int    `json:"addDays,omitempty"`
+	MinDate string `json:"minDate,omitempty"`
 }
 
 func StoryTimeTransitions() []StoryTimeTransition {
@@ -34,19 +36,43 @@ func StoryTimeTransitions() []StoryTimeTransition {
 	return catalog.Transitions
 }
 
+func resolveStoryTimeTransition(entry StoryTimeTransition, current time.Time) (time.Time, error) {
+	current = current.UTC()
+	if entry.Hour < 0 || entry.Hour > 23 || entry.Minute < 0 || entry.Minute > 59 || entry.AddDays < 0 {
+		return time.Time{}, fmt.Errorf("invalid Story time transition %q", entry.ID)
+	}
+	days := entry.AddDays
+	if entry.NextDay && days == 0 {
+		days = 1
+	}
+	target := time.Date(current.Year(), current.Month(), current.Day(), entry.Hour, entry.Minute, 0, 0, time.UTC).AddDate(0, 0, days)
+	if entry.MinDate != "" {
+		minDate, err := time.Parse("2006-01-02", entry.MinDate)
+		if err != nil {
+			return time.Time{}, fmt.Errorf("invalid minDate for Story time transition %q: %w", entry.ID, err)
+		}
+		minTarget := time.Date(minDate.Year(), minDate.Month(), minDate.Day(), entry.Hour, entry.Minute, 0, 0, time.UTC)
+		if minTarget.After(target) {
+			target = minTarget
+		}
+		// Never rewind a late save that is already on or after minDate.
+		if !target.After(current) {
+			target = target.AddDate(0, 0, 1)
+		}
+		return target, nil
+	}
+	if !target.After(current) {
+		return time.Time{}, fmt.Errorf("waiting target %s has already passed", entry.ID)
+	}
+	return target, nil
+}
+
 func ResolveStoryTimeTransition(id string, current time.Time) (time.Time, error) {
 	for _, entry := range StoryTimeTransitions() {
 		if entry.ID != id {
 			continue
 		}
-		target := time.Date(current.Year(), current.Month(), current.Day(), entry.Hour, entry.Minute, 0, 0, time.UTC)
-		if entry.NextDay {
-			target = target.AddDate(0, 0, 1)
-		}
-		if !target.After(current) {
-			return time.Time{}, fmt.Errorf("waiting target %s has already passed", id)
-		}
-		return target, nil
+		return resolveStoryTimeTransition(entry, current)
 	}
 	return time.Time{}, fmt.Errorf("unknown Story time transition %q", id)
 }

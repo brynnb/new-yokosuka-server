@@ -19,11 +19,18 @@ import (
 
 const ScriptEventLeaseDuration = 5 * time.Minute
 
-// The ship's staff roll has no intermediate controller responses during its
-// 16,040 ticks at 30 Hz. Allow its playback plus the usual load/response grace.
+// Long uninterrupted sequences (such as closing credits and the S2 opening
+// voyage) have no intermediate controller responses. Allow their natural
+// playback plus the usual load/response grace.
+var extendedScriptEventLeases = map[string]time.Duration{
+	"story-s1-closing-credits": 9*time.Minute + ScriptEventLeaseDuration,
+	"story-s2-closing-credits": 9*time.Minute + ScriptEventLeaseDuration,
+	"story-s2-opening":         9*time.Minute + ScriptEventLeaseDuration,
+}
+
 func initialScriptEventLease(slug string) time.Duration {
-	if slug == "story-s1-closing-credits" {
-		return 9*time.Minute + ScriptEventLeaseDuration
+	if lease, ok := extendedScriptEventLeases[slug]; ok {
+		return lease
 	}
 	return ScriptEventLeaseDuration
 }
@@ -52,6 +59,7 @@ type CharacterScriptState struct {
 	Revision         int64                           `json:"revision"`
 	Scene            string                          `json:"scene"`
 	Yen              int64                           `json:"yen"`
+	HKD              int64                           `json:"hkd"`
 	Flags            map[string]bool                 `json:"flags"`
 	Progress         map[string]float64              `json:"progress"`
 	Inventory        map[string]int                  `json:"inventory"`
@@ -182,10 +190,10 @@ func (s *Store) StartPublishedScriptEventExcluding(
 	var mode string
 	var modeRevision int64
 	if err := tx.QueryRowContext(ctx, `
-		SELECT character.world_id, character.yen, character.play_mode, character.mode_revision, character.opening_completed
+		SELECT character.world_id, character.yen, character.hkd, character.play_mode, character.mode_revision, character.opening_completed
 		FROM characters character
 		WHERE character.id=$1 AND character.account_id=$2 AND character.deleted_at IS NULL
-		FOR UPDATE`, characterID, accountID).Scan(&state.Scene, &state.Yen, &mode, &modeRevision, &state.OpeningCompleted); errors.Is(err, sql.ErrNoRows) {
+		FOR UPDATE`, characterID, accountID).Scan(&state.Scene, &state.Yen, &state.HKD, &mode, &modeRevision, &state.OpeningCompleted); errors.Is(err, sql.ErrNoRows) {
 		return PublishedScriptEvent{}, ErrNotFound
 	} else if err != nil {
 		return PublishedScriptEvent{}, err
@@ -641,6 +649,33 @@ func applyScriptEffect(ctx context.Context, tx *sql.Tx, characterID, runID int64
 			return err
 		}
 		return recordEconomyEvent(ctx, tx, characterID, effectEventKey(runID, effect.Sequence), kind, "", 0, delta, reason)
+	case "grant_hkd", "spend_hkd":
+		if len(effect.Arguments) != 2 {
+			return errors.New("expected amount and reason")
+		}
+		amount, err := integerArgument(argument, 0)
+		if err != nil || amount <= 0 {
+			return errors.New("hkd amount must be a positive integer")
+		}
+		reason, err := argument(1, "string")
+		if err != nil || strings.TrimSpace(reason) == "" {
+			return errors.New("hkd reason is required")
+		}
+		delta := amount
+		kind := "hkd_credit"
+		if effect.Name == "spend_hkd" {
+			delta, kind = -amount, "hkd_spend"
+		}
+		var balance int64
+		err = tx.QueryRowContext(ctx, `UPDATE characters SET hkd=hkd+$2,updated_at=now()
+			WHERE id=$1 AND deleted_at IS NULL AND hkd+$2 >= 0 RETURNING hkd`, characterID, delta).Scan(&balance)
+		if errors.Is(err, sql.ErrNoRows) {
+			return ErrInsufficient
+		}
+		if err != nil {
+			return err
+		}
+		return recordHKDEconomyEvent(ctx, tx, characterID, effectEventKey(runID, effect.Sequence), kind, delta, reason)
 	case "give_item", "remove_item":
 		if len(effect.Arguments) != 2 {
 			return errors.New("expected item and quantity")

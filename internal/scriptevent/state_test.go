@@ -169,6 +169,93 @@ func TestEventIntegerRejectsValuesYarnCannotRepresentExactly(t *testing.T) {
 	}
 }
 
+func TestStoryActorPresenceAllowsS1AndS2Prefixes(t *testing.T) {
+	valid := []byte(`{
+		"schema": "new-yokosuka-story-actor-presence-v1",
+		"rules": [
+			{"actorCode": "TOM_", "excludedFlags": ["story.s1.tom-farewell.completed"]},
+			{"actorCode": "JOY_", "excludedFlags": ["story.s2.aberdeen-intro.completed"], "replacedWhen": {"requiredFlags": ["story.s2.opening.completed"], "excludedFlags": ["story.s2.joy-departed"]}}
+		]
+	}`)
+	rules, err := parseStoryActorPresence(valid)
+	if err != nil {
+		t.Fatalf("parseStoryActorPresence failed for S1/S2 rules: %v", err)
+	}
+	if len(rules["JOY_"]) != 1 || rules["JOY_"][0] != "story.s2.aberdeen-intro.completed" {
+		t.Fatalf("unexpected JOY_ rule: %#v", rules["JOY_"])
+	}
+
+	invalid := []byte(`{
+		"schema": "new-yokosuka-story-actor-presence-v1",
+		"rules": [
+			{"actorCode": "JOY_", "excludedFlags": ["story.s3.invalid.flag"]}
+		]
+	}`)
+	if _, err := parseStoryActorPresence(invalid); err == nil {
+		t.Fatal("expected non-S1/S2 actor presence flag to be rejected")
+	}
+}
+
+func TestEventStateHKDIsIsolatedFromYen(t *testing.T) {
+	state := eventState{CharacterScriptState: store.CharacterScriptState{
+		PlayMode:         store.StoryMode,
+		OpeningCompleted: true,
+		Yen:              22836,
+		HKD:              100,
+	}}
+
+	hkdVal, err := state.resolveQuery(scriptruntime.Event{Name: "hkd"})
+	if err != nil || hkdVal.Type != "number" || hkdVal.Value != "100" {
+		t.Fatalf("hkd query = %+v, err=%v", hkdVal, err)
+	}
+
+	grant := scriptruntime.Event{
+		Type: "command", Name: "grant_hkd", Sequence: 1,
+		Arguments: []scriptcontent.CompiledArgument{
+			staticEventArgument("number", "500"),
+			staticEventArgument("string", "hong kong exchange"),
+		},
+	}
+	if err := state.stage(grant); err != nil {
+		t.Fatalf("grant_hkd failed: %v", err)
+	}
+	if state.HKD != 600 || state.Yen != 22836 {
+		t.Fatalf("after grant_hkd: HKD=%d Yen=%d, want HKD=600 Yen=22836", state.HKD, state.Yen)
+	}
+
+	spend := scriptruntime.Event{
+		Type: "command", Name: "spend_hkd", Sequence: 2,
+		Arguments: []scriptcontent.CompiledArgument{
+			staticEventArgument("number", "250"),
+			staticEventArgument("string", "guest house"),
+		},
+	}
+	if err := state.stage(spend); err != nil {
+		t.Fatalf("spend_hkd failed: %v", err)
+	}
+	if state.HKD != 350 || state.Yen != 22836 {
+		t.Fatalf("after spend_hkd: HKD=%d Yen=%d, want HKD=350 Yen=22836", state.HKD, state.Yen)
+	}
+
+	overspend := scriptruntime.Event{
+		Type: "command", Name: "spend_hkd", Sequence: 3,
+		Arguments: []scriptcontent.CompiledArgument{
+			staticEventArgument("number", "500"),
+			staticEventArgument("string", "too expensive"),
+		},
+	}
+	if err := state.stage(overspend); err != store.ErrInsufficient {
+		t.Fatalf("overspend err = %v, want ErrInsufficient", err)
+	}
+	if state.HKD != 350 || state.Yen != 22836 {
+		t.Fatalf("after failed spend_hkd: HKD=%d Yen=%d", state.HKD, state.Yen)
+	}
+
+	if err := ValidatePreviewFixture(PreviewFixture{Yen: 2000, HKD: -1}); err == nil {
+		t.Fatal("expected negative preview HKD to be rejected")
+	}
+}
+
 func staticEventArgument(kind, value string) scriptcontent.CompiledArgument {
 	return scriptcontent.CompiledArgument{Type: kind, IsStatic: true, Value: &value}
 }

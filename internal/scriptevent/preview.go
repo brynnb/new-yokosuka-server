@@ -19,6 +19,7 @@ type PreviewFixture struct {
 	NativeDialogue   *dialoguestate.Snapshot       `json:"nativeDialogue,omitempty"`
 	Scene            string                        `json:"scene"`
 	Yen              int64                         `json:"yen"`
+	HKD              int64                         `json:"hkd,omitempty"`
 	Flags            map[string]bool               `json:"flags"`
 	Progress         map[string]float64            `json:"progress"`
 	Inventory        map[string]int                `json:"inventory"`
@@ -93,7 +94,7 @@ func (runner *PreviewRunner) Preview(ctx context.Context, request PreviewRequest
 	state := eventState{
 		CharacterScriptState: cloneState(store.CharacterScriptState{
 			PlayMode: fixture.PlayMode, OpeningCompleted: fixture.OpeningCompleted,
-			Scene: fixture.Scene, Yen: fixture.Yen,
+			Scene: fixture.Scene, Yen: fixture.Yen, HKD: fixture.HKD,
 			Flags: cloneMap(fixture.Flags), Progress: cloneMap(fixture.Progress),
 			Inventory:      cloneMap(fixture.Inventory),
 			NativeDialogue: fixture.NativeDialogue,

@@ -117,6 +117,8 @@ func (state *eventState) resolveQuery(event scriptruntime.Event) (scriptruntime.
 		return boolValue(int64(state.Inventory[item]) >= quantity), nil
 	case "yen":
 		return numberValue(float64(state.Yen)), nil
+	case "hkd":
+		return numberValue(float64(state.HKD)), nil
 	case "actor_present":
 		actor, err := stringArgument(0)
 		if err != nil {
@@ -374,6 +376,22 @@ func (state *eventState) stage(event scriptruntime.Event) error {
 				return errors.New("yen balance would overflow")
 			}
 			state.Yen += amount
+		}
+	case "grant_hkd", "spend_hkd":
+		amount, err := eventInteger(event, 0)
+		if err != nil || amount <= 0 {
+			return errors.New("hkd amount must be a positive integer")
+		}
+		if event.Name == "spend_hkd" {
+			if state.HKD < amount {
+				return store.ErrInsufficient
+			}
+			state.HKD -= amount
+		} else {
+			if amount > math.MaxInt64-state.HKD {
+				return errors.New("hkd balance would overflow")
+			}
+			state.HKD += amount
 		}
 	case "give_item", "remove_item":
 		item, err := stringArgument(0)

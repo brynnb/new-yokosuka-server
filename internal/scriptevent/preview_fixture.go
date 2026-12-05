@@ -39,6 +39,9 @@ func ValidatePreviewFixture(fixture PreviewFixture) error {
 	if fixture.Yen < 0 {
 		return errors.New("preview yen cannot be negative")
 	}
+	if fixture.HKD < 0 {
+		return errors.New("preview hkd cannot be negative")
+	}
 	if fixture.GameHour != nil && (!previewFinite(*fixture.GameHour) || *fixture.GameHour < 0 || *fixture.GameHour >= 24) {
 		return errors.New("preview game hour must be from 0 up to, but not including, 24")
 	}

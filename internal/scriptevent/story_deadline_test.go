@@ -161,7 +161,7 @@ func TestClosingCreditsRequireSavedDepartureOnShip(t *testing.T) {
 		t.Fatal(err)
 	}
 	const done = "story.s1.closing-credits.completed"
-	for _, scenario := range []string{"dock", "unearned", "free-roam", "seen", "cancel", "finish"} {
+	for _, scenario := range []string{"dock", "unearned", "free-roam", "seen", "cancel", "finish", "finish-late-save"} {
 		t.Run(scenario, func(t *testing.T) {
 			state := store.CharacterScriptState{PlayMode: store.StoryMode, OpeningCompleted: true, Flags: map[string]bool{
 				"story.s1.departure.completed": scenario != "unearned", done: scenario == "seen",
@@ -178,12 +178,24 @@ func TestClosingCreditsRequireSavedDepartureOnShip(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			facts := WorldFacts{ActorBounds: AuthoritativeActorBounds(world, "MEND", "AKIR", .742, 6.278, 31.292, 0)}
+			date := CalendarDate{Year: 1986, Month: 12, Day: 28}
+			hour := 10.0
+			wantClock := "1987-02-23T10:00:00Z"
+			if scenario == "finish-late-save" {
+				date = CalendarDate{Year: 1987, Month: 3, Day: 10}
+				hour = 14.0
+				wantClock = "1987-03-11T10:00:00Z"
+			}
+			facts := WorldFacts{
+				GameDate:    &date,
+				GameHour:    &hour,
+				ActorBounds: AuthoritativeActorBounds(world, "MEND", "AKIR", .742, 6.278, 31.292, 0),
+			}
 			y, err := engine.Start(ctx, 1, 2, scriptcontent.TriggerSelector{Kind: "enter", Area: "MEND"}, facts)
 			if err != nil {
 				t.Fatal(err)
 			}
-			if scenario != "finish" && scenario != "cancel" {
+			if scenario != "finish" && scenario != "finish-late-save" && scenario != "cancel" {
 				if y.RuntimeEvent.Type != "declined" {
 					t.Fatalf("unexpected admission: %+v", y)
 				}
@@ -205,8 +217,18 @@ func TestClosingCreditsRequireSavedDepartureOnShip(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if y.RuntimeEvent.Type != "complete" || len(repo.completed) != 1 || repo.completed[0].Name != "set_flag" || *repo.completed[0].Arguments[0].Value != done {
+			if y.RuntimeEvent.Type != "complete" || len(repo.completed) != 3 {
 				t.Fatalf("unexpected credits settlement: %+v", repo.completed)
+			}
+			got := map[string]string{}
+			for _, effect := range repo.completed {
+				got[effect.Name] = *effect.Arguments[0].Value
+			}
+			if got["set_flag"] != done || got["set_story_clock"] != wantClock || got["travel_story"] != "s2.opening.arrival-stage" {
+				t.Fatalf("unexpected credits effects: %v (want clock=%s)", got, wantClock)
+			}
+			if y.State == nil || y.State.Destination == nil || y.State.Destination.WorldID != "s2ar01" {
+				t.Fatalf("expected atomic handoff to s2ar01, got state=%+v", y.State)
 			}
 		})
 	}
