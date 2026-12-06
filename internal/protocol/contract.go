@@ -74,19 +74,31 @@ func JSONFieldNames(t reflect.Type) []string {
 	return names
 }
 
+// buildRevisionOverride and buildModifiedOverride can be injected via -ldflags
+// when building inside containers whose build context excludes .git.
+var (
+	buildRevisionOverride string
+	buildModifiedOverride string
+)
+
 // BuildVCSInfo reads the VCS revision and dirty bit automatically stamped into
 // Go binaries by `go build`.
 func BuildVCSInfo() (revision string, modified bool) {
 	info, ok := debug.ReadBuildInfo()
-	if !ok {
-		return "", false
+	if ok {
+		for _, setting := range info.Settings {
+			switch setting.Key {
+			case "vcs.revision":
+				revision = setting.Value
+			case "vcs.modified":
+				modified = setting.Value == "true"
+			}
+		}
 	}
-	for _, setting := range info.Settings {
-		switch setting.Key {
-		case "vcs.revision":
-			revision = setting.Value
-		case "vcs.modified":
-			modified = setting.Value == "true"
+	if revision == "" && buildRevisionOverride != "" {
+		revision = buildRevisionOverride
+		if buildModifiedOverride == "true" {
+			modified = true
 		}
 	}
 	return revision, modified

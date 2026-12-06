@@ -14,7 +14,11 @@ services:
       - postgres-data:/var/lib/postgresql/data
 
   server:
-    build: .
+    build:
+      context: .
+      args:
+        GIT_REVISION: "${GIT_REVISION:-}"
+        GIT_MODIFIED: "${GIT_MODIFIED:-false}"
     init: true
     depends_on:
       database:

@@ -5,8 +5,10 @@ FROM golang:1.24.2-alpine AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
+ARG GIT_REVISION=""
+ARG GIT_MODIFIED="false"
 COPY . .
-RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" \
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X github.com/brynnb/new-yokosuka-server/internal/protocol.buildRevisionOverride=${GIT_REVISION} -X github.com/brynnb/new-yokosuka-server/internal/protocol.buildModifiedOverride=${GIT_MODIFIED}" \
     -o /out/new-yokosuka-server ./cmd/server
 
 FROM alpine:3.22
