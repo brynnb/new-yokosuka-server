@@ -122,10 +122,11 @@ func (h *Hub) stepCargoPhysicsLocked(
 		h.cargoCarriedBy = make(map[string]string)
 	}
 
-	// Collect worlds that currently have at least one connected player.
+	// Collect worlds that currently have at least one connected player,
+	// skipping worlds actively simulated by the Rapier Lightyear worker.
 	recipientsByWorld := make(map[string][]*Client)
 	for worldID, room := range h.rooms {
-		if len(room) == 0 {
+		if len(room) == 0 || h.hasActiveLightyearWorker(worldID) {
 			continue
 		}
 		recipients := make([]*Client, 0, len(room))

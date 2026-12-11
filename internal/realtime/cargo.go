@@ -128,6 +128,9 @@ func (h *Hub) scheduleCargoAutoRight(id string, untouchedSince time.Time) {
 		if !changed {
 			return
 		}
+		if h.physicsWorker != nil && h.physicsWorker.Ready() && isLightyearPhysicsWorld(state.WorldID) {
+			h.physicsWorker.UpsertCrate(state.WorldID, state, true)
+		}
 		h.sendMany(recipients, protocol.CargoStateEvent{
 			Header: protocol.NewHeader(protocol.TypeCargoState),
 			Cargo:  state,
@@ -186,6 +189,9 @@ func (h *Hub) scheduleCargoCleanup(id string, lastTouched time.Time) {
 		h.mu.Unlock()
 		if !removed {
 			return
+		}
+		if h.physicsWorker != nil && h.physicsWorker.Ready() && isLightyearPhysicsWorld(worldID) {
+			h.physicsWorker.RemoveCrate(worldID, id)
 		}
 		h.sendMany(recipients, protocol.CargoRemoved{
 			Header:  protocol.NewHeader(protocol.TypeCargoRemoved),
@@ -266,6 +272,9 @@ func (h *Hub) scheduleCargoReplenishment(
 		h.mu.Unlock()
 		if !spawned {
 			return
+		}
+		if h.physicsWorker != nil && h.physicsWorker.Ready() && isLightyearPhysicsWorld(replacement.WorldID) {
+			h.physicsWorker.UpsertCrate(replacement.WorldID, replacement, true)
 		}
 		h.sendMany(recipients, protocol.CargoStateEvent{
 			Header: protocol.NewHeader(protocol.TypeCargoState),

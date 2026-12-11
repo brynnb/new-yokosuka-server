@@ -306,6 +306,8 @@ type Hub struct {
 	scriptEvents       ScriptEventEngine
 	nativeAreaForWorld map[string]string
 	serverContract     *protocol.ServerContract
+	physicsWorker      *PhysicsWorker
+	lightyearTicks     map[string]int
 }
 
 type ConnectionMetadata struct {
@@ -843,6 +845,7 @@ func (h *Hub) HandlePresence(client *Client, message protocol.Presence) bool {
 		}
 		h.releaseForkliftLocked(client.id, previous.state.VehicleID)
 	}
+	var enteredForklift *protocol.ForkliftState
 	if vehicleID != nil {
 		if !hadPrevious ||
 			previous.state.VehicleID == nil ||
@@ -852,21 +855,27 @@ func (h *Hub) HandlePresence(client *Client, message protocol.Presence) bool {
 		h.forkliftOwners[*vehicleID] = client.id
 		forklift := h.forklifts[*vehicleID]
 		forklift.ID = *vehicleID
-		forklift.X = message.X
-		forklift.Y = message.Y
-		forklift.Z = message.Z
-		forklift.Yaw = message.Yaw
-		forklift.QX = vehicleOrientation[0]
-		forklift.QY = vehicleOrientation[1]
-		forklift.QZ = vehicleOrientation[2]
-		forklift.QW = vehicleOrientation[3]
-		forklift.Lift = message.VehicleLift
-		forklift.Steering = message.VehicleSteering
-		forklift.WheelRoll = message.VehicleWheelRoll
+		if !h.hasActiveLightyearWorker(message.WorldID) {
+			forklift.X = message.X
+			forklift.Y = message.Y
+			forklift.Z = message.Z
+			forklift.Yaw = message.Yaw
+			forklift.QX = vehicleOrientation[0]
+			forklift.QY = vehicleOrientation[1]
+			forklift.QZ = vehicleOrientation[2]
+			forklift.QW = vehicleOrientation[3]
+			forklift.Lift = message.VehicleLift
+			forklift.Steering = message.VehicleSteering
+			forklift.WheelRoll = message.VehicleWheelRoll
+		}
 		forklift.OwnerID = client.id
 		forklift.ExpiresAtMs = 0
 		forklift.UpdatedAtMs = now.UnixMilli()
 		h.forklifts[*vehicleID] = forklift
+		if enteredForkliftID != "" {
+			flCopy := forklift
+			enteredForklift = &flCopy
+		}
 	}
 	firstConnectionPresence := !client.announcedInitialEntry
 	client.announcedInitialEntry = true
@@ -986,6 +995,9 @@ func (h *Hub) HandlePresence(client *Client, message protocol.Presence) bool {
 	}
 
 	if releasedForklift != nil {
+		if h.physicsWorker != nil && h.physicsWorker.Ready() {
+			h.physicsWorker.UpsertForklift(releasedForklift.WorldID, *releasedForklift, false)
+		}
 		forkliftRecipients := recipients
 		if roomChanged {
 			forkliftRecipients = oldRecipients
@@ -1005,6 +1017,15 @@ func (h *Hub) HandlePresence(client *Client, message protocol.Presence) bool {
 				releasedForklift.ExpiresAtMs,
 			)
 		}
+	}
+	if roomChanged {
+		h.syncPhysicsWorld(previous.state.WorldID)
+	}
+	if !hadPrevious || roomChanged {
+		h.syncPhysicsWorld(message.WorldID)
+	}
+	if enteredForklift != nil && h.physicsWorker != nil && h.physicsWorker.Ready() {
+		h.physicsWorker.UpsertForklift(enteredForklift.WorldID, *enteredForklift, false)
 	}
 	if roomChanged {
 		h.sendMany(oldRecipients, protocol.PlayerLeft{
@@ -1164,17 +1185,24 @@ func (h *Hub) leaveWorld(client *Client, preserveArrival bool) bool {
 		})
 	}
 	if replacement != nil {
+		if h.physicsWorker != nil && h.physicsWorker.Ready() {
+			h.physicsWorker.UpsertForklift(replacement.WorldID, *replacement, true)
+		}
 		h.sendMany(recipients, protocol.ForkliftStateEvent{
 			Header:   protocol.NewHeader(protocol.TypeForkliftState),
 			Forklift: *replacement,
 		})
 	}
 	if removedForkliftID != "" {
+		if h.physicsWorker != nil && h.physicsWorker.Ready() {
+			h.physicsWorker.RemoveForklift(previous.state.WorldID, removedForkliftID)
+		}
 		h.sendMany(recipients, protocol.ForkliftRemoved{
 			Header:     protocol.NewHeader(protocol.TypeForkliftRemoved),
 			ForkliftID: removedForkliftID,
 		})
 	}
+	h.syncPhysicsWorld(previous.state.WorldID)
 	for _, cargo := range releasedCargo {
 		h.sendMany(recipients, protocol.CargoStateEvent{
 			Header: protocol.NewHeader(protocol.TypeCargoState),

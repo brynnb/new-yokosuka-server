@@ -85,6 +85,10 @@ func (h *Hub) BeginDelivery(account, character, run int64, token string, d scrip
 	recipients := h.roomRecipientsLocked(d.WorldID, "")
 	view := s.view(now)
 	h.mu.Unlock()
+	if h.physicsWorker != nil && h.physicsWorker.Ready() && isLightyearPhysicsWorld(d.WorldID) {
+		h.physicsWorker.UpsertForklift(d.WorldID, v, true)
+		h.physicsWorker.UpsertCrate(d.WorldID, c, true)
+	}
 	h.sendMany(recipients, protocol.ForkliftStateEvent{Header: protocol.NewHeader(protocol.TypeForkliftState), Forklift: v})
 	h.sendMany(recipients, protocol.CargoStateEvent{Header: protocol.NewHeader(protocol.TypeCargoState), Cargo: c})
 	h.scheduleStoryVehicleExpiry(token)
@@ -224,9 +228,15 @@ func (h *Hub) PollDelivery(account, character, run int64, token string, now time
 	recipients := h.roomRecipientsLocked(s.definition.WorldID, "")
 	h.mu.Unlock()
 	if removed != "" {
+		if h.physicsWorker != nil && h.physicsWorker.Ready() && isLightyearPhysicsWorld(s.definition.WorldID) {
+			h.physicsWorker.RemoveCrate(s.definition.WorldID, removed)
+		}
 		h.sendMany(recipients, protocol.CargoRemoved{Header: protocol.NewHeader(protocol.TypeCargoRemoved), CargoID: removed})
 	}
 	if next != nil {
+		if h.physicsWorker != nil && h.physicsWorker.Ready() && isLightyearPhysicsWorld(s.definition.WorldID) {
+			h.physicsWorker.UpsertCrate(s.definition.WorldID, *next, true)
+		}
 		h.sendMany(recipients, protocol.CargoStateEvent{Header: protocol.NewHeader(protocol.TypeCargoState), Cargo: *next})
 	}
 	return view, nil
@@ -255,6 +265,12 @@ func (h *Hub) EndDelivery(account, character, run int64, token string) {
 	h.removeDeliveryCargoLocked(s.cargoID)
 	recipients := h.roomRecipientsLocked(s.definition.WorldID, "")
 	h.mu.Unlock()
+	if h.physicsWorker != nil && h.physicsWorker.Ready() && isLightyearPhysicsWorld(s.definition.WorldID) {
+		h.physicsWorker.RemoveForklift(s.definition.WorldID, s.vehicleID)
+		if s.cargoID != "" {
+			h.physicsWorker.RemoveCrate(s.definition.WorldID, s.cargoID)
+		}
+	}
 	h.sendMany(recipients, protocol.ForkliftRemoved{Header: protocol.NewHeader(protocol.TypeForkliftRemoved), ForkliftID: s.vehicleID})
 	if s.cargoID != "" {
 		h.sendMany(recipients, protocol.CargoRemoved{Header: protocol.NewHeader(protocol.TypeCargoRemoved), CargoID: s.cargoID})

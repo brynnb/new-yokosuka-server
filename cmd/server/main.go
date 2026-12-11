@@ -240,6 +240,24 @@ func main() {
 
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
+	if workerConfig := strings.TrimSpace(stringEnv("NEW_YOKOSUKA_PHYSICS_WORKER", "")); workerConfig != "disabled" {
+		workerPath := workerConfig
+		if workerPath == "" {
+			workerPath = realtime.DiscoverPhysicsWorkerPath()
+		}
+		if workerPath != "" {
+			physicsWorker, err := realtime.StartPhysicsWorker(ctx, workerPath, logger, hub.ApplyLightyearWorkerState)
+			if err != nil {
+				logger.Printf("Lightyear physics worker disabled (startup failed): %v", err)
+			} else {
+				defer physicsWorker.Close()
+				hub.SetPhysicsWorker(physicsWorker)
+				logger.Printf("Lightyear Rapier %s physics worker enabled: %s", physicsWorker.Version(), workerPath)
+			}
+		} else {
+			logger.Printf("Lightyear physics worker not found; using legacy cargo simulation")
+		}
+	}
 	go world.Run(ctx, hub.BroadcastWorldState)
 	go hub.RunPersistence(ctx)
 	go hub.RunNPCSimulation(ctx)

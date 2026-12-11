@@ -6,6 +6,7 @@ server.env
 
 # Runtime state and build products
 activity/
+node_modules/
 new-yokosuka-server
 .build/
 bin/

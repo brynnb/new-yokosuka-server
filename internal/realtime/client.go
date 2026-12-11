@@ -16,11 +16,13 @@ import (
 )
 
 const (
-	presenceUpdatesPerSecond = 20
-	maxInboundMessageSize    = 4096
-	writeWait                = 10 * time.Second
-	pongWait                 = 60 * time.Second
-	pingPeriod               = 20 * time.Second
+	presenceUpdatesPerSecond  = 20
+	lightyearInputsPerSecond  = 80
+	lightyearPingsPerSecond   = 20
+	maxInboundMessageSize     = 4096
+	writeWait                 = 10 * time.Second
+	pongWait                  = 60 * time.Second
+	pingPeriod                = 20 * time.Second
 )
 
 type Client struct {
@@ -51,6 +53,10 @@ type Client struct {
 	rateMu                 sync.Mutex
 	presenceTokens         float64
 	presenceLast           time.Time
+	lyInputTokens          float64
+	lyInputLast            time.Time
+	lyPingTokens           float64
+	lyPingLast             time.Time
 	acceptedChatTimes      []time.Time
 	forkliftSoundTimes     []time.Time
 	lastVendingAt          time.Time
@@ -98,6 +104,10 @@ func newClient(
 		done:             make(chan struct{}),
 		presenceTokens:   5,
 		presenceLast:     now,
+		lyInputTokens:    20,
+		lyInputLast:      now,
+		lyPingTokens:     5,
+		lyPingLast:       now,
 		lastPlaytimeSave: now,
 	}
 	if connection.Character != nil {
@@ -311,6 +321,38 @@ func (c *Client) allowPresence(now time.Time) bool {
 	return true
 }
 
+func (c *Client) allowLightyearInput(now time.Time) bool {
+	c.rateMu.Lock()
+	defer c.rateMu.Unlock()
+	elapsed := now.Sub(c.lyInputLast).Seconds()
+	c.lyInputLast = now
+	c.lyInputTokens += elapsed * lightyearInputsPerSecond
+	if c.lyInputTokens > 20 {
+		c.lyInputTokens = 20
+	}
+	if c.lyInputTokens < 1 {
+		return false
+	}
+	c.lyInputTokens--
+	return true
+}
+
+func (c *Client) allowLightyearPing(now time.Time) bool {
+	c.rateMu.Lock()
+	defer c.rateMu.Unlock()
+	elapsed := now.Sub(c.lyPingLast).Seconds()
+	c.lyPingLast = now
+	c.lyPingTokens += elapsed * lightyearPingsPerSecond
+	if c.lyPingTokens > 5 {
+		c.lyPingTokens = 5
+	}
+	if c.lyPingTokens < 1 {
+		return false
+	}
+	c.lyPingTokens--
+	return true
+}
+
 // A synchronous script lookup can leave several seconds of ordered movement
 // queued on the socket. Once it finishes, the regular rate limiter coalesces
 // that burst. Spend a normal presence token on the latest pose before an
@@ -425,10 +467,25 @@ func (c *Client) readPump() {
 
 		// A pose belongs to the same contiguous sequence of presence packets.
 		// In particular it may never cross a leave or a transition.
-		if header.Type != protocol.TypePresence && header.Type != protocol.TypeScriptEventStart {
+		if header.Type != protocol.TypePresence &&
+			header.Type != protocol.TypeScriptEventStart &&
+			header.Type != protocol.TypeLightyearPing &&
+			header.Type != protocol.TypeLightyearInput {
 			pendingPresence = nil
 		}
 		switch header.Type {
+		case protocol.TypeLightyearPing:
+			var message protocol.LightyearPing
+			if json.Unmarshal(payload, &message) == nil &&
+				c.allowLightyearPing(time.Now()) {
+				c.hub.HandleLightyearPing(c, message)
+			}
+		case protocol.TypeLightyearInput:
+			var message protocol.LightyearInput
+			if json.Unmarshal(payload, &message) == nil &&
+				c.allowLightyearInput(time.Now()) {
+				c.hub.HandleLightyearInput(c, message)
+			}
 		case protocol.TypePresence:
 			var message protocol.Presence
 			pendingPresence = nil

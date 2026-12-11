@@ -54,6 +54,10 @@ const (
 	TypeScriptEventCommitted   = "script_event_committed"
 	TypeScriptEventRejected    = "script_event_rejected"
 	TypeClientDiagnostic       = "client_diagnostic"
+	TypeLightyearPing          = "ly_ping"
+	TypeLightyearPong          = "ly_pong"
+	TypeLightyearInput         = "ly_input"
+	TypeLightyearState         = "ly_state"
 )
 
 type Header struct {
@@ -622,6 +626,67 @@ type LeaveWorld struct {
 type WorldStateEvent struct {
 	Header
 	WorldState WorldState `json:"worldState"`
+}
+
+type LightyearPing struct {
+	Header
+	PingID       int     `json:"pingId"`
+	ClientSentMs float64 `json:"clientSentMs"`
+}
+
+type LightyearPong struct {
+	Header
+	PingID          int     `json:"pingId"`
+	ClientSentMs    float64 `json:"clientSentMs"`
+	ServerProcessMs float64 `json:"serverProcessMs"`
+	ServerTick      int     `json:"serverTick"`
+}
+
+type LightyearInputPayload struct {
+	EndTick int               `json:"endTick"`
+	Items   []json.RawMessage `json:"items"`
+}
+
+type LightyearInput struct {
+	Header
+	WorldID    string            `json:"worldId"`
+	ForkliftID string            `json:"forkliftId"`
+	EndTick    int               `json:"endTick"`
+	Items      []json.RawMessage `json:"items"`
+}
+
+type LightyearForkliftBody struct {
+	ID         string     `json:"id"`
+	DriverID   string     `json:"driverId,omitempty"`
+	P          [3]float64 `json:"p"`
+	R          [4]float64 `json:"r"`
+	LV         [3]float64 `json:"lv"`
+	AV         [3]float64 `json:"av"`
+	Lift       float64    `json:"lift"`
+	TargetLift float64    `json:"targetLift"`
+	Steer      float64    `json:"steer"`
+	Roll       float64    `json:"roll"`
+	Yaw        float64    `json:"yaw"`
+}
+
+type LightyearCrateBody struct {
+	ID       string     `json:"id"`
+	Style    string     `json:"style,omitempty"`
+	P        [3]float64 `json:"p"`
+	R        [4]float64 `json:"r"`
+	LV       [3]float64 `json:"lv"`
+	AV       [3]float64 `json:"av"`
+	Carrier  string     `json:"carrier,omitempty"`
+	Sleeping bool       `json:"sleeping"`
+}
+
+type LightyearState struct {
+	Header
+	WorldID   string                           `json:"worldId"`
+	Tick      int                              `json:"tick"`
+	Forklifts []LightyearForkliftBody          `json:"forklifts"`
+	Crates    []LightyearCrateBody             `json:"crates"`
+	Inputs    map[string]LightyearInputPayload `json:"inputs,omitempty"`
 }
 
 func NewHeader(messageType string) Header {

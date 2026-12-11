@@ -1,0 +1,9 @@
+{
+  "name": "new-yokosuka-physics-worker",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "dependencies": {
+    "@dimforge/rapier3d-deterministic-compat": "^0.21.0"
+  }
+}

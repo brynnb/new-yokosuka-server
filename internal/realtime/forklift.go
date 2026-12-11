@@ -62,6 +62,9 @@ func (h *Hub) scheduleForkliftExpiry(id string, expiresAtMs int64) {
 			Header:     protocol.NewHeader(protocol.TypeForkliftRemoved),
 			ForkliftID: id,
 		})
+		if h.physicsWorker != nil && h.physicsWorker.Ready() {
+			h.physicsWorker.RemoveForklift(worldID, id)
+		}
 
 		if _, baseForklift := validForklifts[id]; !baseForklift {
 			return
@@ -79,6 +82,9 @@ func (h *Hub) scheduleForkliftExpiry(id string, expiresAtMs int64) {
 			h.forklifts[id] = replacement
 			recipients := h.roomRecipientsLocked(replacement.WorldID, "")
 			h.mu.Unlock()
+			if h.physicsWorker != nil && h.physicsWorker.Ready() {
+				h.physicsWorker.UpsertForklift(replacement.WorldID, replacement, true)
+			}
 			h.sendMany(recipients, protocol.ForkliftStateEvent{
 				Header:   protocol.NewHeader(protocol.TypeForkliftState),
 				Forklift: replacement,
@@ -261,29 +267,49 @@ func (h *Hub) HandleForkliftUpdate(
 		h.mu.Unlock()
 		return false
 	}
-	state = message.ForkliftState
-	state.QX = orientation[0]
-	state.QY = orientation[1]
-	state.QZ = orientation[2]
-	state.QW = orientation[3]
-	state.ID = message.ID
-	state.WorldID = presence.state.WorldID
-	state.OwnerID = ""
-	if !message.Release && owner == client.id {
-		state.OwnerID = client.id
+	lightyearActive := h.hasActiveLightyearWorker(presence.state.WorldID)
+	resetWorkerPose := !lightyearActive || message.Righting || (!message.Release && owner == "")
+	if lightyearActive && !resetWorkerPose {
+		// Under Lightyear, keep the server worker's authoritative pose on routine
+		// updates/releases instead of letting stale client poses overwrite it.
+		state.OwnerID = ""
+		if !message.Release && owner == client.id {
+			state.OwnerID = client.id
+		}
+		state.RightingUntilMs = 0
+		state.ExpiresAtMs = 0
+		if message.Release {
+			state.ExpiresAtMs = forkliftReleaseExpiry(state.WorldID, nowTime)
+		}
+		state.UpdatedAtMs = now
+	} else {
+		state = message.ForkliftState
+		state.QX = orientation[0]
+		state.QY = orientation[1]
+		state.QZ = orientation[2]
+		state.QW = orientation[3]
+		state.ID = message.ID
+		state.WorldID = presence.state.WorldID
+		state.OwnerID = ""
+		if !message.Release && owner == client.id {
+			state.OwnerID = client.id
+		}
+		state.RightingUntilMs = 0
+		if message.Righting {
+			state.RightingUntilMs = now + 900
+		}
+		state.ExpiresAtMs = 0
+		if message.Release {
+			state.ExpiresAtMs = forkliftReleaseExpiry(state.WorldID, nowTime)
+		}
+		state.UpdatedAtMs = now
 	}
-	state.RightingUntilMs = 0
-	if message.Righting {
-		state.RightingUntilMs = now + 900
-	}
-	state.ExpiresAtMs = 0
-	if message.Release {
-		state.ExpiresAtMs = forkliftReleaseExpiry(state.WorldID, nowTime)
-	}
-	state.UpdatedAtMs = now
 	h.forklifts[state.ID] = state
 	recipients := h.roomRecipientsLocked(state.WorldID, "")
 	h.mu.Unlock()
+	if lightyearActive && h.physicsWorker != nil && h.physicsWorker.Ready() {
+		h.physicsWorker.UpsertForklift(state.WorldID, state, resetWorkerPose)
+	}
 
 	h.sendMany(recipients, protocol.ForkliftStateEvent{
 		Header:   protocol.NewHeader(protocol.TypeForkliftState),
@@ -341,6 +367,9 @@ func (h *Hub) HandleForkliftSpawn(
 	h.forklifts[state.ID] = state
 	recipients := h.roomRecipientsLocked(state.WorldID, "")
 	h.mu.Unlock()
+	if h.physicsWorker != nil && h.physicsWorker.Ready() && isLightyearPhysicsWorld(state.WorldID) {
+		h.physicsWorker.UpsertForklift(state.WorldID, state, true)
+	}
 	h.sendMany(recipients, protocol.ForkliftStateEvent{
 		Header:   protocol.NewHeader(protocol.TypeForkliftState),
 		Forklift: state,
