@@ -190,6 +190,17 @@ func (h *AdminHandler) Stats(response http.ResponseWriter, request *http.Request
 	})
 }
 
+func (h *AdminHandler) PlayerCount(response http.ResponseWriter, request *http.Request) {
+	if request.Method != http.MethodGet {
+		response.Header().Set("Allow", http.MethodGet)
+		writeError(response, http.StatusMethodNotAllowed, "method not allowed")
+		return
+	}
+	writeJSON(response, http.StatusOK, map[string]int{
+		"count": len(h.sessions.AdminSessions()),
+	})
+}
+
 func (h *AdminHandler) Chats(response http.ResponseWriter, request *http.Request) {
 	if request.Method != http.MethodGet {
 		response.Header().Set("Allow", http.MethodGet)

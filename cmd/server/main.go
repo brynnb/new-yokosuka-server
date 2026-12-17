@@ -197,6 +197,7 @@ func main() {
 	adminHandler := httpapi.NewAdminHandler(
 		stringEnv("ADMIN_KEY", ""), hub, database, startedAt, logLines,
 	)
+	mux.HandleFunc("/api/playercount", adminHandler.PlayerCount)
 	mux.HandleFunc("/api/admin/stats", adminHandler.Stats)
 	mux.HandleFunc("/api/admin/growth", adminHandler.Growth)
 	mux.HandleFunc("/api/admin/chats", adminHandler.Chats)
